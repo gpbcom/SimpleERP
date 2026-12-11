@@ -4,9 +4,10 @@ from __future__ import annotations
 from typing import ClassVar
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.request.screenshot.exceptions import (
     SEMaskRegionInvalidHeightPx,
     SEMaskRegionInvalidWidthPx,
@@ -15,7 +16,7 @@ from erp_models.records.request.screenshot.exceptions import (
 )
 
 
-class MaskRegion(BaseModel):
+class MaskRegion(FrozenErpModel):
     """One rectangle of a screenshot that was painted over before it left the browser (BR-F25-13).
 
     Attributes:

@@ -61,8 +61,14 @@ flowchart LR
   builds its own repository in the constructor, the conservative reading of D581 over "never builds one itself".
 - Every `<Entity>Repository` implements `create`, `read`, `update`, `delete` and `list`, as `async` methods. It has no
   other public method. Its `list` returns one page, which the database filters, sorts and cuts
-  ([D593](../../specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)). Until T1.53 converts them, the
-  repositories of `devops` return every matching record, and the service builds the page.
+  ([D593](../../specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)). The repositories of `devops`
+  are `SqlRepository` subclasses (`storage/bases/sql.py`), which run SQLAlchemy expressions on the `Database` of the
+  service, never SQL text. A list is bounded by `limit()`. A list of the rows of one parent, of the keys given or
+  of aggregated rows is documented by its `Notes:` line, with its `where()` or `group_by()` call, as
+  [the rules a test enforces](conventions.md) lists.
+- **The database is the one place of the data** ([D593](../../specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)).
+  A service writes several repositories in one unit of work with `Database.transaction()`: the block commits when it
+  ends well, and a nested call joins the open transaction. The service opens it, not the repositories.
 - Every `<Entity>Service` implements `create`, `get`, `update`, `delete` and `list`, as `async` methods. `get` returns the
   resource or `None`, which the router answers 404. A single resource is read with `get(None)`.
 - Blocking work sits in private sync helpers, called through `asyncio.to_thread`. Sync methods are declared before the

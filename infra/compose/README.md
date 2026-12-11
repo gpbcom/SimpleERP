@@ -100,11 +100,12 @@ flowchart LR
 8. **The DevOps profile.** It shares no service and no volume with the other profiles, and can run beside them. Its
    PostgreSQL runs the first-start script of the chart,
    [`create-users.sh`](../helm/charts/devops/files/create-users.sh), which creates the service's and the loader's users.
-   The service gets the same variables as in the chart, and never the loader's password. The console proxies `/v1/` to
-   the service. Every published port is bound to `127.0.0.1`.
+   Its database is created with the locale `C.UTF-8` (`POSTGRES_INITDB_ARGS`), as in the chart. The service keeps every
+   record in that database, and no file: it has no data volume of its own. The service gets the same variables as in the
+   chart, and never the loader's password. The console proxies `/v1/` to the service. Every published port is bound to
+   `127.0.0.1`.
 
-**Not built yet:** the DevOps service still keeps its records in files, in the `devops-data` volume, until `T1.53` moves
-them to its database. No service carries the `ai` profile, so `--ai on` starts the same stack as `--ai off` until Milvus
+**Not built yet:** No service carries the `ai` profile, so `--ai on` starts the same stack as `--ai off` until Milvus
 is added in phase P2. The memory budget of D408 is not proved by the script alone, since the whole stack is complete
 only in phase P2.
 
@@ -181,10 +182,14 @@ docker compose -f infra/compose/compose.yaml --profile devops down            # 
 docker compose -f infra/compose/compose.yaml --profile devops down --volumes  # stop, delete the data
 ```
 
-Only the DevOps containers and volumes go: the data of `server` and `laptop` stays.
+Only the DevOps containers and volumes go: the data of `server` and `laptop` stays. The DevOps profile's only volume is its
+database, `devops-database`: the service writes its records there, and no other volume.
 
 The users are created when the database's volume is empty. After changing a password file, delete the volumes, or change
 the password in the database too.
+
+The locale is set once, when the database's volume is created. A database created before the switch to `C.UTF-8` must be
+created again: run the `down --volumes` command above, then `up` again. Its records are not carried over.
 
 ### Exit codes of the installer
 

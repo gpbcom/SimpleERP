@@ -5,9 +5,10 @@ from datetime import datetime
 from typing import ClassVar
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.exceptions import (
     SERequestCommentInvalidCompany,
@@ -17,7 +18,7 @@ from erp_models.records.request.exceptions import (
 )
 
 
-class RequestComment(BaseModel):
+class RequestComment(FrozenErpModel):
     """One comment a company left on one request (UC-F25-14).
 
     Attributes:

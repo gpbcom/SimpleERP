@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from pathlib import Path
-from typing import List
 
 from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
@@ -20,6 +18,19 @@ def a_costed_run(
     started_at: datetime = FIRST_START,
     turns: int = 18,
 ) -> DevOpsAgentRun:
+    """Build an agent run of twelve minutes that cost the given amount.
+
+    Args:
+        run_id (str): The identifier of the run.
+        request (int): The number of the request the run is for.
+        workflow (str): The workflow of the run, which is its kind for the costs.
+        cost (str): The cost of the run, as a decimal number.
+        started_at (datetime): When the run started.
+        turns (int): The number of turns of the run.
+
+    Returns:
+        DevOpsAgentRun: The run, ready to be stored.
+    """
     return DevOpsAgentRun(
         run_id=RecordId(value=run_id),
         repository=REPOSITORY,
@@ -32,10 +43,3 @@ def a_costed_run(
         output_tokens=100,
         cost_usd=Decimal(cost),
     )
-
-
-def write_runs(path: Path, runs: List[DevOpsAgentRun]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as handle:
-        for run in runs:
-            handle.write(run.model_dump_json() + "\n")

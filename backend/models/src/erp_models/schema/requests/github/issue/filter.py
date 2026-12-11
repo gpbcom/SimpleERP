@@ -4,14 +4,15 @@ from __future__ import annotations
 from typing import Dict, Optional
 
 # Third-party imports
-from pydantic import Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.erp_model import ErpModel
 from erp_models.paging.exceptions.page_filter_exceptions import SEIssueFilterInvalidState
 from erp_models.paging.page_filter import PageFilter
 
 
-class IssueFilter(PageFilter):
+class IssueFilter(PageFilter, ErpModel):
     """The query parameters of a list of USER features or USER tickets (S-F25-L02, S-F25-L03).
 
     Attributes:
@@ -20,6 +21,8 @@ class IssueFilter(PageFilter):
     Notes:
         The fields of ``PageFilter`` come first, then ``state``: the order of the query parameters of the lists.
     """
+
+    model_config = ConfigDict(extra="ignore")
 
     state: Optional[str] = Field(default=None, description="Keep the issues in this state.")
 

@@ -2,18 +2,17 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger, getLogger
-from statistics import fmean, median
 from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
 from erp_models.configuration.agent.quality import QualityConfig
-from erp_models.records.agent.evaluation_case import EvaluationCase
+from erp_models.records.agent.quality_totals import QualityTotals
 from erp_models.schema.responses.agent.quality.enums import KpiName
 from erp_models.schema.responses.agent.quality.kpi_figure import KpiFigure
 
 
 class KpiCalculator:
-    """Compute the quality figures of the agents' work from evaluation cases (UC-F25-19, BR-F25-16).
+    """Compute the quality figures of the agents' work from the totals of the database (UC-F25-19, BR-F25-16).
 
     Attributes:
         SECONDS_PER_HOUR (float): The seconds in one hour.
@@ -22,6 +21,7 @@ class KpiCalculator:
         logger (Logger): Logger instance.
 
     Notes:
+        - The database sums the cases and takes the medians: this class only divides them.
         - Each figure is computed on the cases that carry its fact only, and its sample size is their number.
         - The times to triage and to ship are medians, in hours. The repair cycles and the rework are means.
         - The spec check pass rate is the checks passed over the checks run, on the cases that ran any.
@@ -61,100 +61,85 @@ class KpiCalculator:
         self.logger.debug("Figure %s has %d samples and is enough: %s.", name, sample_size, enough)
         return KpiFigure(name=name, value=value, unit=unit, sample_size=sample_size, enough=enough)
 
-    def _share(self, flags: List[bool]) -> Tuple[Optional[float], int]:
+    def _share(self, known: int, yes: int) -> Tuple[Optional[float], int]:
         """Give the percentage of true flags.
 
         Args:
-            flags (List[bool]): The flags of the cases that carry the fact.
+            known (int): The cases that carry the fact.
+            yes (int): The cases whose flag is true.
 
         Returns:
             Tuple[Optional[float], int]: The percentage, or ``None`` when empty, and the sample size.
         """
-        if not flags:
+        if known == 0:
             self.logger.debug("No flag to share.")
             return None, 0
-        return self.PERCENT * sum(1 for flag in flags if flag) / len(flags), len(flags)
+        return self.PERCENT * yes / known, known
 
-    def _mean(self, values: List[int]) -> Tuple[Optional[float], int]:
+    def _mean(self, total: int, known: int) -> Tuple[Optional[float], int]:
         """Give the mean of counts.
 
         Args:
-            values (List[int]): The counts of the cases that carry the fact.
+            total (int): The sum of the counts.
+            known (int): The cases that carry the fact.
 
         Returns:
             Tuple[Optional[float], int]: The mean, or ``None`` when empty, and the sample size.
         """
-        return (fmean(values) if values else None), len(values)
+        return (total / known if known > 0 else None), known
 
-    def _median(self, values: List[float]) -> Tuple[Optional[float], int]:
+    def _median(self, median_h: Optional[float], known: int) -> Tuple[Optional[float], int]:
         """Give the median of durations.
 
         Args:
-            values (List[float]): The durations of the cases that carry the fact.
+            median_h (Optional[float]): The median in hours, taken by the database.
+            known (int): The cases that carry the fact.
 
         Returns:
             Tuple[Optional[float], int]: The median, or ``None`` when empty, and the sample size.
         """
-        return (float(median(values)) if values else None), len(values)
+        if known == 0 or median_h is None:
+            self.logger.debug("No duration to take the median of.")
+            return None, known
+        return float(median_h), known
 
-    def _hours(self, cases: List[EvaluationCase], triage: bool) -> List[float]:
-        """Give the hours from the request to the user ticket or to the release.
-
-        Args:
-            cases (List[EvaluationCase]): The cases.
-            triage (bool): True for the user ticket, False for the release.
-
-        Returns:
-            List[float]: The hours of the cases that carry the end date.
-        """
-        hours: List[float] = []
-        for case in cases:
-            end = case.user_ticket_at if triage else case.released_at
-            if end is not None:
-                hours.append((end - case.requested_at).total_seconds() / self.SECONDS_PER_HOUR)
-        self.logger.debug("Measured %d hours on %d cases, for the triage: %s.", len(hours), len(cases), triage)
-        return hours
-
-    def _spec_checks(self, cases: List[EvaluationCase]) -> Tuple[Optional[float], int]:
+    def _spec_checks(self, totals: QualityTotals) -> Tuple[Optional[float], int]:
         """Give the spec check pass rate.
 
         Args:
-            cases (List[EvaluationCase]): The cases.
+            totals (QualityTotals): The totals.
 
         Returns:
             Tuple[Optional[float], int]: The percentage, or ``None`` when no check ran, and the cases that ran any.
         """
-        with_checks = [case for case in cases if case.spec_checks_run > 0]
-        run = sum(case.spec_checks_run for case in with_checks)
-        if run == 0:
-            self.logger.debug("No spec check ran on %d cases.", len(cases))
+        if totals.checks_run == 0:
+            self.logger.debug("No spec check ran on %d cases.", totals.case_count)
             return None, 0
-        return self.PERCENT * sum(case.spec_checks_passed for case in with_checks) / run, len(with_checks)
+        return self.PERCENT * totals.checks_passed / totals.checks_run, totals.checks_cases
 
     ############################
     # Publicly Exposed Methods #
     ############################
 
-    def figures(self, cases: List[EvaluationCase]) -> List[KpiFigure]:
+    def figures(self, totals: QualityTotals) -> List[KpiFigure]:
         """Compute every figure, in the order of ``KpiName``.
 
         Args:
-            cases (List[EvaluationCase]): The evaluation cases.
+            totals (QualityTotals): The totals of the evaluation cases.
 
         Returns:
             List[KpiFigure]: One figure per key figure.
         """
-        approval = [case.approved_first_time for case in cases if case.approved_first_time is not None]
-        rejected = [case.candidate_commits_rejected for case in cases if case.candidate_commits_rejected is not None]
-        first_pass = [case.first_candidate_passed for case in cases if case.first_candidate_passed is not None]
         result = [
-            self._figure(KpiName.APPROVAL_RATE, "percent", self._share(approval)),
-            self._figure(KpiName.TIME_TO_TRIAGE, "hours", self._median(self._hours(cases, True))),
-            self._figure(KpiName.TIME_TO_SHIP, "hours", self._median(self._hours(cases, False))),
-            self._figure(KpiName.REPAIR_CYCLES, "cycles_per_ticket", self._mean(rejected)),
-            self._figure(KpiName.FIRST_PASS_VERIFICATION, "percent", self._share(first_pass)),
-            self._figure(KpiName.SPEC_CHECK_PASS_RATE, "percent", self._spec_checks(cases)),
-            self._figure(KpiName.REWORK, "cycles_per_ticket", self._mean([case.revision_runs for case in cases])),
+            self._figure(KpiName.APPROVAL_RATE, "percent", self._share(totals.approval_known, totals.approval_yes)),
+            self._figure(KpiName.TIME_TO_TRIAGE, "hours", self._median(totals.triage_median_h, totals.triage_known)),
+            self._figure(KpiName.TIME_TO_SHIP, "hours", self._median(totals.ship_median_h, totals.ship_known)),
+            self._figure(
+                KpiName.REPAIR_CYCLES, "cycles_per_ticket", self._mean(totals.rejected_sum, totals.rejected_known)
+            ),
+            self._figure(KpiName.FIRST_PASS_VERIFICATION, "percent", self._share(totals.first_known, totals.first_yes)),
+            self._figure(KpiName.SPEC_CHECK_PASS_RATE, "percent", self._spec_checks(totals)),
+            self._figure(KpiName.REWORK, "cycles_per_ticket", self._mean(totals.revision_runs, totals.case_count)),
         ]
-        self.logger.debug("Computed %d figures on %d cases.", len(result), len(cases))
+        self.logger.debug("Computed %d figures on %d cases.", len(result), totals.case_count)
         return result

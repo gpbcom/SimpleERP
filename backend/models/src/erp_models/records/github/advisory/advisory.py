@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.github.advisory.exceptions import SEGithubAdvisoryInvalidGhsaId, SEGithubAdvisoryInvalidHtmlUrl
 
 
-class GithubAdvisory(BaseModel):
+class GithubAdvisory(FrozenErpModel):
     """The part of GitHub's answer to a private advisory creation that the intake keeps (BR-F25-12).
 
     Attributes:

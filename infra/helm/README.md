@@ -20,8 +20,8 @@
 > **Status:** the umbrella chart and the charts of the `platform` service and the back office exist (`T0.19`). The
 > chart of the closed DevOps service, [`charts/devops/`](charts/devops), is in the umbrella, disabled by default. It
 > renders its own PostgreSQL server on a lasting volume, or uses another server (`T1.52`,
-> [D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)). The service does not use
-> that database yet: its data move there with `T1.53`. Each new service adds its own chart in its own ticket, and the
+> [D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)). With `T1.53`, the service
+> keeps every record in that database, created with the locale `C.UTF-8`, and no file. Each new service adds its own chart in its own ticket, and the
 > full stack, the gateway and the operators come in phase P2. The runners' chart [`runners/`](runners/README.md) exists
 > (`T1.01`), and it is not part of the umbrella. Its cluster's own resources come with `T9` in P2.
 
@@ -46,11 +46,13 @@ The chart `simpleerp` ([`Chart.yaml`](Chart.yaml)) has no template of its own. I
 The sub-chart [`devops`](charts/devops) installs the closed DevOps service. It is off by default
 (`devops.enabled: false`) and is never installed with a customer's SimpleERP: it belongs to the isolated cluster of the
 DevOps agents. Its pod has no Kubernetes API right: its ServiceAccount does not mount a token, and the chart creates no
-RBAC object for it. It mounts the masked export of the source read-only, and its NetworkPolicy admits traffic only from
-the runners' namespace and lets it reach only DNS and its PostgreSQL server, so it never touches the live namespace.
+RBAC object for it. Its NetworkPolicy admits traffic only from the runners' namespace and lets it reach only DNS and its
+PostgreSQL server, so it never touches the live namespace. The service mounts no volume: its data are in the database.
 
 The same sub-chart renders that PostgreSQL server, a StatefulSet on a lasting volume, unless `devops.database.host` names
-another server. The service does not use it yet: its data move there with `T1.53`.
+another server. The database is the only place where the service keeps data
+([D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)). It is created with the
+built-in locale `C.UTF-8` through `POSTGRES_INITDB_ARGS`.
 
 The chart [`runners/`](runners/README.md) is a second, separate chart. It is installed in the namespace `arc-runners` of
 the isolated cluster, never with the umbrella: [`.helmignore`](.helmignore) lists `runners/`, so the umbrella package
@@ -77,8 +79,9 @@ the helm tests that prove those limits hold.
   limited users can only connect until `T1.53` creates the tables and their rights. On the chart's own server the owner
   is the superuser, so its password is the one to protect most
   ([D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)).
-- **Data kept on a lasting volume.** The database's volume outlives the pod and the release, so a reinstall or an
-  upgrade does not lose the records ([D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)).
+- **Only the database keeps data.** The database's volume outlives the pod and the release, so a reinstall or an
+  upgrade does not lose the records, and the chart mounts no other volume for the service
+  ([D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)).
 - **The same images as everywhere.** A version is a commit SHA, and the chart installs exactly that one. The database
   image is the one of Compose, pinned by digest ([D409](../../docs/specs/06-decisions/technical/d409-storage-choices.md)).
 - **Services private to the cluster.** Each Service is a `ClusterIP`, to be exposed through the gateway of the
@@ -102,7 +105,7 @@ flowchart TB
     platform --> dep1[Deployment + Service ClusterIP :8000]
     backoffice --> dep2[Deployment + Service ClusterIP :8080]
     dep2 -->|ERP_PLATFORM_URL| dep1
-    devops --> dep3[Deployment + Service ClusterIP :8000, read-only source, no API token]
+    devops --> dep3[Deployment + Service ClusterIP :8000, no API token]
     runners[runners namespace] -->|NetworkPolicy: only port 8000| dep3
     dep3 -->|NetworkPolicy: DNS and database port only| dns[kube-dns]
     dep3 -->|NetworkPolicy: database port| db[(PostgreSQL StatefulSet :5432, lasting volume)]
@@ -131,9 +134,8 @@ flowchart TB
    over both.
 7. **The DevOps service is isolated in the pod.** [`serviceaccount.yaml`](charts/devops/templates/serviceaccount.yaml)
    sets `automountServiceAccountToken: false`, and no Role or RoleBinding is rendered, so the pod has no Kubernetes API
-   right. [`deployment.yaml`](charts/devops/templates/deployment.yaml) mounts the source PVC named by `source.claimName`
-   read-only at `/var/lib/simpleerp/source`, and an emptyDir for its copies. The
-   [`networkpolicy.yaml`](charts/devops/templates/networkpolicy.yaml) admits ingress on the container port only from
+   right. [`deployment.yaml`](charts/devops/templates/deployment.yaml) mounts no volume, since the records are in the
+   database. The [`networkpolicy.yaml`](charts/devops/templates/networkpolicy.yaml) admits ingress on the container port only from
    the namespace `networkPolicy.runnersNamespace`. Its egress goes to DNS on port 53, and to the database on its port
    only: the chart's own server, or the `database.peers` when `database.host` is set.
 8. **The database is a StatefulSet.** [`database-statefulset.yaml`](charts/devops/templates/database-statefulset.yaml)
@@ -166,7 +168,7 @@ and tagged with the commit SHA.
 
 **Not built yet:** the platform's PostgreSQL, the operators (`T2.08`), backups, Milvus and the other services, the
 gateway, Ingress, GitOps and upgrades (REQ-T09-04 to REQ-T09-06, phase P2). The database is there for the DevOps service
-only, and the service moves its data to it with `T1.53`. The cluster resources of the runners come with `T9` in P2.
+only, and the service keeps all its data in it (`T1.53`). The cluster resources of the runners come with `T9` in P2.
 
 ## 🕸️ Code graph
 
@@ -175,7 +177,7 @@ only, and the service moves its data to it with `T1.53`. The cluster resources o
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the files of this folder: each node is a
 key of a YAML file, each colour a community of keys that work together, and a dashed edge a link graphify inferred
 rather than read. Its most connected node is `database`, the key group of the DevOps database with 12 edges, then
-`egressProxy` of the runners, `podSecurityContext`, `containers` and `securityContext`. Its 14 communities are the
+`egressProxy` of the runners, `podSecurityContext`, `containers` and `securityContext`. Its 16 communities, 15 of them shown, are the
 `values.yaml` files of the sub-charts, the database keys, the egress proxy of the runners, the containers and security
 contexts, the ARC scale set, the `Chart.yaml` files and the flags. The [graph report](.graphify/GRAPH_REPORT.md) lists them all.
 
@@ -254,6 +256,8 @@ Two limits follow from the design:
   later does not change the passwords in the database: change them there, then in the Secret.
 - **Deleting the release keeps the volume claim.** The `data` claim is retained, so a new install on the same claim
   finds the data, and it must be deleted by hand when the data is no longer wanted.
+- **The locale is set once.** The database takes its locale `C.UTF-8` when its volume is created, so a database created
+  before this change must be created again: its volume is deleted, and its records are not carried over.
 
 The runners' chart is installed on its own cluster, with its own release and namespace, as its
 [README](runners/README.md) describes.
@@ -268,7 +272,6 @@ The runners' chart is installed on its own cluster, with its own release and nam
 | `platform.enabled`, `backoffice.enabled` | `true` | Install each chart |
 | `devops.enabled` | `false` | Install the closed DevOps service. Never set it on a customer's SimpleERP |
 | `backoffice.platformUrl` | empty | Where the back office finds the platform, else the Service of the same release |
-| `devops.source.claimName` | empty | Name of the PVC holding the masked export, mounted read-only. Empty mounts an emptyDir |
 | `devops.networkPolicy.runnersNamespace` | `runners` | The only namespace allowed to reach the DevOps service |
 | `devops.database.host` | empty | Address of another PostgreSQL server. Empty makes the chart run its own |
 | `devops.database.peers` | `[]` | `NetworkPolicyPeer` items of that other server. Required when `host` is set |

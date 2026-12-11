@@ -1,23 +1,23 @@
 # Graph Report - infra
 
 ## Corpus Check
-- 90 files · ~8,382 words
+- 90 files · ~8,315 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 354 nodes · 398 edges · 24 communities (22 shown, 2 thin omitted)
+- 351 nodes · 395 edges · 23 communities (21 shown, 2 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
 - interval
 - devops
-- devops/values.yaml
 - backoffice/values.yaml
 - database
+- devops/values.yaml
 - egressProxy
-- platform/values.yaml
 - devops-database
+- platform/values.yaml
 - containers
 - runner-scale-set.yaml
 - helm/values.yaml
@@ -30,14 +30,13 @@
 - platform/Chart.yaml
 - install.sh script
 - flags
-- volumes
 - measure-memory.sh
-- depends_on
+- volumes
 - create-users.sh
 
 ## God Nodes (most connected - your core abstractions)
-1. `devops` - 12 edges
-2. `database` - 12 edges
+1. `database` - 12 edges
+2. `devops` - 11 edges
 3. `test` - 10 edges
 4. `interval` - 10 edges
 5. `timeout` - 10 edges
@@ -54,39 +53,39 @@
 ## Import Cycles
 - None detected.
 
-## Communities (24 total, 2 thin omitted)
+## Communities (23 total, 2 thin omitted)
 
 ### Community 0 - "interval"
-Cohesion: 0.08
-Nodes (46): healthcheck, image, healthcheck, ports, profiles, restart, aliases, postgres (+38 more)
+Cohesion: 0.07
+Nodes (49): depends_on, healthcheck, image, healthcheck, ports, profiles, restart, aliases (+41 more)
 
 ### Community 1 - "devops"
-Cohesion: 0.06
-Nodes (33): context, dockerfile, devops, devops-database, build, condition, build, depends_on (+25 more)
-
-### Community 2 - "devops/values.yaml"
 Cohesion: 0.07
-Nodes (26): affinity, containerPort, enabled, env, global, image, image, name (+18 more)
+Nodes (32): context, dockerfile, devops, devops-database, build, condition, build, depends_on (+24 more)
 
-### Community 3 - "backoffice/values.yaml"
+### Community 2 - "backoffice/values.yaml"
 Cohesion: 0.08
 Nodes (25): affinity, clusterDomain, containerPort, enabled, env, global, image, image (+17 more)
 
-### Community 4 - "database"
+### Community 3 - "database"
 Cohesion: 0.08
 Nodes (26): drop, database, host, image, name, peers, podSecurityContext, port (+18 more)
+
+### Community 4 - "devops/values.yaml"
+Cohesion: 0.08
+Nodes (24): affinity, containerPort, enabled, env, global, image, image, name (+16 more)
 
 ### Community 5 - "egressProxy"
 Cohesion: 0.09
 Nodes (24): aiGateway, host, port, clusterDomain, controllerNamespace, dns, namespace, podLabels (+16 more)
 
-### Community 6 - "platform/values.yaml"
+### Community 6 - "devops-database"
+Cohesion: 0.10
+Nodes (23): environment, image, profiles, restart, secrets, volumes, secrets, DATABASE_LOADER_USER (+15 more)
+
+### Community 7 - "platform/values.yaml"
 Cohesion: 0.09
 Nodes (22): affinity, containerPort, enabled, env, global, image, image, name (+14 more)
-
-### Community 7 - "devops-database"
-Cohesion: 0.10
-Nodes (22): environment, image, profiles, restart, secrets, volumes, secrets, DATABASE_LOADER_USER (+14 more)
 
 ### Community 8 - "containers"
 Cohesion: 0.12
@@ -136,13 +135,9 @@ Nodes (3): check-machine.sh script, install.sh script, usage()
 Cohesion: 0.40
 Nodes (4): flags, logLevel, watchSingleNamespace, replicaCount
 
-### Community 20 - "volumes"
-Cohesion: 0.50
-Nodes (4): volumes, devops-data, devops-database, postgres-data
-
-### Community 22 - "depends_on"
+### Community 21 - "volumes"
 Cohesion: 0.67
-Nodes (3): depends_on, platform, condition
+Nodes (3): volumes, devops-database, postgres-data
 
 ## Knowledge Gaps
 - **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
@@ -153,14 +148,14 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `services` connect `interval` to `devops`, `backoffice-laptop`, `devops-database`?**
   _High betweenness centrality (0.083) - this node is a cross-community bridge._
 - **Should `interval` be split into smaller, more focused modules?**
-  _Cohesion score 0.08140610545790934 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07428571428571429 - nodes in this community are weakly interconnected._
 - **Why does `devops` connect `devops` to `interval`, `devops-database`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **Should `devops` be split into smaller, more focused modules?**
-  _Cohesion score 0.06439393939393939 - nodes in this community are weakly interconnected._
-- **Why does `devops-console` connect `devops` to `interval`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
-- **Should `devops/values.yaml` be split into smaller, more focused modules?**
-  _Cohesion score 0.07407407407407407 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06653225806451613 - nodes in this community are weakly interconnected._
+- **Why does `devops-database` connect `devops-database` to `interval`?**
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Should `backoffice/values.yaml` be split into smaller, more focused modules?**
+  _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
+- **Should `database` be split into smaller, more focused modules?**
   _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._

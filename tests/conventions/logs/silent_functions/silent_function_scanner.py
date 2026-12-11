@@ -1,22 +1,25 @@
 from __future__ import annotations
 
 import ast
+from pathlib import Path
 from typing import ClassVar, FrozenSet, List
 
+from tests.conventions.helpers import MIGRATION_VERSIONS_PARTS, REVISION_FUNCTIONS
 from tests.conventions.logs.log_scanner import FunctionNode, LogScanner
 
 
 class SilentFunctionScanner(LogScanner):
     """The rule of ``AGENT.md``, "Logging", that every method logs, but the ones that have nothing to report.
 
-    A function or method of more than one statement, its docstring left out, that holds no log call is a breach.
-    Left out: constructors, abstract and overloaded functions, the methods of a data holder, and a function whose
-    docstring says it runs for every event.
-
     Attributes:
         PER_EVENT_MARK (str): The text of a docstring that marks code which runs for every event.
         EXEMPT_NAMES (FrozenSet[str]): The function names that are left out.
         EXEMPT_DECORATORS (FrozenSet[str]): The decorators that leave a function out.
+
+    Notes:
+        A function or method of more than one statement, its docstring left out, that holds no log call is a breach.
+        Left out: constructors, abstract and overloaded functions, the methods of a data holder, and a function whose
+        docstring says it runs for every event.
     """
 
     PER_EVENT_MARK: ClassVar[str] = "Runs for every event"
@@ -28,7 +31,14 @@ class SilentFunctionScanner(LogScanner):
     ############################
 
     def _statement_count(self, node: FunctionNode) -> int:
-        """Return the number of top-level statements of a function, its leading docstring left out."""
+        """Count the top-level statements of a function, its leading docstring left out.
+
+        Args:
+            node (FunctionNode): The function to count.
+
+        Returns:
+            The number of statements.
+        """
         body = node.body
         has_docstring = (
             bool(body)
@@ -39,10 +49,30 @@ class SilentFunctionScanner(LogScanner):
         return len(body) - 1 if has_docstring else len(body)
 
     def _is_exempt(self, node: FunctionNode, holder: bool) -> bool:
-        """Return whether a function is left out of the rule."""
+        """Tell whether a function is left out of the rule.
+
+        Args:
+            node (FunctionNode): The function to check.
+            holder (bool): Whether the function belongs to a data holder.
+
+        Returns:
+            ``True`` when the function is a data holder method, an exempt name or decorator, or runs for every event.
+        """
         if holder or node.name in self.EXEMPT_NAMES or self.EXEMPT_DECORATORS & self._decorator_names(node):
             return True
         return self.PER_EVENT_MARK in (ast.get_docstring(node) or "")
+
+    def _is_revision_function(self, path: Path, name: str) -> bool:
+        """Tell whether a function is the ``upgrade`` or ``downgrade`` of an Alembic revision, which asks for them.
+
+        Args:
+            path (Path): The file of the function.
+            name (str): The name of the function.
+
+        Returns:
+            ``True`` when the file is a migration version and the name is a revision function.
+        """
+        return name in REVISION_FUNCTIONS and path.relative_to(self.root).parts[-4:-1] == MIGRATION_VERSIONS_PARTS
 
     ############################
     # Publicly Exposed Methods #
@@ -64,6 +94,8 @@ class SilentFunctionScanner(LogScanner):
                 continue
             for name, node, holder in self._functions(tree.body):
                 count = self._statement_count(node)
+                if self._is_revision_function(path, name):
+                    continue
                 if count <= 1 or self._is_exempt(node, holder) or self._has_log_call(node, self.LOG_METHODS):
                     continue
                 where = self._where(path, node.lineno)

@@ -7,7 +7,3 @@ class SEDevOpsAgentRunStorageError(Exception):
 
 class SEDevOpsAgentRunAlreadyStoredError(SEDevOpsAgentRunStorageError):
     """Raised when a run of the same run identifier is already stored."""
-
-
-class SEDevOpsAgentRunRecordUnreadableError(SEDevOpsAgentRunStorageError):
-    """Raised when a stored line is not a valid agent run."""

@@ -2,18 +2,20 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Dict
 
 import pytest
-from pydantic import JsonValue
 
 from erp_devops.service.copy.copy import CopyService
 from erp_devops.service.copy.exceptions import SECopyReadRefusedError
 from erp_devops.service.factories.copy_refresh_job import CopyRefreshJobFactory
+from erp_devops.storage.bases.database import Database
+from erp_devops.storage.copy.company_source import CompanySourceRepository
+from erp_devops.storage.copy.copy import CopyRepository
 from erp_models.configuration.copy.copies import CopiesConfig
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
+from erp_models.records.copy.enums import ReadOutcome
 from erp_models.schema.responses.copy.enums import CopyState
 
 COMPANY = "C-laptop-seeded"
@@ -22,32 +24,43 @@ EMAIL = "jeanne.martin@example.fr"
 
 
 class TestCopyConstruction:
+    """The tests of the copy service built from its configuration and a database."""
+
     @pytest.fixture
-    def config(self, tmp_path: Path) -> CopiesConfig:
-        source_dir = tmp_path / "source"
-        source_dir.mkdir()
-        company: Dict[str, JsonValue] = {
-            "company_id": COMPANY,
-            "country": "FR",
-            "sectors": ["SC03"],
-            "records": {"customers": [{"id": "CU-1", "name": "Jeanne Martin", "email": EMAIL}]},
-            "logs": [f"2027-03-01T10:00:00Z ERROR invoice INV-42 failed for {EMAIL}"],
-            "events": [],
-            "metrics": {"http_requests_per_minute": 12.0, "error_rate": 0.02},
-        }
-        (source_dir / f"{COMPANY}.json").write_text(json.dumps(company), encoding="utf-8")
+    def config(self, sources: CompanySourceRepository) -> CopiesConfig:
+        """Build the copies configuration with the masking catalogue of the service.
+
+        Args:
+            sources (CompanySourceRepository): The company sources of the test, which must exist before the copy.
+
+        Returns:
+            CopiesConfig: A configuration whose masking catalogue is ``conf/catalogs/masking.yaml``.
+        """
         return CopiesConfig(
-            source_dir=source_dir,
-            copies_dir=tmp_path / "copies",
-            audit_path=tmp_path / "audit" / "copy_reads.jsonl",
             masking_catalog_path=Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "masking.yaml",
         )
 
-    def test_the_refresh_factory_is_a_refresh_job_factory(self, config: CopiesConfig) -> None:
-        assert isinstance(CopyService(config).refresh_factory(RecordId(value="R-1"), COMPANY_ID), CopyRefreshJobFactory)
+    def test_the_refresh_factory_is_a_refresh_job_factory(self, config: CopiesConfig, database: Database) -> None:
+        """Check that ``refresh_factory`` returns a ``CopyRefreshJobFactory``.
 
-    async def test_a_refreshed_copy_is_served_masked_by_the_built_service(self, config: CopiesConfig) -> None:
-        service = CopyService(config)
+        Args:
+            config (CopiesConfig): The copies configuration of the test.
+            database (Database): The open database of the test.
+        """
+        factory = CopyService(config, database).refresh_factory(RecordId(value="R-1"), COMPANY_ID)
+
+        assert isinstance(factory, CopyRefreshJobFactory)
+
+    async def test_a_refreshed_copy_is_served_masked_by_the_built_service(
+        self, config: CopiesConfig, database: Database
+    ) -> None:
+        """Check that a copy refreshed through the factory is ready, and is served with its email masked.
+
+        Args:
+            config (CopiesConfig): The copies configuration of the test.
+            database (Database): The open database of the test.
+        """
+        service = CopyService(config, database)
         job = service.refresh_factory(RecordId(value="R-1"), COMPANY_ID).create()
         await job.execute()
         assert job.state == CopyState.READY
@@ -58,19 +71,44 @@ class TestCopyConstruction:
         assert EMAIL not in json.dumps(answer)
         assert (await service.copy_of(RecordId(value="R-1"))).company_id == COMPANY_ID
 
-    async def test_a_run_without_a_copy_is_refused(self, config: CopiesConfig) -> None:
-        with pytest.raises(SECopyReadRefusedError):
-            await CopyService(config).get(RecordId(value="R-none"), "copy_logs", COMPANY_ID)
+    async def test_a_run_without_a_copy_is_refused(self, config: CopiesConfig, database: Database) -> None:
+        """Check that reading a run that has no copy raises ``SECopyReadRefusedError``.
 
-    async def test_a_refused_read_is_audited_in_the_audit_file_of_the_configuration(self, config: CopiesConfig) -> None:
+        Args:
+            config (CopiesConfig): The copies configuration of the test.
+            database (Database): The open database of the test.
+        """
         with pytest.raises(SECopyReadRefusedError):
-            await CopyService(config).get(RecordId(value="R-none"), "copy_logs", COMPANY_ID)
+            await CopyService(config, database).get(RecordId(value="R-none"), "copy_logs", COMPANY_ID)
 
-        assert config.audit_path.exists()
+    async def test_a_refused_read_is_audited_in_the_database(
+        self, config: CopiesConfig, database: Database, copies: CopyRepository
+    ) -> None:
+        """Check that a refused read leaves one read of outcome ``REFUSED`` in the database.
+
+        Args:
+            config (CopiesConfig): The copies configuration of the test.
+            database (Database): The open database of the test.
+            copies (CopyRepository): The copy repository of the test.
+        """
+        with pytest.raises(SECopyReadRefusedError):
+            await CopyService(config, database).get(RecordId(value="R-none"), "copy_logs", COMPANY_ID)
+
+        reads = await copies.list_copy_reads(RecordId(value="R-none"))
+        assert [read.outcome for read in reads] == [ReadOutcome.REFUSED]
 
     @pytest.mark.parametrize("operation", ["create", "update", "delete", "list"])
-    async def test_the_other_operations_are_not_supported(self, config: CopiesConfig, operation: str) -> None:
-        service = CopyService(config)
+    async def test_the_other_operations_are_not_supported(
+        self, config: CopiesConfig, database: Database, operation: str
+    ) -> None:
+        """Check that ``create``, ``update``, ``delete`` and ``list`` each raise ``SEOperationNotSupportedError``.
+
+        Args:
+            config (CopiesConfig): The copies configuration of the test.
+            database (Database): The open database of the test.
+            operation (str): The operation called.
+        """
+        service = CopyService(config, database)
         arguments = {
             "create": (None,),
             "update": (RecordId(value="R-1"), None),

@@ -42,7 +42,7 @@ RUN echo "Refreshing the OS packages (${OS_PACKAGES_REFRESH})." \
 COPY --from=build /opt/venv /opt/venv
 WORKDIR /app
 COPY backend/devops/conf/ conf/
-RUN mkdir -p logs data && chown devops logs data
+RUN mkdir -p logs && chown devops logs
 USER devops
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \

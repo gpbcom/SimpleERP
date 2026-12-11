@@ -12,6 +12,16 @@ from tests.service.request.status.logs.log_reader import LogReader
 
 
 class TestRequestStatusLogs:
+    """The tests of the log lines that the request status endpoints write.
+
+    Attributes:
+        SUFFIX (ClassVar[str]): The end of the path of the module that holds the endpoints.
+        BASE (ClassVar[str]): The path of the request statuses.
+        MAINTAINER (ClassVar[Dict[str, str]]): The headers of a maintainer.
+        ACME (ClassVar[Dict[str, str]]): The headers of the owner of the company that owns the requests.
+        COMMENT (ClassVar[str]): The text of the comment that must never reach a log.
+    """
+
     SUFFIX: ClassVar[str] = "api/v1/request/status.py"
     BASE: ClassVar[str] = "/v1/request-statuses"
     MAINTAINER: ClassVar[Dict[str, str]] = {"X-SimpleERP-Role": "maintainer"}
@@ -20,17 +30,34 @@ class TestRequestStatusLogs:
 
     @pytest.fixture
     def reader(self, caplog: pytest.LogCaptureFixture) -> LogReader:
+        """Capture the logs at the debug level and read them.
+
+        Args:
+            caplog (pytest.LogCaptureFixture): The captured log records.
+
+        Returns:
+            LogReader: The reader of the captured records.
+        """
         caplog.set_level(logging.DEBUG)
         return LogReader(caplog)
 
     @pytest.fixture
-    def opener(self, client: TestClient, seed: RequestStatusSeeder) -> RequestOpener:
+    async def opener(self, client: TestClient, seed: RequestStatusSeeder) -> RequestOpener:
+        """Prepare the requests that the endpoints are called on.
+
+        Args:
+            client (TestClient): The test client of the application.
+            seed (RequestStatusSeeder): The seeder of the submissions.
+
+        Returns:
+            RequestOpener: The opener, after it shipped request 41, opened 42 with an offer and 44, and seeded 43.
+        """
         opener = RequestOpener(client, seed)
-        opener.ship(41)
-        opener.open(42)
+        await opener.ship(41)
+        await opener.open(42)
         client.post(f"{self.BASE}/42/factory-offer", headers=self.MAINTAINER)
-        opener.open(44)
-        seed("sub-43", 43)
+        await opener.open(44)
+        await seed("sub-43", 43)
         return opener
 
     @pytest.mark.parametrize(
@@ -48,9 +75,17 @@ class TestRequestStatusLogs:
             "rate",
         ],
     )
-    def test_every_endpoint_starts_with_an_info_line(
+    async def test_every_endpoint_starts_with_an_info_line(
         self, client: TestClient, opener: RequestOpener, reader: LogReader, endpoint: str
     ) -> None:
+        """Check that every endpoint writes its start line first, in the module that holds it.
+
+        Args:
+            client (TestClient): The test client of the application.
+            opener (RequestOpener): The opener of the requests the endpoints are called on.
+            reader (LogReader): The reader of the captured log records.
+            endpoint (str): The name of the endpoint called.
+        """
         moment = RequestOpener.MOMENT
         reader.caplog.clear()
 
@@ -82,9 +117,16 @@ class TestRequestStatusLogs:
 
         assert reader.starts_in_file(self.SUFFIX, endpoint)
 
-    def test_no_message_holds_a_company_a_comment_or_a_reporter(
+    async def test_no_message_holds_a_company_a_comment_or_a_reporter(
         self, client: TestClient, opener: RequestOpener, reader: LogReader
     ) -> None:
+        """Check that no log message holds the company, the comment, the reporter or the submission of a request.
+
+        Args:
+            client (TestClient): The test client of the application.
+            opener (RequestOpener): The opener of the requests the endpoints are called on.
+            reader (LogReader): The reader of the captured log records.
+        """
         client.post(f"{self.BASE}/41/comments", json={"text": self.COMMENT}, headers=self.ACME)
         client.get(f"{self.BASE}/41", headers=self.ACME)
         client.get(self.BASE, headers=self.ACME)

@@ -4,7 +4,7 @@ disable_existing_loggers: false
 
 filters:
   context:
-    (): erp_devops.utils.log_context.log_context_filter.LogContextFilter
+    (): erp_devops.utils.log_context.filter.LogContextFilter
     service: devops
 
 formatters:
@@ -17,7 +17,7 @@ formatters:
     format: "%(log_color)s%(asctime)s [%(levelname)-8s] %(name)s (%(funcName)s) [request=%(request)s feature=%(feature)s endpoint=%(endpoint)s]: %(message)s%(reset)s"
     force_color: true
   json_lines:
-    (): erp_devops.utils.json_lines_formatter.json_lines_formatter.JsonLinesFormatter
+    (): erp_devops.utils.json_lines_formatter.formatter.JsonLinesFormatter
 
 handlers:
   console:

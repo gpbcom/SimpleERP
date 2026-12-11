@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from pydantic import JsonValue
 
 # First-party imports
-from erp_devops.utils.log_context.log_context import LogContext
+from erp_devops.utils.log_context.context import LogContext
 from erp_models.catalogs.assistant.tool.catalog import AssistantToolCatalog
 from erp_models.catalogs.assistant.tool.enums import ToolEffect
 from erp_models.catalogs.assistant.tool.tool import AssistantTool
@@ -383,7 +383,7 @@ class ToolRunner:
         headers = {self.ROLE_HEADER: str(call.role)}
         if call.company is not None:
             headers[self.COMPANY_HEADER] = str(call.company)
-        bound = LogContext.request()
+        bound = LogContext.tags().request
         if bound is not None:
             headers[self.REQUEST_HEADER] = str(bound)
         transport = httpx.ASGITransport(app=self.application, raise_app_exceptions=False)

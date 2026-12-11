@@ -4,16 +4,17 @@ from __future__ import annotations
 from typing import ClassVar
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.github.advisory.exceptions import (
     SEGithubAdvisoryDraftInvalidDescription,
     SEGithubAdvisoryDraftInvalidSummary,
 )
 
 
-class GithubAdvisoryDraft(BaseModel):
+class GithubAdvisoryDraft(FrozenErpModel):
     """What the intake sends to open a private security advisory (BR-F25-12).
 
     Attributes:

@@ -4,9 +4,10 @@ from __future__ import annotations
 from typing import ClassVar
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.request.exceptions import (
     SEReachInvalidCompanies,
     SEReachInvalidUsers,
@@ -14,7 +15,7 @@ from erp_models.records.request.exceptions import (
 )
 
 
-class Reach(BaseModel):
+class Reach(FrozenErpModel):
     """The companies and users a USER ticket affects, and its votes.
 
     Attributes:

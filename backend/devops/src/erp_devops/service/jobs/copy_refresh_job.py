@@ -18,7 +18,6 @@ from erp_devops.storage.copy.copy import CopyRepository
 from erp_devops.storage.copy.exceptions import (
     SECompanySourceNotFoundError,
     SECompanySourceUnreadableError,
-    SECopyStorageUnreadableError,
 )
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
@@ -29,6 +28,7 @@ from erp_models.records.copy.company.exceptions import (
 from erp_models.records.copy.company.profile import CompanyProfile
 from erp_models.records.copy.company.snapshot import CompanySnapshot
 from erp_models.records.copy.company.source import CompanySource
+from erp_models.records.copy.enums import CopyTool
 from erp_models.records.copy.masked import MaskedCopy
 from erp_models.schema.responses.copy.enums import CopyState
 
@@ -183,7 +183,7 @@ class CopyRefreshJob(AsyncRunnable):
             SECopyRunBoundToAnotherCompanyError: When the run already has a copy of another company.
             SECopyRefreshFailedError: When the company's data cannot be found or read.
         """
-        existing = await self.copies.read(self.run_id)
+        existing = await self.copies.read_part(self.run_id, CopyTool.COPY_STATUS, None)
         if existing is not None and existing.company_id != self.company_id:
             self.state = CopyState.FAILED
             self.logger.error(
@@ -208,7 +208,6 @@ class CopyRefreshJob(AsyncRunnable):
         except (
             SECompanySourceNotFoundError,
             SECompanySourceUnreadableError,
-            SECopyStorageUnreadableError,
         ) as error:
             self.copy = await self._record(CopyState.FAILED, self.UNKNOWN_COUNTRY)
             self.state = CopyState.FAILED

@@ -5,9 +5,10 @@ from datetime import datetime
 from typing import ClassVar, Optional, Union
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.record_id import RecordId
 from erp_models.records.platform.audit.entry import AuditEntry
 from erp_models.records.platform.audit.enums import AuditKind
@@ -22,7 +23,7 @@ from erp_models.schema.requests.platform.audit.exceptions import (
 )
 
 
-class AuditQuery(BaseModel):
+class AuditQuery(FrozenErpModel):
     """What the audit trail is asked for: its filters and its page (UC-F25-17).
 
     Attributes:

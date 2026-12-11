@@ -2,14 +2,13 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger, getLogger
-from pathlib import Path
 from typing import Optional
 
 # First-party imports
 from erp_devops.service.bases.auditing import AuditingService
+from erp_devops.storage.bases.database import Database
 from erp_devops.storage.platform.audit import AuditRepository
 from erp_models.base.no_payload import NoPayload
-from erp_models.configuration.platform.store import StoreConfig
 from erp_models.ids.record_id import RecordId
 from erp_models.records.platform.audit.entry import AuditEntry
 from erp_models.records.platform.audit.enums import ActorRole, AuditDecision, AuditKind
@@ -21,7 +20,7 @@ class AuditService(AuditingService[AuditEntry, RecordId, NoPayload, NoPayload, A
     """Record and query the audit trail of the agents (BR-F25-11, UC-F25-17).
 
     Attributes:
-        store (StoreConfig): Where the audit is stored.
+        database (Database): The open database the audit is stored in.
         audit (AuditRepository): Where the entries are appended and read.
         logger (Logger): Logger instance.
 
@@ -36,22 +35,22 @@ class AuditService(AuditingService[AuditEntry, RecordId, NoPayload, NoPayload, A
 
     def __init__(
         self,
-        store: StoreConfig,
+        database: Database,
         audits: Optional[AuditRepository] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Initialise the service.
 
         Args:
-            store (StoreConfig): Where the audit is stored.
+            database (Database): The open database the audit is stored in.
             audits (Optional[AuditRepository]): Where the entries are appended and read. By default, one on the
-                audit file of the store.
+                database.
             logger (Optional[Logger]): Logger instance.
         """
-        audits = audits if audits else AuditRepository(Path(store.audit_path))
+        audits = audits if audits else AuditRepository(database)
         super().__init__(audits, logger)
         self.logger = logger if logger else getLogger(__name__)
-        self.store = store
+        self.database = database
 
     ############################
     # Publicly Exposed Methods #
@@ -155,13 +154,15 @@ class AuditService(AuditingService[AuditEntry, RecordId, NoPayload, NoPayload, A
             query (AuditQuery): The filters and the page wanted.
 
         Returns:
-            AuditPage: The entries that match, oldest first, with the total of the matches.
+            AuditPage: The entries of the page, oldest first, with the total of the matches.
         """
         self.logger.info("Start listing the audit trail.")
-        matches = await self.audit.list(query)
+        async with self.database.transaction():
+            entries = await self.audit.list(query)
+            total = await self.audit.read_count(query)
         page = AuditPage(
-            entries=matches[query.offset : query.offset + query.limit],
-            total=len(matches),
+            entries=entries,
+            total=total,
             offset=query.offset,
             limit=query.limit,
         )

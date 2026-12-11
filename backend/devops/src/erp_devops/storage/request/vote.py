@@ -1,148 +1,243 @@
 from __future__ import annotations
 
 # Standard library imports
-import asyncio
 from datetime import datetime
 from logging import Logger, getLogger
-from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import ClassVar, Dict, List, Optional, Tuple
 
 # Third-party imports
-from pydantic import ValidationError
+import sqlalchemy
+from sqlalchemy import RowMapping, SQLColumnExpression, Text, cast, func, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.sql.elements import ColumnElement
 
 # First-party imports
-from erp_devops.storage.bases.base import BaseRepository
-from erp_devops.storage.bases.json_lines import JsonLinesRepository
-from erp_devops.storage.request.exceptions import SERequestVoteRecordUnreadableError
+from erp_devops.storage.bases.database import Database
+from erp_devops.storage.bases.sql import SqlRepository
+from erp_devops.storage.request.exceptions import SERequestVoteAlreadyStoredError, SERequestVoteTicketMissingError
+from erp_devops.storage.tables.request.ticket.ticket import UserTicketTable
+from erp_devops.storage.tables.request.vote.history import RequestVoteHistoryTable
+from erp_devops.storage.tables.request.vote.vote import RequestVoteTable
 from erp_models.base.no_payload import NoPayload
 from erp_models.ids.company_id import CompanyId
+from erp_models.paging.listing_counts import ListingCounts
+from erp_models.paging.listing_query import ListingQuery
 from erp_models.records.request.vote.enums import VoteState
-from erp_models.records.request.vote.exceptions import SEInvalidRequestVoteException
+from erp_models.records.request.vote.tally import RequestVoteTally
 from erp_models.records.request.vote.vote import RequestVote
+from erp_models.schema.requests.github.read.enums import ReadView
 
 
-class RequestVoteRepository(
-    JsonLinesRepository[RequestVote, Tuple[int, CompanyId], RequestVote, NoPayload, int],
-    BaseRepository[RequestVote, Tuple[int, CompanyId], RequestVote, NoPayload, int],
-):
-    """Keep the votes of the companies on the requests, and their withdrawals (E-F25-14).
+class RequestVoteRepository(SqlRepository[RequestVote, Tuple[int, CompanyId], RequestVote, NoPayload, int]):
+    """Keep the votes of the companies on the requests, and their withdrawals (E-F25-14), in PostgreSQL.
 
     Attributes:
-        path (Path): The append-only file holding one line per vote or withdrawal.
+        FACETS (Tuple[str, ...]): The columns whose values are counted beside a list of lines.
+        database (Database): The open database the statements run on.
         logger (Logger): Logger instance.
 
     Notes:
-        - The key of a vote is its request number and its company.
-        - A withdrawal is a ``WITHDRAWN`` line appended after the counted one, so the votes stay audited.
-        - ``read`` gives the last line of a request and company, ``list`` the votes still counted,
-          ``list_lines`` the last line of a company on each request.
+        - The key of a vote is its request number and its company, the primary key of ``request_vote``.
+        - ``request_vote`` holds where each vote stands, and ``request_vote_history`` every cast and withdrawal.
+        - The primary key decides between two votes sent at once: the row is inserted, or changed only when its
+          state differs, so the other vote is refused.
         - **Unsupported:** ``update`` and ``delete`` raise ``SEOperationNotSupportedError``.
-        - A line that does not validate stops the read with ``SERequestVoteRecordUnreadableError``.
-        - The blocking file work runs through ``asyncio.to_thread``.
-        - **A line's content is never logged, only the request number and counts.**
+        - **No company and no line's content is ever logged, only request numbers and counts.**
     """
 
-    def __init__(self, votes_path: Path, logger: Optional[Logger] = None) -> None:
+    FACETS: ClassVar[Tuple[str, ...]] = ("state", "request", "company")
+
+    def __init__(self, database: Database, logger: Optional[Logger] = None) -> None:
         """Initialise the repository.
 
         Args:
-            votes_path (Path): The append-only file the votes are stored in.
+            database (Database): The open database the statements run on.
             logger (Optional[Logger]): Logger instance.
         """
-        super().__init__(votes_path, logger)
+        super().__init__(database, logger)
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
     # Internal Helpers Methods #
     ############################
 
-    def _parse_vote(self, line: str) -> RequestVote:
-        """Read one stored line as a vote.
+    def _vote_of(self, row: RowMapping) -> RequestVote:
+        """Build a vote from a row of ``request_vote``.
 
         Args:
-            line (str): The stored line.
+            row (RowMapping): The row.
 
         Returns:
             RequestVote: The vote.
-
-        Raises:
-            SERequestVoteRecordUnreadableError: If the line is not a valid vote.
         """
-        try:
-            return RequestVote.model_validate_json(line)
-        except (ValidationError, SEInvalidRequestVoteException) as error:
-            self.logger.error("Cannot read a vote line: %s.", type(error).__name__)
-            raise SERequestVoteRecordUnreadableError("Cannot read a vote line.") from error
+        return RequestVote(
+            request=row["ticket_number"],
+            company=CompanyId(value=row["company_id"]),
+            voted_at=row["voted_at"],
+            state=VoteState(row["state"]),
+        )
 
-    def _voted_at(self, vote: RequestVote) -> datetime:
-        """Give the sort key of a vote.
+    def _column_of(self, name: str) -> Optional[SQLColumnExpression[str]]:
+        """Give the column, read as text, that a filter or a facet names.
+
+        Args:
+            name (str): The name of the filter or of the facet.
+
+        Returns:
+            Optional[SQLColumnExpression[str]]: The column as text, or ``None`` when the name is unknown.
+        """
+        match name:
+            case "state":
+                self.logger.info("Read the state column of the votes.")
+                return RequestVoteTable.state
+            case "request":
+                self.logger.info("Read the request column of the votes.")
+                return cast(RequestVoteTable.ticket_number, Text)
+            case "company":
+                self.logger.info("Read the company column of the votes.")
+                return RequestVoteTable.company_id
+            case _:
+                self.logger.info("No column of the votes is named %s.", name)
+                return None
+
+    def _conditions(self, query: ListingQuery) -> List[ColumnElement[bool]]:
+        """Build the conditions of the company, the view and the filters of a listing.
+
+        Args:
+            query (ListingQuery): The listing.
+
+        Returns:
+            List[ColumnElement[bool]]: The conditions, to be joined by ``AND``, which keep no row when the query has
+                no company.
+
+        Notes:
+            - A filter whose name is not a column of the lines is ignored.
+        """
+        if query.company is None:
+            self.logger.debug("The listing has no company, so it keeps no row.")
+            return [sqlalchemy.false()]
+        conditions: List[ColumnElement[bool]] = [RequestVoteTable.company_id == query.company.value]
+        if query.view == ReadView.OPEN_COUNTED:
+            conditions.append(RequestVoteTable.state == VoteState.COUNTED.value)
+        for name, value in query.filters.items():
+            column = self._column_of(name)
+            if column is None:
+                self.logger.debug("Ignored the unknown filter %s.", name)
+                continue
+            conditions.append(column == value)
+        return conditions
+
+    def _upsert(self, vote: RequestVote) -> sqlalchemy.Executable:
+        """Build the statement that inserts a vote, or changes the row only when its state differs.
 
         Args:
             vote (RequestVote): The vote.
 
         Returns:
-            datetime: When it was cast.
+            sqlalchemy.Executable: The statement, which returns the row it wrote and nothing otherwise.
         """
-        return vote.voted_at
+        self.logger.debug("Build the statement that writes the vote on request %d.", vote.request)
+        statement = insert(RequestVoteTable).values(
+            ticket_number=vote.request, company_id=vote.company.value, state=vote.state.value, voted_at=vote.voted_at
+        )
+        return statement.on_conflict_do_update(
+            index_elements=[RequestVoteTable.ticket_number, RequestVoteTable.company_id],
+            set_={"state": statement.excluded.state, "voted_at": statement.excluded.voted_at},
+            where=RequestVoteTable.state != statement.excluded.state,
+        ).returning(RequestVoteTable.ticket_number)
 
-    async def _all_votes(self) -> List[RequestVote]:
-        """Read every stored vote line, off the event loop.
+    async def _write(self, payload: RequestVote) -> None:
+        """Write a vote and its history row, the two together.
 
-        Returns:
-            List[RequestVote]: The lines, oldest first.
+        Args:
+            payload (RequestVote): The vote.
 
         Raises:
-            SERequestVoteRecordUnreadableError: If a line is not a valid vote.
-            SEJsonLinesFileUnreadableError: If the file cannot be read.
+            SERequestVoteTicketMissingError: If the ticket has no row.
+            SERequestVoteAlreadyStoredError: If the vote already stands in that state.
         """
-        self.logger.debug("Reading every stored request votes.")
-        lines = await asyncio.to_thread(self._read_lines)
-        return [self._parse_vote(line) for line in lines]
+        async with self.database.transaction():
+            ticket = await self._one(select(UserTicketTable.number).where(UserTicketTable.number == payload.request))
+            if ticket is None:
+                self.logger.error("Request %d has no ticket row.", payload.request)
+                raise SERequestVoteTicketMissingError(f"Request {payload.request} has no ticket.")
+            written = await self._one(self._upsert(payload))
+            if written is None:
+                self.logger.error("The vote on request %d already stands in this state.", payload.request)
+                raise SERequestVoteAlreadyStoredError(f"The vote on request {payload.request} is already stored.")
+            await self._run(
+                insert(RequestVoteHistoryTable).values(
+                    ticket_number=payload.request,
+                    company_id=payload.company.value,
+                    state=payload.state.value,
+                    voted_at=payload.voted_at,
+                )
+            )
+
+    async def _facet(self, name: str, conditions: List[ColumnElement[bool]]) -> Dict[str, int]:
+        """Count the filtered lines by each value of a column.
+
+        Args:
+            name (str): The facet.
+            conditions (List[ColumnElement[bool]]): The conditions of the listing.
+
+        Returns:
+            Dict[str, int]: The count of lines for each value.
+        """
+        column = self._column_of(name)
+        if column is None:
+            self.logger.warning("Count nothing for the unknown facet %s.", name)
+            return {}
+        self.logger.debug("Count the votes by %s.", name)
+        rows = await self._all(
+            select(column.label("value"), func.count().label("total")).where(*conditions).group_by(column)
+        )
+        return {str(row["value"]): int(row["total"]) for row in rows}
 
     ############################
     # Publicly Exposed Methods #
     ############################
 
     async def create(self, payload: RequestVote) -> RequestVote:
-        """Append one vote or one withdrawal.
+        """Store one vote or one withdrawal, and its history row.
 
         Args:
-            payload (RequestVote): The line to keep.
+            payload (RequestVote): The vote as it now stands.
 
         Returns:
-            RequestVote: The line kept.
+            RequestVote: The vote as given.
 
         Raises:
-            SEJsonLinesFileUnwritableError: If the line cannot be written.
+            SERequestVoteTicketMissingError: If the ticket has no row.
+            SERequestVoteAlreadyStoredError: If the vote already stands in that state.
         """
-        self.logger.info("Start appending a vote line for request %d.", payload.request)
-        await asyncio.to_thread(self._append, payload.model_dump_json())
-        self.logger.info("Appended a %s vote line for request %d.", payload.state.value, payload.request)
+        self.logger.info("Start storing a vote line for request %d.", payload.request)
+        await self._write(payload)
+        self.logger.info("Stored a %s vote line for request %d.", payload.state.value, payload.request)
         return payload
 
     async def read(self, key: Tuple[int, CompanyId]) -> Optional[RequestVote]:
-        """Find the last line of one company on one request.
+        """Find the vote of one company on one request as it stands.
 
         Args:
             key (Tuple[int, CompanyId]): The request number and the company.
 
         Returns:
-            Optional[RequestVote]: The last line, counted or withdrawn, or ``None`` when there is none.
-
-        Raises:
-            SERequestVoteRecordUnreadableError: If a stored line is not a valid vote.
+            Optional[RequestVote]: The vote, counted or withdrawn, or ``None`` when there is none.
         """
-        self.logger.info("Start reading the last vote line of request %d.", key[0])
-        found: Optional[RequestVote] = None
-        for vote in await self._all_votes():
-            if (vote.request, vote.company) == key:
-                found = vote
-        if found is None:
-            self.logger.debug("No vote line for request %d.", key[0])
-        return found
+        self.logger.info("Start reading the vote of request %d.", key[0])
+        row = await self._one(
+            select(RequestVoteTable).where(
+                RequestVoteTable.ticket_number == key[0], RequestVoteTable.company_id == key[1].value
+            )
+        )
+        if row is None:
+            self.logger.debug("No vote for request %d.", key[0])
+            return None
+        return self._vote_of(row)
 
     async def update(self, key: Tuple[int, CompanyId], change: NoPayload) -> RequestVote:
-        """Refuse the change of a vote: a new line is appended instead.
+        """Refuse the change of a vote: ``create`` stores the new state.
 
         Args:
             key (Tuple[int, CompanyId]): The request number and the company.
@@ -154,11 +249,11 @@ class RequestVoteRepository(
         Raises:
             SEOperationNotSupportedError: Always.
         """
-        self.logger.info("Start updating a vote line of request %d.", key[0])
+        self.logger.info("Start updating a vote of request %d.", key[0])
         raise self._unsupported("update")
 
     async def delete(self, key: Tuple[int, CompanyId]) -> None:
-        """Refuse the deletion of a vote: a withdrawal is a ``WITHDRAWN`` line.
+        """Refuse the deletion of a vote: a withdrawal is a ``withdrawn`` state.
 
         Args:
             key (Tuple[int, CompanyId]): The request number and the company.
@@ -166,11 +261,11 @@ class RequestVoteRepository(
         Raises:
             SEOperationNotSupportedError: Always.
         """
-        self.logger.info("Start deleting a vote line of request %d.", key[0])
+        self.logger.info("Start deleting a vote of request %d.", key[0])
         raise self._unsupported("delete")
 
     async def list(self, query: int) -> List[RequestVote]:
-        """List the votes still counted on one request, one per company, oldest first.
+        """List the votes still counted on one request, oldest first.
 
         Args:
             query (int): The request number.
@@ -178,36 +273,126 @@ class RequestVoteRepository(
         Returns:
             List[RequestVote]: The counted votes, empty when there are none.
 
-        Raises:
-            SERequestVoteRecordUnreadableError: If a stored line is not a valid vote.
+        Notes:
+            - Rows of one parent: the counted votes of one request.
         """
         self.logger.info("Start listing the counted votes of request %d.", query)
-        last: Dict[str, RequestVote] = {}
-        for vote in await self._all_votes():
-            if vote.request == query:
-                last[vote.company.value] = vote
-        counted = [vote for vote in last.values() if vote.state == VoteState.COUNTED]
-        counted.sort(key=self._voted_at)
-        self.logger.debug("Found %d counted votes for request %d.", len(counted), query)
-        return counted
+        rows = await self._all(
+            select(RequestVoteTable)
+            .where(RequestVoteTable.ticket_number == query, RequestVoteTable.state == VoteState.COUNTED.value)
+            .order_by(RequestVoteTable.voted_at, RequestVoteTable.company_id)
+        )
+        self.logger.debug("Found %d counted votes for request %d.", len(rows), query)
+        return [self._vote_of(row) for row in rows]
 
-    async def list_lines(self, company: CompanyId) -> List[RequestVote]:
-        """List the last line of one company on each request, counted or withdrawn.
+    async def read_vote_count(self, request: int) -> int:
+        """Count the votes still counted on one request.
 
         Args:
-            company (CompanyId): The company.
+            request (int): The request number.
 
         Returns:
-            List[RequestVote]: The last lines, in the order they were written, empty when there are none.
+            int: The number of counted votes.
+        """
+        self.logger.info("Start counting the votes of request %d.", request)
+        row = await self._one(
+            select(func.count().label("total")).where(
+                RequestVoteTable.ticket_number == request, RequestVoteTable.state == VoteState.COUNTED.value
+            )
+        )
+        return int(row["total"]) if row is not None else 0
 
-        Raises:
-            SERequestVoteRecordUnreadableError: If a stored line is not a valid vote.
+    async def list_tallies(self, requests: List[int], company: CompanyId) -> List[RequestVoteTally]:
+        """Count the counted votes of several requests, and tell whether one company voted for each.
+
+        Args:
+            requests (List[int]): The request numbers.
+            company (CompanyId): The asking company.
+
+        Returns:
+            List[RequestVoteTally]: One tally for each request that holds a counted vote.
+
+        Notes:
+            - Rows of the keys given: the counted votes of the requests given, counted by the database.
+        """
+        self.logger.info("Start tallying the votes of %d requests.", len(requests))
+        rows = await self._all(
+            select(
+                RequestVoteTable.ticket_number.label("request"),
+                func.count().label("votes"),
+                func.coalesce(func.bool_or(RequestVoteTable.company_id == company.value), False).label("voted"),
+            )
+            .where(RequestVoteTable.ticket_number.in_(requests), RequestVoteTable.state == VoteState.COUNTED.value)
+            .group_by(RequestVoteTable.ticket_number)
+            .order_by(RequestVoteTable.ticket_number)
+        )
+        return [
+            RequestVoteTally(request=row["request"], votes=int(row["votes"]), voted=bool(row["voted"])) for row in rows
+        ]
+
+    async def list_lines(self, query: ListingQuery) -> List[RequestVote]:
+        """List the votes of one company as they stand, one page of them.
+
+        Args:
+            query (ListingQuery): The company, the view, the filters and the page.
+
+        Returns:
+            List[RequestVote]: The votes, oldest first, newest first for the recently changed view.
+
+        Notes:
+            - Rows of one parent: the votes of one company, one page of them.
         """
         self.logger.info("Start listing the vote lines of one company.")
-        last: Dict[int, RequestVote] = {}
-        for vote in await self._all_votes():
-            if vote.company == company:
-                last.pop(vote.request, None)
-                last[vote.request] = vote
-        self.logger.debug("Found %d vote lines of a company.", len(last))
-        return list(last.values())
+        newest = query.view == ReadView.RECENTLY_CHANGED
+        order = (
+            (RequestVoteTable.voted_at.desc(), RequestVoteTable.ticket_number.desc())
+            if newest
+            else (RequestVoteTable.voted_at, RequestVoteTable.ticket_number)
+        )
+        rows = await self._all(
+            select(RequestVoteTable)
+            .where(*self._conditions(query))
+            .order_by(*order)
+            .offset(query.offset)
+            .limit(query.limit)
+        )
+        self.logger.debug("Found %d vote lines of a company.", len(rows))
+        return [self._vote_of(row) for row in rows]
+
+    async def read_line_counts(self, query: ListingQuery) -> ListingCounts:
+        """Count the filtered votes of one company, and group them by state, request and company.
+
+        Args:
+            query (ListingQuery): The company, the view and the filters, whatever the page.
+
+        Returns:
+            ListingCounts: The total and the facets.
+        """
+        self.logger.info("Start counting the vote lines of one company.")
+        conditions = self._conditions(query)
+        row = await self._one(select(func.count().label("total")).where(*conditions))
+        facets: Dict[str, Dict[str, int]] = {}
+        for name in self.FACETS:
+            counts = await self._facet(name, conditions)
+            if counts:
+                facets[name] = counts
+        return ListingCounts(total=int(row["total"]) if row is not None else 0, facets=facets)
+
+    async def read_dated_count(self, query: ListingQuery, since: datetime, until: datetime) -> int:
+        """Count the filtered votes of one company changed from one date up to another.
+
+        Args:
+            query (ListingQuery): The company, the view and the filters.
+            since (datetime): The first instant counted.
+            until (datetime): The first instant not counted.
+
+        Returns:
+            int: The number of votes.
+        """
+        self.logger.info("Start counting the vote lines between two dates.")
+        row = await self._one(
+            select(func.count().label("total")).where(
+                *self._conditions(query), RequestVoteTable.voted_at >= since, RequestVoteTable.voted_at < until
+            )
+        )
+        return int(row["total"]) if row is not None else 0

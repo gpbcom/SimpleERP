@@ -31,6 +31,7 @@ class DataModelScanner:
         LATER (re.Pattern[str]): A table that a database page leaves to a later ticket.
         SECTOR (re.Pattern[str]): The schema of a sector.
         STEP (re.Pattern[str]): A step of a lifecycle, from one named state to another.
+        BUILT_BY (re.Pattern[str]): The ticket that builds a table, in its ``Built by`` line.
         CONDITION (re.Pattern[str]): The condition of an index.
         WORD (re.Pattern[str]): A name in a condition, or a text between quotes.
         SQL_WORDS (FrozenSet[str]): The words of a condition that name no column.
@@ -58,6 +59,7 @@ class DataModelScanner:
     LATER: ClassVar[re.Pattern[str]] = re.compile(r"^\| `([a-z0-9_]+\.[a-z0-9_]+)` \|", re.MULTILINE)
     SECTOR: ClassVar[re.Pattern[str]] = re.compile(r"sc\d{2}")
     STEP: ClassVar[re.Pattern[str]] = re.compile(r"^\s*(\w+)\s*-->\s*(\w+)", re.MULTILINE)
+    BUILT_BY: ClassVar[re.Pattern[str]] = re.compile(r"^- \*\*Built by:\*\* \[(T[0-9.]+)\]", re.MULTILINE)
     CONDITION: ClassVar[re.Pattern[str]] = re.compile(r"where `([^`]+)`")
     WORD: ClassVar[re.Pattern[str]] = re.compile(r"'[^']*'|[a-z_]+")
     SQL_WORDS: ClassVar[FrozenSet[str]] = frozenset({"and", "false", "is", "not", "null", "or", "true"})
@@ -70,6 +72,11 @@ class DataModelScanner:
     }
 
     def __init__(self, root: Path) -> None:
+        """Create the scanner of the data model of a repository.
+
+        Args:
+            root (Path): The repository root.
+        """
         self.root = root
 
     ####################################################################################################################
@@ -181,12 +188,24 @@ class DataModelScanner:
                         for row in rows
                         if "Key or index" in row
                     ],
+                    cells=[row["Columns"] for row in rows if "Key or index" in row],
+                    empty={row["Column"].strip("`"): row.get("Empty", "") for row in rows if "Column" in row},
+                    rules={row["Column"].strip("`"): row.get("Rule", "") for row in rows if "Column" in row},
+                    built_by="".join(self.BUILT_BY.findall(body)[:1]),
                 )
         return tables
 
     ####################################################################################################################
     # Publicly Exposed Methods
     ####################################################################################################################
+
+    def tables(self) -> Dict[str, DatabaseTable]:
+        """Read every table of the database pages.
+
+        Returns:
+            Dict[str, DatabaseTable]: The tables, by their full name, with each column's emptiness and rule.
+        """
+        return self._tables()
 
     def entities_not_placed_once(self) -> List[str]:
         """Find the entity pages that the catalogue leaves out, places twice, or that do not exist.

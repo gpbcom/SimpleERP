@@ -4,9 +4,10 @@ from __future__ import annotations
 from typing import ClassVar
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.request.triage.enums import Severity
 from erp_models.schema.requests.request.request.exceptions import (
     SETriageCreationInvalidPriority,
@@ -15,7 +16,7 @@ from erp_models.schema.requests.request.request.exceptions import (
 )
 
 
-class TriageCreation(BaseModel):
+class TriageCreation(FrozenErpModel):
     """What ``TriageService.create`` takes to triage one user ticket.
 
     Attributes:

@@ -22,6 +22,7 @@ from erp_devops.service.request.exceptions import (
     SERequestScreenshotUnreadableError,
     SERequestTriageTransitionError,
 )
+from erp_devops.storage.bases.database import Database
 from erp_devops.storage.exceptions import SEGithubNotAnsweringError, SEGithubRefusedError
 from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
 from erp_devops.storage.github.vulnerability.vulnerability import VulnerabilityRepository
@@ -36,12 +37,12 @@ from erp_models.configuration.request.triage.target import TriageTarget
 from erp_models.configuration.request.triage.targets import TriageTargetsConfig
 from erp_models.ids.record_id import RecordId
 from erp_models.paging.list_page import ListPage
+from erp_models.paging.listing_query import ListingQuery
 from erp_models.records.github.advisory.draft import GithubAdvisoryDraft
 from erp_models.records.github.issue.draft import GithubIssueDraft
 from erp_models.records.github.issue.enums import UserLabel
 from erp_models.records.github.issue.sub_issue_link import GithubSubIssueLink
 from erp_models.records.request.enums import RequestKind, RequestState
-from erp_models.records.request.intake.query import IntakeRecordQuery
 from erp_models.records.request.intake.record import IntakeRecord
 from erp_models.records.request.reach import Reach
 from erp_models.records.request.screenshot.masked import MaskedScreenshot
@@ -118,6 +119,7 @@ class RequestService(PagedService[RequestItem, RecordId, IntakeSubmission, NoPay
         intake: IntakeConfig,
         github: GithubAppConfig,
         targets: TriageTargetsConfig,
+        database: Database,
         requests: Optional[RequestRepository] = None,
         user_tickets: Optional[UserTicketRepository] = None,
         vulnerabilities: Optional[VulnerabilityRepository] = None,
@@ -130,7 +132,8 @@ class RequestService(PagedService[RequestItem, RecordId, IntakeSubmission, NoPay
             intake (IntakeConfig): The intake configuration.
             github (GithubAppConfig): How to reach GitHub.
             targets (TriageTargetsConfig): The target times of each severity.
-            requests (Optional[RequestRepository]): Where the requests are kept, or the default folder store.
+            database (Database): The open database the requests are kept in.
+            requests (Optional[RequestRepository]): Where the requests are kept, or the default database one.
             user_tickets (Optional[UserTicketRepository]): The USER issues, or the default GitHub one.
             vulnerabilities (Optional[VulnerabilityRepository]): The private advisories, or the default GitHub one.
             clock (Optional[Callable[[], datetime]]): Returns the current time, or ``None`` for the system clock.
@@ -142,7 +145,7 @@ class RequestService(PagedService[RequestItem, RecordId, IntakeSubmission, NoPay
         self.sanitiser_catalog = SanitiserCatalog.load(intake.sanitiser_catalog_path)
         self.patterns = [re.compile(pattern) for pattern in self.sanitiser_catalog.patterns]
         self.terms = SecurityTermCatalog.load(intake.security_terms_path)
-        self.requests = requests if requests else RequestRepository(intake.records_dir)
+        self.requests = requests if requests else RequestRepository(database)
         self.user_tickets = user_tickets if user_tickets else UserTicketRepository(github, intake.secrets_dir)
         self.vulnerabilities = (
             vulnerabilities if vulnerabilities else VulnerabilityRepository(github, intake.secrets_dir)
@@ -883,8 +886,9 @@ class RequestService(PagedService[RequestItem, RecordId, IntakeSubmission, NoPay
         chosen = self._view_of(query.view)
         self._check_limit(query.limit)
         offset = self._offset_of(query.cursor)
-        recent = IntakeRecordQuery(recently_changed_first=chosen is ReadView.RECENTLY_CHANGED)
-        records = await self.requests.list(recent)
+        asked = ListingQuery(view=chosen, filters=query.filters, offset=offset, limit=query.limit)
+        records = await self.requests.list(asked)
+        counts = await self.requests.read_counts(asked)
         rows: List[Dict[str, JsonValue]] = [self._item(record).model_dump(mode="json") for record in records]
         self.logger.debug("Listing %d requests in the view %s.", len(rows), chosen.value)
-        return self._filtered_page(rows, query.filters, offset, query.limit)
+        return self._page(rows, counts.total, offset, query.limit, counts.facets)

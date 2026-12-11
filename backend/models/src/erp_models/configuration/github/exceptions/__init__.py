@@ -14,10 +14,7 @@ from erp_models.configuration.github.exceptions.vulnerability_case_config_except
     SEInvalidVulnerabilityCaseConfigException,
     SEVulnerabilityCaseConfigInvalidAlertBeforeH,
     SEVulnerabilityCaseConfigInvalidAlertIntervalS,
-    SEVulnerabilityCaseConfigInvalidCasesPath,
     SEVulnerabilityCaseConfigInvalidDisclosureDelayDays,
-    SEVulnerabilityCaseConfigInvalidNoticesPath,
-    SEVulnerabilityCaseConfigSamePaths,
 )
 
 __all__ = [
@@ -32,8 +29,5 @@ __all__ = [
     "SEInvalidVulnerabilityCaseConfigException",
     "SEVulnerabilityCaseConfigInvalidAlertBeforeH",
     "SEVulnerabilityCaseConfigInvalidAlertIntervalS",
-    "SEVulnerabilityCaseConfigInvalidCasesPath",
     "SEVulnerabilityCaseConfigInvalidDisclosureDelayDays",
-    "SEVulnerabilityCaseConfigInvalidNoticesPath",
-    "SEVulnerabilityCaseConfigSamePaths",
 ]

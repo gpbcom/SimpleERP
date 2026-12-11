@@ -1,13 +1,11 @@
 from __future__ import annotations
 
 from erp_devops.storage.github.exceptions.vulnerability_case_storage_errors import (
-    SEVulnerabilityCaseRecordUnreadableError,
+    SEVulnerabilityCaseAlreadyStoredError,
     SEVulnerabilityCaseStorageError,
-    SEVulnerabilityNoticeRecordUnreadableError,
 )
 
 __all__ = [
-    "SEVulnerabilityCaseRecordUnreadableError",
+    "SEVulnerabilityCaseAlreadyStoredError",
     "SEVulnerabilityCaseStorageError",
-    "SEVulnerabilityNoticeRecordUnreadableError",
 ]

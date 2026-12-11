@@ -7,31 +7,25 @@ from erp_devops.storage.request.exceptions.request_intake_record_errors import (
     SERequestIntakeRecordUnwritableError,
 )
 from erp_devops.storage.request.exceptions.request_status_storage_errors import (
-    SERequestCommentRecordUnreadableError,
-    SERequestNoticeRecordUnreadableError,
-    SERequestOfferChoiceRecordUnreadableError,
-    SERequestRatingRecordUnreadableError,
-    SERequestStatusRecordUnreadableError,
+    SERequestOfferChoiceAlreadyStoredError,
     SERequestStatusStorageError,
-    SERequestWebhookRecordUnreadableError,
+    SERequestStatusTicketMissingError,
 )
 from erp_devops.storage.request.exceptions.request_vote_storage_errors import (
-    SERequestVoteRecordUnreadableError,
+    SERequestVoteAlreadyStoredError,
     SERequestVoteStorageError,
+    SERequestVoteTicketMissingError,
 )
 
 __all__ = [
-    "SERequestCommentRecordUnreadableError",
     "SERequestIntakeRecordError",
     "SERequestIntakeRecordStorageError",
     "SERequestIntakeRecordUnreadableError",
     "SERequestIntakeRecordUnwritableError",
-    "SERequestNoticeRecordUnreadableError",
-    "SERequestOfferChoiceRecordUnreadableError",
-    "SERequestRatingRecordUnreadableError",
-    "SERequestStatusRecordUnreadableError",
+    "SERequestOfferChoiceAlreadyStoredError",
     "SERequestStatusStorageError",
-    "SERequestVoteRecordUnreadableError",
+    "SERequestStatusTicketMissingError",
+    "SERequestVoteAlreadyStoredError",
     "SERequestVoteStorageError",
-    "SERequestWebhookRecordUnreadableError",
+    "SERequestVoteTicketMissingError",
 ]

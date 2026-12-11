@@ -1,24 +1,14 @@
 from __future__ import annotations
 
 import json
-from contextlib import asynccontextmanager
 from logging import LogRecord
 from pathlib import Path
-from typing import AsyncIterator, Dict, List, Optional
+from typing import Dict, List, Optional
 
 import pytest
-from fastapi import FastAPI
 from httpx import Response
 from pydantic import JsonValue
 from starlette.testclient import TestClient
-
-from erp_devops.api.app import AppFactory
-from erp_devops.api.assistant_mcp_server.assistant_mcp_server import AssistantMcpServer
-from erp_devops.api.tool_runner.tool_runner import ToolRunner
-from erp_models.catalogs.assistant.tool.catalog import AssistantToolCatalog
-from erp_models.configuration.platform.devops import DevOpsConfig
-from erp_models.configuration.platform.store import StoreConfig
-from erp_models.configuration.request.intake import IntakeConfig
 
 TESTS_DIR = Path(__file__).resolve().parents[2]
 CATALOG_PATH = TESTS_DIR.parent / "conf" / "catalogs" / "assistant-tools.yaml"
@@ -31,57 +21,27 @@ ACME = "Acme"
 OTHER = "Other"
 
 
-def config_of(folder: Path) -> DevOpsConfig:
-    store = StoreConfig(
-        runs_path=str(folder / "runs.jsonl"),
-        rights_path=str(folder / "rights.jsonl"),
-        audit_path=str(folder / "audit.jsonl"),
-    )
-    status_paths: Dict[str, JsonValue] = {
-        "statuses_path": str(folder / "statuses.jsonl"),
-        "notices_path": str(folder / "notices.jsonl"),
-        "webhooks_path": str(folder / "webhooks.jsonl"),
-        "votes_path": str(folder / "votes.jsonl"),
-    }
-    options: Dict[str, JsonValue] = {
-        "store": store,
-        "intake": IntakeConfig(records_dir=folder / "intake"),
-        "request_status": status_paths,
-    }
-    return DevOpsConfig(**options)
-
-
-def build_application(folder: Path) -> FastAPI:
-    return AppFactory(config_of(folder)).build()
-
-
-def build_server(application: FastAPI) -> AssistantMcpServer:
-    catalog = AssistantToolCatalog.load(CATALOG_PATH)
-    return AssistantMcpServer(ToolRunner(application, catalog))
-
-
-@asynccontextmanager
-async def mcp_lifespan(application: FastAPI) -> AsyncIterator[None]:
-    async with application.state.assistant_server.lifespan():
-        yield
-
-
-def build_mcp_app(application: FastAPI) -> FastAPI:
-    server = build_server(application)
-    mcp_app = FastAPI(lifespan=mcp_lifespan)
-    mcp_app.state.assistant_server = server
-    mcp_app.mount("/mcp", server.asgi_app())
-    return mcp_app
-
-
 def rpc(
     client: TestClient,
     method: str,
     params: Optional[Dict[str, JsonValue]] = None,
     role: Optional[str] = None,
     company: Optional[str] = None,
-    path: str = "/mcp/",
+    path: str = "/assistant/mcp/",
 ) -> Response:
+    """Post one JSON-RPC call to a mounted MCP server, with the role and company headers when they are given.
+
+    Args:
+        client (TestClient): The client of the application.
+        method (str): The JSON-RPC method, such as ``tools/list``.
+        params (Optional[Dict[str, JsonValue]]): The parameters of the call, left out of the body when ``None``.
+        role (Optional[str]): The role header, left out when ``None``.
+        company (Optional[str]): The company header, left out when ``None``.
+        path (str): The path the MCP server is mounted at.
+
+    Returns:
+        Response: The HTTP response of the server.
+    """
     headers = dict(MCP_HEADERS)
     if role is not None:
         headers[ROLE_HEADER] = role
@@ -94,8 +54,19 @@ def rpc(
 
 
 def list_tools(
-    client: TestClient, role: Optional[str] = None, company: Optional[str] = None, path: str = "/mcp/"
+    client: TestClient, role: Optional[str] = None, company: Optional[str] = None, path: str = "/assistant/mcp/"
 ) -> List[Dict[str, JsonValue]]:
+    """List the tools an MCP server offers to a caller.
+
+    Args:
+        client (TestClient): The client of the application.
+        role (Optional[str]): The role header, left out when ``None``.
+        company (Optional[str]): The company header, left out when ``None``.
+        path (str): The path the MCP server is mounted at.
+
+    Returns:
+        List[Dict[str, JsonValue]]: The tool definitions of the ``tools/list`` result.
+    """
     return rpc(client, "tools/list", None, role, company, path).json()["result"]["tools"]
 
 
@@ -106,30 +77,79 @@ def call_tool(
     role: Optional[str] = None,
     company: Optional[str] = None,
 ) -> Response:
+    """Call one tool of the assistant MCP server.
+
+    Args:
+        client (TestClient): The client of the application.
+        tool (str): The name of the tool.
+        arguments (Dict[str, JsonValue]): The arguments of the call.
+        role (Optional[str]): The role header, left out when ``None``.
+        company (Optional[str]): The company header, left out when ``None``.
+
+    Returns:
+        Response: The HTTP response of the server.
+    """
     return rpc(client, "tools/call", {"name": tool, "arguments": arguments}, role, company)
 
 
 def outcome_of(response: Response) -> Dict[str, JsonValue]:
+    """Read the outcome document that a tool call wrote in its first text block.
+
+    Args:
+        response (Response): The response of a ``tools/call`` request.
+
+    Returns:
+        Dict[str, JsonValue]: The outcome, parsed from the JSON text of the result.
+    """
     return json.loads(response.json()["result"]["content"][0]["text"])
 
 
 def is_error(response: Response) -> bool:
+    """Tell whether a tool call result is flagged as an error.
+
+    Args:
+        response (Response): The response of a ``tools/call`` request.
+
+    Returns:
+        bool: ``True`` when the result has ``isError`` set.
+    """
     return bool(response.json()["result"]["isError"])
 
 
-def send_event(application: FastAPI, action: str, request: int, **fields: JsonValue) -> None:
+def send_event(client: TestClient, action: str, request: int, **fields: JsonValue) -> None:
+    """Send one GitHub event of a request to the status endpoint, as a maintainer, and check that it is accepted.
+
+    Args:
+        client (TestClient): The client of the application.
+        action (str): The action of the event, such as ``opened``.
+        request (int): The number of the request the event is about.
+        **fields (JsonValue): The other fields of the event.
+    """
     payload: Dict[str, JsonValue] = {"action": action, "request": request, "occurred_at": MOMENT, **fields}
-    client = TestClient(application)
     response = client.post("/v1/request-statuses/github-events", json=payload, headers={ROLE_HEADER: "maintainer"})
     assert response.status_code < 300
 
 
-def decline(application: FastAPI, request: int) -> None:
-    send_event(application, "opened", request)
-    send_event(application, "closed", request, state_reason="not_planned", reason="Too specific")
+def decline(client: TestClient, request: int) -> None:
+    """Open a request, then close it as not planned with a reason.
+
+    Args:
+        client (TestClient): The client of the application.
+        request (int): The number of the request.
+    """
+    send_event(client, "opened", request)
+    send_event(client, "closed", request, state_reason="not_planned", reason="Too specific")
 
 
 def records_of(caplog: pytest.LogCaptureFixture) -> List[LogRecord]:
+    """Select the log records that the assistant MCP server wrote.
+
+    Args:
+        caplog (pytest.LogCaptureFixture): The log capture of the test.
+
+    Returns:
+        List[LogRecord]: The captured records of the assistant MCP server logger.
+    """
     return [
         record for record in caplog.records if record.name == "erp_devops.api.assistant_mcp_server.assistant_mcp_server"
     ]

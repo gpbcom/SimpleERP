@@ -4,9 +4,10 @@ from __future__ import annotations
 from typing import ClassVar, List
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.schema.requests.github.read.exceptions import (
     SEReadIssueInvalidHtmlUrl,
     SEReadIssueInvalidId,
@@ -16,7 +17,7 @@ from erp_models.schema.requests.github.read.exceptions import (
 )
 
 
-class ReadIssue(BaseModel):
+class ReadIssue(FrozenErpModel):
     """What the service keeps of a GitHub issue it reads.
 
     Attributes:

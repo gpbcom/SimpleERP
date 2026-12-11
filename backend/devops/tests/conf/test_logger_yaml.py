@@ -65,7 +65,7 @@ class TestLoggerYaml:
 
     def test_the_json_lines_handler_writes_with_the_json_lines_formatter(self) -> None:
         formatter = self.formatter_of(self.file_handler("logs/devops.jsonl"))
-        assert formatter["()"] == "erp_devops.utils.json_lines_formatter.json_lines_formatter.JsonLinesFormatter"
+        assert formatter["()"] == "erp_devops.utils.json_lines_formatter.formatter.JsonLinesFormatter"
 
     def test_there_are_two_rotating_files_and_no_more(self) -> None:
         handlers = self.read_mapping()["handlers"].values()
@@ -78,9 +78,7 @@ class TestLoggerYaml:
             names = handler["filters"]
             assert names
             for name in names:
-                assert (
-                    mapping["filters"][name]["()"] == "erp_devops.utils.log_context.log_context_filter.LogContextFilter"
-                )
+                assert mapping["filters"][name]["()"] == "erp_devops.utils.log_context.filter.LogContextFilter"
 
     def test_the_context_filter_names_the_devops_service(self) -> None:
         filters = self.read_mapping()["filters"].values()

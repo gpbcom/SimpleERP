@@ -1,0 +1,5 @@
+$ pnpm --filter ./frontend/packages/tokens run --if-present typecheck
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/tokens@0.0.0 typecheck /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-4106410-ut_8on3f/frontend/packages/tokens
+> tsc --noEmit

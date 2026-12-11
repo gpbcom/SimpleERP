@@ -3,15 +3,14 @@ from __future__ import annotations
 # Standard library imports
 from decimal import ROUND_HALF_UP, Decimal
 from logging import Logger, getLogger
-from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
 from erp_devops.service.bases.base import BaseService
 from erp_devops.service.spend.exceptions.cost_errors import SECostRequestUnknownError, SECostRunUnknownError
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
+from erp_devops.storage.bases.database import Database
 from erp_models.base.no_payload import NoPayload
-from erp_models.configuration.platform.store import StoreConfig
 from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
 from erp_models.records.spend.cost.run import RunCost
@@ -26,19 +25,20 @@ class CostService(BaseService[RunCost, RecordId, NoPayload, NoPayload, Tuple[int
     Attributes:
         EUR_PER_USD (Decimal): The euros one US dollar is worth.
         PLACES (Decimal): The quantum of a cost, two decimals.
-        store (StoreConfig): Where the runs and the rights are stored.
+        database (Database): The database the runs are stored in.
         devops_agent_repository (DevOpsAgentRepository): Where the runs are read.
         logger (Logger): Logger instance.
 
     Notes:
-        - The commands are ``run_cost`` and ``request_costs``.
+        - The commands are ``run_cost``, ``request_costs`` and ``request_total``.
         - ``get`` gives the cost of a run and ``list`` one page of requests with their costs, asked with
           ``(page, size)``: its signature overrides the base one with ``# type: ignore[override]``. ``create``,
           ``update`` and ``delete`` raise ``SEOperationNotSupportedError``, since a cost is computed from the runs.
         - Every amount is a ``Decimal``, never a float.
         - **Each run is rounded to two decimals once, and every total is the sum of the rounded runs**, so that the
           total, the lines per kind and the runs of a request always agree.
-        - A page is paged on the server: only the requests of the page are built in full.
+        - A page is paged in the database: only the requests of the page are read, and their costs are rounded and
+          summed there.
         - The kind of work of a run is its workflow.
         - **No exchange rate is specified, so a dollar is counted as one euro.**
     """
@@ -48,23 +48,21 @@ class CostService(BaseService[RunCost, RecordId, NoPayload, NoPayload, Tuple[int
 
     def __init__(
         self,
-        store: StoreConfig,
+        database: Database,
         devops_agent_repository: Optional[DevOpsAgentRepository] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Initialise the service.
 
         Args:
-            store (StoreConfig): Where the runs and the rights are stored.
-            devops_agent_repository (Optional[DevOpsAgentRepository]): Where the runs are read. By default, one on the
-                runs and rights files of the store.
+            database (Database): The database the runs are stored in.
+            devops_agent_repository (Optional[DevOpsAgentRepository]): Where the runs are read. By default, one on
+                the database.
             logger (Optional[Logger]): Logger instance.
         """
-        self.store = store
+        self.database = database
         self.devops_agent_repository = (
-            devops_agent_repository
-            if devops_agent_repository
-            else DevOpsAgentRepository(Path(store.runs_path), Path(store.rights_path))
+            devops_agent_repository if devops_agent_repository else DevOpsAgentRepository(database)
         )
         self.logger = logger if logger else getLogger(__name__)
 
@@ -85,17 +83,16 @@ class CostService(BaseService[RunCost, RecordId, NoPayload, NoPayload, Tuple[int
         self.logger.debug("Converted run %s to its cost in euros.", run.run_id)
         return RunCost(run_id=run.run_id, request_id=run.request, kind=run.workflow, cost_eur=cost_eur, turns=run.turns)
 
-    def _build(self, request: int, runs: List[DevOpsAgentRun]) -> RequestCosts:
-        """Build the costs of one request from its runs.
+    def _build(self, request: int, run_costs: List[RunCost]) -> RequestCosts:
+        """Build the costs of one request from the cost of its runs.
 
         Args:
             request (int): The request number.
-            runs (List[DevOpsAgentRun]): The runs of the request, in stored order.
+            run_costs (List[RunCost]): The costs of the runs of the request, in stored order.
 
         Returns:
             RequestCosts: The total, the lines per kind of work, in order of first run, and the runs.
         """
-        run_costs = [self._to_run_cost(run) for run in runs]
         amounts: Dict[str, Decimal] = {}
         counts: Dict[str, int] = {}
         for cost in run_costs:
@@ -105,17 +102,6 @@ class CostService(BaseService[RunCost, RecordId, NoPayload, NoPayload, Tuple[int
         total = sum((cost.cost_eur for cost in run_costs), Decimal("0.00"))
         self.logger.debug("Built the costs of request %d from %d runs.", request, len(run_costs))
         return RequestCosts(request_id=request, total_eur=total, kinds=kinds, runs=run_costs)
-
-    def _latest(self, runs: List[DevOpsAgentRun]) -> float:
-        """Give the start of the most recent run of a request.
-
-        Args:
-            runs (List[DevOpsAgentRun]): The runs of the request.
-
-        Returns:
-            float: The timestamp of the latest start.
-        """
-        return max(run.started_at for run in runs).timestamp()
 
     ############################
     # Publicly Exposed Methods #
@@ -219,9 +205,33 @@ class CostService(BaseService[RunCost, RecordId, NoPayload, NoPayload, Tuple[int
                 f"Unknown request: {request!r}. "  # noqa: E501
                 f"Must be an integer of {RequestCosts.REQUEST_ID_MIN} or more."
             )
-        costs = self._build(request, await self.devops_agent_repository.list(request))
+        run_costs = await self.devops_agent_repository.list_costs([request], self.EUR_PER_USD)
+        costs = self._build(request, run_costs)
         self.logger.info("Costed request %d at %s EUR.", request, costs.total_eur)
         return costs
+
+    async def request_total(self, request: int) -> Decimal:
+        """Give what a request has cost in all, summed in the database.
+
+        Args:
+            request (int): The request number.
+
+        Returns:
+            Decimal: The sum of its runs, each rounded to two decimals, ``0.00`` when it has no run.
+
+        Raises:
+            SECostRequestUnknownError: If ``request`` is not a request number.
+        """
+        self.logger.info("Start totalling the cost of request %d.", request)
+        if request < RequestCosts.REQUEST_ID_MIN:
+            self.logger.error("Request %d is not a request number.", request)
+            raise SECostRequestUnknownError(
+                f"Unknown request: {request!r}. "  # noqa: E501
+                f"Must be an integer of {RequestCosts.REQUEST_ID_MIN} or more."
+            )
+        total = await self.devops_agent_repository.read_cost_total(request, self.EUR_PER_USD)
+        self.logger.info("Totalled request %d at %s EUR.", request, total)
+        return total
 
     async def list(self, query: Tuple[int, int]) -> RequestCostsPage:  # type: ignore[override]
         """Give one page of requests with their costs, the most recently run first.
@@ -234,12 +244,11 @@ class CostService(BaseService[RunCost, RecordId, NoPayload, NoPayload, Tuple[int
         """
         self.logger.info("Start costing page %d of requests.", query[0])
         page, size = query
-        by_request: Dict[int, List[DevOpsAgentRun]] = {}
-        for run in await self.devops_agent_repository.list(None):
-            by_request.setdefault(run.request, []).append(run)
-        latest = {request: self._latest(runs) for request, runs in by_request.items()}
-        ordered = sorted(by_request, key=latest.__getitem__, reverse=True)
-        start = (page - 1) * size
-        items = [self._build(request, by_request[request]) for request in ordered[start : start + size]]
-        self.logger.info("Costed page %d of %d requests, %d in all.", page, len(items), len(ordered))
-        return RequestCostsPage(items=items, page=page, size=size, total=len(ordered))
+        requests = await self.devops_agent_repository.list_request_numbers((page - 1) * size, size)
+        total = await self.devops_agent_repository.read_request_count()
+        by_request: Dict[int, List[RunCost]] = {request: [] for request in requests}
+        for cost in await self.devops_agent_repository.list_costs(requests, self.EUR_PER_USD):
+            by_request[cost.request_id].append(cost)
+        items = [self._build(request, by_request[request]) for request in requests]
+        self.logger.info("Costed page %d of %d requests, %d in all.", page, len(items), total)
+        return RequestCostsPage(items=items, page=page, size=size, total=total)

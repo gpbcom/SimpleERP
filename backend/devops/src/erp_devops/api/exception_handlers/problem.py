@@ -19,6 +19,8 @@ from erp_devops.service.request.exceptions import (
     SERequestIntakeSendFailedError,
     SERequestScreenshotUnreadableError,
 )
+from erp_models.base.exceptions import SEInvalidTextGuardException
+from erp_models.ids.exceptions import SEInvalidCompanyIdException
 from erp_models.records.request.intake.exceptions import SEInvalidBugOrFeatureRequestException
 from erp_models.records.request.screenshot.exceptions import (
     SEInvalidMaskedScreenshotException,
@@ -44,6 +46,8 @@ class ProblemHandler:
           message may quote what the customer typed (BR-F25-12).
         - The models of the request raise their own exceptions, which are not ``ValueError``: Pydantic lets them
           through, so they are answered here like a validation error.
+        - **A text with the NUL character and an invalid company are answered 422** like any invalid field, through
+          the base exceptions of the text guard and of ``CompanyId``, which cover their subclasses.
     """
 
     MEDIA_TYPE: ClassVar[str] = "application/problem+json"
@@ -60,6 +64,8 @@ class ProblemHandler:
         SEInvalidMaskedScreenshotException,
         SEInvalidMaskRegionException,
         SEInvalidBugOrFeatureRequestException,
+        SEInvalidTextGuardException,
+        SEInvalidCompanyIdException,
     )
 
     def __init__(self, catalog_path: Path, logger: Optional[Logger] = None) -> None:

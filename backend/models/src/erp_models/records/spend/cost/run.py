@@ -6,9 +6,10 @@ from decimal import Decimal, InvalidOperation
 from typing import ClassVar
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.record_id import RecordId
 from erp_models.records.spend.cost.exceptions import (
     SERunCostInvalidCostEur,
@@ -19,7 +20,7 @@ from erp_models.records.spend.cost.exceptions import (
 )
 
 
-class RunCost(BaseModel):
+class RunCost(FrozenErpModel):
     """What one agent run cost, as the cost endpoints answer it (UC-F25-18, BR-F25-11, E-F25-10, D587).
 
     Attributes:

@@ -7,10 +7,12 @@ import pytest
 
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.service.request.vote import RequestVoteService
+from erp_devops.storage.bases.database import Database
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.configuration.request.intake import IntakeConfig
 from erp_models.configuration.request.status import RequestStatusConfig
 from tests.service.request.vote.support.decliner import Decliner
+from tests.support.postgres.ticket_filer import TicketFiler
 from tests.support.triage.fixed_clock import FixedClock
 
 OWNER_COMPANY = "Acme SARL"
@@ -36,45 +38,102 @@ ai_disclosure: This message was written by the DevOps agents of SimpleERP, an AI
 
 @pytest.fixture
 def config(tmp_path: Path) -> RequestStatusConfig:
+    """Write the test notice catalogue in a file and build the status configuration with the vote threshold.
+
+    Args:
+        tmp_path (Path): The temporary folder of the test.
+
+    Returns:
+        RequestStatusConfig: The configuration of the status service.
+    """
     catalog = tmp_path / "request-notices.yaml"
     catalog.write_text(CATALOG_TEXT, encoding="utf-8")
-    return RequestStatusConfig(
-        vote_threshold=THRESHOLD,
-        statuses_path=str(tmp_path / "statuses.jsonl"),
-        notices_path=str(tmp_path / "notices.jsonl"),
-        webhooks_path=str(tmp_path / "webhooks.jsonl"),
-        votes_path=str(tmp_path / "votes.jsonl"),
-        notice_catalog_path=str(catalog),
-    )
+    return RequestStatusConfig(vote_threshold=THRESHOLD, notice_catalog_path=str(catalog))
 
 
 @pytest.fixture
-def intake(tmp_path: Path) -> IntakeConfig:
-    return IntakeConfig(records_dir=tmp_path / "records", secrets_dir=tmp_path / "secrets", retry_base_wait_ms=1)
+def intake() -> IntakeConfig:
+    """Build the default intake configuration.
+
+    Returns:
+        IntakeConfig: The intake configuration.
+    """
+    return IntakeConfig()
 
 
 @pytest.fixture
 def clock() -> FixedClock:
+    """Build a clock fixed at the current time of the test.
+
+    Returns:
+        FixedClock: The clock the services read.
+    """
     return FixedClock(NOW)
 
 
 @pytest.fixture
-def statuses(config: RequestStatusConfig, intake: IntakeConfig, clock: FixedClock) -> RequestStatusService:
-    return RequestStatusService(config, intake, clock=clock.now)
+def statuses(
+    config: RequestStatusConfig, intake: IntakeConfig, database: Database, clock: FixedClock
+) -> RequestStatusService:
+    """Build the status service on the database and the clock of the test.
+
+    Args:
+        config (RequestStatusConfig): The configuration of the status service.
+        intake (IntakeConfig): The intake configuration.
+        database (Database): The open database of the test.
+        clock (FixedClock): The clock the service reads.
+
+    Returns:
+        RequestStatusService: The status service.
+    """
+    return RequestStatusService(config, intake, database, clock=clock.now)
 
 
 @pytest.fixture
 def service(
-    config: RequestStatusConfig, intake: IntakeConfig, statuses: RequestStatusService, clock: FixedClock
+    config: RequestStatusConfig,
+    intake: IntakeConfig,
+    database: Database,
+    statuses: RequestStatusService,
+    clock: FixedClock,
 ) -> RequestVoteService:
-    return RequestVoteService(config, intake, statuses=statuses, clock=clock.now)
+    """Build the vote service on the status service and the clock of the test.
+
+    Args:
+        config (RequestStatusConfig): The configuration of the status service.
+        intake (IntakeConfig): The intake configuration.
+        database (Database): The open database of the test.
+        statuses (RequestStatusService): The status service.
+        clock (FixedClock): The clock the service reads.
+
+    Returns:
+        RequestVoteService: The vote service under test.
+    """
+    return RequestVoteService(config, intake, database, statuses=statuses, clock=clock.now)
 
 
 @pytest.fixture
-def notices(config: RequestStatusConfig) -> RequestStatusRepository:
-    return RequestStatusRepository(Path(config.statuses_path), Path(config.notices_path), Path(config.webhooks_path))
+def notices(database: Database) -> RequestStatusRepository:
+    """Build the status repository that reads the notices.
+
+    Args:
+        database (Database): The open database of the test.
+
+    Returns:
+        RequestStatusRepository: The repository of the statuses and their notices.
+    """
+    return RequestStatusRepository(database)
 
 
 @pytest.fixture
-def decline(intake: IntakeConfig, statuses: RequestStatusService) -> Decliner:
-    return Decliner(intake, statuses, OWNER_COMPANY, OWNER_REPORTER, TITLE, REASON, DECLINED_AT)
+def decline(tickets: TicketFiler, statuses: RequestStatusService) -> Decliner:
+    """Build the filer that reports a request and declines it.
+
+    Args:
+        tickets (TicketFiler): The filer of the tickets of the test.
+        statuses (RequestStatusService): The status service.
+
+    Returns:
+        Decliner: The filer of declined requests.
+    """
+    return Decliner(tickets, statuses, OWNER_COMPANY, OWNER_REPORTER, TITLE, REASON, DECLINED_AT)

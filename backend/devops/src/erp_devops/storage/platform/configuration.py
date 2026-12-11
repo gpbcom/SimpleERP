@@ -2,9 +2,10 @@ from __future__ import annotations
 
 # Standard library imports
 import asyncio
+import os
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import ClassVar, Dict, List, Mapping, Optional
 
 # Third-party imports
 import yaml
@@ -21,24 +22,36 @@ class ConfigurationRepository(BaseRepository[RawConfiguration, None, NoPayload, 
     """Read one YAML configuration file of the service.
 
     Attributes:
+        PREFIX (str): The start of the name of every variable that overrides the file.
+        SEPARATOR (str): The text between the prefix, the section and the field in a name.
         path (Path): The file to read.
+        environment (Mapping[str, str]): The variables that override the file, ``os.environ`` by default.
         logger (Logger): Logger instance.
 
     Notes:
+        - A variable ``ERP__<SECTION>__<FIELD>`` sets ``<section>.<field>``, in lower case, over the file.
+        - A name without exactly a section and a field is ignored with a warning, and no value is ever logged.
         - The content of the file is never logged, only its path and the type of the error.
         - Only ``read`` is offered, so ``create``, ``update``, ``delete`` and ``list`` raise
           ``SEOperationNotSupportedError``.
         - The blocking file read runs through ``asyncio.to_thread``.
     """
 
-    def __init__(self, path: Path, logger: Optional[Logger] = None) -> None:
+    PREFIX: ClassVar[str] = "ERP__"
+    SEPARATOR: ClassVar[str] = "__"
+
+    def __init__(
+        self, path: Path, environment: Optional[Mapping[str, str]] = None, logger: Optional[Logger] = None
+    ) -> None:
         """Initialise the repository.
 
         Args:
             path (Path): The file to read.
+            environment (Optional[Mapping[str, str]]): The variables that override the file, ``os.environ`` by default.
             logger (Optional[Logger]): Logger instance.
         """
         self.path = path
+        self.environment = environment if environment is not None else os.environ
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -55,6 +68,31 @@ class ConfigurationRepository(BaseRepository[RawConfiguration, None, NoPayload, 
             SEConfigurationFileUnreadableError: The exception to raise from ``error``.
         """
         return SEConfigurationFileUnreadableError(f"Cannot read the configuration file {str(self.path)!r}.")
+
+    def _apply_environment(self, document: Dict[str, JsonValue]) -> Dict[str, JsonValue]:
+        """Set ``<section>.<field>`` from each ``ERP__<SECTION>__<FIELD>`` variable.
+
+        Args:
+            document (Dict[str, JsonValue]): The mapping read from the file.
+
+        Returns:
+            Dict[str, JsonValue]: The same mapping, with the overrides applied.
+        """
+        for name, value in self.environment.items():
+            if not name.startswith(self.PREFIX):
+                continue
+            parts = name[len(self.PREFIX) :].split(self.SEPARATOR)
+            if len(parts) != 2 or not all(parts):
+                self.logger.warning("Ignored the variable %s: it needs exactly a section and a field.", name)
+                continue
+            section_name, field_name = parts[0].lower(), parts[1].lower()
+            section = document.get(section_name)
+            if not isinstance(section, dict):
+                section = {}
+                document[section_name] = section
+            section[field_name] = value
+            self.logger.debug("Applied the override of %s.%s.", section_name, field_name)
+        return document
 
     def _read_file(self) -> Dict[str, JsonValue]:
         """Read the file as a YAML mapping, blocking.
@@ -79,7 +117,7 @@ class ConfigurationRepository(BaseRepository[RawConfiguration, None, NoPayload, 
             self.logger.error("Cannot read the configuration file %s: %s.", self.path, type(cause).__name__)
             raise self._refuse(cause) from cause
         self.logger.info("Read the configuration file %s.", self.path)
-        return document
+        return self._apply_environment(document)
 
     ############################
     # Publicly Exposed Methods #

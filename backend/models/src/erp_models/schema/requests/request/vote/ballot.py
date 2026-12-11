@@ -4,13 +4,14 @@ from __future__ import annotations
 from typing import ClassVar
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.schema.requests.request.vote.exceptions import SEVoteBallotInvalidRequestId
 
 
-class VoteBallot(BaseModel):
+class VoteBallot(FrozenErpModel):
     """The body of the request to vote on a declined request.
 
     Attributes:

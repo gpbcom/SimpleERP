@@ -5,9 +5,10 @@ from datetime import datetime
 from typing import ClassVar
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.vote.enums import VoteState
 from erp_models.records.request.vote.exceptions import (
@@ -18,7 +19,7 @@ from erp_models.records.request.vote.exceptions import (
 )
 
 
-class RequestVote(BaseModel):
+class RequestVote(FrozenErpModel):
     """One company's vote for one request (E-F25-14).
 
     Attributes:

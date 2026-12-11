@@ -6,9 +6,10 @@ from datetime import datetime
 from typing import ClassVar, Dict, List, Union
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.exceptions import (
@@ -26,7 +27,7 @@ from erp_models.records.copy.exceptions import (
 from erp_models.schema.responses.copy.enums import CopyState
 
 
-class MaskedCopy(BaseModel):
+class MaskedCopy(FrozenErpModel):
     """The masked copy of one company that an agent reads for a run (E-F25-07, BR-F25-04, BR-F25-13).
 
     Attributes:

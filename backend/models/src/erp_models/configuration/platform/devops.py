@@ -10,13 +10,13 @@ from erp_models.configuration.github.app import GithubAppConfig
 from erp_models.configuration.github.vulnerability_case import (
     VulnerabilityCaseConfig,
 )
+from erp_models.configuration.platform.database import DatabaseConfig
 from erp_models.configuration.platform.exceptions.devops_config_exceptions import (
+    SEDevOpsConfigInvalidDatabase,
     SEDevOpsConfigInvalidRequestStatus,
-    SEDevOpsConfigInvalidStore,
     SEDevOpsConfigInvalidTriageTargets,
     SEDevOpsConfigInvalidVulnerabilityCases,
 )
-from erp_models.configuration.platform.store import StoreConfig
 from erp_models.configuration.request.intake import IntakeConfig
 from erp_models.configuration.request.status import RequestStatusConfig
 from erp_models.configuration.request.triage.targets import TriageTargetsConfig
@@ -31,7 +31,7 @@ class DevOpsConfig(BaseModel):
         intake (IntakeConfig): How the intake stores its records, retries and refuses health data.
         github (GithubAppConfig): How the intake reaches GitHub as its App.
         triage_targets (TriageTargetsConfig): The target times of every severity level (BR-F25-14).
-        store (StoreConfig): Where the agent runs, rights and audit are stored.
+        database (DatabaseConfig): Where the PostgreSQL database is and how the service connects to it (D593).
         copies (CopiesConfig): Where the masked copies are made, read and audited (BR-F25-04, BR-F25-13).
         budgets (BudgetsConfig): How the budgets warn and the turns are limited (D398).
         quality (QualityConfig): How the quality of the agents' work is measured (UC-F25-19).
@@ -53,7 +53,7 @@ class DevOpsConfig(BaseModel):
         default_factory=TriageTargetsConfig, description="The target times of every severity level."
     )
 
-    store: StoreConfig = Field(default_factory=StoreConfig, description="Where the runs, rights and audit are stored.")
+    database: DatabaseConfig = Field(default_factory=DatabaseConfig, description="Where the PostgreSQL database is.")
     copies: CopiesConfig = Field(default_factory=CopiesConfig, description="The settings of the masked copies.")
     budgets: BudgetsConfig = Field(default_factory=BudgetsConfig, description="The settings of the budgets.")
     quality: QualityConfig = Field(default_factory=QualityConfig, description="The settings of the quality measure.")
@@ -66,26 +66,26 @@ class DevOpsConfig(BaseModel):
         description="The settings of the vulnerability cases, notices and deadline alerts.",
     )
 
-    @field_validator("store", mode="before")
-    def validate_store(cls, value: JsonValue) -> JsonValue:
-        """Validate ``store``.
+    @field_validator("database", mode="before")
+    def validate_database(cls, value: JsonValue) -> JsonValue:
+        """Validate ``database``.
 
         Args:
             value (JsonValue): The raw input.
 
         Returns:
-            JsonValue: The mapping or the ``StoreConfig``, or the default when it is ``None``.
+            JsonValue: The mapping or the ``DatabaseConfig``, or the default when it is ``None``.
 
         Raises:
-            SEDevOpsConfigInvalidStore: When it is neither a mapping nor a ``StoreConfig``.
+            SEDevOpsConfigInvalidDatabase: When it is neither a mapping nor a ``DatabaseConfig``.
         """
         if value is None:
-            return cls.model_fields["store"].get_default(call_default_factory=True)
-        if isinstance(value, (dict, StoreConfig)):
+            return cls.model_fields["database"].get_default(call_default_factory=True)
+        if isinstance(value, (dict, DatabaseConfig)):
             return value
-        raise SEDevOpsConfigInvalidStore(
-            f"Invalid store: {value!r}. "  # noqa: E501
-            "Must be a mapping of paths."
+        raise SEDevOpsConfigInvalidDatabase(
+            f"Invalid database: {value!r}. "  # noqa: E501
+            "Must be a mapping of settings."
         )
 
     @field_validator("triage_targets", mode="before")

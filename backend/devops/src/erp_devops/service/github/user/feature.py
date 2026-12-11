@@ -10,6 +10,7 @@ from pydantic import JsonValue
 
 # First-party imports
 from erp_devops.service.bases.user_issue import UserIssueService
+from erp_devops.storage.bases.database import Database
 from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.base.no_payload import NoPayload
@@ -35,7 +36,8 @@ class UserFeatureService(UserIssueService[UserFeatureItem, int, NoPayload, NoPay
     Notes:
         - Only ``list`` is offered, so ``create``, ``get``, ``update`` and ``delete`` raise
           ``SEOperationNotSupportedError``.
-        - An issue is a USER feature when it carries the label ``USER`` and an intake record names it with a ticket.
+        - An issue is a USER feature when it carries the label ``USER`` and an intake record names it with a ticket,
+          which the database gives for the issues GitHub gave, in one statement.
         - **A security report is never read**: the records of a private route are left out before any feature is
           built (BR-F25-12).
         - A cursor is the base64 of the offset of the next row, and **no view, cursor or filter value is logged**.
@@ -48,6 +50,7 @@ class UserFeatureService(UserIssueService[UserFeatureItem, int, NoPayload, NoPay
         self,
         intake: IntakeConfig,
         github: GithubAppConfig,
+        database: Database,
         user_tickets: Optional[UserTicketRepository] = None,
         requests: Optional[RequestRepository] = None,
         logger: Optional[Logger] = None,
@@ -57,13 +60,14 @@ class UserFeatureService(UserIssueService[UserFeatureItem, int, NoPayload, NoPay
         Args:
             intake (IntakeConfig): The intake configuration, which holds the records and the secrets folders.
             github (GithubAppConfig): How to reach GitHub.
+            database (Database): The open database the filings of the issues are read from.
             user_tickets (Optional[UserTicketRepository]): Reads the issues.
             requests (Optional[RequestRepository]): Where the intake keeps its records.
             logger (Optional[Logger]): Logger instance.
         """
         self.logger = logger if logger else getLogger(__name__)
         self.user_tickets = user_tickets if user_tickets else UserTicketRepository(github, Path(intake.secrets_dir))
-        self.requests = requests if requests else RequestRepository(Path(intake.records_dir))
+        self.requests = requests if requests else RequestRepository(database)
 
     ############################
     # Internal Helpers Methods #
@@ -152,13 +156,16 @@ class UserFeatureService(UserIssueService[UserFeatureItem, int, NoPayload, NoPay
         self._check_limit(query.limit)
         offset = self._offset_of(query.cursor)
         family = UserFeatureLabel.USER.value
-        tickets: Dict[int, int] = {}
-        for record in await self._public_records():
-            if record.feature_number is not None and record.ticket_number is not None:
-                tickets.setdefault(record.feature_number, record.ticket_number)
+        issues = [issue for issue in await self._issues([family]) if family in issue.labels]
+        filings = await self.requests.list_feature_filings([issue.number for issue in issues])
+        tickets: Dict[int, int] = {
+            filing.feature: filing.ticket
+            for filing in filings
+            if filing.feature is not None and filing.ticket is not None
+        }
         pairs: List[Tuple[Dict[str, JsonValue], str]] = []
-        for issue in await self._issues([family]):
-            if family in issue.labels and issue.number in tickets:
+        for issue in issues:
+            if issue.number in tickets:
                 feature = self._feature(issue.number, tickets[issue.number])
                 pairs.append((feature.model_dump(mode="json"), issue.updated_at))
         self.logger.debug("Listing %d features in the view %s.", len(pairs), chosen.value)

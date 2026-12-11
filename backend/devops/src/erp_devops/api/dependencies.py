@@ -2,11 +2,11 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger, getLogger
-from typing import Annotated, Optional
+from typing import Annotated, List, Optional
 
 # Third-party imports
 from fastapi import Depends, HTTPException, Path, Query, Request, status
-from pydantic import ValidationError
+from pydantic import JsonValue, ValidationError
 
 # First-party imports
 from erp_devops.service.agent.devops_agent import DevOpsAgentService
@@ -23,6 +23,8 @@ from erp_devops.service.request.status import RequestStatusService
 from erp_devops.service.request.vote import RequestVoteService
 from erp_devops.service.spend.budget import BudgetService
 from erp_devops.service.spend.cost import CostService
+from erp_models.base.exceptions import SETextGuardNulCharacter
+from erp_models.base.text_guard import TextGuard
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
 from erp_models.schema.requests.platform.audit.exceptions import SEInvalidAuditQueryException
@@ -43,6 +45,32 @@ def get_logger(request: Request) -> Logger:
     logger = state_logger if state_logger else getLogger(__name__)
     logger.debug("Resolved the logger of the application.")
     return logger
+
+
+def refuse_nul_text(request: Request) -> None:
+    """Refuse a request whose path, query or company header holds the NUL character.
+
+    Args:
+        request (Request): The request being answered.
+
+    Raises:
+        SETextGuardNulCharacter: When a text of the path, the query or the company header holds the NUL character.
+
+    Notes:
+        - **The text is never logged.**
+        - It is an application-wide dependency, so that PostgreSQL never receives a text it cannot store.
+    """
+    logger = get_logger(request)
+    texts: List[JsonValue] = [str(request.url.path), request.url.query, request.headers.get("X-SimpleERP-Company", "")]
+    texts.extend(str(value) for value in request.path_params.values())
+    texts.extend(request.query_params.keys())
+    texts.extend(request.query_params.values())
+    try:
+        TextGuard.refuse_nul(texts)
+    except SETextGuardNulCharacter:
+        logger.error("Refused a request with the NUL character.")
+        raise
+    logger.debug("Checked the texts of the request.")
 
 
 def get_company(request: Request) -> CompanyId:

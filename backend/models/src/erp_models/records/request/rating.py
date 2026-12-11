@@ -5,9 +5,10 @@ from datetime import datetime
 from typing import ClassVar
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.exceptions import (
     SERequestRatingInvalidCompany,
@@ -17,7 +18,7 @@ from erp_models.records.request.exceptions import (
 )
 
 
-class RequestRating(BaseModel):
+class RequestRating(FrozenErpModel):
     """One company's rating of one shipped request (UC-F25-15).
 
     Attributes:

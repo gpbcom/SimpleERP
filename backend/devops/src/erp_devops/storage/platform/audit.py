@@ -1,132 +1,119 @@
 from __future__ import annotations
 
 # Standard library imports
-import asyncio
+from datetime import datetime
 from logging import Logger, getLogger
-from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional, Union
+from uuid import UUID
 
 # Third-party imports
-from pydantic import ValidationError
+import sqlalchemy
+from sqlalchemy import RowMapping, func, insert, select
 
 # First-party imports
-from erp_devops.storage.bases.base import BaseRepository
-from erp_devops.storage.bases.json_lines import JsonLinesRepository
-from erp_devops.storage.platform.exceptions import SEAuditRecordUnreadableError
+from erp_devops.storage.bases.database import Database
+from erp_devops.storage.bases.sql import SqlRepository
+from erp_devops.storage.tables.platform.audit_entry import AuditEntryTable
 from erp_models.base.no_payload import NoPayload
 from erp_models.ids.record_id import RecordId
 from erp_models.records.platform.audit.entry import AuditEntry
-from erp_models.records.platform.audit.exceptions import SEInvalidAuditEntryException
 from erp_models.schema.requests.platform.audit.query import AuditQuery
 
 
-class AuditRepository(
-    JsonLinesRepository[AuditEntry, RecordId, AuditEntry, NoPayload, AuditQuery],
-    BaseRepository[AuditEntry, RecordId, AuditEntry, NoPayload, AuditQuery],
-):
-    """Keep the audit trail, append-only, one JSON line per entry (BR-F25-11, UC-F25-17).
+class AuditRepository(SqlRepository[AuditEntry, RecordId, AuditEntry, NoPayload, AuditQuery]):
+    """Keep the audit trail, append-only, in the ``devops.audit_entry`` table (BR-F25-11, UC-F25-17).
 
     Attributes:
-        path (Path): The append-only file the entries are stored in.
+        database (Database): The open database the statements run on.
         logger (Logger): Logger instance.
 
     Notes:
-        - There is no ``update`` and no ``delete``: an entry, once written, stays (data retention). Both raise
-          ``SEOperationNotSupportedError``.
-        - A list reads the whole trail, keeps the entries that match every filter given and orders them oldest first.
-          The paging of the query is applied by the service, which also counts the total.
-        - The blocking file work runs through ``asyncio.to_thread``, in sync helpers.
-        - **A line that is not a valid entry stops the read, and its content is never logged.**
+        - There is no ``update`` and no ``delete``: the database refuses any change of an entry, and both methods
+          raise ``SEOperationNotSupportedError``.
+        - A list gives one page, oldest first, and ties on the time are broken by the identifier.
+        - **No subject is logged.**
     """
 
-    def __init__(self, path: Path, logger: Optional[Logger] = None) -> None:
+    def __init__(self, database: Database, logger: Optional[Logger] = None) -> None:
         """Initialise the repository.
 
         Args:
-            path (Path): The append-only file the records are stored in.
+            database (Database): The open database the statements run on.
             logger (Optional[Logger]): Logger instance.
         """
-        super().__init__(path, logger)
+        super().__init__(database, logger)
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
     # Internal Helpers Methods #
     ############################
 
-    def _parse(self, line: str) -> AuditEntry:
-        """Read one stored line as an entry.
+    def _values(self, entry: AuditEntry) -> Dict[str, Union[UUID, datetime, str, int, None]]:
+        """Give the columns of the table for one entry.
 
         Args:
-            line (str): The stored line.
+            entry (AuditEntry): The entry.
+
+        Returns:
+            Dict[str, Union[UUID, datetime, str, int, None]]: The value of each column.
+        """
+        return {
+            "entry_id": UUID(hex=entry.entry_id.value),
+            "at": entry.at,
+            "kind": entry.kind.value,
+            "decision": entry.decision.value,
+            "repository": entry.repository,
+            "request_number": entry.request,
+            "run_id": entry.run_id.value if entry.run_id is not None else None,
+            "subject": entry.subject,
+            "actor": entry.actor.value if entry.actor is not None else None,
+        }
+
+    def _entry(self, row: RowMapping) -> AuditEntry:
+        """Read one row as an entry.
+
+        Args:
+            row (RowMapping): The row of the table.
 
         Returns:
             AuditEntry: The entry.
-
-        Raises:
-            SEAuditRecordUnreadableError: If the line is not a valid audit entry.
         """
-        try:
-            return AuditEntry.model_validate_json(line)
-        except (ValidationError, SEInvalidAuditEntryException) as error:
-            self.logger.error("Cannot read an audit line: %s.", type(error).__name__)
-            raise SEAuditRecordUnreadableError("Cannot read an audit line.") from error
+        self.logger.debug("Read the row of the entry %s.", row["entry_id"].hex)
+        run_id = row["run_id"]
+        return AuditEntry(
+            entry_id=RecordId(value=row["entry_id"].hex),
+            at=row["at"],
+            kind=row["kind"],
+            decision=row["decision"],
+            repository=row["repository"],
+            request=row["request_number"],
+            run_id=RecordId(value=run_id) if run_id is not None else None,
+            subject=row["subject"],
+            actor=row["actor"],
+        )
 
-    def _parse_all(self, lines: List[str]) -> List[AuditEntry]:
-        """Read every stored line as an entry.
+    def _conditions(self, query: AuditQuery) -> List[sqlalchemy.ColumnElement[bool]]:
+        """Give the conditions of the filters of a query.
 
         Args:
-            lines (List[str]): The stored lines.
-
-        Returns:
-            List[AuditEntry]: The entries, in stored order.
-
-        Raises:
-            SEAuditRecordUnreadableError: If a line is not a valid audit entry.
-        """
-        return [self._parse(line) for line in lines]
-
-    def _matches(self, entry: AuditEntry, query: AuditQuery) -> bool:
-        """Tell whether an entry satisfies every filter given.
-
-        Args:
-            entry (AuditEntry): The entry.
             query (AuditQuery): The filters.
 
         Returns:
-            bool: ``True`` when the entry matches.
+            List[sqlalchemy.ColumnElement[bool]]: One condition per filter given.
         """
-        return (
-            (query.kind is None or entry.kind == query.kind)
-            and (query.request is None or entry.request == query.request)
-            and (query.run_id is None or entry.run_id == query.run_id)
-            and (query.since is None or entry.at >= query.since)
-            and (query.until is None or entry.at <= query.until)
-        )
-
-    def _moment(self, entry: AuditEntry) -> float:
-        """Give the sort key of an entry.
-
-        Args:
-            entry (AuditEntry): The entry.
-
-        Returns:
-            float: The time of the entry, in seconds since the epoch.
-        """
-        return entry.at.timestamp()
-
-    async def _all(self) -> List[AuditEntry]:
-        """Read every stored entry, off the event loop.
-
-        Returns:
-            List[AuditEntry]: The entries, in stored order.
-
-        Raises:
-            SEAuditRecordUnreadableError: If a line is not a valid audit entry.
-            SEJsonLinesFileUnreadableError: If the file cannot be read.
-        """
-        self.logger.debug("Reading every stored audit entries.")
-        lines = await asyncio.to_thread(self._read_lines)
-        return self._parse_all(lines)
+        conditions: List[sqlalchemy.ColumnElement[bool]] = []
+        if query.kind is not None:
+            conditions.append(AuditEntryTable.kind == query.kind.value)
+        if query.request is not None:
+            conditions.append(AuditEntryTable.request_number == query.request)
+        if query.run_id is not None:
+            conditions.append(AuditEntryTable.run_id == query.run_id.value)
+        if query.since is not None:
+            conditions.append(AuditEntryTable.at >= query.since)
+        if query.until is not None:
+            conditions.append(AuditEntryTable.at <= query.until)
+        self.logger.debug("Filter the audit trail on %d conditions.", len(conditions))
+        return conditions
 
     ############################
     # Publicly Exposed Methods #
@@ -140,14 +127,26 @@ class AuditRepository(
 
         Returns:
             AuditEntry: The entry kept.
-
-        Raises:
-            SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
         self.logger.info("Start appending an audit entry of kind %s.", payload.kind.value)
-        await asyncio.to_thread(self._append, payload.model_dump_json())
+        await self._run(insert(AuditEntryTable).values(self._values(payload)))
         self.logger.info("Appended an audit entry of kind %s.", payload.kind.value)
         return payload
+
+    async def create_entries(self, entries: List[AuditEntry]) -> List[AuditEntry]:
+        """Append several entries, in one statement and in order.
+
+        Args:
+            entries (List[AuditEntry]): The entries to keep.
+
+        Returns:
+            List[AuditEntry]: The entries kept, in the order given.
+        """
+        self.logger.info("Start appending %d audit entries.", len(entries))
+        if entries:
+            await self._run(insert(AuditEntryTable).values([self._values(entry) for entry in entries]))
+        self.logger.info("Appended %d audit entries.", len(entries))
+        return entries
 
     async def read(self, key: RecordId) -> Optional[AuditEntry]:
         """Find one entry by its identifier.
@@ -156,18 +155,17 @@ class AuditRepository(
             key (RecordId): The identifier of the entry.
 
         Returns:
-            Optional[AuditEntry]: The entry, or ``None`` when there is none.
-
-        Raises:
-            SEAuditRecordUnreadableError: If a stored line is not a valid audit entry.
-            SEJsonLinesFileUnreadableError: If the file cannot be read.
+            Optional[AuditEntry]: The entry, or ``None`` when there is none or the identifier is not valid.
         """
-        self.logger.info("Start reading the audit entry %s.", key)
-        for entry in await self._all():
-            if entry.entry_id == key:
-                return entry
-        self.logger.debug("No audit entry with this identifier.")
-        return None
+        self.logger.info("Start reading an audit entry.")
+        if not AuditEntry.ENTRY_ID_PATTERN.fullmatch(key.value):
+            self.logger.debug("The identifier is not 32 hexadecimal digits.")
+            return None
+        row = await self._one(select(AuditEntryTable).where(AuditEntryTable.entry_id == UUID(hex=key.value)))
+        if row is None:
+            self.logger.debug("No audit entry with this identifier.")
+            return None
+        return self._entry(row)
 
     async def update(self, key: RecordId, change: NoPayload) -> AuditEntry:
         """Refuse the change of an entry: the trail is append-only.
@@ -182,7 +180,7 @@ class AuditRepository(
         Raises:
             SEOperationNotSupportedError: Always.
         """
-        self.logger.info("Start refusing the update of the audit entry %s.", key)
+        self.logger.info("Start refusing the update of an audit entry.")
         raise self._unsupported("update")
 
     async def delete(self, key: RecordId) -> None:
@@ -194,23 +192,39 @@ class AuditRepository(
         Raises:
             SEOperationNotSupportedError: Always.
         """
-        self.logger.info("Start refusing the deletion of the audit entry %s.", key)
+        self.logger.info("Start refusing the deletion of an audit entry.")
         raise self._unsupported("delete")
 
     async def list(self, query: AuditQuery) -> List[AuditEntry]:
-        """List the entries that match every filter, oldest first.
+        """List one page of the entries that match every filter, oldest first.
 
         Args:
-            query (AuditQuery): The filters. Its ``offset`` and ``limit`` are not applied here.
+            query (AuditQuery): The filters, with the offset and the limit of the page.
 
         Returns:
-            List[AuditEntry]: Every matching entry, oldest first.
-
-        Raises:
-            SEAuditRecordUnreadableError: If a stored line is not a valid audit entry.
-            SEJsonLinesFileUnreadableError: If the file cannot be read.
+            List[AuditEntry]: The entries of the page, oldest first.
         """
         self.logger.info("Start listing the audit entries.")
-        matches = sorted((entry for entry in await self._all() if self._matches(entry, query)), key=self._moment)
-        self.logger.debug("Listed %d audit entries.", len(matches))
-        return matches
+        statement = (
+            select(AuditEntryTable)
+            .where(*self._conditions(query))
+            .order_by(AuditEntryTable.at, AuditEntryTable.entry_id)
+            .offset(query.offset)
+            .limit(query.limit)
+        )
+        entries = [self._entry(row) for row in await self._all(statement)]
+        self.logger.debug("Listed %d audit entries.", len(entries))
+        return entries
+
+    async def read_count(self, query: AuditQuery) -> int:
+        """Count the entries that match every filter, whatever the page.
+
+        Args:
+            query (AuditQuery): The filters. Its offset and limit are ignored.
+
+        Returns:
+            int: The number of entries.
+        """
+        self.logger.info("Start counting the audit entries.")
+        row = await self._one(select(func.count()).select_from(AuditEntryTable).where(*self._conditions(query)))
+        return int(row["count"]) if row is not None else 0

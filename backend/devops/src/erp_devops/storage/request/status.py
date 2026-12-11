@@ -1,350 +1,264 @@
 from __future__ import annotations
 
 # Standard library imports
-import asyncio
+from datetime import datetime
 from logging import Logger, getLogger
-from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, Dict, List, Optional, Tuple, Union
 
 # Third-party imports
-from pydantic import ValidationError
+import sqlalchemy
+from sqlalchemy import ColumnElement, RowMapping, func
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 # First-party imports
-from erp_devops.storage.bases.base import BaseRepository
-from erp_devops.storage.bases.json_lines import JsonLinesRepository
+from erp_devops.storage.bases.database import Database
+from erp_devops.storage.bases.sql import SqlRepository
 from erp_devops.storage.request.exceptions import (
-    SERequestCommentRecordUnreadableError,
-    SERequestNoticeRecordUnreadableError,
-    SERequestOfferChoiceRecordUnreadableError,
-    SERequestRatingRecordUnreadableError,
-    SERequestStatusRecordUnreadableError,
-    SERequestWebhookRecordUnreadableError,
+    SERequestOfferChoiceAlreadyStoredError,
+    SERequestStatusTicketMissingError,
 )
+from erp_devops.storage.tables.request.feedback.comment import RequestCommentTable
+from erp_devops.storage.tables.request.feedback.offer_choice import RequestOfferChoiceTable
+from erp_devops.storage.tables.request.feedback.rating import RequestRatingTable
+from erp_devops.storage.tables.request.notice.notice import RequestNoticeTable
+from erp_devops.storage.tables.request.notice.webhook import RequestWebhookTable
+from erp_devops.storage.tables.request.submission.request import RequestTable
+from erp_devops.storage.tables.request.ticket.history import UserTicketHistoryTable
+from erp_devops.storage.tables.request.ticket.ticket import UserTicketTable
 from erp_models.base.no_payload import NoPayload
 from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
+from erp_models.paging.listing_counts import ListingCounts
+from erp_models.paging.listing_query import ListingQuery
 from erp_models.records.request.comment import RequestComment
-from erp_models.records.request.exceptions import (
-    SEInvalidRequestCommentException,
-    SEInvalidRequestRatingException,
-    SEInvalidRequestStatusException,
-)
-from erp_models.records.request.notice.enums import NoticeChannel
-from erp_models.records.request.notice.exceptions import SEInvalidRequestNoticeException
+from erp_models.records.request.enums import RequestKind, RequestState
+from erp_models.records.request.notice.enums import NoticeChannel, NoticeKind
 from erp_models.records.request.notice.notice import RequestNotice
 from erp_models.records.request.offer.choice import RequestOfferChoice
-from erp_models.records.request.offer.exceptions import SEInvalidRequestOfferChoiceException
+from erp_models.records.request.offer.enums import OfferChoice
 from erp_models.records.request.rating import RequestRating
 from erp_models.records.request.status import RequestStatus
-from erp_models.records.request.webhook.exceptions import SEInvalidRequestWebhookException
+from erp_models.records.request.webhook.enums import WebhookEvent
 from erp_models.records.request.webhook.webhook import RequestWebhook
+from erp_models.schema.requests.github.read.enums import ReadView
+from erp_models.schema.requests.request.intake.enums import IntakeRoute
+from erp_models.schema.responses.request.status.item import RequestStatusItem
 
 
-class RequestStatusRepository(
-    JsonLinesRepository[RequestStatus, int, RequestStatus, NoPayload, int],
-    BaseRepository[RequestStatus, int, RequestStatus, NoPayload, int],
-):
-    """Keep every status change of each request, the notices and the webhooks raised by them (E-F25-09).
+class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, NoPayload, int]):
+    """Keep every status change of each request, with its notices, webhooks and customer records in PostgreSQL.
 
     Attributes:
-        path (Path): The append-only file holding one line per status change.
-        notices_path (Path): The append-only file holding one line per notice.
-        webhooks_path (Path): The append-only file holding one line per webhook.
-        comments_path (Path): The append-only file holding one line per customer comment.
-        ratings_path (Path): The append-only file holding one line per rating.
-        offer_choices_path (Path): The append-only file holding one line per offer choice.
-        COMMENTS_FILE (str): The default name of the comments file, beside the statuses file.
-        RATINGS_FILE (str): The default name of the ratings file, beside the statuses file.
-        OFFER_CHOICES_FILE (str): The default name of the offer choices file, beside the statuses file.
+        STATUS_FILTERS (Tuple[str, ...]): The filter keys, and the facets, that select the status of a request.
+        database (Database): The open database the statements run on.
         logger (Logger): Logger instance.
 
     Notes:
-        - The entity is the request status: its key is its request number, ``read`` gives the last change and
-          ``list`` every change, so every change stays audited.
-        - **Commands:** ``create``, ``read``, ``list`` and ``list_latest`` of the statuses, ``create_notice`` and
-          ``list_notices`` of the notices, ``create_webhook`` and ``list_webhooks`` of the webhooks,
-          ``create_comment`` and ``list_comments`` of the comments, ``create_rating`` and ``read_rating`` of the
-          ratings, ``create_offer_choice`` and ``read_offer_choice`` of the offer choices.
-        - A comments, ratings or offer choices path left ``None`` is a file beside the statuses file.
-        - A rating is read as the last line of a company, an offer choice as its first line.
+        - The entity is the request status: its key is its request number, ``read`` gives the current status held by
+          the ticket row and ``list`` every change of ``user_ticket_history``, so every change stays audited.
+        - A status change writes the current status and its history row in one transaction, after it locked the
+          ticket row, so two changes at once are both kept and the current one is the newest.
         - **Unsupported:** ``update`` and ``delete`` raise ``SEOperationNotSupportedError``.
-        - A line that does not validate stops the read with ``SERequestStatusRecordUnreadableError``,
-          ``SERequestNoticeRecordUnreadableError`` or ``SERequestWebhookRecordUnreadableError``,
-          ``SERequestCommentRecordUnreadableError``,
-          ``SERequestRatingRecordUnreadableError`` or ``SERequestOfferChoiceRecordUnreadableError``.
-        - The blocking file work runs through ``asyncio.to_thread``.
-        - **A line's content is never logged, only request numbers and counts.**
+        - A total and its facets are read by one statement, and a list of notices or webhooks is written by one.
+        - A statement joins the open transaction of the task, or runs in one of its own.
+        - **A company, a reporter, a reason or a text is never logged, only request numbers and counts.**
     """
 
-    COMMENTS_FILE: ClassVar[str] = "request-comments.jsonl"
-    RATINGS_FILE: ClassVar[str] = "request-ratings.jsonl"
-    OFFER_CHOICES_FILE: ClassVar[str] = "request-offer-choices.jsonl"
+    STATUS_FILTERS: ClassVar[Tuple[str, ...]] = ("state", "status")
 
-    def __init__(
-        self,
-        statuses_path: Path,
-        notices_path: Path,
-        webhooks_path: Path,
-        comments_path: Optional[Path] = None,
-        ratings_path: Optional[Path] = None,
-        offer_choices_path: Optional[Path] = None,
-        logger: Optional[Logger] = None,
-    ) -> None:
+    def __init__(self, database: Database, logger: Optional[Logger] = None) -> None:
         """Initialise the repository.
 
         Args:
-            statuses_path (Path): The append-only file the status changes are stored in.
-            notices_path (Path): The append-only file the notices are stored in.
-            webhooks_path (Path): The append-only file the webhooks are stored in.
-            comments_path (Optional[Path]): The comments file, beside the statuses file when ``None``.
-            ratings_path (Optional[Path]): The ratings file, beside the statuses file when ``None``.
-            offer_choices_path (Optional[Path]): The offer choices file, beside the statuses file when ``None``.
+            database (Database): The open database the statements run on.
             logger (Optional[Logger]): Logger instance.
         """
-        super().__init__(statuses_path, logger)
+        super().__init__(database, logger)
         self.logger = logger if logger else getLogger(__name__)
-        self.notices_path = notices_path
-        self.webhooks_path = webhooks_path
-        self.comments_path = comments_path if comments_path else statuses_path.with_name(self.COMMENTS_FILE)
-        self.ratings_path = ratings_path if ratings_path else statuses_path.with_name(self.RATINGS_FILE)
-        self.offer_choices_path = (
-            offer_choices_path if offer_choices_path else statuses_path.with_name(self.OFFER_CHOICES_FILE)
-        )
 
     ############################
     # Internal Helpers Methods #
     ############################
 
-    def _parse_status(self, line: str) -> RequestStatus:
-        """Read one stored line as a status change.
+    def _current(
+        self,
+    ) -> sqlalchemy.Select[int, str, Optional[str], Optional[str], Optional[str], Optional[datetime]]:
+        """Build the statement that reads the current status of the requests that have one.
+
+        Returns:
+            sqlalchemy.Select: The statement, whose columns are those ``_status_of`` reads.
+        """
+        return sqlalchemy.select(
+            UserTicketTable.number.label("request"),
+            UserTicketTable.status,
+            UserTicketTable.release,
+            UserTicketTable.reason,
+            UserTicketTable.title,
+            UserTicketTable.status_changed_at.label("changed_at"),
+        ).where(UserTicketTable.status_changed_at.is_not(None))
+
+    def _history(self) -> sqlalchemy.Select[int, str, Optional[str], Optional[str], Optional[str], datetime]:
+        """Build the statement that reads the history rows.
+
+        Returns:
+            sqlalchemy.Select: The statement, whose columns are those ``_status_of`` reads.
+        """
+        return sqlalchemy.select(
+            UserTicketHistoryTable.ticket_number.label("request"),
+            UserTicketHistoryTable.status,
+            UserTicketHistoryTable.release,
+            UserTicketHistoryTable.reason,
+            UserTicketHistoryTable.title,
+            UserTicketHistoryTable.changed_at,
+        )
+
+    def _status_of(self, row: RowMapping) -> RequestStatus:
+        """Read one row as a status change.
 
         Args:
-            line (str): The stored line.
+            row (RowMapping): The row, with the columns of ``_current`` or ``_history``.
 
         Returns:
             RequestStatus: The status change.
-
-        Raises:
-            SERequestStatusRecordUnreadableError: If the line is not a valid status.
         """
-        try:
-            return RequestStatus.model_validate_json(line)
-        except (ValidationError, SEInvalidRequestStatusException) as error:
-            self.logger.error("Cannot read a status line: %s.", type(error).__name__)
-            raise SERequestStatusRecordUnreadableError("Cannot read a status line.") from error
+        return RequestStatus(
+            request=row["request"],
+            status=RequestState(row["status"]),
+            release=row["release"],
+            reason=row["reason"],
+            title=row["title"],
+            changed_at=row["changed_at"],
+        )
 
-    def _parse_notice(self, line: str) -> RequestNotice:
-        """Read one stored line as a notice.
+    def _notice_of(self, row: RowMapping) -> RequestNotice:
+        """Read one row of the notices.
 
         Args:
-            line (str): The stored line.
+            row (RowMapping): The row of ``request_notice``.
 
         Returns:
             RequestNotice: The notice.
-
-        Raises:
-            SERequestNoticeRecordUnreadableError: If the line is not a valid notice.
         """
-        try:
-            return RequestNotice.model_validate_json(line)
-        except (ValidationError, SEInvalidRequestNoticeException) as error:
-            self.logger.error("Cannot read a notice line: %s.", type(error).__name__)
-            raise SERequestNoticeRecordUnreadableError("Cannot read a notice line.") from error
+        return RequestNotice(
+            request=row["ticket_number"],
+            company=CompanyId(value=row["company_id"]),
+            reporter=row["reporter"],
+            channel=NoticeChannel(row["channel"]),
+            kind=NoticeKind(row["kind"]),
+            status=RequestState(row["status"]),
+            release=row["release"],
+            reason=row["reason"],
+            text=row["text"],
+            ai_disclosed=row["ai_disclosed"],
+            factory_link=row["factory_link"],
+            created_at=row["created_at"],
+        )
 
-    def _parse_webhook(self, line: str) -> RequestWebhook:
-        """Read one stored line as a webhook.
+    def _webhook_of(self, row: RowMapping) -> RequestWebhook:
+        """Read one row of the webhooks.
 
         Args:
-            line (str): The stored line.
+            row (RowMapping): The row of ``request_webhook``.
 
         Returns:
             RequestWebhook: The webhook.
-
-        Raises:
-            SERequestWebhookRecordUnreadableError: If the line is not a valid webhook.
         """
-        try:
-            return RequestWebhook.model_validate_json(line)
-        except (ValidationError, SEInvalidRequestWebhookException) as error:
-            self.logger.error("Cannot read a webhook line: %s.", type(error).__name__)
-            raise SERequestWebhookRecordUnreadableError("Cannot read a webhook line.") from error
+        return RequestWebhook(
+            event=WebhookEvent(row["event"]),
+            request=row["ticket_number"],
+            company=CompanyId(value=row["company_id"]),
+            status=RequestState(row["status"]),
+            release=row["release"],
+            reason=row["reason"],
+            occurred_at=row["occurred_at"],
+        )
 
-    def _parse_comment(self, line: str) -> RequestComment:
-        """Read one stored line as a comment.
+    def _notice_values(self, notice: RequestNotice) -> Dict[str, Union[int, str, bool, datetime, None]]:
+        """Give the column values of a notice.
 
         Args:
-            line (str): The stored line.
+            notice (RequestNotice): The notice.
 
         Returns:
-            RequestComment: The record.
-
-        Raises:
-            SERequestCommentRecordUnreadableError: If the line is not valid.
+            Dict[str, Union[int, str, bool, datetime, None]]: The value of each column but the identifier.
         """
-        try:
-            return RequestComment.model_validate_json(line)
-        except (ValidationError, SEInvalidRequestCommentException) as error:
-            self.logger.error("Cannot read a comment line: %s.", type(error).__name__)
-            raise SERequestCommentRecordUnreadableError("Cannot read a comment line.") from error
+        return {
+            "ticket_number": notice.request,
+            "company_id": notice.company.value,
+            "reporter": notice.reporter,
+            "channel": notice.channel.value,
+            "kind": notice.kind.value,
+            "status": notice.status.value,
+            "release": notice.release,
+            "reason": notice.reason,
+            "text": notice.text,
+            "ai_disclosed": notice.ai_disclosed,
+            "factory_link": notice.factory_link,
+            "created_at": notice.created_at,
+        }
 
-    def _parse_rating(self, line: str) -> RequestRating:
-        """Read one stored line as a rating.
-
-        Args:
-            line (str): The stored line.
-
-        Returns:
-            RequestRating: The record.
-
-        Raises:
-            SERequestRatingRecordUnreadableError: If the line is not valid.
-        """
-        try:
-            return RequestRating.model_validate_json(line)
-        except (ValidationError, SEInvalidRequestRatingException) as error:
-            self.logger.error("Cannot read a rating line: %s.", type(error).__name__)
-            raise SERequestRatingRecordUnreadableError("Cannot read a rating line.") from error
-
-    def _parse_offer_choice(self, line: str) -> RequestOfferChoice:
-        """Read one stored line as an offer choice.
-
-        Args:
-            line (str): The stored line.
-
-        Returns:
-            RequestOfferChoice: The record.
-
-        Raises:
-            SERequestOfferChoiceRecordUnreadableError: If the line is not valid.
-        """
-        try:
-            return RequestOfferChoice.model_validate_json(line)
-        except (ValidationError, SEInvalidRequestOfferChoiceException) as error:
-            self.logger.error("Cannot read a offer choice line: %s.", type(error).__name__)
-            raise SERequestOfferChoiceRecordUnreadableError("Cannot read a offer choice line.") from error
-
-    def _latest_order(self, status: RequestStatus) -> Tuple[float, int]:
-        """Give the sort key of a latest status: the most recently changed first, then the request number.
-
-        Args:
-            status (RequestStatus): The status.
-
-        Returns:
-            Tuple[float, int]: The negated change time, then the request number.
-        """
-        return (-status.changed_at.timestamp(), status.request)
-
-    def _newest_first(self, stored: Tuple[int, RequestNotice]) -> Tuple[float, int]:
-        """Give the sort key of a stored notice, so the newest comes first when reversed.
-
-        Args:
-            stored (Tuple[int, RequestNotice]): Its stored position and the notice.
-
-        Returns:
-            Tuple[float, int]: When it was created, then its position, which breaks a tie.
-        """
-        return (stored[1].created_at.timestamp(), stored[0])
-
-    def _occurred_at(self, webhook: RequestWebhook) -> float:
-        """Give the sort key of a webhook.
+    def _webhook_values(self, webhook: RequestWebhook) -> Dict[str, Union[int, str, bool, datetime, None]]:
+        """Give the column values of a webhook.
 
         Args:
             webhook (RequestWebhook): The webhook.
 
         Returns:
-            float: When it occurred.
+            Dict[str, Union[int, str, bool, datetime, None]]: The value of each column but the identifier.
         """
-        return webhook.occurred_at.timestamp()
+        return {
+            "ticket_number": webhook.request,
+            "company_id": webhook.company.value,
+            "event": webhook.event.value,
+            "status": webhook.status.value,
+            "release": webhook.release,
+            "reason": webhook.reason,
+            "occurred_at": webhook.occurred_at,
+        }
 
-    async def _all_statuses(self) -> List[RequestStatus]:
-        """Read every stored status change, off the event loop.
+    def _status_expression(self) -> ColumnElement[str]:
+        """Give the status of a submission, ``received`` while its ticket has no status.
 
         Returns:
-            List[RequestStatus]: The changes, in stored order.
-
-        Raises:
-            SERequestStatusRecordUnreadableError: If a line is not a valid status.
-            SEJsonLinesFileUnreadableError: If the file cannot be read.
+            ColumnElement[str]: The expression.
         """
-        self.logger.debug("Reading every stored request status.")
-        lines = await asyncio.to_thread(self._read_lines)
-        return [self._parse_status(line) for line in lines]
+        return func.coalesce(UserTicketTable.status, RequestState.RECEIVED.value)
 
-    async def _all_notices(self) -> List[RequestNotice]:
-        """Read every stored notice, off the event loop.
+    def _listed_from(self) -> sqlalchemy.Join:
+        """Join the submissions to their tickets.
 
         Returns:
-            List[RequestNotice]: The notices, in stored order.
-
-        Raises:
-            SERequestNoticeRecordUnreadableError: If a line is not a valid notice.
-            SEJsonLinesFileUnreadableError: If the file cannot be read.
+            sqlalchemy.Join: The submissions, with their ticket when they have one.
         """
-        self.logger.debug("Reading every stored request notice.")
-        lines = await asyncio.to_thread(self._read_lines, self.notices_path)
-        return [self._parse_notice(line) for line in lines]
+        return sqlalchemy.outerjoin(RequestTable, UserTicketTable, RequestTable.ticket_number == UserTicketTable.number)
 
-    async def _all_webhooks(self) -> List[RequestWebhook]:
-        """Read every stored webhook, off the event loop.
+    def _listed_conditions(self, query: ListingQuery) -> List[ColumnElement[bool]]:
+        """Give the conditions of the public submissions of a company that match the filters.
+
+        Args:
+            query (ListingQuery): The company and the filters.
 
         Returns:
-            List[RequestWebhook]: The webhooks, in stored order.
-
-        Raises:
-            SERequestWebhookRecordUnreadableError: If a line is not a valid webhook.
-            SEJsonLinesFileUnreadableError: If the file cannot be read.
+            List[ColumnElement[bool]]: The conditions, which keep no row when the query has no company.
         """
-        self.logger.debug("Reading every stored request webhook.")
-        lines = await asyncio.to_thread(self._read_lines, self.webhooks_path)
-        return [self._parse_webhook(line) for line in lines]
-
-    async def _all_comments(self) -> List[RequestComment]:
-        """Read every stored comment, off the event loop.
-
-        Returns:
-            List[RequestComment]: The records, in stored order.
-
-        Raises:
-            SERequestCommentRecordUnreadableError: If a line is not valid.
-            SEJsonLinesFileUnreadableError: If the file cannot be read.
-        """
-        self.logger.debug("Reading every stored request comment.")
-        lines = await asyncio.to_thread(self._read_lines, self.comments_path)
-        return [self._parse_comment(line) for line in lines]
-
-    async def _all_ratings(self) -> List[RequestRating]:
-        """Read every stored rating, off the event loop.
-
-        Returns:
-            List[RequestRating]: The records, in stored order.
-
-        Raises:
-            SERequestRatingRecordUnreadableError: If a line is not valid.
-            SEJsonLinesFileUnreadableError: If the file cannot be read.
-        """
-        self.logger.debug("Reading every stored request rating.")
-        lines = await asyncio.to_thread(self._read_lines, self.ratings_path)
-        return [self._parse_rating(line) for line in lines]
-
-    async def _all_offer_choices(self) -> List[RequestOfferChoice]:
-        """Read every stored offer choice, off the event loop.
-
-        Returns:
-            List[RequestOfferChoice]: The records, in stored order.
-
-        Raises:
-            SERequestOfferChoiceRecordUnreadableError: If a line is not valid.
-            SEJsonLinesFileUnreadableError: If the file cannot be read.
-        """
-        self.logger.debug("Reading every stored request offer choice.")
-        lines = await asyncio.to_thread(self._read_lines, self.offer_choices_path)
-        return [self._parse_offer_choice(line) for line in lines]
+        if query.company is None:
+            self.logger.debug("The listing has no company, so it keeps no row.")
+            return [sqlalchemy.false()]
+        conditions: List[ColumnElement[bool]] = [
+            RequestTable.company_id == query.company.value,
+            RequestTable.route == IntakeRoute.PUBLIC_ISSUE.value,
+        ]
+        for name in self.STATUS_FILTERS:
+            if name in query.filters:
+                conditions.append(self._status_expression() == query.filters[name])
+        return conditions
 
     ############################
     # Publicly Exposed Methods #
     ############################
 
     async def create(self, payload: RequestStatus) -> RequestStatus:
-        """Append one status change.
+        """Store one status change: the current status of the ticket and its history row.
 
         Args:
             payload (RequestStatus): The change to keep.
@@ -353,34 +267,78 @@ class RequestStatusRepository(
             RequestStatus: The change kept.
 
         Raises:
-            SEJsonLinesFileUnwritableError: If the line cannot be written.
+            SERequestStatusTicketMissingError: If the ticket has no row.
         """
-        self.logger.info("Start appending a status change for request %d.", payload.request)
-        await asyncio.to_thread(self._append, payload.model_dump_json())
-        self.logger.info("Appended a status change for request %d.", payload.request)
+        self.logger.info("Start creating a status change for request %d.", payload.request)
+        async with self.database.transaction():
+            locked = await self._one(
+                sqlalchemy.select(UserTicketTable.number)
+                .where(UserTicketTable.number == payload.request)
+                .with_for_update()
+            )
+            if locked is None:
+                self.logger.error("Request %d has no ticket row.", payload.request)
+                raise SERequestStatusTicketMissingError(f"Request {payload.request} has no ticket row.")
+            values: Dict[str, Union[int, str, bool, datetime, None]] = {
+                "status": payload.status.value,
+                "release": payload.release,
+                "reason": payload.reason,
+                "status_changed_at": payload.changed_at,
+            }
+            if payload.title is not None:
+                values["title"] = payload.title
+            await self._run(
+                sqlalchemy.update(UserTicketTable)
+                .where(
+                    UserTicketTable.number == payload.request,
+                    sqlalchemy.or_(
+                        UserTicketTable.status_changed_at.is_(None),
+                        UserTicketTable.status_changed_at <= payload.changed_at,
+                    ),
+                )
+                .values(**values)
+            )
+            await self._run(
+                sqlalchemy.insert(UserTicketHistoryTable).values(
+                    ticket_number=payload.request,
+                    status=payload.status.value,
+                    release=payload.release,
+                    reason=payload.reason,
+                    title=payload.title,
+                    changed_at=payload.changed_at,
+                )
+            )
+        self.logger.info("Created a status change for request %d.", payload.request)
         return payload
 
     async def read(self, key: int) -> Optional[RequestStatus]:
-        """Find the last status change of a request.
+        """Find the current status of a request.
 
         Args:
             key (int): The request number.
 
         Returns:
-            Optional[RequestStatus]: The last change, or ``None`` when there is none.
-
-        Raises:
-            SERequestStatusRecordUnreadableError: If a stored line is not a valid status.
+            Optional[RequestStatus]: The current status, or ``None`` until the first change.
         """
-        self.logger.info("Start reading the last status of request %d.", key)
-        changes = await self.list(key)
-        if not changes:
-            self.logger.debug("No status for request %d.", key)
-            return None
-        return changes[-1]
+        self.logger.info("Start reading the status of request %d.", key)
+        row = await self._one(self._current().where(UserTicketTable.number == key))
+        return self._status_of(row) if row is not None else None
+
+    async def read_for_update(self, key: int) -> Optional[RequestStatus]:
+        """Find the current status of a request and lock its row until the transaction ends.
+
+        Args:
+            key (int): The request number.
+
+        Returns:
+            Optional[RequestStatus]: The current status, or ``None`` until the first change.
+        """
+        self.logger.info("Start reading the status of request %d for update.", key)
+        row = await self._one(self._current().where(UserTicketTable.number == key).with_for_update())
+        return self._status_of(row) if row is not None else None
 
     async def update(self, key: int, change: NoPayload) -> RequestStatus:
-        """Refuse the change of a status: a new change is appended instead.
+        """Refuse the change of a status: a new change is created instead.
 
         Args:
             key (int): The request number.
@@ -416,87 +374,274 @@ class RequestStatusRepository(
         Returns:
             List[RequestStatus]: The changes, empty when there are none.
 
-        Raises:
-            SERequestStatusRecordUnreadableError: If a stored line is not a valid status.
+        Notes:
+            - Rows of one parent: the changes of one request, which grow by one for each status it takes.
         """
         self.logger.info("Start listing the status changes of request %d.", query)
-        changes = [status for status in await self._all_statuses() if status.request == query]
-        self.logger.debug("Found %d status changes for request %d.", len(changes), query)
-        return changes
+        rows = await self._all(
+            self._history()
+            .where(UserTicketHistoryTable.ticket_number == query)
+            .order_by(UserTicketHistoryTable.changed_at, UserTicketHistoryTable.id)
+        )
+        self.logger.debug("Found %d status changes for request %d.", len(rows), query)
+        return [self._status_of(row) for row in rows]
 
-    async def list_latest(self) -> List[RequestStatus]:
-        """List the last change of each request, the most recently changed first.
+    async def list_planned(self, release: str, after: int, limit: int) -> List[RequestStatus]:
+        """List the requests planned for a release, by number.
+
+        Args:
+            release (str): The release.
+            after (int): The number the requests listed are above.
+            limit (int): How many requests at most.
 
         Returns:
-            List[RequestStatus]: One change per request, ordered by change time descending, then request number.
-
-        Raises:
-            SERequestStatusRecordUnreadableError: If a stored line is not a valid status.
+            List[RequestStatus]: The current status of the requests, empty when there are none.
         """
-        self.logger.info("Start listing the latest status of each request.")
-        latest: Dict[int, RequestStatus] = {}
-        for status in await self._all_statuses():
-            latest[status.request] = status
-        ordered = sorted(latest.values(), key=self._latest_order)
-        self.logger.debug("Found the latest status of %d requests.", len(ordered))
-        return ordered
+        self.logger.info("Start listing the requests planned for a release above request %d.", after)
+        rows = await self._all(
+            self._current()
+            .where(
+                UserTicketTable.status == RequestState.PLANNED.value,
+                UserTicketTable.release == release,
+                UserTicketTable.number > after,
+            )
+            .order_by(UserTicketTable.number)
+            .limit(limit)
+        )
+        self.logger.debug("Found %d planned requests.", len(rows))
+        return [self._status_of(row) for row in rows]
+
+    async def list_declined(self, offset: int, limit: int) -> List[RequestStatus]:
+        """List the declined requests, the last declined first.
+
+        Args:
+            offset (int): How many requests to skip.
+            limit (int): How many requests at most.
+
+        Returns:
+            List[RequestStatus]: The current status of the requests, empty when there are none.
+        """
+        self.logger.info("Start listing the declined requests from %d.", offset)
+        rows = await self._all(
+            self._current()
+            .where(UserTicketTable.status == RequestState.DECLINED.value)
+            .order_by(UserTicketTable.status_changed_at.desc(), UserTicketTable.number)
+            .offset(offset)
+            .limit(limit)
+        )
+        self.logger.debug("Found %d declined requests.", len(rows))
+        return [self._status_of(row) for row in rows]
+
+    async def read_declined_count(self) -> int:
+        """Count the declined requests.
+
+        Returns:
+            int: How many requests are declined.
+        """
+        self.logger.info("Start counting the declined requests.")
+        row = await self._one(
+            sqlalchemy.select(func.count().label("total")).where(UserTicketTable.status == RequestState.DECLINED.value)
+        )
+        return int(row["total"]) if row is not None else 0
+
+    async def list_company_items(self, query: ListingQuery) -> List[RequestStatusItem]:
+        """List the public submissions of a company, last changed first.
+
+        Args:
+            query (ListingQuery): The company, the view, the filters and the page.
+
+        Returns:
+            List[RequestStatusItem]: The items of the page, empty when there are none.
+
+        Notes:
+            - The view ``RECENTLY_CHANGED`` sorts by the change of status, the newest first and the unchanged last.
+            - Every other view sorts by the change of the submission.
+            - A filter that is not ``state`` or ``status`` selects nothing and is left out.
+        """
+        self.logger.info("Start listing the items of one company from %d.", query.offset)
+        order: List[Union[ColumnElement[datetime], ColumnElement[Optional[datetime]], ColumnElement[str]]] = [
+            RequestTable.changed_at.desc(),
+            RequestTable.submission_id.desc(),
+        ]
+        if query.view is ReadView.RECENTLY_CHANGED:
+            order.insert(0, UserTicketTable.status_changed_at.desc().nulls_last())
+        rows = await self._all(
+            sqlalchemy.select(
+                RequestTable.submission_id,
+                RequestTable.ticket_number,
+                RequestTable.kind,
+                self._status_expression().label("status"),
+                UserTicketTable.release,
+                UserTicketTable.reason,
+                UserTicketTable.status_changed_at,
+            )
+            .select_from(self._listed_from())
+            .where(*self._listed_conditions(query))
+            .order_by(*order)
+            .offset(query.offset)
+            .limit(query.limit)
+        )
+        self.logger.debug("Found %d items.", len(rows))
+        return [
+            RequestStatusItem(
+                reference=RecordId(value=row["submission_id"]),
+                request=row["ticket_number"],
+                kind=RequestKind(row["kind"]),
+                status=RequestState(row["status"]),
+                release=row["release"],
+                reason=row["reason"],
+                changed_at=row["status_changed_at"],
+            )
+            for row in rows
+        ]
+
+    async def read_company_counts(self, query: ListingQuery) -> ListingCounts:
+        """Count the public submissions of a company that match the filters, with the facets, in one statement.
+
+        Args:
+            query (ListingQuery): The company and the filters, whose page is left out.
+
+        Returns:
+            ListingCounts: The total and, for ``state`` and ``status``, the count of each status.
+        """
+        self.logger.info("Start counting the items of one company.")
+        status = self._status_expression()
+        rows = await self._all(
+            sqlalchemy.select(status.label("status"), func.count().label("total"))
+            .select_from(self._listed_from())
+            .where(*self._listed_conditions(query))
+            .group_by(status)
+        )
+        by_status: Dict[str, int] = {str(row["status"]): int(row["total"]) for row in rows}
+        self.logger.debug("Counted the items of %d statuses.", len(by_status))
+        return ListingCounts(
+            total=sum(by_status.values()), facets={name: dict(by_status) for name in self.STATUS_FILTERS}
+        )
 
     async def create_notice(self, payload: RequestNotice) -> RequestNotice:
-        """Append one notice.
+        """Store one notice.
 
         Args:
             payload (RequestNotice): The notice to keep.
 
         Returns:
             RequestNotice: The notice kept.
-
-        Raises:
-            SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
-        self.logger.info("Start appending a notice for request %d.", payload.request)
-        await asyncio.to_thread(self._append, payload.model_dump_json(), self.notices_path)
-        self.logger.info("Appended a %s notice for request %d.", payload.kind.value, payload.request)
+        self.logger.info("Start creating a notice for request %d.", payload.request)
+        await self._run(sqlalchemy.insert(RequestNoticeTable).values(**self._notice_values(payload)))
+        self.logger.info("Created a %s notice for request %d.", payload.kind.value, payload.request)
         return payload
 
-    async def list_notices(self, company: CompanyId, channel: NoticeChannel) -> List[RequestNotice]:
+    async def create_notices(self, notices: List[RequestNotice]) -> List[RequestNotice]:
+        """Store several notices in one statement.
+
+        Args:
+            notices (List[RequestNotice]): The notices to keep.
+
+        Returns:
+            List[RequestNotice]: The notices kept.
+        """
+        self.logger.info("Start creating %d notices.", len(notices))
+        if notices:
+            await self._run(sqlalchemy.insert(RequestNoticeTable).values([self._notice_values(n) for n in notices]))
+        self.logger.info("Created %d notices.", len(notices))
+        return notices
+
+    async def list_notices(
+        self, company: CompanyId, channel: NoticeChannel, offset: int, limit: int
+    ) -> List[RequestNotice]:
         """List the notices of one company on one channel, newest first.
+
+        Args:
+            company (CompanyId): The company.
+            channel (NoticeChannel): The channel.
+            offset (int): How many notices to skip.
+            limit (int): How many notices at most.
+
+        Returns:
+            List[RequestNotice]: The notices of the page, empty when there are none.
+        """
+        self.logger.info("Start listing the notices of one company on the %s channel from %d.", channel.value, offset)
+        rows = await self._all(
+            sqlalchemy.select(RequestNoticeTable)
+            .where(RequestNoticeTable.company_id == company.value, RequestNoticeTable.channel == channel.value)
+            .order_by(RequestNoticeTable.created_at.desc(), RequestNoticeTable.id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        self.logger.debug("Found %d notices on the %s channel.", len(rows), channel.value)
+        return [self._notice_of(row) for row in rows]
+
+    async def read_notice_count(self, company: CompanyId, channel: NoticeChannel) -> int:
+        """Count the notices of one company on one channel.
 
         Args:
             company (CompanyId): The company.
             channel (NoticeChannel): The channel.
 
         Returns:
-            List[RequestNotice]: The notices, empty when there are none.
-
-        Raises:
-            SERequestNoticeRecordUnreadableError: If a stored line is not a valid notice.
+            int: How many notices there are.
         """
-        self.logger.info("Start listing the notices of one company on the %s channel.", channel.value)
-        stored = [
-            item
-            for item in enumerate(await self._all_notices())
-            if item[1].company == company and item[1].channel == channel
-        ]
-        stored.sort(key=self._newest_first, reverse=True)
-        self.logger.debug("Found %d notices on the %s channel.", len(stored), channel.value)
-        return [notice for _, notice in stored]
+        self.logger.info("Start counting the notices of one company on the %s channel.", channel.value)
+        row = await self._one(
+            sqlalchemy.select(func.count().label("total")).where(
+                RequestNoticeTable.company_id == company.value, RequestNoticeTable.channel == channel.value
+            )
+        )
+        return int(row["total"]) if row is not None else 0
+
+    async def read_offer_notice(self, request: int, company: CompanyId) -> Optional[RequestNotice]:
+        """Find the newest offer that the app told one company about one request.
+
+        Args:
+            request (int): The request number.
+            company (CompanyId): The company.
+
+        Returns:
+            Optional[RequestNotice]: The newest app notice of the offer kind, or ``None`` when there is none.
+        """
+        self.logger.info("Start reading the offer notice of request %d.", request)
+        row = await self._one(
+            sqlalchemy.select(RequestNoticeTable)
+            .where(
+                RequestNoticeTable.ticket_number == request,
+                RequestNoticeTable.company_id == company.value,
+                RequestNoticeTable.channel == NoticeChannel.APP.value,
+                RequestNoticeTable.kind == NoticeKind.FACTORY_OFFER.value,
+            )
+            .order_by(RequestNoticeTable.created_at.desc(), RequestNoticeTable.id.desc())
+            .limit(1)
+        )
+        return self._notice_of(row) if row is not None else None
 
     async def create_webhook(self, payload: RequestWebhook) -> RequestWebhook:
-        """Append one webhook.
+        """Store one webhook.
 
         Args:
             payload (RequestWebhook): The webhook to keep.
 
         Returns:
             RequestWebhook: The webhook kept.
-
-        Raises:
-            SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
-        self.logger.info("Start appending a webhook for request %d.", payload.request)
-        await asyncio.to_thread(self._append, payload.model_dump_json(), self.webhooks_path)
-        self.logger.info("Appended a webhook for request %d.", payload.request)
+        self.logger.info("Start creating a webhook for request %d.", payload.request)
+        await self._run(sqlalchemy.insert(RequestWebhookTable).values(**self._webhook_values(payload)))
+        self.logger.info("Created a webhook for request %d.", payload.request)
         return payload
+
+    async def create_webhooks(self, webhooks: List[RequestWebhook]) -> List[RequestWebhook]:
+        """Store several webhooks in one statement.
+
+        Args:
+            webhooks (List[RequestWebhook]): The webhooks to keep.
+
+        Returns:
+            List[RequestWebhook]: The webhooks kept.
+        """
+        self.logger.info("Start creating %d webhooks.", len(webhooks))
+        if webhooks:
+            await self._run(sqlalchemy.insert(RequestWebhookTable).values([self._webhook_values(w) for w in webhooks]))
+        self.logger.info("Created %d webhooks.", len(webhooks))
+        return webhooks
 
     async def list_webhooks(self, request: int) -> List[RequestWebhook]:
         """List the webhooks of one request, oldest first.
@@ -507,30 +652,37 @@ class RequestStatusRepository(
         Returns:
             List[RequestWebhook]: The webhooks, empty when there are none.
 
-        Raises:
-            SERequestWebhookRecordUnreadableError: If a stored line is not a valid webhook.
+        Notes:
+            - Rows of one parent: the webhooks of one request, which grow by one for each status it takes.
         """
         self.logger.info("Start listing the webhooks of request %d.", request)
-        webhooks = [webhook for webhook in await self._all_webhooks() if webhook.request == request]
-        webhooks.sort(key=self._occurred_at)
-        self.logger.debug("Found %d webhooks for request %d.", len(webhooks), request)
-        return webhooks
+        rows = await self._all(
+            sqlalchemy.select(RequestWebhookTable)
+            .where(RequestWebhookTable.ticket_number == request)
+            .order_by(RequestWebhookTable.occurred_at, RequestWebhookTable.id)
+        )
+        self.logger.debug("Found %d webhooks for request %d.", len(rows), request)
+        return [self._webhook_of(row) for row in rows]
 
     async def create_comment(self, payload: RequestComment) -> RequestComment:
-        """Append one comment.
+        """Store one comment.
 
         Args:
             payload (RequestComment): The record to keep.
 
         Returns:
             RequestComment: The record kept.
-
-        Raises:
-            SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
-        self.logger.info("Start appending a comment for request %d.", payload.request)
-        await asyncio.to_thread(self._append, payload.model_dump_json(), self.comments_path)
-        self.logger.info("Appended a comment for request %d.", payload.request)
+        self.logger.info("Start creating a comment for request %d.", payload.request)
+        await self._run(
+            sqlalchemy.insert(RequestCommentTable).values(
+                ticket_number=payload.request,
+                company_id=payload.company.value,
+                text=payload.text,
+                created_at=payload.created_at,
+            )
+        )
+        self.logger.info("Created a comment for request %d.", payload.request)
         return payload
 
     async def list_comments(self, request: int, company: CompanyId) -> List[RequestComment]:
@@ -543,59 +695,78 @@ class RequestStatusRepository(
         Returns:
             List[RequestComment]: The comments, empty when there are none.
 
-        Raises:
-            SERequestCommentRecordUnreadableError: If a stored line is not a valid comment.
+        Notes:
+            - Rows of one parent: the comments of one company on one request, which only people write.
         """
         self.logger.info("Start listing the comments of request %d.", request)
-        comments = [
-            comment
-            for comment in await self._all_comments()
-            if comment.request == request and comment.company == company
+        rows = await self._all(
+            sqlalchemy.select(RequestCommentTable)
+            .where(RequestCommentTable.ticket_number == request, RequestCommentTable.company_id == company.value)
+            .order_by(RequestCommentTable.created_at, RequestCommentTable.id)
+        )
+        self.logger.debug("Found %d comments for request %d.", len(rows), request)
+        return [
+            RequestComment(
+                request=row["ticket_number"],
+                company=CompanyId(value=row["company_id"]),
+                text=row["text"],
+                created_at=row["created_at"],
+            )
+            for row in rows
         ]
-        self.logger.debug("Found %d comments for request %d.", len(comments), request)
-        return comments
 
     async def create_rating(self, payload: RequestRating) -> RequestRating:
-        """Append one rating.
+        """Store one rating, which replaces the one the company gave before.
 
         Args:
             payload (RequestRating): The record to keep.
 
         Returns:
             RequestRating: The record kept.
-
-        Raises:
-            SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
-        self.logger.info("Start appending a rating for request %d.", payload.request)
-        await asyncio.to_thread(self._append, payload.model_dump_json(), self.ratings_path)
-        self.logger.info("Appended a rating for request %d.", payload.request)
+        self.logger.info("Start creating a rating for request %d.", payload.request)
+        statement = pg_insert(RequestRatingTable).values(
+            ticket_number=payload.request,
+            company_id=payload.company.value,
+            rating=payload.rating,
+            rated_at=payload.rated_at,
+        )
+        await self._run(
+            statement.on_conflict_do_update(
+                index_elements=[RequestRatingTable.ticket_number, RequestRatingTable.company_id],
+                set_={"rating": statement.excluded.rating, "rated_at": statement.excluded.rated_at},
+            )
+        )
+        self.logger.info("Created a rating for request %d.", payload.request)
         return payload
 
     async def read_rating(self, request: int, company: CompanyId) -> Optional[RequestRating]:
-        """Find the last rating of one company on one request.
+        """Find the rating of one company on one request.
 
         Args:
             request (int): The request number.
             company (CompanyId): The company.
 
         Returns:
-            Optional[RequestRating]: The last rating, or ``None`` when there is none.
-
-        Raises:
-            SERequestRatingRecordUnreadableError: If a stored line is not a valid rating.
+            Optional[RequestRating]: The rating, or ``None`` when there is none.
         """
         self.logger.info("Start reading the rating of request %d.", request)
-        found: Optional[RequestRating] = None
-        for rating in await self._all_ratings():
-            if rating.request == request and rating.company == company:
-                found = rating
-        if found is None:
-            self.logger.debug("No rating for request %d.", request)
-        return found
+        row = await self._one(
+            sqlalchemy.select(RequestRatingTable).where(
+                RequestRatingTable.ticket_number == request, RequestRatingTable.company_id == company.value
+            )
+        )
+        if row is None:
+            return None
+        return RequestRating(
+            request=row["ticket_number"],
+            company=CompanyId(value=row["company_id"]),
+            rating=row["rating"],
+            rated_at=row["rated_at"],
+        )
 
     async def create_offer_choice(self, payload: RequestOfferChoice) -> RequestOfferChoice:
-        """Append one offer choice.
+        """Store the offer choice of a company, once.
 
         Args:
             payload (RequestOfferChoice): The record to keep.
@@ -604,29 +775,47 @@ class RequestStatusRepository(
             RequestOfferChoice: The record kept.
 
         Raises:
-            SEJsonLinesFileUnwritableError: If the line cannot be written.
+            SERequestOfferChoiceAlreadyStoredError: If the company already chose on that request.
         """
-        self.logger.info("Start appending an offer choice for request %d.", payload.request)
-        await asyncio.to_thread(self._append, payload.model_dump_json(), self.offer_choices_path)
-        self.logger.info("Appended a offer choice for request %d.", payload.request)
+        self.logger.info("Start creating an offer choice for request %d.", payload.request)
+        stored = await self._one(
+            pg_insert(RequestOfferChoiceTable)
+            .values(
+                ticket_number=payload.request,
+                company_id=payload.company.value,
+                choice=payload.choice.value,
+                chosen_at=payload.chosen_at,
+            )
+            .on_conflict_do_nothing()
+            .returning(RequestOfferChoiceTable.ticket_number)
+        )
+        if stored is None:
+            self.logger.error("Request %d has an offer choice already.", payload.request)
+            raise SERequestOfferChoiceAlreadyStoredError(f"Request {payload.request} has an offer choice already.")
+        self.logger.info("Created an offer choice for request %d.", payload.request)
         return payload
 
     async def read_offer_choice(self, request: int, company: CompanyId) -> Optional[RequestOfferChoice]:
-        """Find the first offer choice of one company on one request.
+        """Find the offer choice of one company on one request.
 
         Args:
             request (int): The request number.
             company (CompanyId): The company.
 
         Returns:
-            Optional[RequestOfferChoice]: The first choice, or ``None`` when there is none.
-
-        Raises:
-            SERequestOfferChoiceRecordUnreadableError: If a stored line is not a valid offer choice.
+            Optional[RequestOfferChoice]: The choice, or ``None`` when there is none.
         """
         self.logger.info("Start reading the offer choice of request %d.", request)
-        for choice in await self._all_offer_choices():
-            if choice.request == request and choice.company == company:
-                return choice
-        self.logger.debug("No offer choice for request %d.", request)
-        return None
+        row = await self._one(
+            sqlalchemy.select(RequestOfferChoiceTable).where(
+                RequestOfferChoiceTable.ticket_number == request, RequestOfferChoiceTable.company_id == company.value
+            )
+        )
+        if row is None:
+            return None
+        return RequestOfferChoice(
+            request=row["ticket_number"],
+            company=CompanyId(value=row["company_id"]),
+            choice=OfferChoice(row["choice"]),
+            chosen_at=row["chosen_at"],
+        )

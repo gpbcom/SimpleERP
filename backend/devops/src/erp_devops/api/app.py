@@ -8,12 +8,13 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional
 
 # Third-party imports
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
 # First-party imports
 from erp_devops.api.a2a_agent.a2a_agent import A2aAgent
 from erp_devops.api.assistant_mcp_server.assistant_mcp_server import AssistantMcpServer
 from erp_devops.api.copy_mcp_server.copy_mcp_server import CopyMcpServer
+from erp_devops.api.dependencies import refuse_nul_text
 from erp_devops.api.exception_handlers.run_problem import RunProblemHandler
 from erp_devops.api.lifespan import AppLifespan
 from erp_devops.api.request_context.request_context import RequestContextMiddleware
@@ -35,6 +36,7 @@ from erp_devops.api.v1.spend.cost import router as costs_router
 from erp_devops.service.agent.devops_agent import DevOpsAgentService
 from erp_devops.service.agent.quality import QualityService
 from erp_devops.service.copy.copy import CopyService
+from erp_devops.service.factories.database_job import DatabaseJobFactory
 from erp_devops.service.factories.vulnerability_deadline_alert_job import VulnerabilityDeadlineAlertJobFactory
 from erp_devops.service.github.user.feature import UserFeatureService
 from erp_devops.service.github.user.ticket.ticket import UserTicketService
@@ -88,6 +90,7 @@ class AppFactory:
         - **One ``ToolRunner`` over the application serves the assistant MCP server and the A2A agent**, mounted at
           ``/assistant/mcp`` and ``/a2a`` beside the copy server's ``/mcp``. No mount shadows another, and mounts are
           not in the OpenAPI document.
+        - **The database job is first in the lifespan's jobs**, and its database is given to every service.
         - Each service builds its own repositories from the configuration section it is given (D581), so that
           ``api`` never imports ``storage``.
         - A relative catalogue path is read from the working folder, as ``conf/app.yaml`` is. **When the working
@@ -139,11 +142,12 @@ class AppFactory:
         """Find a catalogue from the working folder, then from the service folder.
 
         Args:
-            path (Path): The configured path.
+            path (Path): The configured path, read as a path even when a copy of the configuration holds a text.
 
         Returns:
             Path: The path that exists, or the configured one when neither does.
         """
+        path = Path(path)
         if path.is_absolute() or path.exists():
             return path
         fallback = self.SERVICE_ROOT / path
@@ -192,7 +196,9 @@ class AppFactory:
         copies = self.config.copies.model_copy(
             update={"masking_catalog_path": self._locate(self.config.copies.masking_catalog_path)}
         )
-        copy_service = CopyService(copies)
+        database_job = DatabaseJobFactory(self.config.database, Path(self.config.intake.secrets_dir)).create()
+        database = database_job.database
+        copy_service = CopyService(copies, database)
         mcp_server = CopyMcpServer(copy_service)
         sanitiser_path = self._locate(self.config.intake.sanitiser_catalog_path)
         intake = self.config.intake.model_copy(
@@ -202,31 +208,33 @@ class AppFactory:
             }
         )
         github = self.config.github
-        cases = VulnerabilityCaseService(self.config.vulnerability_cases, intake, github)
+        cases = VulnerabilityCaseService(self.config.vulnerability_cases, intake, github, database)
         interval_s = float(self.config.vulnerability_cases.alert_interval_s)
-        jobs: List[AsyncRunnable] = [VulnerabilityDeadlineAlertJobFactory(cases, interval_s).create()]
+        jobs: List[AsyncRunnable] = [
+            database_job,
+            VulnerabilityDeadlineAlertJobFactory(cases, interval_s).create(),
+        ]
         application = FastAPI(title=self.TITLE, openapi_tags=self.TAGS)
         application.state.logger = self.logger
         application.state.health_service = HealthService()
-        application.state.request_service = RequestService(intake, github, self.config.triage_targets)
-        application.state.user_ticket_service = UserTicketService(intake, github)
-        application.state.user_feature_service = UserFeatureService(intake, github)
+        application.state.request_service = RequestService(intake, github, self.config.triage_targets, database)
+        application.state.user_ticket_service = UserTicketService(intake, github, database)
+        application.state.user_feature_service = UserFeatureService(intake, github, database)
         RunProblemHandler(sanitiser_path.parent / self.ERROR_CODES_FILE).register(application)
-        store = self.config.store
-        application.state.audit_service = AuditService(store)
-        application.state.devops_agent_service = DevOpsAgentService(store)
-        budget_service = BudgetService(self.config.budgets, store)
+        application.state.audit_service = AuditService(database)
+        application.state.devops_agent_service = DevOpsAgentService(database)
+        budget_service = BudgetService(self.config.budgets, database)
         application.state.budget_service = budget_service
         application.state.copy_service = copy_service
-        application.state.cost_service = CostService(store)
-        application.state.quality_service = QualityService(self.config.quality, store)
+        application.state.cost_service = CostService(database)
+        application.state.quality_service = QualityService(self.config.quality, database)
         application.state.vulnerability_case_service = cases
         request_status = self.config.request_status.model_copy(
             update={"notice_catalog_path": str(self._locate(Path(self.config.request_status.notice_catalog_path)))}
         )
-        statuses = RequestStatusService(request_status, intake)
+        statuses = RequestStatusService(request_status, intake, database)
         application.state.request_status_service = statuses
-        application.state.request_vote_service = RequestVoteService(request_status, intake, statuses=statuses)
+        application.state.request_vote_service = RequestVoteService(request_status, intake, database, statuses=statuses)
         routers = (
             health_router,
             requests_router,
@@ -244,6 +252,7 @@ class AppFactory:
         )
         for router in routers:
             application.include_router(router)
+        application.router.dependencies.append(Depends(refuse_nul_text))
         application.add_middleware(RequestContextMiddleware)
         application.add_exception_handler(Exception, RequestContextErrorHandler())
         catalog = AssistantToolCatalog.load(sanitiser_path.parent / self.ASSISTANT_TOOLS_FILE)

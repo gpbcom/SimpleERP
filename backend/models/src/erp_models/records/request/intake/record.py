@@ -4,9 +4,10 @@ from __future__ import annotations
 from typing import ClassVar, Optional
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.request.intake.exceptions import (
     SEIntakeRecordInvalidAdvisoryId,
     SEIntakeRecordInvalidFeatureNumber,
@@ -20,7 +21,7 @@ from erp_models.schema.requests.request.intake.enums import IntakeRoute
 from erp_models.schema.requests.request.intake.submission import IntakeSubmission
 
 
-class IntakeRecord(BaseModel):
+class IntakeRecord(FrozenErpModel):
     """The stored state of one submission: its route and what was filed so far (UC-F25-01, UC-F25-02).
 
     Attributes:

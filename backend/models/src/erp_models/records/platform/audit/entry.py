@@ -6,9 +6,10 @@ from datetime import datetime
 from typing import ClassVar, Optional, Pattern, Tuple, Union
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.record_id import RecordId
 from erp_models.records.platform.audit.enums import ActorRole, AuditDecision, AuditKind
 from erp_models.records.platform.audit.exceptions import (
@@ -24,7 +25,7 @@ from erp_models.records.platform.audit.exceptions import (
 )
 
 
-class AuditEntry(BaseModel):
+class AuditEntry(FrozenErpModel):
     """One line of the audit trail of the agents (BR-F25-11, UC-F25-17, E-F25-10).
 
     Attributes:

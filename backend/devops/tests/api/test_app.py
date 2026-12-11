@@ -8,7 +8,7 @@ import subprocess
 import time
 from inspect import iscoroutinefunction
 from pathlib import Path
-from typing import ClassVar, List, Tuple
+from typing import ClassVar, Dict, Iterator, List, Tuple
 
 import httpx
 import pytest
@@ -18,14 +18,25 @@ from fastapi.testclient import TestClient
 
 from erp_devops.api.app import AppFactory
 from erp_devops.api.lifespan import AppLifespan
+from erp_devops.service.jobs.database_job import DatabaseJob
 from erp_devops.service.jobs.vulnerability_deadline_alert_job import VulnerabilityDeadlineAlertJob
 from erp_devops.service.platform.exceptions.configuration_errors import SEConfigurationInvalidError
+from erp_models.configuration.platform.database import DatabaseConfig
 from erp_models.configuration.platform.devops import DevOpsConfig
-from erp_models.configuration.platform.store import StoreConfig
 from tests.api.v1.agent.devops_agent.helpers import a_run
 
 
 class TestAppFactory:
+    """The tests of the application factory: the application it builds, its routes and its run under uvicorn.
+
+    Attributes:
+        SERVICE_FOLDER (ClassVar[Path]): The folder of the devops service, where ``conf/`` is.
+        WAIT_S (ClassVar[float]): The seconds a launched server is given to answer or to stop.
+        CANARY (ClassVar[str]): A value that must not appear in the output of a service that refused its configuration.
+        TAG_DESCRIPTIONS (ClassVar[List[Tuple[str, str]]]): The tags the OpenAPI document must list, with their
+            descriptions, in order.
+    """
+
     SERVICE_FOLDER: ClassVar[Path] = Path(__file__).resolve().parents[2]
     WAIT_S: ClassVar[float] = 40.0
     CANARY: ClassVar[str] = "canary-9d1c7e52-do-not-print"
@@ -47,11 +58,24 @@ class TestAppFactory:
     ]
 
     def free_port(self) -> int:
+        """Find a free TCP port of the loopback address.
+
+        Returns:
+            int: A port that no process listened on when it was asked.
+        """
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
             sock.bind(("127.0.0.1", 0))
             return int(sock.getsockname()[1])
 
     def command(self, port: int) -> List[str]:
+        """Build the command line that serves the application factory with uvicorn.
+
+        Args:
+            port (int): The port uvicorn listens on.
+
+        Returns:
+            List[str]: The command and its arguments.
+        """
         return [
             "uv",
             "run",
@@ -66,17 +90,59 @@ class TestAppFactory:
             str(port),
         ]
 
-    def launch(self, folder: Path, port: int) -> subprocess.Popen[str]:
+    def environment(self, database_config: DatabaseConfig, secrets_dir: Path) -> Dict[str, str]:
+        """Build the environment variables that point a launched service at the database of the test.
+
+        Args:
+            database_config (DatabaseConfig): The database of the test.
+            secrets_dir (Path): The folder of the password files.
+
+        Returns:
+            Dict[str, str]: The variables to add to the environment of the service.
+        """
+        return {
+            "ERP__DATABASE__HOST": database_config.host,
+            "ERP__DATABASE__PORT": str(database_config.port),
+            "ERP__DATABASE__NAME": database_config.name,
+            "ERP__DATABASE__OWNER_USER": database_config.owner_user,
+            "ERP__DATABASE__SERVICE_USER": database_config.service_user,
+            "ERP__DATABASE__LOADER_USER": database_config.loader_user,
+            "ERP__INTAKE__SECRETS_DIR": str(secrets_dir),
+        }
+
+    def launch(self, folder: Path, port: int, extra: Dict[str, str]) -> subprocess.Popen[str]:
+        """Start the service as a child process, with its output captured.
+
+        Args:
+            folder (Path): The working folder of the process.
+            port (int): The port uvicorn listens on.
+            extra (Dict[str, str]): The variables added to the environment of the process.
+
+        Returns:
+            subprocess.Popen[str]: The running child process.
+        """
         return subprocess.Popen(
             self.command(port),
             cwd=folder,
-            env={**os.environ},
+            env={**os.environ, **extra},
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
         )
 
     def wait_for_health(self, child: subprocess.Popen[str], port: int) -> httpx.Response:
+        """Poll the health route of a launched service until it answers.
+
+        Args:
+            child (subprocess.Popen[str]): The launched service.
+            port (int): The port the service listens on.
+
+        Returns:
+            httpx.Response: The first answer of the health route.
+
+        Raises:
+            AssertionError: When the process stops first, or when no answer comes within ``WAIT_S`` seconds.
+        """
         limit = time.monotonic() + self.WAIT_S
         while time.monotonic() < limit:
             assert child.poll() is None, "The server stopped before it answered."
@@ -87,57 +153,116 @@ class TestAppFactory:
         raise AssertionError("The server never answered /v1/health.")
 
     def reap(self, child: subprocess.Popen[str]) -> str:
+        """Kill the child process if it still runs, and collect its output.
+
+        Args:
+            child (subprocess.Popen[str]): The launched service.
+
+        Returns:
+            str: Everything the process wrote to its output.
+        """
         if child.poll() is None:
             child.kill()
         output, _ = child.communicate(timeout=self.WAIT_S)
         return output
 
     def built(self) -> FastAPI:
+        """Build a new application from the default configuration.
+
+        Returns:
+            FastAPI: The application, whose lifespan has not started.
+        """
         return AppFactory(DevOpsConfig()).build()
 
     @pytest.fixture
-    def client(self, tmp_path: Path) -> TestClient:
-        store = StoreConfig(
-            runs_path=str(tmp_path / "runs.jsonl"),
-            rights_path=str(tmp_path / "rights.jsonl"),
-            audit_path=str(tmp_path / "audit.jsonl"),
-        )
-        return TestClient(AppFactory(DevOpsConfig(store=store)).build())
+    def client(self, devops_config: DevOpsConfig) -> Iterator[TestClient]:
+        """Start an application built on the configuration of the test, and yield a client of it.
+
+        Args:
+            devops_config (DevOpsConfig): The configuration of the test.
+
+        Yields:
+            TestClient: The client of the running application, closed when the test ends.
+        """
+        with TestClient(AppFactory(devops_config).build()) as test_client:
+            yield test_client
 
     @pytest.mark.parametrize(
         "path",
         ["/v1/agent-runs", "/v1/agent-runs/{run_id}", "/v1/agent-runs/reads", "/v1/agent-rights", "/v1/audit"],
     )
     def test_the_openapi_document_lists_the_agent_routes(self, client: TestClient, path: str) -> None:
+        """Check that the OpenAPI document lists each route of the agent runs, rights and audit.
+
+        Args:
+            client (TestClient): The client of the application.
+            path (str): The route that must be listed.
+        """
         assert path in client.get("/openapi.json").json()["paths"]
 
     def test_the_health_route_is_still_served(self, client: TestClient) -> None:
+        """Check that ``/v1/health`` answers with HTTP 200.
+
+        Args:
+            client (TestClient): The client of the application.
+        """
         assert client.get("/v1/health").status_code == 200
 
     def test_a_run_posted_through_the_application_is_found_in_the_audit(self, client: TestClient) -> None:
+        """Check that a run posted to the application is created and is the first entry of the audit trail.
+
+        Args:
+            client (TestClient): The client of the application.
+        """
         assert client.post("/v1/agent-runs", json=a_run()).status_code == 201
         entries = client.get("/v1/audit").json()["entries"]
         assert entries[0]["kind"] == "run-recorded"
         assert entries[0]["run_id"] == "run-0001"
 
-    def test_the_run_files_are_written_at_the_configured_paths(self, client: TestClient, tmp_path: Path) -> None:
+    def test_a_run_written_is_still_read_once_the_application_is_stopped_and_started_again(
+        self, devops_config: DevOpsConfig
+    ) -> None:
+        """Check that a run written by one application is read back by a second one built on the same database.
+
+        Args:
+            devops_config (DevOpsConfig): The configuration of the test.
+        """
+        with TestClient(AppFactory(devops_config).build()) as first:
+            assert first.post("/v1/agent-runs", json=a_run()).status_code == 201
+        with TestClient(AppFactory(devops_config).build()) as second:
+            reply = second.get("/v1/agent-runs/run-0001", headers={"X-SimpleERP-Role": "maintainer"})
+        assert reply.status_code == 200
+        assert reply.json()["run_id"] == "run-0001"
+
+    def test_nothing_is_written_below_the_data_folder(self, client: TestClient) -> None:
+        """Check that posting a run and setting a budget leave the files under the ``data`` folder unchanged.
+
+        Args:
+            client (TestClient): The client of the application.
+        """
+        folder = self.SERVICE_FOLDER / "data"
+        before = sorted(folder.rglob("*")) if folder.exists() else []
         client.post("/v1/agent-runs", json=a_run())
-        assert (tmp_path / "runs.jsonl").is_file()
-        assert (tmp_path / "audit.jsonl").is_file()
+        client.put("/v1/requests/7/budget", json={"amount_eur": "10.00"}, headers={"X-SimpleERP-Role": "maintainer"})
+        assert (sorted(folder.rglob("*")) if folder.exists() else []) == before
 
     def test_build_returns_a_fastapi_application(self) -> None:
+        """Check that ``build`` returns a ``FastAPI`` instance."""
         assert isinstance(self.built(), FastAPI)
 
     def test_every_call_builds_a_new_application(self) -> None:
+        """Check that two calls to ``build`` return two different applications."""
         assert self.built() is not self.built()
 
     def test_every_route_is_served_under_v1_and_tagged(self) -> None:
+        """Check that every path of the OpenAPI document starts with ``/v1/`` and every operation has a tag."""
         paths = self.built().openapi()["paths"]
         assert paths
         assert all(path.startswith("/v1/") for path in paths)
         assert all(operation["tags"] for operations in paths.values() for operation in operations.values())
 
     def test_the_services_are_built_once_and_stored_on_the_state(self) -> None:
+        """Check that the application state holds the logger and each of the services."""
         application = self.built()
         names = (
             "logger",
@@ -160,10 +285,21 @@ class TestAppFactory:
 
     @pytest.mark.parametrize("name", ["intake_service", "request_reader", "issue_reader"])
     def test_the_old_state_names_are_gone(self, name: str) -> None:
+        """Check that the application state no longer holds a name of the former layout.
+
+        Args:
+            name (str): The old name of the state attribute.
+        """
         assert not hasattr(self.built().state, name)
 
     @pytest.mark.parametrize("path", ["/v1/copies", "/v1/copies/{run_id}", "/v1/copies/{run_id}/mcp-config"])
     def test_the_openapi_document_lists_the_copies_routes(self, client: TestClient, path: str) -> None:
+        """Check that the OpenAPI document lists each route of the copies.
+
+        Args:
+            client (TestClient): The client of the application.
+            path (str): The route that must be listed.
+        """
         assert path in client.get("/openapi.json").json()["paths"]
 
     @pytest.mark.parametrize(
@@ -180,6 +316,12 @@ class TestAppFactory:
     def test_the_openapi_document_lists_the_costs_budgets_and_quality_routes(
         self, client: TestClient, path: str
     ) -> None:
+        """Check that the OpenAPI document lists each route of the costs, the budgets and the quality.
+
+        Args:
+            client (TestClient): The client of the application.
+            path (str): The route that must be listed.
+        """
         assert path in client.get("/openapi.json").json()["paths"]
 
     @pytest.mark.parametrize(
@@ -196,11 +338,13 @@ class TestAppFactory:
         ],
     )
     def test_the_openapi_document_lists_the_request_status_and_vote_routes(self, client: TestClient, path: str) -> None:
-        assert path in client.get("/openapi.json").json()["paths"]
+        """Check that the OpenAPI document lists each route of the request statuses and the request votes.
 
-    def test_the_budget_files_are_written_beside_the_runs_file(self, client: TestClient, tmp_path: Path) -> None:
-        client.put("/v1/requests/7/budget", json={"amount_eur": "10.00"}, headers={"X-SimpleERP-Role": "maintainer"})
-        assert (tmp_path / "budgets.jsonl").is_file()
+        Args:
+            client (TestClient): The client of the application.
+            path (str): The route that must be listed.
+        """
+        assert path in client.get("/openapi.json").json()["paths"]
 
     @pytest.mark.parametrize(
         "path",
@@ -216,13 +360,21 @@ class TestAppFactory:
         ],
     )
     def test_the_openapi_document_lists_the_vulnerability_case_routes(self, client: TestClient, path: str) -> None:
+        """Check that the OpenAPI document lists each route of the vulnerability cases.
+
+        Args:
+            client (TestClient): The client of the application.
+            path (str): The route that must be listed.
+        """
         assert path in client.get("/openapi.json").json()["paths"]
 
     def test_the_openapi_tags_include_the_vulnerability_cases(self) -> None:
+        """Check that the OpenAPI document describes the ``vulnerability-cases`` tag as the CRA cases."""
         tags = {tag["name"]: tag["description"] for tag in self.built().openapi()["tags"]}
         assert tags["vulnerability-cases"] == "The vulnerability cases handled under the CRA (UC-F25-22)."
 
     def test_the_openapi_tags_are_the_kebab_case_ones_in_order_and_every_operation_carries_one(self) -> None:
+        """Check that the OpenAPI tags are the expected ones, in order, and that each operation carries exactly one."""
         document = self.built().openapi()
         assert [tag["name"] for tag in document["tags"]] == [name for name, _ in self.TAG_DESCRIPTIONS]
         assert [(tag["name"], tag["description"]) for tag in document["tags"]] == self.TAG_DESCRIPTIONS
@@ -233,21 +385,43 @@ class TestAppFactory:
                 assert operation["tags"][0] in names
 
     def test_the_vulnerability_case_routes_answer_a_role_before_anything(self, client: TestClient) -> None:
+        """Check that the vulnerability case list is refused with HTTP 403 without a role and served to a maintainer.
+
+        Args:
+            client (TestClient): The client of the application.
+        """
         assert client.get("/v1/vulnerability-cases").status_code == 403
         assert client.get("/v1/vulnerability-cases", headers={"X-SimpleERP-Role": "maintainer"}).status_code == 200
 
     def test_the_lifespan_holds_the_deadline_alert_job_at_the_configured_interval(self) -> None:
+        """Check that the lifespan holds one deadline alert job, which runs at the configured interval."""
         lifespan = self.built().router.lifespan_context
         assert isinstance(lifespan, AppLifespan)
         jobs = [job for job in lifespan.jobs if isinstance(job, VulnerabilityDeadlineAlertJob)]
         assert len(jobs) == 1
         assert jobs[0].interval_s == float(DevOpsConfig().vulnerability_cases.alert_interval_s)
 
+    def test_the_database_job_comes_first_in_the_lifespan_and_connects_to_nothing_before_the_start(self) -> None:
+        """Check that the first job of the lifespan is the database job, whose engine is not yet open."""
+        lifespan = self.built().router.lifespan_context
+        assert isinstance(lifespan, AppLifespan)
+        assert isinstance(lifespan.jobs[0], DatabaseJob)
+        assert lifespan.jobs[0].database.engine is None
+
     def test_the_mcp_server_is_mounted_at_mcp(self) -> None:
+        """Check that exactly one route of the application is mounted at ``/mcp``."""
         mounts = [getattr(route, "path", "") for route in self.built().routes if getattr(route, "path", "") == "/mcp"]
         assert mounts == ["/mcp"]
 
     def endpoint_routes(self, app: FastAPI) -> List[APIRoute]:
+        """Collect the API routes of an application, looking inside its mounted routers.
+
+        Args:
+            app (FastAPI): The application to read.
+
+        Returns:
+            List[APIRoute]: The routes that serve an endpoint.
+        """
         found: List[APIRoute] = []
         for route in app.routes:
             original = getattr(route, "original_router", None)
@@ -257,17 +431,31 @@ class TestAppFactory:
         return found
 
     def test_every_endpoint_function_is_a_coroutine_function(self) -> None:
+        """Check that the application serves 49 endpoints and that each one is a coroutine function."""
         routes = self.endpoint_routes(self.built())
         assert len(routes) == 49
         assert all(iscoroutinefunction(route.endpoint) for route in routes)
 
     def test_create_returns_a_fastapi_application(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Check that ``create``, run from the service folder, returns a ``FastAPI`` instance.
+
+        Args:
+            monkeypatch (pytest.MonkeyPatch): The fixture that changes the working folder.
+        """
         monkeypatch.chdir(self.SERVICE_FOLDER)
         assert isinstance(AppFactory.create(), FastAPI)
 
-    def test_uvicorn_serves_the_factory_and_exits_cleanly_on_sigterm(self) -> None:
+    def test_uvicorn_serves_the_factory_and_exits_cleanly_on_sigterm(
+        self, database_config: DatabaseConfig, secrets_dir: Path
+    ) -> None:
+        """Check that uvicorn serves the factory, answers ``ok`` on the health route and stops cleanly on SIGTERM.
+
+        Args:
+            database_config (DatabaseConfig): The database of the test.
+            secrets_dir (Path): The folder of the password files.
+        """
         port = self.free_port()
-        child = self.launch(self.SERVICE_FOLDER, port)
+        child = self.launch(self.SERVICE_FOLDER, port, self.environment(database_config, secrets_dir))
         try:
             reply = self.wait_for_health(child, port)
             assert reply.status_code == 200
@@ -279,9 +467,14 @@ class TestAppFactory:
             self.reap(child)
 
     def test_an_unknown_configuration_key_stops_the_service_before_it_listens(self, tmp_path: Path) -> None:
+        """Check that an unknown configuration key stops the service before it listens or prints the value.
+
+        Args:
+            tmp_path (Path): The folder that holds the copy of the configuration.
+        """
         shutil.copytree(self.SERVICE_FOLDER / "conf", tmp_path / "conf")
         (tmp_path / "conf" / "app.yaml").write_text(f"unexpected_key: {self.CANARY}\n", encoding="utf-8")
-        child = self.launch(tmp_path, self.free_port())
+        child = self.launch(tmp_path, self.free_port(), {})
         try:
             child.wait(timeout=self.WAIT_S)
         finally:
@@ -293,6 +486,12 @@ class TestAppFactory:
     async def test_an_invalid_configuration_raises_before_the_application_exists_inside_a_running_loop(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
+        """Check that ``create`` raises the configuration error for an unknown key, even inside a running event loop.
+
+        Args:
+            tmp_path (Path): The folder that holds the copy of the configuration.
+            monkeypatch (pytest.MonkeyPatch): The fixture that changes the working folder.
+        """
         shutil.copytree(self.SERVICE_FOLDER / "conf", tmp_path / "conf")
         (tmp_path / "conf" / "app.yaml").write_text(f"unexpected_key: {self.CANARY}\n", encoding="utf-8")
         monkeypatch.chdir(tmp_path)
@@ -300,6 +499,11 @@ class TestAppFactory:
             AppFactory.create()
 
     async def test_the_created_application_reports_ok_over_asgi(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Check that the application made by ``create`` answers ``ok`` on the health route over ASGI.
+
+        Args:
+            monkeypatch (pytest.MonkeyPatch): The fixture that changes the working folder.
+        """
         monkeypatch.chdir(self.SERVICE_FOLDER)
         application = AppFactory.create()
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=application), base_url="http://x") as client:
@@ -308,6 +512,7 @@ class TestAppFactory:
         assert reply.json() == {"status": "ok"}
 
     async def test_the_health_route_lives_under_v1(self) -> None:
+        """Check that the health route answers on ``/v1/health`` and is not served at ``/health``."""
         transport = httpx.ASGITransport(app=self.built())
         async with httpx.AsyncClient(transport=transport, base_url="http://probe") as client:
             versioned = await client.get("/v1/health")
@@ -316,8 +521,13 @@ class TestAppFactory:
         assert versioned.json() == {"status": "ok"}
         assert unversioned.status_code == 404
 
-    async def test_the_lifespan_runs_when_the_application_starts_and_stops(self) -> None:
-        application = self.built()
+    async def test_the_lifespan_runs_when_the_application_starts_and_stops(self, devops_config: DevOpsConfig) -> None:
+        """Check that the application answers the health route while its lifespan context is open.
+
+        Args:
+            devops_config (DevOpsConfig): The configuration of the test.
+        """
+        application = AppFactory(devops_config).build()
         async with application.router.lifespan_context(application):
             transport = httpx.ASGITransport(app=application)
             async with httpx.AsyncClient(transport=transport, base_url="http://probe") as client:

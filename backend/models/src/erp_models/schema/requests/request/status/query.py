@@ -4,9 +4,10 @@ from __future__ import annotations
 from typing import ClassVar, Dict, Optional
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_models.schema.requests.request.status.exceptions import (
     SERequestStatusQueryInvalidCompany,
@@ -18,7 +19,7 @@ from erp_models.schema.requests.request.status.exceptions import (
 )
 
 
-class RequestStatusQuery(BaseModel):
+class RequestStatusQuery(FrozenErpModel):
     """What the status list takes to page through one company's requests.
 
     Attributes:

@@ -1,13 +1,22 @@
 # Storage
 
 Where SimpleERP keeps its data: the database choice (SQL or NoSQL), the databases' configuration and security, and file
-and object storage. The data model itself is in [Data model](data-model.md). Nothing of it is built yet.
+and object storage. The data model itself is in [Data model](data-model.md). The company databases are not built yet.
 
 ## Today
 
-Nothing built yet. The databases, their tables and their rules are specified in
-[Data model](../../specs/03-technical/data-model/README.md)
-([D596](../../specs/06-decisions/technical/d596-one-data-model-enforced-by-the-repositories.md)).
+The `devops` service keeps all its data in its own PostgreSQL database, apart from the company databases
+([D593](../../specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)). No service keeps data in a file.
+
+- **Where.** The tables are declared in `backend/devops/src/erp_devops/storage/tables/`, one `TableBase` metadata for
+  all of them, grouped by domain. Their schema is changed only by the Alembic revisions of
+  `storage/migrations/versions/`, run by `storage/migrations/migrator.py`.
+- **How.** `Database`, in `storage/bases/database.py`, owns the pooled asynchronous engine and the transactions. Each
+  repository is a `SqlRepository` (`storage/bases/sql.py`), which runs SQLAlchemy expressions and never SQL text.
+- **Rules.** The table of each entity, its columns, keys and indexes are written first in
+  [The DevOps database](../../specs/03-technical/data-model/devops-database.md), and the tests of
+  `tests/conventions/sql_tables/`, `sql_database/`, `sql_queries/`, `endpoint_repositories/`, `file_stores/` and
+  `migration_files/` check the code against it ([D596](../../specs/06-decisions/technical/d596-one-data-model-enforced-by-the-repositories.md)).
 
 ## Target design (specified in GH-2, not built yet)
 
@@ -41,4 +50,4 @@ every service.
 
 Decided in [D409](../../specs/06-decisions/technical/d409-storage-choices.md).
 
-Last reviewed: 2026-12-10 (D596, GH-2)
+Last reviewed: 2026-12-10 (D593, D596, GH-2)

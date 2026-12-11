@@ -6,14 +6,15 @@ import binascii
 from typing import ClassVar, List
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.request.screenshot.exceptions import SEMaskedScreenshotInvalidPngBase64
 from erp_models.records.request.screenshot.mask_region import MaskRegion
 
 
-class MaskedScreenshot(BaseModel):
+class MaskedScreenshot(FrozenErpModel):
     """A screenshot of the customer's screen, masked in the browser before it is sent (BR-F25-13).
 
     Attributes:

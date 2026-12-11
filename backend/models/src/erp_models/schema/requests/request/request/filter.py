@@ -4,9 +4,10 @@ from __future__ import annotations
 from typing import Dict, Optional
 
 # Third-party imports
-from pydantic import Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.erp_model import ErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_models.paging.exceptions.page_filter_exceptions import (
     SERequestFilterInvalidCompany,
@@ -16,7 +17,7 @@ from erp_models.paging.exceptions.page_filter_exceptions import (
 from erp_models.paging.page_filter import PageFilter
 
 
-class RequestFilter(PageFilter):
+class RequestFilter(PageFilter, ErpModel):
     """The query parameters of the list of bug or feature requests (S-F25-L01, E-F25-01).
 
     Attributes:
@@ -29,6 +30,8 @@ class RequestFilter(PageFilter):
           parameters of the list.
         - **No filter value is logged**: a filter may quote a company.
     """
+
+    model_config = ConfigDict(extra="ignore")
 
     company: Optional[CompanyId] = Field(default=None, description="Keep the requests of this company.")
     kind: Optional[str] = Field(default=None, description="Keep the requests of this kind.")

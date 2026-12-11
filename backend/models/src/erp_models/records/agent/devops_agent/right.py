@@ -6,9 +6,10 @@ from datetime import datetime
 from typing import ClassVar, Dict, Optional, Pattern, Type, Union
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.agent.devops_agent.exceptions import (
     SEDevOpsAgentRightInvalidChangedAt,
     SEDevOpsAgentRightInvalidChangedBy,
@@ -21,7 +22,7 @@ from erp_models.records.platform.audit.enums import ActorRole
 from erp_models.schema.requests.agent.devops_agent.enums import AgentPermission
 
 
-class DevOpsAgentRight(BaseModel):
+class DevOpsAgentRight(FrozenErpModel):
     """The current state of one permission of the agents on a repository (UC-F25-17).
 
     Attributes:

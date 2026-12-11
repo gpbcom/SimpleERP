@@ -5,9 +5,10 @@ from datetime import datetime
 from typing import ClassVar, Optional
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.status import RequestStatus
@@ -23,7 +24,7 @@ from erp_models.records.request.webhook.exceptions import (
 )
 
 
-class RequestWebhook(BaseModel):
+class RequestWebhook(FrozenErpModel):
     """One request status changed event for one reporting company (integrations page).
 
     Attributes:

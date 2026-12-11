@@ -139,6 +139,26 @@ into `AGENT.md`, where the rule's section is.
   `customer.py`. An entity folder is in the singular, as `service/customer/` holds `customer.py`
   ([D580](../../specs/06-decisions/technical/d580-one-folder-per-entity.md)). Checked by
   `tests/conventions/entity_folders/`, which reports a plural folder unless `tests/conventions/helpers.py` lists it.
+- A table of a service's `storage/tables/` that differs from the page of its database, or a migration of
+  `storage/migrations/` that builds other than the tables create, changes its rights from the page, or changes anything
+  when run again. Checked by `tests/conventions/sql_tables/`, which compares the tables, and
+  `tests/conventions/sql_database/`, which migrates an empty database and compares it, against
+  [the DevOps database](../../specs/03-technical/data-model/devops-database.md)
+  ([D596](../../specs/06-decisions/technical/d596-one-data-model-enforced-by-the-repositories.md)).
+- A SQL text in a repository: `text()`, `literal_column()`, `exec_driver_sql()`, or `execute()` given a string. Checked by
+  `tests/conventions/sql_queries/`, which also refuses a public method of a `SqlRepository` that returns a list of rows
+  without a `limit()`, unless its `Notes:` documents `- Rows of one parent:` or `- Rows of the keys given:` with a
+  `where()` call, or `- Aggregated rows:` with a `group_by()` call, and a repository that reads the tables of another
+  service ([D596](../../specs/06-decisions/technical/d596-one-data-model-enforced-by-the-repositories.md)).
+- An endpoint of an `api/` layer that imports a repository of the `storage/` layer or calls one. Checked by
+  `tests/conventions/endpoint_repositories/`, which holds the endpoint scanner.
+- A file used as a database in a `storage/` or `service/` layer: an import of `sqlite3` or `aiosqlite`, a write to a
+  `.jsonl`, `.sqlite` or `.db` file, or a path below `data/` in a `conf/app.yaml`. Checked by
+  `tests/conventions/file_stores/`, which holds the file-store scanner. Logs are not data
+  ([D593](../../specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)).
+- A module-level name in a revision of `storage/migrations/versions/` other than `revision`, `down_revision`,
+  `branch_labels`, `depends_on`, `upgrade` and `downgrade`, or a revision outside that folder. Checked by
+  `tests/conventions/migration_files/`, which runs the scanner of the module-level code on the real repository.
 - A service package that holds a folder other than `api/`, `service/`, `storage/` and `utils/`, or a file at its top
   level. The helpers that several layers share go in `utils/`, and a closed service's models in `erp_models`
   ([D581](../../specs/06-decisions/technical/d581-a-service-package-holds-only-its-layers-and-utils.md)). Checked by
@@ -162,6 +182,19 @@ into `AGENT.md`, where the rule's section is.
   module level, a command file of another shape, an import below the top or outside the standard library and `yaml`,
   `sys.argv` or `print` outside a command, a definition without a docstring, a data holder outside `models/`, imports
   without group comments. See [Harness code](../../../AGENT.md#harness-code).
+
+## Commands the FastAPI way replaces
+
+What a command would have done in a package of `backend/`, `plugins/` or `sdk/` is done the FastAPI way. The rule is in [Layout](../../../AGENT.md#layout), and the table gives each replacement.
+
+| Instead of a command that | Do |
+| --- | --- |
+| Serves the service | uvicorn serves the application factory |
+| Exports the OpenAPI document | The application serves it at `/openapi.json`, and a script of `.github/scripts/` writes the committed copy from `app.openapi()` |
+| Checks a contract or a generated file | A test in the service's `tests/`, which CI runs with the others |
+| Runs a job beside the service (a consumer, a scheduler, the outbox relay) | An `AsyncRunnable` that the application's lifespan initialises at startup and closes at shutdown |
+| Runs an operation a person starts (an import, a re-index) | An endpoint, behind the rights it needs, that starts the job's runnable |
+| Runs a CI or release step | A script of `.github/scripts/` |
 
 `tests/harness/docs/test_readmes.py` fails on a `README.md` of a folder that lacks the shape of the root one, its
 Mermaid diagram or a fresh graphify graph. See [READMEs](../../../AGENT.md#readmes).

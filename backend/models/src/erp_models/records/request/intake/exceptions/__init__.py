@@ -7,6 +7,12 @@ from erp_models.records.request.intake.exceptions.bug_or_feature_request_excepti
     SEBugOrFeatureRequestInvalidText,
     SEInvalidBugOrFeatureRequestException,
 )
+from erp_models.records.request.intake.exceptions.intake_filing_exceptions import (
+    SEIntakeFilingInvalidFeature,
+    SEIntakeFilingInvalidReporters,
+    SEIntakeFilingInvalidTicket,
+    SEInvalidIntakeFilingException,
+)
 from erp_models.records.request.intake.exceptions.intake_record_exceptions import (
     SEIntakeRecordInvalidAdvisoryId,
     SEIntakeRecordInvalidFeatureNumber,
@@ -17,16 +23,15 @@ from erp_models.records.request.intake.exceptions.intake_record_exceptions impor
     SEIntakeRecordInvalidTicketNumber,
     SEInvalidIntakeRecordException,
 )
-from erp_models.records.request.intake.exceptions.intake_record_query_exceptions import (
-    SEIntakeRecordQueryInvalidRecentlyChangedFirst,
-    SEInvalidIntakeRecordQueryException,
-)
 
 __all__ = [
     "SEBugOrFeatureRequestInvalidCompany",
     "SEBugOrFeatureRequestInvalidKind",
     "SEBugOrFeatureRequestInvalidReporter",
     "SEBugOrFeatureRequestInvalidText",
+    "SEIntakeFilingInvalidFeature",
+    "SEIntakeFilingInvalidReporters",
+    "SEIntakeFilingInvalidTicket",
     "SEIntakeRecordInvalidAdvisoryId",
     "SEIntakeRecordInvalidFeatureNumber",
     "SEIntakeRecordInvalidFiled",
@@ -34,8 +39,7 @@ __all__ = [
     "SEIntakeRecordInvalidSubIssueLinked",
     "SEIntakeRecordInvalidTicketId",
     "SEIntakeRecordInvalidTicketNumber",
-    "SEIntakeRecordQueryInvalidRecentlyChangedFirst",
     "SEInvalidBugOrFeatureRequestException",
+    "SEInvalidIntakeFilingException",
     "SEInvalidIntakeRecordException",
-    "SEInvalidIntakeRecordQueryException",
 ]

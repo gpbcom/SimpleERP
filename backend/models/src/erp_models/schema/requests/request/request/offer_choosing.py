@@ -1,14 +1,15 @@
 from __future__ import annotations
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.request.offer.enums import OfferChoice
 from erp_models.schema.requests.request.request.exceptions import SEOfferChoosingInvalidChoice
 
 
-class OfferChoosing(BaseModel):
+class OfferChoosing(FrozenErpModel):
     """What the owner sends to accept or decline the feature-factory offer.
 
     Attributes:

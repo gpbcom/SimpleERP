@@ -73,16 +73,7 @@ service and repository is built the way the `devops` service's are, as that page
   script (`[project.scripts]` or any other) in a `pyproject.toml`, an argument parser (`argparse`, `click`, `typer`) or
   a read of `sys.argv`, in any package of `backend/`, `plugins/` or `sdk/`. Only the harness (`.claude/`) and CI
   (`.github/`) keep command lines.
-- What a command would have done is done the FastAPI way:
-
-  | Instead of a command that | Do |
-  | --- | --- |
-  | Serves the service | uvicorn serves the application factory |
-  | Exports the OpenAPI document | The application serves it at `/openapi.json`, and a script of `.github/scripts/` writes the committed copy from `app.openapi()` |
-  | Checks a contract or a generated file | A test in the service's `tests/`, which CI runs with the others |
-  | Runs a job beside the service (a consumer, a scheduler, the outbox relay) | An `AsyncRunnable` that the application's lifespan initialises at startup and closes at shutdown |
-  | Runs an operation a person starts (an import, a re-index) | An endpoint, behind the rights it needs, that starts the job's runnable |
-  | Runs a CI or release step | A script of `.github/scripts/` |
+- What a command would have done is done the FastAPI way, as [the conventions](docs/technical/architecture/conventions.md#commands-the-fastapi-way-replaces) list.
 
 In this file, `src/` means every Python source folder (`backend/<service>/src/<service_pkg>/`,
 `backend/shared/<lib>/src/<lib_pkg>/`, `backend/models/src/erp_models/`, `plugins/<plugin>/src/`, `sdk/src/`),
@@ -126,7 +117,7 @@ SimpleERP is a mono-repo with the back end and the front end apart
 | `infra/` | The Compose profiles, the Helm charts and the Terraform modules |
 | `packs/` | The country and sector packs, as data |
 | `qa/` | The QA personas, in their own uv project |
-| `tests/` | The repository-level tests: `tests/harness/`, `tests/ci/`, and `tests/conventions/`, the [rules a test enforces](#rules-a-test-enforces), run against every Python package |
+| `tests/` | The repository-level tests: `tests/harness/`, `tests/ci/` and `tests/conventions/`, run on every package |
 | `compose.e2e.yaml` | Starts the real images for Playwright |
 | `.github/workflows/` | The CI/CD pipeline |
 
@@ -160,8 +151,7 @@ type-check and test; (3) build each changed image; (4) run Playwright against th
 
 ## Rules a test enforces
 
-`tests/conventions/` and the other tests fail on the rules listed in
-[the rules a test enforces](docs/technical/architecture/conventions.md), with its test and links for each.
+`tests/conventions/` and the other tests fail on the rules of [the conventions](docs/technical/architecture/conventions.md).
 
 ## File shape
 
@@ -415,6 +405,14 @@ Every field has a `Field(description=...)` and a `@field_validator` raising its 
   and JSON field names keep snake case
   ([D583](docs/specs/06-decisions/technical/d583-hyphens-not-underscores-in-values-and-file-names.md)).
 - Use `match`/`case` to branch on an enum. Open files with `encoding="utf-8"`. Secrets live in a secret store only.
+
+## Storage
+
+- **Data is in PostgreSQL, never in a file** ([D593](docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)).
+- Tables are in `storage/tables/`. The schema changes only by the revisions of `storage/migrations/versions/`, holding `revision`, `down_revision`, `branch_labels`, `depends_on`, `upgrade` and `downgrade` at module level, and no other name.
+- A repository is a `SqlRepository`, with **no SQL text** (`text()`, `literal_column()`, `exec_driver_sql()`).
+- **Every list of rows has a `limit()`**, unless its `Notes:` gives `- Rows of one parent:` or `- Rows of the keys given:` (`where()`), or `- Aggregated rows:` (`group_by()`).
+- Repositories written together share `Database.transaction()`, which the service opens. A repository never reads other services' tables.
 
 ## Tests
 

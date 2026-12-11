@@ -5,9 +5,10 @@ import re
 from typing import ClassVar, List, Optional
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.copy.company.exceptions import (
     SECompanyProfileInvalidCompanyId,
@@ -16,7 +17,7 @@ from erp_models.records.copy.company.exceptions import (
 )
 
 
-class CompanyProfile(BaseModel):
+class CompanyProfile(FrozenErpModel):
     """The shape of a company's data, which a masked copy reproduces without its content (E-F25-07, BR-F25-04).
 
     Attributes:

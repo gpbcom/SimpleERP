@@ -20,7 +20,10 @@ from erp_models.schema.requests.request.intake.enums import IntakeRoute
 
 
 class TestNotices:
+    """The tests of the notices and webhooks that the status changes write for the reporters and the voters."""
+
     def test_the_catalogue_of_the_service_loads_as_a_request_notice_catalogue(self) -> None:
+        """Check that the notice catalogue of the service loads with its eight texts and an AI disclosure."""
         path = Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "request-notices.yaml"
 
         catalog = RequestNoticeCatalog.load(path)
@@ -39,9 +42,18 @@ class TestNotices:
         assert catalog.ai_disclosure
 
     async def notices_of(self, statuses: RequestStatusRepository, company: str) -> List[RequestNotice]:
+        """Read the notices of a company on the app and email channels.
+
+        Args:
+            statuses (RequestStatusRepository): The repository of the statuses.
+            company (str): The company read.
+
+        Returns:
+            List[RequestNotice]: The notices of both channels.
+        """
         found: List[RequestNotice] = []
         for channel in (NoticeChannel.APP, NoticeChannel.EMAIL):
-            found.extend(await statuses.list_notices(CompanyId(value=company), channel))
+            found.extend(await statuses.list_notices(CompanyId(value=company), channel, 0, 50))
         return found
 
     async def test_a_status_change_notifies_the_reporter_in_the_app_and_by_email_in_plain_words(
@@ -53,12 +65,22 @@ class TestNotices:
         change: Callable,
         now: datetime,
     ) -> None:
+        """Check that a change to planned gives the reporter one notice per channel with its text, release and AI flag.
+
+        Args:
+            service (RequestStatusService): The status service under test.
+            statuses (RequestStatusRepository): The repository of the statuses.
+            catalog (RequestNoticeCatalog): The catalogue of the notice texts.
+            seed (Callable): The filer of one reported request.
+            change (Callable): The builder of one status change.
+            now (datetime): The current time of the test.
+        """
         await seed("sub-0001", 101)
 
         await service.create(change(101, RequestState.PLANNED, release="1.2.0"))
 
         for channel in (NoticeChannel.APP, NoticeChannel.EMAIL):
-            [notice] = await statuses.list_notices(CompanyId(value="Acme SARL"), channel)
+            [notice] = await statuses.list_notices(CompanyId(value="Acme SARL"), channel, 0, 50)
             assert notice.request == 101
             assert notice.reporter == "Ada"
             assert notice.kind is NoticeKind.STATUS_CHANGED
@@ -71,11 +93,19 @@ class TestNotices:
     async def test_a_planned_request_shows_its_release_in_the_notice(
         self, service: RequestStatusService, statuses: RequestStatusRepository, seed: Callable, change: Callable
     ) -> None:
+        """Check that the notice of a planned request names its release.
+
+        Args:
+            service (RequestStatusService): The status service under test.
+            statuses (RequestStatusRepository): The repository of the statuses.
+            seed (Callable): The filer of one reported request.
+            change (Callable): The builder of one status change.
+        """
         await seed("sub-0001", 101)
 
         await service.create(change(101, RequestState.PLANNED, release="1.2.0"))
 
-        [notice] = await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP)
+        [notice] = await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP, 0, 50)
         assert "1.2.0" in notice.text
 
     async def test_a_declined_request_shows_its_reason_in_the_notice(
@@ -86,11 +116,20 @@ class TestNotices:
         seed: Callable,
         change: Callable,
     ) -> None:
+        """Check that the notice of a declined request holds its reason and the catalogue text.
+
+        Args:
+            service (RequestStatusService): The status service under test.
+            statuses (RequestStatusRepository): The repository of the statuses.
+            catalog (RequestNoticeCatalog): The catalogue of the notice texts.
+            seed (Callable): The filer of one reported request.
+            change (Callable): The builder of one status change.
+        """
         await seed("sub-0001", 101)
 
         await service.create(change(101, RequestState.DECLINED, reason="Out of scope."))
 
-        [notice] = await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.EMAIL)
+        [notice] = await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.EMAIL, 0, 50)
         assert notice.reason == "Out of scope."
         assert notice.text == catalog.text("declined", None, "Out of scope.")
         assert "Out of scope." in notice.text
@@ -103,6 +142,15 @@ class TestNotices:
         seed: Callable,
         change: Callable,
     ) -> None:
+        """Check that each notice ends with the AI disclosure of the catalogue.
+
+        Args:
+            service (RequestStatusService): The status service under test.
+            statuses (RequestStatusRepository): The repository of the statuses.
+            catalog (RequestNoticeCatalog): The catalogue of the notice texts.
+            seed (Callable): The filer of one reported request.
+            change (Callable): The builder of one status change.
+        """
         await seed("sub-0001", 101)
 
         await service.create(change(101, RequestState.STUDIED))
@@ -114,6 +162,14 @@ class TestNotices:
     async def test_every_reporter_of_the_request_is_told_on_each_channel(
         self, service: RequestStatusService, statuses: RequestStatusRepository, seed: Callable, change: Callable
     ) -> None:
+        """Check that every reporting company gets two notices and a company of another request gets none.
+
+        Args:
+            service (RequestStatusService): The status service under test.
+            statuses (RequestStatusRepository): The repository of the statuses.
+            seed (Callable): The filer of one reported request.
+            change (Callable): The builder of one status change.
+        """
         await seed("sub-0001", 101, company="Acme SARL")
         await seed("sub-0002", 101, company="Beta SA")
         await seed("sub-0003", 102, company="Gamma SA")
@@ -133,6 +189,15 @@ class TestNotices:
         change: Callable,
         route: IntakeRoute,
     ) -> None:
+        """Check that a reporter who filed through a private or person route gets no notice and no webhook.
+
+        Args:
+            service (RequestStatusService): The status service under test.
+            statuses (RequestStatusRepository): The repository of the statuses.
+            seed (Callable): The filer of one reported request.
+            change (Callable): The builder of one status change.
+            route (IntakeRoute): The route of the intake.
+        """
         await seed("sub-0001", 101)
         await seed("sub-0002", 101, company="Beta SA", route=route)
 
@@ -149,6 +214,15 @@ class TestNotices:
         change: Callable,
         changed_at: datetime,
     ) -> None:
+        """Check that a change writes one webhook per reporting company with the event, status, reason and time.
+
+        Args:
+            service (RequestStatusService): The status service under test.
+            statuses (RequestStatusRepository): The repository of the statuses.
+            seed (Callable): The filer of one reported request.
+            change (Callable): The builder of one status change.
+            changed_at (datetime): The time of the changes.
+        """
         await seed("sub-0001", 101, company="Acme SARL")
         await seed("sub-0002", 101, company="Acme SARL")
         await seed("sub-0003", 101, company="Beta SA")
@@ -174,6 +248,17 @@ class TestNotices:
         change: Callable,
         now: datetime,
     ) -> None:
+        """Check that shipping tells the reporter and the voter on each channel, the voter without a reporter name.
+
+        Args:
+            service (RequestStatusService): The status service under test.
+            statuses (RequestStatusRepository): The repository of the statuses.
+            catalog (RequestNoticeCatalog): The catalogue of the notice texts.
+            seed (Callable): The filer of one reported request.
+            vote (Callable): The caster of one vote.
+            change (Callable): The builder of one status change.
+            now (datetime): The current time of the test.
+        """
         await seed("sub-0001", 101)
         await vote(101, "Beta SA")
         await service.create(change(101, RequestState.PLANNED, release="1.2.0"))
@@ -201,6 +286,15 @@ class TestNotices:
         vote: Callable,
         change: Callable,
     ) -> None:
+        """Check that a company whose vote was withdrawn gets no notice when the request ships.
+
+        Args:
+            service (RequestStatusService): The status service under test.
+            statuses (RequestStatusRepository): The repository of the statuses.
+            seed (Callable): The filer of one reported request.
+            vote (Callable): The caster of one vote.
+            change (Callable): The builder of one status change.
+        """
         await seed("sub-0001", 101)
         await vote(101, "Beta SA", VoteState.WITHDRAWN)
         await service.create(change(101, RequestState.PLANNED, release="1.2.0"))
@@ -217,6 +311,15 @@ class TestNotices:
         vote: Callable,
         change: Callable,
     ) -> None:
+        """Check that planning a request tells no voting company.
+
+        Args:
+            service (RequestStatusService): The status service under test.
+            statuses (RequestStatusRepository): The repository of the statuses.
+            seed (Callable): The filer of one reported request.
+            vote (Callable): The caster of one vote.
+            change (Callable): The builder of one status change.
+        """
         await seed("sub-0001", 101)
         await vote(101, "Beta SA")
 
@@ -233,6 +336,16 @@ class TestNotices:
         vote: Callable,
         change: Callable,
     ) -> None:
+        """Check that studying a declined request again tells the voter on each channel with the studied-again text.
+
+        Args:
+            service (RequestStatusService): The status service under test.
+            statuses (RequestStatusRepository): The repository of the statuses.
+            catalog (RequestNoticeCatalog): The catalogue of the notice texts.
+            seed (Callable): The filer of one reported request.
+            vote (Callable): The caster of one vote.
+            change (Callable): The builder of one status change.
+        """
         await seed("sub-0001", 101)
         await vote(101, "Beta SA")
         await service.create(change(101, RequestState.DECLINED, reason="Out of scope."))
@@ -254,6 +367,15 @@ class TestNotices:
         vote: Callable,
         change: Callable,
     ) -> None:
+        """Check that a first ``studied`` change tells no voting company.
+
+        Args:
+            service (RequestStatusService): The status service under test.
+            statuses (RequestStatusRepository): The repository of the statuses.
+            seed (Callable): The filer of one reported request.
+            vote (Callable): The caster of one vote.
+            change (Callable): The builder of one status change.
+        """
         await seed("sub-0001", 101)
         await vote(101, "Beta SA")
 
@@ -269,6 +391,15 @@ class TestNotices:
         change: Callable,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
+        """Check that no log line holds a company, a reporter, a reason or a title.
+
+        Args:
+            service (RequestStatusService): The status service under test.
+            seed (Callable): The filer of one reported request.
+            vote (Callable): The caster of one vote.
+            change (Callable): The builder of one status change.
+            caplog (pytest.LogCaptureFixture): The captured logs.
+        """
         await seed("sub-0001", 101)
         await vote(101, "Beta SA")
 

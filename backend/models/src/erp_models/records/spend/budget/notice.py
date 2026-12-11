@@ -6,9 +6,10 @@ from decimal import Decimal, InvalidOperation
 from typing import ClassVar, Union
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.spend.budget.enums import BudgetNoticeKind
 from erp_models.records.spend.budget.exceptions import (
     SEBudgetNoticeInvalidAmountEur,
@@ -21,7 +22,7 @@ from erp_models.records.spend.budget.exceptions import (
 )
 
 
-class BudgetNotice(BaseModel):
+class BudgetNotice(FrozenErpModel):
     """A notice raised to the maintainers when a request nears or reaches its budget (D398, UC-F25-18, D587).
 
     Attributes:

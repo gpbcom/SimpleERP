@@ -18,10 +18,6 @@ class SEIntakeConfigInvalidHealthSectors(SEInvalidIntakeConfigException):
     """Exception raised when an invalid ``health_sectors`` is provided."""
 
 
-class SEIntakeConfigInvalidRecordsDir(SEInvalidIntakeConfigException):
-    """Exception raised when an invalid ``records_dir`` is provided."""
-
-
 class SEIntakeConfigInvalidRetryBaseWaitMs(SEInvalidIntakeConfigException):
     """Exception raised when an invalid ``retry_base_wait_ms`` is provided."""
 

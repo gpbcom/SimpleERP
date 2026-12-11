@@ -1,14 +1,15 @@
 from __future__ import annotations
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.github.advisory.enums import GithubAdvisoryState
 from erp_models.records.github.advisory.exceptions import SEGithubAdvisoryChangeInvalidState
 
 
-class GithubAdvisoryChange(BaseModel):
+class GithubAdvisoryChange(FrozenErpModel):
     """What the service sends to move a private advisory to another state.
 
     Attributes:

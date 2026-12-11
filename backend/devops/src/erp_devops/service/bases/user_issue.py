@@ -16,8 +16,6 @@ from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.records.github.issue.enums import UserFeatureLabel
 from erp_models.records.github.issue.query import GithubIssueQuery
-from erp_models.records.request.intake.query import IntakeRecordQuery
-from erp_models.records.request.intake.record import IntakeRecord
 from erp_models.schema.requests.github.read.enums import FeatureState, ReadView
 from erp_models.schema.requests.github.read.issue import ReadIssue
 from erp_models.schema.responses.github.user.feature.item import UserFeatureItem
@@ -94,17 +92,6 @@ class UserIssueService[ResourceT, KeyT: Hashable, CreateT, ChangeT, QueryT](
             ordered = sorted(pairs, key=lambda pair: pair[1], reverse=True)
         self.logger.debug("Ordered %d rows for the view %s.", len(ordered), view.value)
         return [row for row, _ in ordered]
-
-    async def _public_records(self) -> List[IntakeRecord]:
-        """List the records that file public issues.
-
-        Returns:
-            List[IntakeRecord]: The records of the public route, by submission identifier.
-        """
-        records = await self.requests.list(IntakeRecordQuery())
-        public = [record for record in records if not record.submission.security]
-        self.logger.debug("Kept %d public records out of %d.", len(public), len(records))
-        return public
 
     async def _issues(self, labels: List[str]) -> List[ReadIssue]:
         """Read the issues that carry one of the labels, each once, by number.

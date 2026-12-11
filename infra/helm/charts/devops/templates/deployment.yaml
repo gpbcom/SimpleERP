@@ -47,11 +47,6 @@ spec:
               path: {{ .Values.probe.path }}
               port: http
           volumeMounts:
-            - name: source
-              mountPath: /var/lib/simpleerp/source
-              readOnly: true
-            - name: copies
-              mountPath: /var/lib/simpleerp/copies
             - name: database-passwords
               mountPath: /run/secrets/database
               readOnly: true
@@ -60,16 +55,6 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
           {{- end }}
       volumes:
-        - name: source
-          {{- if .Values.source.claimName }}
-          persistentVolumeClaim:
-            claimName: {{ .Values.source.claimName | quote }}
-            readOnly: true
-          {{- else }}
-          emptyDir: {}
-          {{- end }}
-        - name: copies
-          emptyDir: {}
         - name: database-passwords
           secret:
             secretName: {{ .Values.database.secretName | quote }}
