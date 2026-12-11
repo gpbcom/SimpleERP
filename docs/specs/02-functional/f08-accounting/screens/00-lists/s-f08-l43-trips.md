@@ -183,4 +183,5 @@ None.
 
 ---
 
-⬅️ [S-F8-L42 Peppol participants](s-f08-l42-peppol-participants.md) · ⬆️ [Up](README.md)
+⬅️ [S-F8-L42 Peppol participants](s-f08-l42-peppol-participants.md) · ⬆️ [Up](README.md) ·
+➡️ [S-F8-L44 Bank accounts](s-f08-l44-bank-accounts.md)

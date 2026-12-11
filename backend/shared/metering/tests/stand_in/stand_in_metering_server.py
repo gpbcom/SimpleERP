@@ -8,9 +8,9 @@ from threading import Lock, Thread
 from typing import Dict, List, Optional, Tuple
 
 # First-party imports
-from backend.shared.metering.tests.stand_in.stand_in_metering_handler import StandInMeteringHandler
-from erp_models.schema.paid_call.paid_call import PaidCall
-from erp_models.schema.settlement.settlement import Settlement
+from backend.shared.metering.tests.stand_in.stand_in_metering import StandInMeteringHandler
+from erp_models.schema.metering.paid_call import PaidCall
+from erp_models.schema.metering.settlement import Settlement
 
 
 class StandInMeteringServer:
@@ -20,6 +20,8 @@ class StandInMeteringServer:
         self.remaining = remaining
         self.available = True
         self.requests: List[Tuple[str, str]] = []
+        self.request_ids: List[Optional[str]] = []
+        self.bodies: List[str] = []
         self.reservations: Dict[str, PaidCall] = {}
         self.settlements: List[Settlement] = []
         self.released: List[str] = []

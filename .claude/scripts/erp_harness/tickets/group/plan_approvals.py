@@ -8,9 +8,10 @@ import sys
 from datetime import datetime
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, List, Optional
+from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.tickets.group.models.group_row import GroupRow
 from erp_harness.tickets.group.ticket_groups import TicketGroups
 
 
@@ -23,6 +24,7 @@ class PlanApprovals:
         PLAN_AWAITING (str): The line of a plan that awaits approval.
         PLAN_APPROVED (str): The line of an approved plan.
         EVENTS_HEADER (str): The separator line of the events table of ``PROGRESS.md``.
+        DONE_STATES (Tuple[str, ...]): The states of a ticket done, which ``approve`` says nothing about.
         groups (TicketGroups): The groups and the state of their tickets.
         logger (Logger): Logger instance.
 
@@ -36,6 +38,7 @@ class PlanApprovals:
     PLAN_AWAITING: ClassVar[str] = "**Plan:** 🟡 Awaiting approval"
     PLAN_APPROVED: ClassVar[str] = "**Plan:** 🟢 Approved"
     EVENTS_HEADER: ClassVar[str] = "| --- | --- | --- | --- |"
+    DONE_STATES: ClassVar[Tuple[str, ...]] = ("merged", "review")
 
     def __init__(self, groups: Optional[TicketGroups] = None, logger: Optional[Logger] = None) -> None:
         """Create the approvals.
@@ -73,6 +76,59 @@ class PlanApprovals:
     # Publicly Exposed Methods #
     ############################
 
+    def left_line(self, row: GroupRow) -> str:
+        """Return the line that says why a ticket of a group was not approved now, empty for a ticket done.
+
+        Args:
+            row (GroupRow): The ticket's row, of a plan that does not await approval.
+
+        Returns:
+            str: A ``🛠️`` or ``⬜`` line for a ticket whose plan cannot be approved yet, a ``✅`` line for a plan
+            already approved, or an empty string for a ticket done.
+
+        Notes:
+            - **``approve`` is never silent** (L-85): right after T1.49's plan was written, its ``ticket-plan`` run
+              still counted as live, and ``approve`` printed nothing, approved nothing and exited 0 (2026-12-09).
+        """
+        ticket = row.ticket
+        match row.state:
+            case "planning":
+                line = f"🛠️ {ticket}: plan still being written by its ticket-plan run: approve it once the run ends."
+            case "no_plan":
+                line = f"⬜ {ticket}: no plan yet: /ticket-plan {ticket} writes it."
+            case state if state in self.DONE_STATES:
+                line = ""
+            case _:
+                line = f"✅ {ticket}: plan already approved."
+        self.logger.debug("%s is left as it is: %s.", ticket, row.state)
+        return line
+
+    def split(self, main: Path, group: List[str]) -> Tuple[List[str], List[GroupRow]]:
+        """Return the tickets of a group whose plan awaits the person's approval, and the rows of the others.
+
+        Args:
+            main (Path): The main checkout.
+            group (List[str]): The tickets of the group.
+
+        Returns:
+            Tuple[List[str], List[GroupRow]]: The ticket IDs that await approval, in order, and the other rows.
+
+        Notes:
+            - **A stopped ticket whose plan was changed awaits approval too (TKT-11, TKT-19)**: its plan is back to
+              ``🟡 Awaiting approval`` while the ticket stays open, so its row shows ``stopped`` and not ``planned``.
+              T1.35's plan change printed nothing and approved nothing before this.
+        """
+        plans = self.groups.rule.plans
+        awaiting: List[str] = []
+        others: List[GroupRow] = []
+        for row in self.groups.rows(main, group):
+            if row.state == "planned" or (row.state == "stopped" and plans.plan_state(main, row.ticket) == "planned"):
+                awaiting.append(row.ticket)
+            else:
+                others.append(row)
+        self.logger.debug("%d plans of the group await approval.", len(awaiting))
+        return awaiting, others
+
     def awaiting(self, main: Path, group: List[str]) -> List[str]:
         """Return the tickets of a group whose plan awaits the person's approval.
 
@@ -83,7 +139,7 @@ class PlanApprovals:
         Returns:
             List[str]: The ticket IDs, in order.
         """
-        return [row.ticket for row in self.groups.rows(main, group) if row.state == "planned"]
+        return self.split(main, group)[0]
 
     def check_plan_passes(self, main: Path, ticket: str) -> bool:
         """Return whether a ticket's plan passes ``check_plan.py``, or the command of ``ERP_CHECK_PLAN``.

@@ -55,7 +55,7 @@ filter, total and act on many formal notices at once
 | Channel | channel | label | yes |
 | Sent at | sent at | date and time | yes |
 | Handed over to | handed over to | label | yes |
-| State | state | badge: Active | yes |
+| State | state | badge: Sent, Handedover, Closed | yes |
 
 Secrets are never a column (VR-4).
 
@@ -63,7 +63,7 @@ Secrets are never a column (VR-4).
 
 | Facet | Values | Counted on |
 |---|---|---|
-| State | Active | the visible rows (D488) |
+| State | Sent, Handedover, Closed | the visible rows (D488) |
 | Customer | each linked customer | the visible rows (D488) |
 | Channel | email, post | the visible rows (D488) |
 | Handed over to | collection agency, court procedure | the visible rows (D488) |

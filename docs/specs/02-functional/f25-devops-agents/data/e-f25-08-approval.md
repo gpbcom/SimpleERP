@@ -17,7 +17,7 @@ A maintainer's decision.
 
 ## Relations
 
-As its use cases.
+It has no table: GitHub label and its event.
 
 ## Lifecycle
 

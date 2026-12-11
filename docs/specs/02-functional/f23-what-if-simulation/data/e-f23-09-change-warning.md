@@ -17,7 +17,10 @@ A real change against the baseline.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`simulation.change_warning`](../../../03-technical/data-model/tables/simulation.md#simulationchange_warning).
+
+It refers to no other entity.
 
 ## Lifecycle
 

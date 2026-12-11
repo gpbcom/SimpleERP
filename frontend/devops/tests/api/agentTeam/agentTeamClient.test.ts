@@ -23,9 +23,9 @@ const BASE = '/v1/agent-team'
 const COMMIT = '0123456789abcdef0123456789abcdef01234567'
 const OTHER_COMMIT = 'fedcba9876543210fedcba9876543210fedcba98'
 
-const LIST = { items: [{ id: 'c-1', commit: COMMIT, state: 'changes_requested' }], total: 1, page: 1, page_size: 50 }
+const LIST = { items: [{ id: 'c-1', commit: COMMIT, state: 'changes-requested' }], total: 1, page: 1, page_size: 50 }
 const DETAIL = {
-  item: { id: 'c-1', commit: COMMIT, state: 'changes_requested' },
+  item: { id: 'c-1', commit: COMMIT, state: 'changes-requested' },
   context: {
     run: { id: 'r-1' },
     ticket: { number: 'T1.34', title: 'Agent team screens' },

@@ -20,6 +20,8 @@ The rate used to convert foreign-currency costs on a day.
 
 ## Relations
 
+Its table is [`billing.exchange_rate`](../../../03-technical/data-model/tables/billing.md#billingexchange_rate).
+
 ```mermaid
 erDiagram
   EXCHANGE_RATE ||--o{ USAGE_RECORD : converts
@@ -32,6 +34,8 @@ stateDiagram-v2
   [*] --> Published : UC-F22-01
   Published --> [*] : UC-F22-01
 ```
+
+No column holds this state: a rate is published as soon as it is added.
 
 ## Indexes and search
 

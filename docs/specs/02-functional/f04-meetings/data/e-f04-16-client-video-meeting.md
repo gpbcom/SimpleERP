@@ -20,6 +20,9 @@ A video meeting with a client through the connected suite, with its one-meeting 
 
 ## Relations
 
+Its table is
+[`meetings.client_video_meeting`](../../../03-technical/data-model/tables/meetings.md#meetingsclient_video_meeting).
+
 One per Meeting (E-F4-01) held by video with a client.
 
 ## Lifecycle

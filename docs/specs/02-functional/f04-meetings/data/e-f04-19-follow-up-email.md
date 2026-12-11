@@ -39,6 +39,8 @@ the AI assistant), [S-F4-05 Meeting review](../screens/03-review-a-meeting/s-f04
 
 ## Relations
 
+Its table is [`meetings.follow_up_email`](../../../03-technical/data-model/tables/meetings.md#meetingsfollow_up_email).
+
 Belongs to one checked [meeting](e-f04-01-meeting.md) and its [summary](e-f04-17-meeting-summary.md); lists
 [action items](e-f04-04-action-item.md), never the transcript or internal actions (BR-F4-29); sent to the meeting's
 outside participants, who answer on [S-F4-23](../screens/13-outside-people-and-follow-up/s-f04-23-agreed-actions.md)

@@ -16,10 +16,15 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   workflow each), then stops. While the plans are written, `tickets.py watch <refs>` shows each ticket whose
   `ticket-plan` workflow still runs as 🛠️ plan being written, read from the workflows' journals under
   `CLAUDE_CONFIG_DIR` (TKT-24), and keeps reporting every 2 minutes (TKT-9) until no plan is being written; a run
-  whose agents have all returned, or whose files have not changed for 20 minutes, no longer counts.
+  whose agents have all returned, or whose files have not changed for 20 minutes, no longer counts, and a
+  `ticket-plan` run whose last step (`check PLAN.md`) has returned has done its work at once (L-85). **A ticket planned
+  again is 🛠️ plan being written while its run is live, whatever its old plan says** (L-86): the run rewrites
+  `PLAN.md` only at its Write step, so the ticket is neither approved nor startable until then.
 - **One approval for the group:** the person reads the plans, then runs `python3 .claude/scripts/tickets/tickets.py approve
   <refs>`, which approves every plan of the group that awaits approval and passes `check_plan.py`, records it in each
-  `PROGRESS.md` and moves the cards. The PreToolUse hook asks the person before Claude runs it: the approval stays
+  `PROGRESS.md` and moves the cards. **It is never silent** (L-85): every other ticket of the group not done gets one
+  line, plan already approved, still being written or no plan yet, and the command exits 1 when a plan is still being
+  written, has none or fails its check. The PreToolUse hook asks the person before Claude runs it: the approval stays
   theirs (TKT-3).
 - **A new phase is rehearsed with its pilots first** (LV-P0-10: the harness changed twelve times while P0 ran, most
   of them for the first ticket of a kind, and #878 held T0.03 and T0.05). `python3
@@ -38,6 +43,7 @@ start rule pace the runs, keeps the agents busy while the person reviews ([⛓�
 plan](../../specs/00-vision/roadmap/phases/parallel-plan.md)).
 
 **Check:** the tests of `tests/harness/tickets/test_groups.py` pass, among them the watch that keeps going while the
-plans of the group are written, and those of `tests/harness/roadmap_gantt/test_roadmap_gantt_pilots.py` (one pilot per
+plans of the group are written, those of `tests/harness/tickets/group/test_live_plan_runs.py` (approve says why for
+every ticket it leaves, a ticket planned again is plan being written and never startable), and those of `tests/harness/roadmap_gantt/test_roadmap_gantt_pilots.py` (one pilot per
 kind of new area, none once a ticket of that kind is merged);
 `grep -n 'tkt-20' .claude/rules/tickets.md docs/harness/rules/tkt-20.md` finds the index entry and the heading.

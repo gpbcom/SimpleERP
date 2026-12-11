@@ -783,6 +783,30 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f20-32-support-languages-offline-desktop, light](s-f20-32-support-languages-offline-desktop-light.png) | ![s-f20-32-support-languages-offline-desktop, dark](s-f20-32-support-languages-offline-desktop-dark.png) |
 
+## s-f20-33-offer-versions-empty-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f20-33-offer-versions-empty-desktop, light](s-f20-33-offer-versions-empty-desktop-light.png) | ![s-f20-33-offer-versions-empty-desktop, dark](s-f20-33-offer-versions-empty-desktop-dark.png) |
+
+## s-f20-33-offer-versions-loading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f20-33-offer-versions-loading-desktop, light](s-f20-33-offer-versions-loading-desktop-light.png) | ![s-f20-33-offer-versions-loading-desktop, dark](s-f20-33-offer-versions-loading-desktop-dark.png) |
+
+## s-f20-33-offer-versions-read-only-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f20-33-offer-versions-read-only-desktop, light](s-f20-33-offer-versions-read-only-desktop-light.png) | ![s-f20-33-offer-versions-read-only-desktop, dark](s-f20-33-offer-versions-read-only-desktop-dark.png) |
+
+## s-f20-33-offer-versions-offline-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f20-33-offer-versions-offline-phone, light](s-f20-33-offer-versions-offline-phone-light.png) | ![s-f20-33-offer-versions-offline-phone, dark](s-f20-33-offer-versions-offline-phone-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

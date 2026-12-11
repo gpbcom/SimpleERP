@@ -20,6 +20,10 @@
 | 🗃️ | E-F8-41 | [Lease](e-f08-41-lease.md) | ✅ |
 | 🗃️ | E-F8-42 | [Peppol participant](e-f08-42-peppol-participant.md) | ✅ |
 | 🗃️ | E-F8-43 | [Trip](e-f08-43-trip.md) | ✅ |
+| 🗃️ | E-F8-44 | [Bank account](e-f08-44-bank-account.md) | ✅ |
+| 🗃️ | E-F8-45 | [Sharing consent](e-f08-45-sharing-consent.md) | ✅ |
+| 🗃️ | E-F8-46 | [Received balance](e-f08-46-received-balance.md) | ✅ |
+| 🗃️ | E-F8-47 | [Analytic account](e-f08-47-analytic-account.md) | ✅ |
 
 Pages: [1](README.md) · **2**
 

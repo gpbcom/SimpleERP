@@ -26,6 +26,8 @@ A series of questions and answers between a user and the AI assistant (D141, D17
 
 ## Relations
 
+Its table is [`ai.conversation`](../../../03-technical/data-model/tables/ai.md#aiconversation).
+
 Has many [assistant answers](e-f03-02-assistant-answer.md); may be in a [folder](e-f03-12-conversation-folder.md); may
 be a copy of another conversation.
 

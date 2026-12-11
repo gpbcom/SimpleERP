@@ -30,6 +30,8 @@ follow the contract and decide the funding.
 
 ## Relations
 
+Its table is [`sc09.aci_indicator`](../../../03-technical/data-model/tables/sc09.md#sc09aci_indicator).
+
 ```mermaid
 erDiagram
   ACI_INDICATOR }o--|| PATIENT : counts

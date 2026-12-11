@@ -20,7 +20,16 @@ A job to fill.
 
 ## Relations
 
-As its use cases.
+Its table is [`hr.job_position`](../../../03-technical/data-model/tables/hr.md#hrjob_position).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md) (optional)
+- **Lists it holds:** interviewer
+- **Referred to by:** [E-F9-07 Applicant](e-f09-07-applicant.md),
+  [E-F9-36 Employee referral](e-f09-36-employee-referral.md), [E-F9-38 Job offer](e-f09-38-job-offer.md),
+  [E-F9-44 Sourcing search](e-f09-44-sourcing-search.md),
+  [E-F4-07 Evaluation grid](../../f04-meetings/data/e-f04-07-evaluation-grid.md),
+  [E-F4-21 Interview debrief](../../f04-meetings/data/e-f04-21-interview-debrief.md),
+  [E-F18-05 Job posting](../../f18-hosted-websites-and-domains/data/e-f18-05-job-posting.md)
 
 ## Lifecycle
 

@@ -74,6 +74,25 @@ happened, so that each problem is closed once and never met twice
 | [L-72](#l-72) | 2026-12-04 | A run stopped by hand showed live for 20 minutes | 🟢 Closed |
 | [L-73](#l-73) | 2026-12-04 | A ticket between its commit and its pull request showed #null | 🟢 Closed |
 | [L-74](#l-74) | 2026-12-04 | A plan started by its script path was taken for a ticket with no plan | 🟢 Closed |
+| [L-75](#l-75) | 2026-12-08 | The planner ran out of turns before returning its graph | 🟢 Closed |
+| [L-76](#l-76) | 2026-12-08 | The scribe cut the task graph it was asked to copy | 🟢 Closed |
+| [L-77](#l-77) | 2026-12-08 | A runner step ran in the folder its session was left in | 🟢 Closed |
+| [L-78](#l-78) | 2026-12-08 | finish promised a rebase on origin/develop that no code did | 🟢 Closed |
+| [L-79](#l-79) | 2026-12-09 | approve skipped the changed plan of a stopped ticket | 🟢 Closed |
+| [L-80](#l-80) | 2026-12-09 | an unfinished agent was said to be most often out of context, when its maxTurns limit ends it the same way | 🟢 Closed |
+| [L-81](#l-81) | 2026-12-09 | an agent stopped at its maxTurns limit was reported as any agent that ended without its result, and no report counted turns | 🟢 Closed |
+| [L-82](#l-82) | 2026-12-09 | no agent was told its turn limit, so none could hand off its work before it | 🟢 Closed |
+| [L-83](#l-83) | 2026-12-09 | each role's effort level was carried over from the previous models, with no way to measure a change | 🟢 Closed |
+| [L-84](#l-84) | 2026-12-09 | the CI agent routes set no effort level, and no run report said which one ran | 🟢 Closed |
+| [L-85](#l-85) | 2026-12-09 | tickets.py approve printed nothing right after a plan was written | 🟢 Closed |
+| [L-86](#l-86) | 2026-12-09 | a ticket planned again showed as approved, and the watch ended during its planning | 🟢 Closed |
+| [L-87](#l-87) | 2026-12-10 | A service's image was never started outside its tests | 🟢 Closed |
+| [L-88](#l-88) | 2026-12-10 | Tasks that block each other were retried until the run stopped | 🟢 Closed |
+| [L-89](#l-89) | 2026-12-10 | A file at the repository root had no owner, and the run stopped for a plan change | 🟢 Closed |
+| [L-90](#l-90) | 2026-12-10 | A fix of a task whose own work had not run marked it integrated, and its wave never ran | 🟢 Closed |
+| [L-91](#l-91) | 2026-12-11 | A re-run of the failed image jobs left e2e without the images that had passed | 🟢 Closed |
+| [L-92](#l-92) | 2026-12-11 | A blocker's brace path or missing path stopped a ticket run for a plan change | 🟢 Closed |
+| [L-93](#l-93) | 2026-12-11 | The verifier routed 6 failures of a cut verdict, and checks.py kept 10 files per check | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -786,3 +805,308 @@ happened, so that each problem is closed once and never met twice
   script copy or from the phases of the journal.
 - **Test:** `tests/harness/tickets/test_groups.py`
 - **Rule:** [TKT-20](../../.claude/rules/tickets.md#tkt-20)
+
+### <a id="l-75"></a>L-75: The planner ran out of turns before returning its graph
+
+- **Status:** 🟢 Closed
+- **Seen:** 2026-12-08, re-plans of T1.29 and T1.30, runs wf_e330be9d-ede and wf_e2427baa-ffe
+- **What happened:** Both planners ended after about 10 minutes and 85 tool calls without calling StructuredOutput, and
+  the workflow failed with no plan.
+- **Cause:** The planner had 40 turns, set when the devops service was smaller; on the service grown by T1.26 and T1.47
+  it was still reading code when the limit came.
+- **Fix:** The planner has 80 turns, the same in its file, its prompt and TKT-7, and its prompt has it stop reading by
+  turn 70 to return its graph.
+- **Test:** `tests/harness/wiring/test_agent_definitions.py`
+- **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)
+
+### <a id="l-76"></a>L-76: The scribe cut the task graph it was asked to copy
+
+- **Status:** 🟢 Closed
+- **Seen:** /ticket-plan T1.29 and T1.30, 2026-12-08; T1.28, 2026-12-02
+- **What happened:** Given T1.29's graph of 286,000 characters to copy into PLAN.md, the haiku scribe wrote one task of
+  26 and the plan check failed. For T1.30 it dropped K15's done_when and changed a word of K01's brief. On 2026-12-02 it
+  had shortened 19 of T1.28's 33 briefs. Each plan was rebuilt by hand from the run's journal.
+- **Cause:** ticket-plan.js gave the planner's whole graph to a haiku agent to copy word for word: an agent's output is
+  limited, and it rewrites what it copies.
+- **Fix:** plan.py write --ticket <ID> writes PLAN.md from the planner's answer in the run's journal, with its waves and
+  its pinned interfaces, and renders it. The workflow runs it in a runner step, and no agent copies the graph. The
+  planner's schema also refuses an empty title, brief or done_when and a task without a file, as check_plan.py does.
+- **Test:** `tests/harness/plan/test_plan_write.py`
+- **Rule:** [TKT-3](../../.claude/rules/tickets.md#tkt-3)
+
+### <a id="l-77"></a>L-77: A runner step ran in the folder its session was left in
+
+- **Status:** 🟢 Closed
+- **Seen:** /ticket-plan T1.30, 2026-12-08
+- **What happened:** The plan checks of T1.30's run exited 2. The session had been left in docs/tickets/T1.30/, the
+  runner's shell started there, and python3 found no .claude/scripts. The plan was sound: the same checks passed from
+  the repository root.
+- **Cause:** A runner step without its own folder ran its commands in whatever folder the shell started in.
+- **Fix:** batchLine starts every step without a folder with a cd to the root that git rev-parse --show-toplevel gives,
+  in both workflows. Outside a repository nothing runs, and the step is reported as not run.
+- **Test:** `tests/harness/workflows/test_batched_steps.py`
+- **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)
+
+### <a id="l-78"></a>L-78: finish promised a rebase on origin/develop that no code did
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.28, PR #1076, 2026-12-08
+- **What happened:** T1.28's commit sat on feature/tickets while #1075 redrew the generated graphs on develop. PR #1076
+  conflicted on backend/.graphify and backend/devops/.graphify, and nothing in the harness could rebuild the branch:
+  sync and rebase-branches.yml skip feature/tickets by design, follow-develop refuses a branch with commits of its own,
+  and the git guard refuses a hand-run rebase there.
+- **Cause:** The usage of ticket_tree.py finish said it rebased the commit on origin/develop when develop moved, but no
+  code did: finish pushed the branch as it was. Two versions of a graph never merge, since each carries the digest of
+  the sources it was drawn from.
+- **Fix:** finish and the new ticket_tree.py refresh --ticket <ID> share TicketRefresh: they fetch origin and rebuild
+  the branch's own commits on origin/develop on git trees, with their message and author. A lock, importers.yaml or a
+  graph both sides changed is taken from develop and written again in a clean worktree. The main checkout follows with
+  every uncommitted file kept (SharedBranch.move, the path of follow-develop), and the push uses --force-with-lease on
+  the remote commit read. A conflict on any other file changes nothing, and a second run does nothing.
+- **Test:** `tests/harness/ticket_tree/refresh/test_ticket_tree_refresh.py`
+- **Rule:** [TKT-5](../../.claude/rules/tickets.md#tkt-5)
+
+### <a id="l-79"></a>L-79: approve skipped the changed plan of a stopped ticket
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.35, 2026-12-09
+- **What happened:** After a TKT-19 stop, T1.35's plan was changed and set back to Awaiting approval. tickets.py approve
+  T1.35 printed nothing, exited 0 and approved nothing.
+- **Cause:** PlanApprovals.awaiting kept only rows in the planned state, and an open ticket whose run stopped shows as
+  stopped whatever its plan line says.
+- **Fix:** awaiting also keeps a stopped ticket whose plan_state is planned.
+- **Test:** `tests/harness/tickets/test_groups.py`
+- **Rule:** [TKT-20](../../.claude/rules/tickets.md#tkt-20)
+
+### <a id="l-80"></a>L-80: an unfinished agent was said to be most often out of context, when its maxTurns limit ends it the same way
+
+- **Status:** 🟢 Closed
+- **Seen:** harness audit, 2026-12-09
+- **What happened:** The harness audit (docs/tickets/HARNESS-AUDIT.md, finding 3) read the L-62 retry prompt and stop of
+  ticket-run.js. Both said an agent that ended without its result was most often out of context. Every agent file sets
+  maxTurns, which ends a run the same way, and nothing measured which cause is the usual one.
+- **Cause:** L-62 was written from one T1.46 fixer that ran out of context. The text took that one cause for the likely
+  one, so a run stopped at its turn limit sent the person to split a task that only needed more turns.
+- **Fix:** The fixer's retry prompt says out of context or at its turn limit, and the stop says out of context or at its
+  maxTurns limit, its transcript saying which.
+- **Test:** `tests/harness/workflows/unfinished/test_unfinished_workers.py`
+- **Rule:** [TKT-11](../../.claude/rules/tickets.md#tkt-11)
+
+### <a id="l-81"></a>L-81: an agent stopped at its maxTurns limit was reported as any agent that ended without its result, and no report counted turns
+
+- **Status:** 🟢 Closed
+- **Seen:** harness audit, 2026-12-09
+- **What happened:** The harness audit (docs/tickets/HARNESS-AUDIT.md, finding 3) found that nothing in the harness read
+  maxTurns or counted an agent's turns. The watch showed every agent that ended without its result as failed, the
+  timings showed it as still running, and efficiency.py could not say how often a kind of agent reached its limit.
+- **Cause:** progress.py read each transcript's tokens and times, never its number of replies, and the journal's failed
+  event does not say why the agent stopped (L-62, L-80).
+- **Fix:** progress.py counts each agent's turns (its replies, each counted once) and reads its maxTurns from its file
+  in .claude/agents/. An agent that ended without its result at its limit shows 🧱 capped at N turns in the watch and the
+  timings, the rest ended without its result. Each step of the timings records its turns and effort level, and
+  efficiency.py collect gives each kind of agent and each ticket its median and largest turns and its agents capped
+  (tests/harness/efficiency/turns/test_efficiency_turns.py).
+- **Test:** `tests/harness/progress/test_progress_turns.py`
+- **Rule:** [TKT-10](../../.claude/rules/tickets.md#tkt-10)
+
+### <a id="l-82"></a>L-82: no agent was told its turn limit, so none could hand off its work before it
+
+- **Status:** 🟢 Closed
+- **Seen:** harness audit, 2026-12-09
+- **What happened:** The harness audit (docs/tickets/HARNESS-AUDIT.md, finding 3) found that every agent file sets
+  maxTurns, from 4 for the runner to 80 for the workers, and that only the planner's prompt stated its own (L-75). An
+  agent that reaches its limit stops without its result, and its retry starts again from its last hand-off.
+- **Cause:** maxTurns was set in the frontmatter, which the agent does not see, and no check tied a stated limit to the
+  file's.
+- **Fix:** Every agent file ends with its own limit, you have at most N turns, and asks the agent to hand off its work
+  and return its result before it reaches it. A test checks that the number stated is the file's maxTurns.
+- **Test:** `tests/harness/wiring/test_agent_definitions.py`
+- **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)
+
+### <a id="l-83"></a>L-83: each role's effort level was carried over from the previous models, with no way to measure a change
+
+- **Status:** 🟢 Closed
+- **Seen:** harness audit, 2026-12-09
+- **What happened:** The harness audit (docs/tickets/HARNESS-AUDIT.md, finding 1) found that the effort levels of TKT-7
+  date from the previous generation of models, and that no measurement on the 5.5 models was recorded. The timings did
+  not record the level a step ran at, so no report could compare two levels of one role.
+- **Cause:** TKT-7 fixed each role's model and effort once, with no protocol to change them and no figure per level.
+- **Fix:** Each step of the timings records its effort level, from its transcript or else its agent file. efficiency.py
+  effort gives, for every role at every level, the runs, the median tokens and turns, the agents capped or unfinished
+  and the check or review rounds that failed. TKT-7 states the protocol: one role's level changed at a time on a
+  feature/harness-* branch, kept for a stated number of tickets, compared with efficiency.py effort and recorded, and no
+  level changed without that comparison (tests/harness/wiring/test_agent_definitions.py).
+- **Test:** `tests/harness/efficiency/turns/test_efficiency_turns.py`
+- **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)
+
+### <a id="l-84"></a>L-84: the CI agent routes set no effort level, and no run report said which one ran
+
+- **Status:** 🟢 Closed
+- **Seen:** harness audit, 2026-12-09
+- **What happened:** The harness audit (docs/tickets/HARNESS-AUDIT.md, finding 2) found that the claude_args of
+  .github/workflows/agent.yml passed the model, the turn limit and the budget but no effort, so the Claude Opus 5.5 and
+  Sonnet 5.5 routes ran at whatever default Claude Code applies, and agent_run_report.py did not record it.
+- **Cause:** agent.yml was written before Claude Code took an effort option, and TKT-7's tiers were applied to the local
+  agents only.
+- **Fix:** agent.yml takes a required effort input, passed as --effort after --model. Every caller sets the effort of
+  its model's TKT-7 tier (opus high, sonnet medium, haiku low); agent-check.yml lets the person pick it.
+  agent_run_report.py records it in GITHUB_OUTPUT and the step summary. Claude Code 2.1.337, which the pinned
+  claude-code-action v1.0.295 installs, carries the --effort option with the five levels in its binary; no CI run has
+  used it yet (tests/ci/agent_run_report/test_agent_run_report.py).
+- **Test:** `tests/ci/workflows/agent/test_agent_effort.py`
+- **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)
+
+### <a id="l-85"></a>L-85: tickets.py approve printed nothing right after a plan was written
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.49, 2026-12-09
+- **What happened:** The ticket-plan run of T1.49 wrote and checked PLAN.md, and the approval ran at once: tickets.py
+  approve T1.49 printed nothing, approved nothing and exited 0. A second try a minute later did the same, and only a
+  third, 90 seconds after the run's last agent returned, approved the plan.
+- **Cause:** A finished workflow writes no end event in its journal, so LiveWorkflows kept the run live until its
+  journal had been quiet for 90 seconds. Meanwhile the ticket's state was planning, and PlanApprovals.awaiting left it
+  out without a word.
+- **Fix:** A ticket-plan run has done its work once its last step, check PLAN.md, has returned with every other agent
+  (LiveWorkflows.LAST_STEPS), so approve works at once. approve prints one line for every ticket of the group not done:
+  approved now, already approved, still being written, or no plan yet, and exits 1 when a plan is still being written,
+  has no plan or fails its check.
+- **Test:** `tests/harness/tickets/group/test_live_plan_runs.py`
+- **Rule:** [TKT-20](../../.claude/rules/tickets.md#tkt-20)
+
+### <a id="l-86"></a>L-86: a ticket planned again showed as approved, and the watch ended during its planning
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.29, 2026-12-09
+- **What happened:** T1.29, T1.30 and T1.31 were planned again under D585 to D587 while their old plans were approved.
+  tickets.py watch showed them as approved, not as plans being written, and once T1.30 and T1.31 were done it ended with
+  every ticket waiting for the person while T1.29's planner still worked.
+- **Cause:** TicketGroups.rows made a ticket planning only when it had no plan or a plan awaiting approval. A
+  ticket-plan run rewrites PLAN.md only at its Write step, so the old approved plan was read until then, and an approved
+  ticket held by the start rule does not keep a watch going.
+- **Fix:** A live ticket-plan run makes its ticket planning whatever its old plan says, so the watch goes on and next
+  lists it nowhere. The start rule (tickets.py check) refuses a ticket whose ticket-plan run is live: wait for it to
+  end, then approve the new plan.
+- **Test:** `tests/harness/tickets/group/test_live_plan_runs.py`
+- **Rule:** [TKT-16](../../.claude/rules/tickets.md#tkt-16)
+
+### <a id="l-87"></a>L-87: A service's image was never started outside its tests
+
+- **Status:** 🟢 Closed
+- **Seen:** The owner's code review of T1.52
+- **What happened:** The devops image answered 500 to every write: its user could not create /app/data. Its chart was
+  the only way to run it.
+- **Cause:** No rule asked for a Compose stack, and no test or check started the image, so nothing ran it from T1.06 on.
+- **Fix:** D595: what a ticket delivers also runs with the one Compose file. check_plan.py refuses a plan that changes
+  an image or a chart without its Compose side, or the reason it needs none.
+- **Test:** `tests/harness/check_plan/test_check_plan_compose.py`
+- **Rule:** [TKT-34](../../.claude/rules/tickets.md#tkt-34)
+
+### <a id="l-88"></a>L-88: Tasks that block each other were retried until the run stopped
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.53, runs 2 to 5 (2026-12-10)
+- **What happened:** K42 was blocked by the test seeds of K12 and K13, whose fixers were blocked by K42's api/app.py,
+  which only K42's blocked hand-off repaired. Four runs over five hours stopped with "Wave 9: K42 not done after one
+  retry". The report showed six ⛔ rows and no word of the loop, and once a K42 that had returned as 🔄 working for five
+  minutes.
+- **Cause:** Each fix round sent each blocking file to its owner and retried the blocked task once: nothing looked for
+  an owner blocked back by the task it was sent for. The report read each agent alone, and took the journal's word for
+  an agent still working.
+- **Fix:** ticket-run.js merges the tasks of such a cycle, and the owners of every other file it names, into one fixer
+  owning all their files (FIX-<members>), whose worktree carries each member's pending hand-off (ticket_tree.py start).
+  The report shows a ⛔ deadlocked line for tasks that block each other, and ⚠️ for an agent whose transcript ended on
+  its result that the journal has not recorded for 3 minutes.
+- **Test:** `tests/harness/workflows/blockers/cycles/test_blocked_cycles.py`
+- **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
+
+### <a id="l-89"></a>L-89: A file at the repository root had no owner, and the run stopped for a plan change
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.53
+- **What happened:** On 2026-12-10 K47 was blocked by pyproject.toml, which K42 owned in the approved plan. The run said
+  no task of the plan owned it and stopped for a plan change.
+- **Cause:** pathsOf in ticket-run.js kept only names with a '/', so a file at the repository root (pyproject.toml,
+  uv.lock) never reached its owner.
+- **Fix:** pathsOf keeps a bare name that a task of the plan owns (isRootFileOfPlan); a root file no task owns still
+  stops the run.
+- **Test:** `tests/harness/workflows/blockers/owners/test_root_file_owners.py`
+- **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
+
+### <a id="l-90"></a>L-90: A fix of a task whose own work had not run marked it integrated, and its wave never ran
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.53
+- **What happened:** On 2026-12-10 wave 10's fix round sent backend/devops/Dockerfile, which blocked K01's fixer, to
+  K43, a task of a later wave. K43's fix was integrated, ticket_tree.py status listed K43 as integrated, every later run
+  skipped its wave, and its chart and Compose changes were never made. Two 27-minute verifier rounds then failed on
+  K14's tests, sent back to K14, which had nothing to change.
+- **Cause:** blockersOf in ticket-run.js sent a fixer's blocking file to its owner whatever its wave, while the wave
+  loop already sends only files of earlier waves (L-37): a file a later wave writes is missing, not wrong.
+- **Fix:** blockersOf sends no file whose owner has not done its own work (ownWorkDone), and a fixer blocked only by
+  such files counts as done (unstartedOnly), so its hand-off is integrated and the owner writes the files in its own
+  wave.
+- **Test:** `tests/harness/workflows/blockers/unstarted/test_unstarted_owners.py`
+- **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
+
+### <a id="l-91"></a>L-91: A re-run of the failed image jobs left e2e without the images that had passed
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.53
+- **What happened:** On 2026-12-11 the Sigstore transparency log answered 500 to cosign sign, and three image jobs of
+  #1136 failed. "Re-run failed jobs" rebuilt only those images, under attempt 3, and e2e failed with not found on
+  ghcr.io/gpbcom/simpleerp-platform:run-48755552290-3: platform had passed in attempt 1 and was pushed as
+  run-48755552290-1 only. Only a full re-run, rebuilding every image, could pass.
+- **Cause:** images.yml tagged each image run-<run id>-<attempt>, so each attempt of a run looked for its own tag, while
+  a partial re-run pushes only the images it rebuilds.
+- **Fix:** RUN_TAG is run-<run id>: every attempt of a run shares one tag, a rebuilt image replaces its own, and e2e and
+  publish find the images an earlier attempt kept. cosign sign and cosign attest also try COSIGN_ATTEMPTS times, waiting
+  longer after each failure, as Sigstore advises during such an outage.
+- **Test:** `tests/ci/workflows/checks/test_images_workflow.py`
+- **Rule:** [TKT-6](../../.claude/rules/tickets.md#tkt-6)
+
+### <a id="l-92"></a>L-92: A blocker's brace path or missing path stopped a ticket run for a plan change
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.57
+- **What happened:** On 2026-12-11 K21 of T1.57 named
+  backend/shared/common-storage-lib/tests/tables/{devops/copy/masked,source/copy/company_source,outbox}/conftest.py as
+  its blocker. K04 owns the three files through its globs, but the run stopped for a plan change. On the re-run K21
+  named tables/base.py, where the module is the package tables/base/, and two migrations/*/versions/revision_0001.py, a
+  name only a conventions-test fixture writes in tmp_path: the run stopped again, for a plan change that could fix
+  nothing.
+- **Cause:** ticket-run.js read a blocker's file as it was written: pathsOf split the brace group at its commas into
+  pieces no task owns, and a path that does not exist has no owner, so both fell under the L-44 stop for a file no task
+  of the plan owns.
+- **Fix:** ownedBlockersOf expands brace groups into one blocker per path before it looks for owners (expandBraces).
+  Before a blocker no task owns can stop the run, settledBlockersOf asks the runner which of its paths are missing from
+  the main checkout: a missing path goes to the other task that owns its closest form (the package x/ for x.py, the
+  module x.py for a path under x/), else it is set aside as an assumption for the reviewer and the task counts as done
+  when nothing else blocks it, so that the verifier's failures name the real files. An existing file no task owns, and a
+  hand-off refused as a whole, still stop the run (L-44).
+- **Test:** `tests/harness/workflows/blockers/paths/test_blocker_paths.py`
+- **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
+
+### <a id="l-93"></a>L-93: The verifier routed 6 failures of a cut verdict, and checks.py kept 10 files per check
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.57
+- **What happened:** On 2026-12-11, in run wf_c2071621-51d of T1.57, checks.py found 51 ruff errors, 26 failed tests in
+  tests/, 8 failed and 1 error in backend/devops and 5 mypy errors, but two Verify rounds in a row the verifier returned
+  6 failures, each saying the tool output was truncated. Only those 6 reached their owners: the tasks already
+  integrated, which only re-run through routed failures, never got theirs, and the run could not converge within
+  MAX_FIX_ROUNDS = 2.
+- **Cause:** The verdict is the last line checks.py prints, one JSON line of every failure, and the verifier returned
+  what its Bash tool showed of it: a long output is cut, and ticket-run.js routed from the verifier's reading. checks.py
+  itself kept the first 10 files of each check (FAILING_FILES_MAX), and routed a pytest output as a whole, so a failed
+  test whose report named none of the ticket's files went to no file as soon as another test named one
+  (test_database_packages.py, test_service_entities.py, test_environment.py).
+- **Fix:** checks.py also writes its whole verdict to docs/tickets/<ID>/tests-evidences/verdict.json, removing the last
+  one when it starts, and verdict.py page prints it in pages of at most 9,000 bytes, a header with the count, then one
+  JSON line per failure. After a failed verify, ticket-run.js reads every page, each in its own runner call, refuses a
+  page relayed short and reads it once more, and routes from the file; without a file, or with a page it cannot read,
+  the verifier's own failures are kept. Fixers read each failure's whole detail in verdict.json. FailingFiles keeps
+  every file a check names, and reads a pytest output one failed test at a time: the files its report names, else its
+  test file (a test file before the cause of a chained traceback). On T1.57's evidence that gives 51 ruff, 2 mypy and
+  110 pytest failures, every failed test reaching a file.
+- **Test:** `tests/harness/workflows/offenders/test_whole_verdict.py`
+- **Rule:** [TKT-6](../../.claude/rules/tickets.md#tkt-6)

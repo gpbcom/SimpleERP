@@ -66,7 +66,7 @@ One sequence per sourcing search; replies checked every few hours for 60 days.
    company's sending mode of that moment, which it keeps until it ends
    ([E-F9-46](../../data/e-f09-46-outreach-sequence.md)).
 4. Day 0: each prospect's invitation with its note, or a direct message when already connected, is prepared and waits
-   as a task in HR's task list ([E-F9-18 Project and task](../../data/e-f09-18-project-and-task.md),
+   as a task in HR's task list ([E-F9-58 Project task](../../data/e-f09-58-project-task.md),
    [S-F9-17](../../screens/06-plan-and-deliver-work/s-f09-17-projects.md)); HR sends each one with one click, with Send
    in the task or on [S-F9-39](../../screens/02-recruit/s-f09-39-prospect-conversations.md); nothing goes out on
    LinkedIn without that click. With automatic sending on, the messages go out on their own instead
@@ -149,7 +149,7 @@ One sequence per sourcing search; replies checked every few hours for 60 days.
 - [E-F9-46 Outreach sequence](../../data/e-f09-46-outreach-sequence.md): created, changed
 - [E-F9-47 Outreach message](../../data/e-f09-47-outreach-message.md): created, changed
 - [E-F9-45 Prospect](../../data/e-f09-45-prospect.md): changed
-- [E-F9-18 Project and task](../../data/e-f09-18-project-and-task.md): created, changed, in prepared mode
+- [E-F9-58 Project task](../../data/e-f09-58-project-task.md): created, changed, in prepared mode
 - [E-F24-02 Tool connection](../../../f24-integrations-hub/data/e-f24-02-tool-connection.md): read
 
 ## Permissions

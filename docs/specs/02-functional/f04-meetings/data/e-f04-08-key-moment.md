@@ -20,6 +20,8 @@ A marked passage, maybe clipped (UC-F4-11).
 
 ## Relations
 
+Its table is [`meetings.key_moment`](../../../03-technical/data-model/tables/meetings.md#meetingskey_moment).
+
 Belongs to its meeting or owner.
 
 ## Lifecycle

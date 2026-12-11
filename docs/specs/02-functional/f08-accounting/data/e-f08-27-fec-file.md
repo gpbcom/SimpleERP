@@ -43,6 +43,8 @@ compared with them per account, an invalid file being refused with its line
 
 ## Relations
 
+Its table is [`accounting.fec_file`](../../../03-technical/data-model/tables/accounting.md#accountingfec_file).
+
 ```mermaid
 erDiagram
   FEC_FILE }o--|| FISCAL_PERIOD : covers

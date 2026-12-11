@@ -20,6 +20,8 @@ A customer's dispute on an invoice or some lines.
 
 ## Relations
 
+Its table is [`sales.invoice_dispute`](../../../03-technical/data-model/tables/sales.md#salesinvoice_dispute).
+
 On one Invoice; may lead to a Credit note.
 
 ## Lifecycle

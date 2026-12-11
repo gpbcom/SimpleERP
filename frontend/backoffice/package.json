@@ -23,11 +23,11 @@
     "lucide-vue-next": "1.0.0",
     "pinia": "4.1.0",
     "vue": "3.5.46",
-    "vue-router": "5.5.3"
+    "vue-router": "5.6.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@simpleerp/config": "workspace:*",
     "@types/jsdom": "30.0.0",
     "@types/node": "22.20.7",
@@ -40,6 +40,6 @@
     "typescript": "6.0.3",
     "vite": "8.4.0",
     "vitest": "5.1.2",
-    "vue-tsc": "3.3.14"
+    "vue-tsc": "3.4.0"
   }
 }

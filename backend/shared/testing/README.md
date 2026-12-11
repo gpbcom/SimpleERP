@@ -73,40 +73,46 @@ flowchart LR
     ctx --> builders[CompanyBuilder, UserBuilder]
     builders --> catalog[(synthetic.yaml)]
     standin --> factory[StandInServerFactory]
-    pg --> pgfactory[PostgresTestServerFactory]
+    pg --> pgfactory[PostgresContainerFactory]
+    pgfactory --> compose[(compose.yaml)]
 ```
 
 A `conftest.py` registers one [`TestingPlugin`](src/erp_testing/plugin/testing_plugin.py) with
 `config.pluginmanager.register(TestingPlugin(), "erp-testing")`. It then offers these fixtures.
 
 1. **`stand_in_server`.** A [`StandInServer`](src/erp_testing/stand_in/stand_in_server.py) is a `Runnable` built by its
-   [factory](src/erp_testing/factories/stand_in/stand_in_server_factory.py). It binds `127.0.0.1` on a free port and
+   [factory](src/erp_testing/factories/stand_in/stand_in_server.py). It binds `127.0.0.1` on a free port and
    serves from a background thread, already serving when `initialize()` returns. A test registers a
-   [`StandInRoute`](../../models/src/erp_models/testing/stand_in/stand_in_route.py) with its real model, and sets an answer with
-   `answer()`. The [`StandInHandler`](src/erp_testing/stand_in/stand_in_handler.py) records each request and answers
+   [`StandInRoute`](../../models/src/erp_models/testing/stand_in/route.py) with its real model, and sets an answer with
+   `answer()`. The [`StandInHandler`](src/erp_testing/stand_in/stand_in.py) records each request and answers
    with the set answer, or, when none is set, with the valid empty value of the route's model (`[]` for a list route).
-2. **`postgres_server`.** A [`PostgresTestServer`](src/erp_testing/postgres/postgres_test_server.py) finds the
-   binaries with [`PostgresBinaries`](src/erp_testing/postgres/postgres_binaries.py) (the `search_dirs` of
-   `PostgresServerConfig`, then `PATH`, then `pg_config`), runs `initdb` in a temporary folder, starts the server on a free local
-   port, waits with `pg_isready`, creates the database, and on `close()` stops it and removes the folder. It is session
-   scoped, so one server serves every test. It trusts local connections and holds no password. When the binaries are
-   missing it raises `SEPostgresBinariesNotFoundError`.
+2. **`postgres_server`.** A [`PostgresContainer`](src/erp_testing/postgres/postgres_container.py) is a `Runnable` that
+   starts a real PostgreSQL server with Docker. Its
+   [factory](src/erp_testing/factories/postgres/postgres_container.py) reads the image from the `postgres` service of
+   [`infra/compose/compose.yaml`](../../../infra/compose/compose.yaml), so every test runs on the product's own version,
+   on a laptop as in the CI. The container keeps its data in memory, publishes its port on `127.0.0.1` only, trusts
+   every connection and holds no password. `initialize()` waits with `pg_isready`, and `close()` removes the container.
+   The fixture is session scoped, so one server serves every test. **When Docker cannot start it, the tests fail with
+   `SEPostgresTestServerStartFailedError`: they are never skipped.**
 3. **`synthetic_catalog`, `company_builder`, `user_builder`.** The
-   [`SyntheticCatalog`](../../models/src/erp_models/testing/synthetic/synthetic_catalog.py) loads
+   [`SyntheticCatalog`](../../models/src/erp_models/testing/synthetic/catalog.py) loads
    [`conf/catalogs/synthetic.yaml`](conf/catalogs/synthetic.yaml). The
    [`CompanyBuilder`](src/erp_testing/synthetic/company_builder.py) and
    [`UserBuilder`](src/erp_testing/synthetic/user_builder.py) draw from it with a generator seeded by the sector and the
-   seed.
+   seed. The builders return typed identifiers: a `CompanyId` `C-` and a `UserId` `U-`, each followed by 16 hexadecimal
+   digits, so a synthetic id is recognisable in a log and never looks like a real one
+   ([D591](../../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)).
 4. **`company_context`.** [`SyntheticCompanyContext`](src/erp_testing/context/synthetic_company_context.py) makes a
    synthetic company and user the current request context for the test, using the context of
-   [`erp_context`](../context/README.md), and restores the previous one afterwards.
+   [`erp_context`](../context/README.md): its `UserId` and `CompanyId` are those of the builders, and its `RequestId` is
+   `synthetic-` followed by the company id. It restores the previous context afterwards.
 5. **`log_capture`.** [`LogCapture`](src/erp_testing/logs/log_capture.py) is a handler that collects the records of a
    logger, with `messages()` and `contains()`, and detaches itself, restoring the level.
 
 Every runnable is built through its factory and closed in a `finally` block.
 
-**Logging.** Each fixture and builder logs its steps at `DEBUG`, and what it did at `INFO`, such as a started server or
-found binaries. A failure is logged at `ERROR` just before it is raised, so a failing test names the step that broke.
+**Logging.** Each fixture and builder logs its steps at `DEBUG`, and what it did at `INFO`, such as a started
+server. A failure is logged at `ERROR` just before it is raised, so a failing test names the step that broke.
 
 ## 🕸️ Code graph
 
@@ -114,7 +120,7 @@ found binaries. A failure is logged at `ERROR` just before it is raised, so a fa
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together, and
-a dashed edge a link graphify inferred rather than read. Its most connected nodes are `PostgresTestServer`, `StandInServer`, `TestingPlugin`, `StandInHandler` and `LogCapture`.
+a dashed edge a link graphify inferred rather than read. Its most connected nodes are `StandInServer`, `TestingPlugin`, `PostgresContainer`, `StandInHandler` and `LogCapture`.
 The inferred links show `TestingPlugin` using the factories, the context and the log capture. The [graph report](.graphify/GRAPH_REPORT.md) lists its communities.
 
 ```bash
@@ -130,8 +136,8 @@ backend/shared/testing/
 │   └── synthetic.yaml                    # The invented words, names and sector codes of the builders
 ├── src/erp_testing/
 │   ├── plugin/                           # TestingPlugin: the fixtures
-│   ├── stand_in/                         # StandInServer, its HTTP server and its handler
-│   ├── postgres/                         # PostgresTestServer and PostgresBinaries
+│   ├── stand_in/                         # StandInServer, StandInHttpServer and StandInHandler (stand_in.py)
+│   ├── postgres/                         # PostgresContainer, a PostgreSQL server in Docker
 │   ├── synthetic/                        # SyntheticBuilder, CompanyBuilder, UserBuilder
 │   ├── context/                          # SyntheticCompanyContext
 │   ├── logs/                             # LogCapture
@@ -159,11 +165,13 @@ def test_the_client_reads_the_answer(stand_in_server: StandInServer) -> None:
 uv run --package erp-testing pytest backend/shared/testing/tests -n 2
 ```
 
-The library's own tests use its helpers. The PostgreSQL tests use a fake binaries folder, and
+The library's own tests use its helpers. The PostgreSQL tests need Docker, and
 [`test_no_mock_library.py`](tests/test_no_mock_library.py) fails if a mock library is declared or imported.
 
 ## 📖 Related documentation
 
+- [D591 Identifiers are typed](../../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md),
+  the typed ids of the synthetic data.
 - [D426 Testing strategy](../../../docs/specs/06-decisions/technical/d426-testing-strategy.md) and
   [Tests and traceability](../../../docs/technical/delivery/tests-and-traceability.md).
 - [Back end](../../../docs/technical/architecture/backend.md) and

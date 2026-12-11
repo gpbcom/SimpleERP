@@ -5,8 +5,8 @@ from abc import ABC, abstractmethod
 
 # First-party imports
 from erp_models.context.enums import PolicyEffect
-from erp_models.context.record_ref.record_ref import RecordRef
-from erp_models.context.user_context.user_context import UserContext
+from erp_models.context.record_ref import RecordRef
+from erp_models.context.user import UserContext
 
 
 class Policy(ABC):

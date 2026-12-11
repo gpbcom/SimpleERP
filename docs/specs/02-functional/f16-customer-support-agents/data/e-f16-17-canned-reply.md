@@ -20,6 +20,8 @@ As [E-F16-07](e-f16-07-macro.md#canned-replies-d566).
 
 ## Relations
 
+Its table is [`support.macro`](../../../03-technical/data-model/tables/support.md#supportmacro).
+
 As [E-F16-07](e-f16-07-macro.md).
 
 ## Lifecycle

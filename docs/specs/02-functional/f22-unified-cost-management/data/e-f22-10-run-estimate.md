@@ -17,14 +17,19 @@ The estimate and live cost of a run.
 
 ## Relations
 
-As its use cases.
+Its table is [`billing.run_estimate`](../../../03-technical/data-model/tables/billing.md#billingrun_estimate).
+
+It refers to no other entity.
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Running : BR-F22-07
+  state "To confirm" as ToConfirm
+  [*] --> ToConfirm : the estimate is shown, BR-F22-07
+  ToConfirm --> Running : the person confirms, BR-F22-07
   Running --> Done : UC-F22-11
+  Running --> Stopped : the run stops cleanly, BR-F22-07
 ```
 
 ## Indexes and search

@@ -21,6 +21,8 @@ The level of competitors' like-for-like prices against the company's own, per pr
 
 ## Relations
 
+Its table is [`competition.price_index`](../../../03-technical/data-model/tables/competition.md#competitionprice_index).
+
 ```mermaid
 erDiagram
   PRICE_INDEX }o--o{ PRICE_POINT : computed_from
@@ -35,6 +37,8 @@ stateDiagram-v2
   Computed --> Superseded : next computation, BR-F17-08
   Superseded --> [*] : BR-F17-08
 ```
+
+No column holds this state: the index in force is the one computed last for its family.
 
 ## Indexes and search
 

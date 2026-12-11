@@ -28,6 +28,8 @@ deadline and ranked only on the published criteria.
 
 ## Relations
 
+Its table is [`sc20.bid`](../../../03-technical/data-model/tables/sc20.md#sc20bid).
+
 ```mermaid
 erDiagram
   BID }o--|| TENDER_FILE : answers

@@ -49,7 +49,7 @@ See each use case.
 |---|---|---|---|
 | [E-F6-20 Lead](../data/e-f06-20-lead.md) | Active | 1 [S-F6-11](../screens/05-benchmark-additions/s-f06-11-lead-scoring.md) | Leads |
 | [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md) | Active | Shown elsewhere: [S-F7-21 Stock levels](../../f07-purchasing-and-stock/screens/03-replenish/s-f07-21-stock-levels.md) | Items |
-| [E-F6-03 Quote](../data/e-f06-03-quote.md) | Draft, To approve, Refused, Sent, Expired, Accepted | Shown elsewhere: [S-F6-03 Quote editor](../screens/01-lead-to-quote/s-f06-03-quote-editor.md) | Quotes |
+| [E-F6-03 Quote](../data/e-f06-03-quote.md) | Draft, To approve, Sent, Accepted, Refused, Expired, Superseded | Shown elsewhere: [S-F6-03 Quote editor](../screens/01-lead-to-quote/s-f06-03-quote-editor.md) | Quotes |
 | [E-F6-10 Rate plan and meter](../data/e-f06-10-rate-plan-and-meter.md) | Active | 4 [S-F6-14](../screens/05-benchmark-additions/s-f06-14-usage-billing.md) | Rate plan and meters |
 | [E-SC03-08 Milestone](../../../08-sectors/sc03-services/data/e-sc03-08-milestone.md) | Planned, Accepted, Billed | Shown elsewhere: [S-SC03-07 Milestones](../../../08-sectors/sc03-services/screens/04-bill-and-recognise/s-sc03-07-milestones.md) | Milestones |
 

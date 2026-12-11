@@ -20,7 +20,7 @@ sources · ℹ️ context only · ⬜ not specified yet
 
 | ID | Criterion | SimpleERP | Noota | Nebesta |
 |---|---|---|---|---|
-| A01 | Category and scope | 📐 Full ERP suite + meetings, social media, support agents, legal assistant, 16 sectors | ✅ AI assistant for meetings, calls and email, syncing to CRM/ATS | ✅ Managed AI agents resolving level 2+ support tickets end-to-end (claim) |
+| A01 | Category and scope | 📐 Full ERP suite + meetings, social media, support agents, legal assistant, 20 sectors | ✅ AI assistant for meetings, calls and email, syncing to CRM/ATS | ✅ Managed AI agents resolving level 2+ support tickets end-to-end (claim) |
 | A02 | Licence | 📐 AGPL-3.0, core and plugins, no paid edition | ❌ Proprietary SaaS | ❌ Proprietary managed service |
 | A03 | Self-hosting possible | 📐 Fully self-hosted, AI included; no graphics card needed | ❌ SaaS only (standard EU or sovereign France environment) | ❌ Managed service only |
 | A04 | Managed cloud offer; where data is hosted | 📐 Managed hosting in the EU only (publisher); IT providers host too | ✅ GCP EU (BE/NL) default; sovereign France option (Scaleway/Bleu, SecNumCloud) | 🟡 "EU data residency" claimed; hosting provider/location not named |
@@ -94,7 +94,7 @@ sources · ℹ️ context only · ⬜ not specified yet
 | D23 | Helpdesk | 📐 Own customer service and outside helpdesks, every channel, knowledge base | ❌ Out of scope (Zendesk sync only) | 🟡 Works inside existing helpdesks; not a helpdesk itself |
 | D24 | AI support agents answering customers and resolving tickets in back offices | 📐 AI agents resolving requests end to end, intents automated once proven accurate | ❌ Out of scope | ✅ Core product: resolves tickets in back offices, 99% accuracy (claim) |
 | D25 | Legal | 📐 Legal assistant on country law and sector standards, proactive warnings | ❌ Out of scope | ❌ Out of scope |
-| D26 | Sector editions offered | 📐 16 sector packs (SC01 to SC16) | ❌ None; sales and recruiting focus | 🟡 Intents for insurance, SaaS, car rental, e-commerce, hotels, delivery |
+| D26 | Sector editions offered | 📐 20 sector packs (SC01 to SC20) | ❌ None; sales and recruiting focus | 🟡 Intents for insurance, SaaS, car rental, e-commerce, hotels, delivery |
 
 ### 🏠 Home care
 

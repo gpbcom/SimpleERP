@@ -6,7 +6,7 @@ from collections.abc import Hashable
 from typing import List, Optional
 
 # First-party imports
-from erp_devops.utils.entities.entity_operations import EntityOperations
+from erp_devops.utils.entities.operations import EntityOperations
 
 
 class BaseRepository[RecordT, KeyT: Hashable, CreateT, ChangeT, QueryT](

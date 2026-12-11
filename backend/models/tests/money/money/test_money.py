@@ -6,13 +6,13 @@ from typing import Dict
 import pytest
 from pydantic import JsonValue, ValidationError
 
-from erp_models.money.money.exceptions import (
+from erp_models.money.exceptions import (
     SEInvalidMoneyException,
     SEMoneyCurrencyMismatch,
     SEMoneyInvalidAmount,
     SEMoneyInvalidCurrency,
 )
-from erp_models.money.money.money import Money
+from erp_models.money.money import Money
 
 
 class TestMoney:

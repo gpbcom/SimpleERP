@@ -65,7 +65,7 @@ async function load(): Promise<CostsRecord> {
   budgets.value = next
   drafts.value = text
   failed.value = {}
-  const readOnly = !roles.roles.includes('hosting_engineer') && !roles.roles.includes('maintainer')
+  const readOnly = !roles.roles.includes('hosting-engineer') && !roles.roles.includes('maintainer')
   return { readOnly, costs, notices: notices.items }
 }
 

@@ -29,6 +29,8 @@ invoice and a dispute rely on, and it adds the place check and the compulsory ph
 
 ## Relations
 
+Its table is [`sc19.site_report`](../../../03-technical/data-model/tables/sc19.md#sc19site_report).
+
 ```mermaid
 erDiagram
   SITE_REPORT ||--|| INTERVENTION : reports

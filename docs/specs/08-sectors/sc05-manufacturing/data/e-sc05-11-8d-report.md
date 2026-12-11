@@ -18,7 +18,11 @@ The analysis of a complaint.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc05.eight_d_report`](../../../03-technical/data-model/tables/sc05.md#sc05eight_d_report).
+
+- **Refers to:**
+  [E-F16-01 Customer request](../../../02-functional/f16-customer-support-agents/data/e-f16-01-customer-request.md)
+- **Lists it holds:** step
 
 ## Lifecycle
 

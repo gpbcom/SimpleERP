@@ -8,8 +8,8 @@
 
 ## Statement
 
-The response and resolution times of the support plan are the same in every supported language: a language is listed as
-supported only when the engineers' rota covers it during the plan's hours, and a language that is not covered is never
+The response and resolution times of the hosted offer are the same in every supported language: a language is listed as
+supported only when the engineers' rota covers it during the offer's hours, and a language that is not covered is never
 listed with longer times, only answered in English with a note.
 
 ## Why
@@ -22,7 +22,7 @@ so. The owner asked for more support languages
 
 | Case | Result |
 |---|---|
-| German listed, urgent request in German | first answer within the plan's 1 hour |
+| German listed, urgent request in German | first answer within the offer's 1 hour |
 | Spanish not covered | not listed, answered in English with a note |
 | A language covered only 9:00 to 17:00 | the screen shows those hours, and the same times inside them |
 | An engineer who speaks the language is absent | the nearest engineer within the same time, translation marked |
@@ -31,7 +31,7 @@ so. The owner asked for more support languages
 ## Applies to
 
 - [UC-F20-32](../use-cases/08-engineers-sharing-and-reports/uc-f20-32-get-support-in-more-languages.md)
-- [E-F20-12 Support plan](../data/e-f20-12-support-plan.md)
+- [E-F20-12 Hosted offer](../data/e-f20-12-support-plan.md)
 
 ## Exceptions
 
@@ -47,4 +47,5 @@ None.
 
 ---
 
-⬅️ [BR-F20-22 Reports contain no personal data](br-f20-22-reports-contain-no-personal-data.md) · ⬆️ [Up](README.md)
+⬅️ [BR-F20-22 Reports contain no personal data](br-f20-22-reports-contain-no-personal-data.md) · ⬆️ [Up](README.md) ·
+➡️ [BR-F20-24 A new version of the offer applies after its notice](br-f20-24-a-new-version-of-the-offer-applies-after-its-notice.md)

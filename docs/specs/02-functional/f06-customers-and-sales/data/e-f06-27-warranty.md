@@ -28,6 +28,8 @@ The warranty of a delivered item and the claims made on it: the two guarantees, 
 
 ## Relations
 
+Its table is [`sales.warranty`](../../../03-technical/data-model/tables/sales.md#saleswarranty).
+
 ```mermaid
 erDiagram
   ORDER_LINE ||--o| WARRANTY : covered_by
@@ -80,4 +82,5 @@ None.
 
 ---
 
-⬅️ [E-F6-26 Solvency report](e-f06-26-solvency-report.md) · ⬆️ [Up](README.md)
+⬅️ [E-F6-26 Solvency report](e-f06-26-solvency-report.md) · ⬆️ [Up](README.md) ·
+➡️ [E-F6-28 Reminder profile](e-f06-28-reminder-profile.md)

@@ -31,6 +31,8 @@ grant; the grant a company receives is a grant of its own accounts
 
 ## Relations
 
+Its table is [`sc08.grant_application`](../../../03-technical/data-model/tables/sc08.md#sc08grant_application).
+
 ```mermaid
 erDiagram
   GRANT_APPLICATION }o--|| CALL : answers

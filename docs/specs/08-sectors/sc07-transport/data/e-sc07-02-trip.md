@@ -19,7 +19,13 @@ A vehicle's journey with stops.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc07.trip`](../../../03-technical/data-model/tables/sc07.md#sc07trip).
+
+- **Refers to:** [E-F9-13 Company vehicle](../../../02-functional/f09-hr-and-projects/data/e-f09-13-company-vehicle.md),
+  [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md)
+- **Referred to by:** [E-SC07-15 Cabotage operation](e-sc07-15-cabotage-operation.md),
+  [E-SC07-10 Fuel and toll line](e-sc07-10-fuel-and-toll-line.md), [E-SC07-20 Parcel](e-sc07-20-parcel.md),
+  [E-SC07-17 Transport CO2 statement](e-sc07-17-transport-co2-statement.md)
 
 ## Lifecycle
 

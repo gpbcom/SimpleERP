@@ -18,19 +18,23 @@ A monthly or event declaration.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`payroll.social_declaration`](../../../03-technical/data-model/tables/payroll.md#payrollsocial_declaration).
+
+- **Lists it holds:** return
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Accepted : UC-F13-10
-  Accepted --> Filed : UC-F13-24
-  Filed --> Returned : UC-F13-10
-  Accepted --> Late : UC-F13-24
-  Late --> Filed : UC-F13-24
-  Accepted --> Rejected : UC-F13-10
-  Filed --> Rejected : UC-F13-10
+  [*] --> Draft : built from the paid run, UC-F13-10
+  Draft --> Filed : checked and filed through the connector, UC-F13-10
+  Draft --> Late : the deadline passes before the filing, UC-F13-24
+  Late --> Filed : filed after the deadline, UC-F13-24
+  Filed --> Accepted : the body accepts it, UC-F13-10
+  Filed --> Returned : the body returns an anomaly, UC-F13-10
+  Returned --> Accepted : the anomaly is corrected, UC-F13-10
+  Filed --> Rejected : rejected, a new filing replaces it, UC-F13-10
 ```
 
 ## Indexes and search

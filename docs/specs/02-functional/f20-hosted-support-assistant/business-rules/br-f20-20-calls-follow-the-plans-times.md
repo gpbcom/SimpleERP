@@ -1,20 +1,20 @@
 🏠 [Specs](../../../README.md) › 🧩 [Functional capabilities](../../README.md) ›
 🛟 [F20 Hosted support assistant (hosted edition)](../README.md) › 📏 [Business rules](README.md) ›
-📏 BR-F20-20 Calls follow the plan's times
+📏 BR-F20-20 Calls follow the offer's times
 
-# 📏 BR-F20-20 Calls follow the plan's times
+# 📏 BR-F20-20 Calls follow the offer's times
 
 **Status:** ✅ specified
 
 ## Statement
 
-A call can be booked only inside the service hours of the company's support plan, no later than the plan's target for
-its urgency, in a language listed as supported, and within the number of calls the plan includes; further calls are
-offered at the plan's price.
+A call can be booked only inside the service hours of the company's hosted offer, no later than the offer's target for
+its urgency, in a language listed as supported, and within the number of calls the offer includes; further calls are
+offered at the offer's price.
 
 ## Why
 
-The plan is a promise made to every customer: a call outside its hours would take an engineer from another customer's
+The offer is a promise made to every customer: a call outside its hours would take an engineer from another customer's
 urgent request. The owner asked for calls with an engineer
 ([D539](../../../06-decisions/f20-hosted-support-assistant/d539-benchmark-gaps-f20-hosted-support-assistant.md)).
 
@@ -23,8 +23,8 @@ urgent request. The owner asked for calls with an engineer
 | Case | Result |
 |---|---|
 | An urgent call on a working day at 10:00 | a slot within the hour or an immediate call back |
-| A call on a Sunday on a working-day plan | no slot offered |
-| A third call on a plan with two | offered at the plan's price |
+| A call on a Sunday on an offer whose hours are working days | no slot offered |
+| A third call on an offer with two | offered at the offer's price |
 | A call booked in a language not supported | refused, English offered with a note |
 | A call moved 30 minutes before | refused: the notice is one working hour |
 
@@ -32,7 +32,7 @@ urgent request. The owner asked for calls with an engineer
 
 - [UC-F20-29](../use-cases/08-engineers-sharing-and-reports/uc-f20-29-book-a-call-with-an-engineer.md)
 - [E-F20-19 Engineer call](../data/e-f20-19-engineer-call.md)
-- [E-F20-12 Support plan](../data/e-f20-12-support-plan.md)
+- [E-F20-12 Hosted offer](../data/e-f20-12-support-plan.md)
 
 ## Exceptions
 
@@ -41,7 +41,7 @@ handled at once whatever the hours.
 
 ## Configurable
 
-The hours, the calls per month and the notice, per plan, by the SimpleERP team.
+The hours, the calls per month and the notice, of each version of the offer, by the SimpleERP team (UC-F20-33).
 
 ## Open questions
 

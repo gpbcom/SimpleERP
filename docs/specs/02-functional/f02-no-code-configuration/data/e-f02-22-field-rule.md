@@ -20,6 +20,8 @@ A field's rights per role and its validation.
 
 ## Relations
 
+Its table is [`config.field_rule`](../../../03-technical/data-model/tables/config.md#configfield_rule).
+
 One per field.
 
 ## Lifecycle

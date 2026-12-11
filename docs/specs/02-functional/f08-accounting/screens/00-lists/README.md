@@ -46,6 +46,10 @@ capability's menu entry; admin lists under Administration
 | Accounting › Analytic plans | [S-F8-L30 Analytic plans](s-f08-l30-analytic-plans.md) | record list | U02, U13, U05 |
 | Accounting › Closing checklists | [S-F8-L31 Closing checklists](s-f08-l31-closing-checklists.md) | record list | U08, U05 |
 | Accounting › Tax rates | [S-F8-L33 Tax rates](s-f08-l33-tax-rates.md) | record list | U05, U08, U07 |
+| Accounting › Bank accounts | [S-F8-L44 Bank accounts](s-f08-l44-bank-accounts.md) | record list | U05, U13, U08 |
+| Accounting › Sharing consents | [S-F8-L45 Sharing consents](s-f08-l45-sharing-consents.md) | record list | U07, U05, U13 |
+| Accounting › Received balances | [S-F8-L46 Received balances](s-f08-l46-received-balances.md) | record list | U08, U13, U05 |
+| Accounting › Analytic accounts | [S-F8-L47 Analytic accounts](s-f08-l47-analytic-accounts.md) | record list | U02, U13, U05 |
 
 ## Contents
 

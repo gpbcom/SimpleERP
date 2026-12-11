@@ -23,11 +23,29 @@ turned off, Milvus is not installed (REQ-T08-01), which frees 2 to 4 GB.
 
 ## Measures
 
-⬜ To be specified.
+- **One command:** `docker compose --profile server up` starts one company on one server, from the single file
+  `infra/compose/compose.yaml`
+  ([D595](../06-decisions/technical/d595-everything-runs-locally-from-one-compose-file.md)); no other Compose file
+  exists.
+- **Profiles switch the configuration:** `server`, `laptop`, `devops`, `e2e`, and `ai` added to `server` or `laptop`.
+  Without a profile, Compose starts nothing.
+- **Every image has a healthcheck**, and the installer checks the machine before it starts
+  ([REQ-T09-03](../03-technical/t09-install-backups-and-updates/requirements/req-t09-03-laptop-profile.md)).
+- **Helm** for an IT provider's Kubernetes, from the same images
+  ([REQ-T09-02](../03-technical/t09-install-backups-and-updates/requirements/req-t09-02-compose-and-helm.md)).
+- **Files:** every installation has an S3 server, the laptop included, where it is **Garage**; no file is kept on the
+  disk of a service
+  ([D597](../06-decisions/technical/d597-files-in-the-company-s-s3-bucket.md)).
+- **The virus scan** of every file needs 1 to 2 GB of memory on the server, so the laptop profile may turn it off
+  ([D597](../06-decisions/technical/d597-files-in-the-company-s-s3-bucket.md)).
+- **The laptop profile** stays within 8 GB of RAM once measured; the AI turned off frees 2 to 4 GB.
+- **Checked by:** Playwright runs against the real images started by the `e2e` profile, and a plan that changes an image
+  also changes the Compose file (D595, TKT-34).
 
 ## Open questions
 
-⬜ To be specified.
+- The 8 GB budget of the laptop profile is not promised until a measured prototype proves it
+  ([REQ-T09-03](../03-technical/t09-install-backups-and-updates/requirements/req-t09-03-laptop-profile.md), D408).
 
 ---
 

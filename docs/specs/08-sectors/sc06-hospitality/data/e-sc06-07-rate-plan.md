@@ -18,7 +18,10 @@ Prices per room type and date.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc06.rate_plan`](../../../03-technical/data-model/tables/sc06.md#sc06rate_plan).
+
+- **Referred to by:** [E-SC06-13 Pitch](e-sc06-13-pitch.md), [E-SC06-15 Group booking](e-sc06-15-group-booking.md),
+  [E-SC06-16 Price rule](e-sc06-16-price-rule.md), [E-SC06-08 Room reservation](e-sc06-08-room-reservation.md)
 
 ## Lifecycle
 

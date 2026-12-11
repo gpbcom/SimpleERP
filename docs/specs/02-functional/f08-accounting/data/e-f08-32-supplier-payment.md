@@ -17,6 +17,8 @@ As [E-F8-28](e-f08-28-payment-run.md#merged-in-e-f8-32-supplier-payment).
 
 ## Relations
 
+Its table is [`accounting.payment_run`](../../../03-technical/data-model/tables/accounting.md#accountingpayment_run).
+
 As [E-F8-28](e-f08-28-payment-run.md).
 
 ## Lifecycle

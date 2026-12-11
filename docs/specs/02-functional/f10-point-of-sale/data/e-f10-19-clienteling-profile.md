@@ -20,6 +20,8 @@ A recognised customer's sizes, preferences, notes and wish list.
 
 ## Relations
 
+Its table is [`pos.clienteling_profile`](../../../03-technical/data-model/tables/pos.md#posclienteling_profile).
+
 On a Customer (E-F6-01).
 
 ## Lifecycle

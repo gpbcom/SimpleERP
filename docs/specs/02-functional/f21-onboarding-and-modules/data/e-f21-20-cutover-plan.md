@@ -31,6 +31,8 @@ unlike the rollback of one plugin version
 
 ## Relations
 
+Its table is [`onboarding.cutover_plan`](../../../03-technical/data-model/tables/onboarding.md#onboardingcutover_plan).
+
 ```mermaid
 erDiagram
   CUTOVER_PLAN ||--|| ONBOARDING_PROGRESS : closes

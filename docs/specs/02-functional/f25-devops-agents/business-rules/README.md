@@ -41,6 +41,7 @@ One file per rule.
 | 📏 | BR-F25-28 | [Two repair cycles at most, then a maintainer decides](br-f25-28-two-repair-cycles-at-most-then-a-maintainer-decides.md) | ✅ |
 | 📏 | BR-F25-29 | [A draft pull request carries its evidence and screenshots](br-f25-29-a-draft-pull-request-carries-its-evidence-and-screenshots.md) | ✅ |
 | 📏 | BR-F25-30 | [One active run per repository, resumed from its checkpoint](br-f25-30-one-active-run-per-repository-resumed-from-its-checkpoint.md) | ✅ |
+| 📏 | BR-F25-31 | [Reading is public, voting and following need an account](br-f25-31-reading-is-public-voting-and-following-need-an-account.md) | ✅ |
 
 ---
 

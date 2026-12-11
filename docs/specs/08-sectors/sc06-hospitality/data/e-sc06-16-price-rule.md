@@ -29,6 +29,8 @@ A pricing rule that moves the rate of room types with a condition, with its limi
 
 ## Relations
 
+Its table is [`sc06.price_rule`](../../../03-technical/data-model/tables/sc06.md#sc06price_rule).
+
 ```mermaid
 erDiagram
   PRICE_RULE }o--o{ HOTEL_ROOM : "applies to"

@@ -31,6 +31,8 @@ terms.
 
 ## Relations
 
+Its table is [`sc19.intervention`](../../../03-technical/data-model/tables/sc19.md#sc19intervention).
+
 ```mermaid
 erDiagram
   INTERVENTION }o--|| CUSTOMER : is for

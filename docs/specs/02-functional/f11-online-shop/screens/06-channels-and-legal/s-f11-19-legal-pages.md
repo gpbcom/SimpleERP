@@ -13,7 +13,7 @@
 
 ## Purpose
 
-Publish the legal pages.
+Publish the legal pages, with the consent banner, for every website. It absorbs S-F18-08 Legal pages.
 
 ## Entry points
 

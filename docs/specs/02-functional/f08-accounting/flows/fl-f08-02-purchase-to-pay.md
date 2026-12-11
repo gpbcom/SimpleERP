@@ -48,7 +48,7 @@ See each use case.
 |---|---|---|---|
 | [E-F7-05 Supplier invoice](../../f07-purchasing-and-stock/data/e-f07-05-supplier-invoice.md) | Matched, Held | Shown elsewhere: [S-F7-04 Supplier invoice matching](../../f07-purchasing-and-stock/screens/01-procure/s-f07-04-supplier-invoice-matching.md) | Supplier invoices |
 | [E-F8-28 Payment run](../data/e-f08-28-payment-run.md) | Active | 1 [S-F8-03](../screens/02-purchase-to-pay/s-f08-03-supplier-bills.md); 2 [S-F8-04](../screens/02-purchase-to-pay/s-f08-04-supplier-payments.md) | Payment runs |
-| [E-F8-09 Expense claim](../data/e-f08-09-expense-claim.md) | Draft, Submitted, Approved, Reimbursed | 3 [S-F8-12](../screens/02-purchase-to-pay/s-f08-12-expenses.md) | Expense claims |
+| [E-F8-09 Expense claim](../data/e-f08-09-expense-claim.md) | Draft, Submitted, Approved, Refused, Reimbursed | 3 [S-F8-12](../screens/02-purchase-to-pay/s-f08-12-expenses.md) | Expense claims |
 
 ## Errors
 

@@ -16,6 +16,7 @@ class RoleGuard:
         MAINTAINER (ClassVar[str]): The role of the repository maintainer.
         HOSTING_ENGINEER (ClassVar[str]): The role of the hosting engineer.
         OWNER (ClassVar[str]): The role of an owner, who only reads.
+        ADMINISTRATOR (ClassVar[str]): The role of a company administrator.
         allowed (Tuple[str, ...]): The roles the route accepts.
         logger (Logger): Logger instance.
 
@@ -26,8 +27,9 @@ class RoleGuard:
 
     HEADER: ClassVar[str] = "X-SimpleERP-Role"
     MAINTAINER: ClassVar[str] = "maintainer"
-    HOSTING_ENGINEER: ClassVar[str] = "hosting_engineer"
+    HOSTING_ENGINEER: ClassVar[str] = "hosting-engineer"
     OWNER: ClassVar[str] = "owner"
+    ADMINISTRATOR: ClassVar[str] = "administrator"
 
     def __init__(self, allowed: Tuple[str, ...], logger: Optional[Logger] = None) -> None:
         """Store the roles a route accepts.

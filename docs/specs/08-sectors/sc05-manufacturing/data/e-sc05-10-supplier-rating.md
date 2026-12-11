@@ -18,7 +18,24 @@ A supplier's quality status.
 
 ## Relations
 
-As its use cases.
+Its table is [`purchasing.supplier`](../../../03-technical/data-model/tables/purchasing.md#purchasingsupplier).
+
+- **Refers to:** [E-F2-01 Custom field](../../../02-functional/f02-no-code-configuration/data/e-f02-01-custom-field.md)
+  (optional), [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md) (optional)
+- **Lists it holds:** price
+- **Referred to by:** [E-F8-03 Journal entry](../../../02-functional/f08-accounting/data/e-f08-03-journal-entry.md),
+  [E-F8-41 Lease](../../../02-functional/f08-accounting/data/e-f08-41-lease.md),
+  [E-F8-38 Payment order](../../../02-functional/f08-accounting/data/e-f08-38-payment-order.md),
+  [E-F9-39 Lunch order](../../../02-functional/f09-hr-and-projects/data/e-f09-39-lunch-order.md),
+  [E-F9-22 Training session](../../../02-functional/f09-hr-and-projects/data/e-f09-22-training-session.md),
+  [E-F9-27 Subcontractor assignment](../../../02-functional/f09-hr-and-projects/data/e-f09-27-subcontractor-assignment.md),
+  [E-F7-17 Approved catalogue](../../../02-functional/f07-purchasing-and-stock/data/e-f07-17-approved-catalogue.md),
+  [E-F7-13 Call for tenders](../../../02-functional/f07-purchasing-and-stock/data/e-f07-13-call-for-tenders.md),
+  [E-F7-26 EDI message](../../../02-functional/f07-purchasing-and-stock/data/e-f07-26-edi-message.md),
+  [E-F7-03 Purchase order](../../../02-functional/f07-purchasing-and-stock/data/e-f07-03-purchase-order.md),
+  [E-F7-02 Purchase request](../../../02-functional/f07-purchasing-and-stock/data/e-f07-02-purchase-request.md),
+  [E-F7-15 Supplier contract](../../../02-functional/f07-purchasing-and-stock/data/e-f07-15-supplier-contract.md) and 20
+  others, shown on the [interactive page](../../../03-technical/data-model/data-model.html)
 
 ## Lifecycle
 

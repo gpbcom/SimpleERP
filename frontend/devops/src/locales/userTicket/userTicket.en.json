@@ -42,7 +42,7 @@
     }
   },
   "errors": {
-    "devops_request_01": {
+    "devops-request-01": {
       "title": "The request was refused",
       "why": "The request does not meet the rules of the intake.",
       "action": "Try again"

@@ -28,6 +28,8 @@ this record is the club's copy and the request that led to it.
 
 ## Relations
 
+Its table is [`sc18.sports_licence`](../../../03-technical/data-model/tables/sc18.md#sc18sports_licence).
+
 ```mermaid
 erDiagram
   LICENCE }o--|| CUSTOMER : held by

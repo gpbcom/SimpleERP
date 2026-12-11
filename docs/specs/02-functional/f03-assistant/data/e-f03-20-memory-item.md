@@ -19,6 +19,8 @@ A preference the user asked the AI assistant to keep.
 
 ## Relations
 
+Its table is [`ai.memory_item`](../../../03-technical/data-model/tables/ai.md#aimemory_item).
+
 One user has many.
 
 ## Lifecycle

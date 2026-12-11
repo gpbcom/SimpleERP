@@ -31,6 +31,8 @@ service, which the bill is built from.
 
 ## Relations
 
+Its table is [`sc11.service_act`](../../../03-technical/data-model/tables/sc11.md#sc11service_act).
+
 ```mermaid
 erDiagram
   SERVICE_ACT }o--|| CLIENT_IDENTITY : requested by

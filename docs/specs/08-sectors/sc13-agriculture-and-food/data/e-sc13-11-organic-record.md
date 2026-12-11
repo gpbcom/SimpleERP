@@ -17,7 +17,10 @@ Evidence for the organic control.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc13.organic_record`](../../../03-technical/data-model/tables/sc13.md#sc13organic_record).
+
+- **Refers to:** [E-SC13-01 Plot](e-sc13-01-plot.md) (optional),
+  [E-F7-10 Lot or serial](../../../02-functional/f07-purchasing-and-stock/data/e-f07-10-lot-or-serial.md) (optional)
 
 ## Lifecycle
 

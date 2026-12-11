@@ -18,7 +18,10 @@ A performer's hiring declaration.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc16.performer_declaration`](../../../03-technical/data-model/tables/sc16.md#sc16performer_declaration).
+
+- **Refers to:** [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md),
+  [E-SC16-01 Show](e-sc16-01-show.md), [E-SC16-21 Tour date](e-sc16-21-tour-date.md) (optional)
 
 ## Lifecycle
 

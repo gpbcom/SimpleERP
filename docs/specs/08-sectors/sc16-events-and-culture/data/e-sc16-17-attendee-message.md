@@ -38,6 +38,8 @@ open at 7 pm".
 
 ## Relations
 
+Its table is [`sc16.attendee_message`](../../../03-technical/data-model/tables/sc16.md#sc16attendee_message).
+
 ```mermaid
 erDiagram
   ATTENDEE_MESSAGE }o--|| SHOW : about

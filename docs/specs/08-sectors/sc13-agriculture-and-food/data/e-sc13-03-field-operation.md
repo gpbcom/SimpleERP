@@ -18,7 +18,11 @@ A treatment or fertilisation.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc13.field_operation`](../../../03-technical/data-model/tables/sc13.md#sc13field_operation).
+
+- **Refers to:** [E-SC13-01 Plot](e-sc13-01-plot.md),
+  [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md),
+  [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md) (optional)
 
 ## Lifecycle
 

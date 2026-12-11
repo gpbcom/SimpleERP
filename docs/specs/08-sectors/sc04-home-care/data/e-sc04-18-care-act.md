@@ -31,6 +31,8 @@ the ARS, which funds the care by a yearly global allowance: no act is billed
 
 ## Relations
 
+Its table is [`sc04.care_act`](../../../03-technical/data-model/tables/sc04.md#sc04care_act).
+
 ```mermaid
 erDiagram
   CARE_ACT }o--|| CARE_RECIPIENT : "given to"

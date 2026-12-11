@@ -12,6 +12,6 @@ The screens of this flow.
 
 | | ID | Page | Status |
 |---|---|---|---|
-| 🖥️ | S-F18-21 | [Blog](s-f18-21-blog.md) | ✅ |
+| 🖥️ | S-F18-21 | [Blog](s-f18-21-blog.md) | ✅ merged into S-F11-01 (D599) |
 | 🖥️ | S-F18-25 | [Sector templates](s-f18-25-sector-templates.md) | ✅ |
-| 🖥️ | S-F18-26 | [Search basics](s-f18-26-search-basics.md) | ✅ |
+| 🖥️ | S-F18-26 | [Search basics](s-f18-26-search-basics.md) | ✅ merged into S-F11-16 (D599) |

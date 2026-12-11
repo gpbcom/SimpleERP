@@ -37,6 +37,8 @@ draft; [FL-F3-06](../flows/fl-f03-06-use-an-outside-tool.md): an outside tool),
 
 ## Relations
 
+Its table is [`ai.assistant_request`](../../../03-technical/data-model/tables/ai.md#aiassistant_request).
+
 Asked in one [conversation](e-f03-01-conversation.md), by one [user](../../f01-administration/data/e-f01-03-user.md),
 about the record or screen open at the time; answered by an [assistant change batch](e-f03-04-assistant-change-batch.md)
 for a change, an [assistant answer](e-f03-02-assistant-answer.md) for a summary or a draft, or an

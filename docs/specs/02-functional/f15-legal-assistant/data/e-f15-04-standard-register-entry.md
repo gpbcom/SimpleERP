@@ -17,12 +17,15 @@ One copyrighted standard in the register (D207), never its text.
 | title | text | yes | - | - | Timber frame construction | no | no |
 | edition and status | text | yes | - | - | 2019, current | no | no |
 | cited by | legal texts | no | from the law corpus | - | - | no | no |
-| sectors | sectors | no | SC01 to SC16 | - | SC01 | no | no |
+| sectors | sectors | no | SC01 to SC20 | - | SC01 | no | no |
 | where to obtain | text | yes | - | - | AFNOR, CSTB Reef, Qualibat members | no | no |
 | note | text | no | in SimpleERP's own words | - | Rules of the art for timber frames | no | no |
 | source | ISO Open Data, legal text, curated | yes | - | - | curated | no | no |
 
 ## Relations
+
+Its table is
+[`legal.standard_register_entry`](../../../03-technical/data-model/tables/legal.md#legalstandard_register_entry).
 
 Linked to the articles that cite it, and to sectors.
 
@@ -37,6 +40,8 @@ Pulled daily from ISO Open Data and legal texts (D205); curated entries reviewed
 
 Never the standard's text: the pulls read open sources only
 ([D448](../../../06-decisions/f15-legal-assistant/d448-law-texts-and-signed-rule-packs.md)).
+
+No column holds this state: the text `edition_and_status` repeats the one the source gives.
 
 ## Indexes and search
 

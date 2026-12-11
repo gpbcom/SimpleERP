@@ -18,7 +18,9 @@ Food thrown or given.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc06.food_waste`](../../../03-technical/data-model/tables/sc06.md#sc06food_waste).
+
+- **Refers to:** [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md)
 
 ## Lifecycle
 

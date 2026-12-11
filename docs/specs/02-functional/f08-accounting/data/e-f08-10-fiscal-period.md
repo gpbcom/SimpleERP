@@ -18,7 +18,16 @@ A fiscal year or period and its locks.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`accounting.fiscal_period`](../../../03-technical/data-model/tables/accounting.md#accountingfiscal_period).
+
+- **Referred to by:** [E-F8-22 Annual accounts file](e-f08-22-annual-accounts-file.md),
+  [E-F8-31 Closing checklist](e-f08-31-closing-checklist.md), [E-F8-27 FEC file](e-f08-27-fec-file.md),
+  [E-F8-36 Revaluation run](e-f08-36-revaluation-run.md), [E-F8-24 Variance comment](e-f08-24-variance-comment.md),
+  [E-F13-21 Profit-sharing year](../../f13-payroll/data/e-f13-21-profit-sharing-year.md),
+  [E-F23-13 Driver accuracy](../../f23-what-if-simulation/data/e-f23-13-driver-accuracy.md),
+  [E-F23-16 Forecast version](../../f23-what-if-simulation/data/e-f23-16-forecast-version.md),
+  [E-F7-24 Periodic count](../../f07-purchasing-and-stock/data/e-f07-24-periodic-count.md)
 
 ## Lifecycle
 

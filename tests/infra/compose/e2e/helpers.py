@@ -51,10 +51,6 @@ def shipped_services() -> Dict[str, Service]:
     return {name: definition for name, definition in services().items() if not is_hosted(definition)}
 
 
-def hosted_services() -> Dict[str, Service]:
-    return {name: definition for name, definition in services().items() if is_hosted(definition)}
-
-
 def depends_on(name: str) -> Dict[str, Dict[str, JsonValue]]:
     """Return ``depends_on`` of a service in its long form, whichever form the file uses."""
     value = service(name).get("depends_on", {})

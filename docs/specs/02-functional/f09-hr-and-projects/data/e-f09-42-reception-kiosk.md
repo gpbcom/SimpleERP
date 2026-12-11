@@ -28,6 +28,8 @@ notified ([UC-F9-14](../use-cases/05-workplace-services/uc-f09-14-welcome-visito
 
 ## Relations
 
+Its table is [`hr.reception_kiosk`](../../../03-technical/data-model/tables/hr.md#hrreception_kiosk).
+
 ```mermaid
 erDiagram
   COMPANY_SITE ||--o{ RECEPTION_KIOSK : "has"

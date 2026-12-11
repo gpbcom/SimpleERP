@@ -23,6 +23,8 @@ and funds, read from the country pack.
 
 ## Relations
 
+Its table is [`payroll.agreement_family`](../../../03-technical/data-model/tables/payroll.md#payrollagreement_family).
+
 ```mermaid
 erDiagram
   AGREEMENT_FAMILY ||--o{ PAYROLL_ESTABLISHMENT : applies_to
@@ -38,6 +40,8 @@ stateDiagram-v2
   Published --> Superseded : a newer dated set, UC-F13-01
   Superseded --> [*] : UC-F13-01
 ```
+
+No column holds this state: the set in force is the one with the latest `valid_from` that has passed.
 
 ## Indexes and search
 

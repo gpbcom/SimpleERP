@@ -8,14 +8,13 @@ from typing import Iterator, Optional
 import pytest
 
 # First-party imports
-from erp_models.testing.postgres.exceptions import SEPostgresBinariesNotFoundError
-from erp_models.testing.postgres.postgres_server_config import PostgresServerConfig
-from erp_models.testing.synthetic.synthetic_catalog import SyntheticCatalog
+from erp_models.testing.postgres.server_config import PostgresServerConfig
+from erp_models.testing.synthetic.catalog import SyntheticCatalog
 from erp_testing.context.synthetic_company_context import SyntheticCompanyContext
-from erp_testing.factories.postgres.postgres_test_server_factory import PostgresTestServerFactory
-from erp_testing.factories.stand_in.stand_in_server_factory import StandInServerFactory
+from erp_testing.factories.postgres.postgres_container import PostgresContainerFactory
+from erp_testing.factories.stand_in.stand_in_server import StandInServerFactory
 from erp_testing.logs.log_capture import LogCapture
-from erp_testing.postgres.postgres_test_server import PostgresTestServer
+from erp_testing.postgres.postgres_container import PostgresContainer
 from erp_testing.stand_in.stand_in_server import StandInServer
 from erp_testing.synthetic.company_builder import CompanyBuilder
 from erp_testing.synthetic.user_builder import UserBuilder
@@ -62,22 +61,18 @@ class TestingPlugin:
             self.logger.debug("Stopped the stand-in server fixture.")
 
     @pytest.fixture(scope="session")
-    def postgres_server(self) -> Iterator[PostgresTestServer]:
-        """Give a PostgreSQL test server started once for the session.
+    def postgres_server(self) -> Iterator[PostgresContainer]:
+        """Give a PostgreSQL server started once for the session, from the image of the Compose file.
 
         Yields:
-            PostgresTestServer: The running server.
+            PostgresContainer: The running server.
 
         Notes:
-            The test is skipped, with the error's message, when no PostgreSQL binaries are installed.
+            - **The test fails when Docker cannot start the server.** It is never skipped.
         """
-        server = PostgresTestServerFactory(PostgresServerConfig(), self.logger).create()
+        server = PostgresContainerFactory(PostgresServerConfig()).create()
         try:
-            try:
-                server.initialize()
-            except SEPostgresBinariesNotFoundError as error:
-                self.logger.debug("No PostgreSQL binaries: skipping.")
-                pytest.skip(str(error))
+            server.initialize()
             self.logger.debug("Started the PostgreSQL server fixture.")
             yield server
         finally:

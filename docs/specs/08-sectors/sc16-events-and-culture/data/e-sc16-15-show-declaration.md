@@ -17,13 +17,18 @@ Ticket tax or copyright declaration.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc16.show_declaration`](../../../03-technical/data-model/tables/sc16.md#sc16show_declaration).
+
+- **Refers to:** [E-SC16-01 Show](e-sc16-01-show.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Active : BR-SC16-05
+  [*] --> Draft : BR-SC16-05
+  Draft --> Checked : BR-SC16-05
+  Checked --> Declared : declared by the deadline, BR-SC16-05
+  Declared --> Paid : BR-SC16-05
 ```
 
 ## Indexes and search

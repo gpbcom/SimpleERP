@@ -70,6 +70,10 @@ Office worker level or above: the screens need no training at that level.
 - [SC14 IT and software](../../08-sectors/sc14-it-and-software/README.md)
 - [SC15 Wholesale and distribution](../../08-sectors/sc15-wholesale-and-distribution/README.md)
 - [SC16 Events and culture](../../08-sectors/sc16-events-and-culture/README.md)
+- [SC17 Beauty and wellness](../../08-sectors/sc17-beauty-and-wellness/README.md)
+- [SC18 Sports and fitness](../../08-sectors/sc18-sports-and-fitness/README.md)
+- [SC19 Trades and home services](../../08-sectors/sc19-trades-and-home-services/README.md)
+- [SC20 Public bodies](../../08-sectors/sc20-public-bodies/README.md)
 
 ## Default role
 

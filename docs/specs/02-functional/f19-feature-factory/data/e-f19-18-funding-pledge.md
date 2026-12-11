@@ -29,6 +29,8 @@ price after acceptance, a pledge is a one-off promise before the build.
 
 ## Relations
 
+Its table is [`factory.funding_pledge`](../../../03-technical/data-model/tables/factory.md#factoryfunding_pledge).
+
 ```mermaid
 erDiagram
   FUNDING_PLEDGE }o--|| FEATURE_REQUEST : funds

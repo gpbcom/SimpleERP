@@ -18,7 +18,9 @@ A property diagnostic.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc10.diagnostic`](../../../03-technical/data-model/tables/sc10.md#sc10diagnostic).
+
+- **Refers to:** [E-SC10-02 Property listing](e-sc10-02-property-listing.md)
 
 ## Lifecycle
 

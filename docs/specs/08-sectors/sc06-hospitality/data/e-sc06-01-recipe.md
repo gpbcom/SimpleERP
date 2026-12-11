@@ -18,6 +18,8 @@ As [E-F12-25](../../../02-functional/f12-manufacturing/data/e-f12-25-recipe.md#s
 
 ## Relations
 
+Its table is [`manufacturing.recipe`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingrecipe).
+
 As [E-F12-25](../../../02-functional/f12-manufacturing/data/e-f12-25-recipe.md).
 
 ## Lifecycle

@@ -20,6 +20,10 @@
 | 🗂️ | S-F8-L41 | [Leases](s-f08-l41-leases.md) | ✅ |
 | 🗂️ | S-F8-L42 | [Peppol participants](s-f08-l42-peppol-participants.md) | ✅ |
 | 🗂️ | S-F8-L43 | [Trips](s-f08-l43-trips.md) | ✅ |
+| 🗂️ | S-F8-L44 | [Bank accounts](s-f08-l44-bank-accounts.md) | ✅ |
+| 🗂️ | S-F8-L45 | [Sharing consents](s-f08-l45-sharing-consents.md) | ✅ |
+| 🗂️ | S-F8-L46 | [Received balances](s-f08-l46-received-balances.md) | ✅ |
+| 🗂️ | S-F8-L47 | [Analytic accounts](s-f08-l47-analytic-accounts.md) | ✅ |
 
 Pages: [1](README.md) · **2**
 

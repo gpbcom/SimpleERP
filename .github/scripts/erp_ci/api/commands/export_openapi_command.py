@@ -25,7 +25,7 @@ class ExportOpenapiCommand(CiCommand):
 
         A service has no command line: its FastAPI application serves its OpenAPI, and this script writes the committed
         copy. It finds the one package of ``<service folder>/src/``, changes the working folder to the service folder,
-        imports ``<package>.api.app_factory``, calls ``AppFactory.create()`` and writes ``app.openapi()`` to ``<service
+        imports ``<package>.api.app``, calls ``AppFactory.create()`` and writes ``app.openapi()`` to ``<service
         folder>/openapi.json``, indented, unescaped, in UTF-8 and ending with a newline.
 
         It prints ``Wrote <service folder>/openapi.json.`` and exits 0. It exits 2 with one line on stderr for a

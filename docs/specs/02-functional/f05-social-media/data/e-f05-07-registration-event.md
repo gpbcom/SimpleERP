@@ -19,7 +19,14 @@ An event with registrations.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`marketing.registration_event`](../../../03-technical/data-model/tables/marketing.md#marketingregistration_event).
+
+- **Refers to:** [E-F5-18 Contact](e-f05-18-contact.md) (optional)
+- **Lists it holds:** attendee, ticket
+- **Referred to by:** [E-F5-20 Waiting list](e-f05-20-waiting-list.md),
+  [E-SC08-13 Temporary bar](../../../08-sectors/sc08-non-profit/data/e-sc08-13-temporary-bar.md),
+  [E-SC16-01 Show](../../../08-sectors/sc16-events-and-culture/data/e-sc16-01-show.md)
 
 ## Lifecycle
 

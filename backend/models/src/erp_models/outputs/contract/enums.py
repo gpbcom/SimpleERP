@@ -17,9 +17,9 @@ class ContractChangeKind(StrEnum):
         TYPE_CHANGED (str): The type of a property or a parameter changed.
     """
 
-    PATH_REMOVED = "path_removed"
-    OPERATION_REMOVED = "operation_removed"
-    PARAMETER_REMOVED = "parameter_removed"
-    SCHEMA_REMOVED = "schema_removed"
-    PROPERTY_REMOVED = "property_removed"
-    TYPE_CHANGED = "type_changed"
+    PATH_REMOVED = "path-removed"
+    OPERATION_REMOVED = "operation-removed"
+    PARAMETER_REMOVED = "parameter-removed"
+    SCHEMA_REMOVED = "schema-removed"
+    PROPERTY_REMOVED = "property-removed"
+    TYPE_CHANGED = "type-changed"

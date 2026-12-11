@@ -19,7 +19,15 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`plugins.plugin_installation`](../../data-model/tables/plugins.md#pluginsplugin_installation).
+
+- **Refers to:** [E-F14-01 Store listing](../../../02-functional/f14-plugin-store/data/e-f14-01-store-listing.md),
+  [E-F1-01 Company](../../../02-functional/f01-administration/data/e-f01-01-company.md) (optional),
+  [E-F14-03 Plugin version](../../../02-functional/f14-plugin-store/data/e-f14-03-plugin-version.md) (optional),
+  [E-F14-17 Rollout](../../../02-functional/f14-plugin-store/data/e-f14-17-rollout.md) (optional),
+  [E-F14-23 Trial](../../../02-functional/f14-plugin-store/data/e-f14-23-trial.md) (optional)
+- **Referred to by:**
+  [E-F21-18 Module guide](../../../02-functional/f21-onboarding-and-modules/data/e-f21-18-module-guide.md)
 
 The same item as
 [E-F14-02 Plugin installation](../../../02-functional/f14-plugin-store/data/e-f14-02-plugin-installation.md)

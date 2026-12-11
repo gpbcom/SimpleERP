@@ -18,7 +18,18 @@ A document and its versions.
 
 ## Relations
 
-As its use cases.
+Its table is [`config.stored_document`](../../../03-technical/data-model/tables/config.md#configstored_document).
+
+- **Refers to:**
+  [E-F2-35 Document folder](../../../02-functional/f02-no-code-configuration/data/e-f02-35-document-folder.md),
+  [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md)
+- **Referred to by:**
+  [E-F2-14 Signature request](../../../02-functional/f02-no-code-configuration/data/e-f02-14-signature-request.md),
+  [E-F9-31 Attribute reading](../../../02-functional/f09-hr-and-projects/data/e-f09-31-attribute-reading.md),
+  [E-F15-03 Document check](../../../02-functional/f15-legal-assistant/data/e-f15-03-document-check.md),
+  [E-SC08-13 Temporary bar](../../sc08-non-profit/data/e-sc08-13-temporary-bar.md),
+  [E-SC17-08 Safety record](../../sc17-beauty-and-wellness/data/e-sc17-08-safety-record.md),
+  [E-SC18-07 Medical certificate](../../sc18-sports-and-fitness/data/e-sc18-07-medical-certificate.md)
 
 ## Lifecycle
 

@@ -46,6 +46,8 @@ customer preferences, fairness, cost
 
 ## Relations
 
+Its table is [`config.request_type`](../../../03-technical/data-model/tables/config.md#configrequest_type).
+
 ```mermaid
 erDiagram
   REQUEST_TYPE ||--o{ WORK_REQUEST : types

@@ -52,7 +52,7 @@ See [UC-F4-05](../use-cases/03-review-a-meeting/uc-f04-05-review-a-meeting.md#se
 | [E-F4-17 Meeting summary](../data/e-f04-17-meeting-summary.md) | Active | 1, 2 [S-F4-05](../screens/03-review-a-meeting/s-f04-05-meeting-review.md); 3 [S-F4-01](../screens/01-record-an-online-meeting/s-f04-01-meeting.md) | Meeting summaries |
 | [E-F4-03 Summary template](../data/e-f04-03-summary-template.md) | Draft, Published | 1, 2 [S-F4-05](../screens/03-review-a-meeting/s-f04-05-meeting-review.md) | Summary templates |
 | [E-F4-04 Action item](../data/e-f04-04-action-item.md) | Open, Done | 1, 2 [S-F4-05](../screens/03-review-a-meeting/s-f04-05-meeting-review.md) | Action items |
-| [E-F9-18 Project and task](../../f09-hr-and-projects/data/e-f09-18-project-and-task.md) | New, Planned, Active, Delivered, Done | Shown elsewhere: [S-F9-17 Projects](../../f09-hr-and-projects/screens/06-plan-and-deliver-work/s-f09-17-projects.md) | Project and tasks |
+| [E-F9-18 Project](../../f09-hr-and-projects/data/e-f09-18-project-and-task.md) | New, Planned, Active, Delivered, Done | Shown elsewhere: [S-F9-17 Projects](../../f09-hr-and-projects/screens/06-plan-and-deliver-work/s-f09-17-projects.md) | Project and tasks |
 | [E-F4-19 Follow-up email](../data/e-f04-19-follow-up-email.md) | Active | 1, 2 [S-F4-05](../screens/03-review-a-meeting/s-f04-05-meeting-review.md) | Follow-up emails |
 
 ## Errors

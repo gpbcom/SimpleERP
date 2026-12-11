@@ -34,7 +34,22 @@ unbuild, not a separate one ([E-F12-29](e-f12-29-unbuild-order.md), [D573](../..
 
 ## Relations
 
-As its use cases, and for the kinds unbuild, rework and repair:
+Its table is
+[`manufacturing.manufacturing_order`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingmanufacturing_order).
+
+- **Refers to:** [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md),
+  [E-F12-01 Bill of materials](e-f12-01-bill-of-materials.md) (optional),
+  [E-F12-04 Manufacturing order](e-f12-04-manufacturing-order.md) (optional),
+  [E-F6-01 Customer record](../../f06-customers-and-sales/data/e-f06-01-customer-record.md) (optional),
+  [E-F6-05 Invoice](../../f06-customers-and-sales/data/e-f06-05-invoice.md) (optional),
+  [E-F7-10 Lot or serial](../../f07-purchasing-and-stock/data/e-f07-10-lot-or-serial.md) (optional)
+- **Lists it holds:** part
+- **Referred to by:** [E-F12-06 Component consumption](e-f12-06-component-consumption.md),
+  [E-F12-31 Kanban card](e-f12-31-kanban-card.md), [E-F12-12 Master plan line](e-f12-12-master-plan-line.md),
+  [E-F12-08 Non-conformity](e-f12-08-non-conformity.md),
+  [E-F12-21 Work-in-progress valuation](e-f12-21-work-in-progress-valuation.md)
+
+For the kinds unbuild, rework and repair:
 
 ```mermaid
 erDiagram

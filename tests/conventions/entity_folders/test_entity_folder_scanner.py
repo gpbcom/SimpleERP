@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import ClassVar, Dict, List, Tuple
+from typing import ClassVar, Dict, FrozenSet, List, Tuple
 
 import pytest
 
 from tests.conventions.entity_folders import entity_folder_scanner as scanner_module
 from tests.conventions.entity_folders.entity_folder_scanner import EntityFolderScanner
+from tests.conventions.helpers import DOMAIN_AREAS
 
 SALES_SRC = "backend/sales/src/erp_sales"
 SALES_TESTS = "backend/sales/tests"
@@ -30,17 +31,17 @@ class TestEntityFolderScanner:
         (f"{SALES_SRC}/service/address/order.py", "address"),
         (f"{SALES_TESTS}/service/customers/test_order.py", "customers"),
         (f"{SALES_TESTS}/service/customers/exceptions/test_order_exceptions.py", "customers"),
-        ("backend/models/src/erp_models/ids/company_ids/order_id.py", "company_ids"),
-        ("backend/models/tests/ids/company_ids/test_order_id.py", "company_ids"),
         ("backend/shared/entities/src/erp_entities/service/orders/customer.py", "orders"),
         ("backend/shared/entities/tests/storage/orders/test_customer.py", "orders"),
         ("plugins/demo/src/demo/service/orders/customer.py", "orders"),
         ("plugins/demo/tests/service/orders/test_customer.py", "orders"),
-        ("backend/models/src/erp_models/schema/requests/paid_calls/settlement_body.py", "paid_calls"),
-        ("backend/models/src/erp_models/schema/responses/problems/health_status.py", "problems"),
-        ("backend/models/tests/schema/requests/paid_calls/test_settlement_body.py", "paid_calls"),
         ("sdk/src/erp_sdk/api/v1/orders/customer.py", "orders"),
         ("sdk/tests/models/orders/test_customer.py", "orders"),
+    ]
+    SHARED_BREACHES: ClassVar[List[Tuple[str, str]]] = [
+        ("backend/models/src/erp_models/outputs/contract/contract_change.py", "contract_"),
+        ("backend/models/tests/outputs/contract/test_contract_change.py", "contract_"),
+        ("backend/models/src/erp_models/testing/postgres/server/postgres_connection.py", "postgres_"),
     ]
     CLEAN: ClassVar[List[str]] = [
         f"{SALES_SRC}/service/customer/customer.py",
@@ -57,7 +58,7 @@ class TestEntityFolderScanner:
         f"{SALES_SRC}/models/request_budget/request_budget.py",
         f"{SALES_SRC}/models/request_budget/exceptions/request_budget_exceptions.py",
         f"{SALES_SRC}/storage/customer/exceptions/customer_errors.py",
-        f"{SALES_SRC}/api/app_factory.py",
+        f"{SALES_SRC}/api/app.py",
         f"{SALES_SRC}/service/service_level.py",
         f"{SALES_SRC}/util/orders/customer.py",
         f"{SALES_TESTS}/service/customer/test_customer.py",
@@ -65,7 +66,12 @@ class TestEntityFolderScanner:
         f"{SALES_TESTS}/service/customer/helpers.py",
         f"{SALES_TESTS}/service/customer/test_unsupported_operations.py",
         f"{SALES_TESTS}/service/test_anything.py",
-        "backend/models/src/erp_models/ids/company_id/company_id.py",
+        "backend/models/src/erp_models/ids/company_id.py",
+        "backend/models/src/erp_models/outputs/contract/change.py",
+        "backend/models/tests/outputs/contract/test_change.py",
+        "backend/models/src/erp_models/outputs/contract/exceptions/contract_change_exceptions.py",
+        "backend/models/src/erp_models/testing/postgres/postgres.py",
+        "backend/models/src/erp_models/ids/company_ids/order_id.py",
         "backend/models/src/erp_models/schema/requests/paid_call/paid_call_body.py",
         "backend/models/src/erp_models/schema/responses/health_status/health_status.py",
         "backend/models/tests/schema/responses/health_status/test_health_status.py",
@@ -98,6 +104,13 @@ class TestEntityFolderScanner:
     def test_a_file_that_is_not_of_its_folders_entity_is_reported(self, tmp_path: Path, path: str, entity: str) -> None:
         root = self.build(tmp_path, [path])
         assert EntityFolderScanner(root).mixed_entity_folders() == [f"{path}: not of {entity}"]
+
+    @pytest.mark.parametrize(("path", "prefix"), SHARED_BREACHES)
+    def test_a_shared_model_file_that_repeats_a_folders_prefix_is_reported(
+        self, tmp_path: Path, path: str, prefix: str
+    ) -> None:
+        root = self.build(tmp_path, [path])
+        assert EntityFolderScanner(root).mixed_entity_folders() == [f"{path}: repeats {prefix}"]
 
     @pytest.mark.parametrize("path", CLEAN)
     def test_a_file_of_its_folders_entity_or_outside_the_rule_passes(self, tmp_path: Path, path: str) -> None:
@@ -160,11 +173,6 @@ class TestEntityFolderScanner:
             "backend/models/src/erp_models/ids/company_ids",
             "company_id",
         ),
-        (
-            "backend/models/src/erp_models/schema/requests/paid_calls/paid_call_body.py",
-            "backend/models/src/erp_models/schema/requests/paid_calls",
-            "paid_call",
-        ),
         (f"{SALES_TESTS}/service/customers/test_customer.py", f"{SALES_TESTS}/service/customers", "customer"),
         (f"{SALES_SRC}/api/v1/orders/order_router.py", f"{SALES_SRC}/api/v1/orders", "order"),
         ("plugins/demo/src/demo/service/orders/order.py", "plugins/demo/src/demo/service/orders", "order"),
@@ -220,3 +228,125 @@ class TestEntityFolderScanner:
     def test_a_tree_of_singular_folders_has_no_plural_folder(self, tmp_path: Path) -> None:
         root = self.build(tmp_path, self.CLEAN)
         assert EntityFolderScanner(root).plural_entity_folders() == []
+
+    AREA: ClassVar[str] = f"{SALES_SRC}/service"
+    TESTS_AREA: ClassVar[str] = f"{SALES_TESTS}/service"
+    DOMAINS: ClassVar[FrozenSet[str]] = frozenset({"github", "request", "budget_set"})
+    BELOW_AREA: ClassVar[List[str]] = [
+        f"{AREA}/github/user/ticket/order.py",
+        f"{AREA}/requests/request.py",
+        f"{AREA}/github/issues/issue_draft.py",
+        f"{TESTS_AREA}/github/customers/test_order.py",
+    ]
+    REAL_AREA_FILES: ClassVar[List[str]] = [
+        "backend/models/src/erp_models/schema/requests/paid_calls/settlement_body.py",
+        "backend/models/src/erp_models/schema/requests/paid_calls/paid_call_body.py",
+        "backend/models/tests/schema/requests/paid_calls/test_settlement_body.py",
+        "backend/models/src/erp_models/schema/responses/problems/health_status.py",
+    ]
+
+    def areas(self) -> Dict[str, FrozenSet[str]]:
+        return {self.AREA: self.DOMAINS, self.TESTS_AREA: self.DOMAINS}
+
+    @pytest.mark.parametrize("path", BELOW_AREA)
+    def test_files_below_a_domain_area_are_not_judged_by_the_d580_rules(self, tmp_path: Path, path: str) -> None:
+        root = self.build(tmp_path, [path])
+        scanner = EntityFolderScanner(root, areas=self.areas())
+        assert scanner.mixed_entity_folders() == []
+        assert scanner.plural_entity_folders() == []
+
+    @pytest.mark.parametrize("path", BELOW_AREA)
+    def test_files_below_an_area_are_judged_again_when_no_area_is_given(self, tmp_path: Path, path: str) -> None:
+        root = self.build(tmp_path, [path])
+        scanner = EntityFolderScanner(root, areas={})
+        assert scanner.mixed_entity_folders() != [] or scanner.plural_entity_folders() != []
+
+    @pytest.mark.parametrize("path", REAL_AREA_FILES)
+    def test_files_below_the_real_domain_areas_are_not_judged_by_the_d580_rules(
+        self, tmp_path: Path, path: str
+    ) -> None:
+        assert any(path.startswith(f"{area}/") for area in DOMAIN_AREAS)
+        root = self.build(tmp_path, [path])
+        scanner = EntityFolderScanner(root)
+        assert scanner.mixed_entity_folders() == []
+        assert scanner.plural_entity_folders() == []
+
+    PREFIXED: ClassVar[List[Tuple[str, str]]] = [
+        (f"{AREA}/request/request_triage.py", "request_"),
+        (f"{TESTS_AREA}/request/test_request_triage.py", "request_"),
+        (f"{AREA}/github/github_issue/__init__.py", "github_"),
+        (f"{AREA}/github/issue/issue_draft.py", "issue_"),
+        (f"{AREA}/github/user/user_ticket/ticket.py", "user_"),
+    ]
+    UNPREFIXED: ClassVar[List[str]] = [
+        f"{AREA}/request/request.py",
+        f"{AREA}/github/user/ticket/ticket.py",
+        f"{AREA}/github/user/feature.py",
+        f"{AREA}/request/exceptions/request_triage_errors.py",
+        f"{AREA}/request/exceptions/__init__.py",
+        f"{AREA}/request/enums.py",
+        f"{AREA}/request/conftest.py",
+        f"{TESTS_AREA}/request/test_request.py",
+        f"{SALES_SRC}/service/other/other_thing.py",
+    ]
+
+    @pytest.mark.parametrize(("path", "prefix"), PREFIXED)
+    def test_a_name_repeating_its_domain_folder_is_reported(self, tmp_path: Path, path: str, prefix: str) -> None:
+        root = self.build(tmp_path, [path])
+        reported = path if path.endswith(".py") and not path.endswith("__init__.py") else str(Path(path).parent)
+        found = EntityFolderScanner(root, areas=self.areas()).repeated_prefixes()
+        assert found == [f"{reported}: repeats {prefix}"]
+
+    @pytest.mark.parametrize("path", UNPREFIXED)
+    def test_a_name_equal_to_its_folder_or_exempt_or_below_exceptions_passes(self, tmp_path: Path, path: str) -> None:
+        root = self.build(tmp_path, [path])
+        assert EntityFolderScanner(root, areas=self.areas()).repeated_prefixes() == []
+
+    def test_repeated_prefixes_are_reported_once_each_and_sorted(self, tmp_path: Path) -> None:
+        paths = [path for path, _ in self.PREFIXED]
+        root = self.build(tmp_path, [*paths, *self.UNPREFIXED])
+        found = EntityFolderScanner(root, areas=self.areas()).repeated_prefixes()
+        assert len(found) == len(paths)
+        assert found == sorted(found)
+
+    def test_repeated_prefixes_are_not_judged_without_an_area(self, tmp_path: Path) -> None:
+        root = self.build(tmp_path, [path for path, _ in self.PREFIXED])
+        assert EntityFolderScanner(root, areas={}).repeated_prefixes() == []
+
+    def test_an_area_that_does_not_exist_has_no_repeated_prefix(self, tmp_path: Path) -> None:
+        root = self.build(tmp_path, [])
+        assert EntityFolderScanner(root, areas=self.areas()).repeated_prefixes() == []
+
+    def test_a_flat_row_of_entity_folders_below_an_area_is_reported(self, tmp_path: Path) -> None:
+        files = [f"{self.AREA}/user_ticket/user_ticket.py", f"{self.AREA}/budget/budget.py"]
+        root = self.build(tmp_path, [*files, f"{self.AREA}/github/user.py"])
+        found = EntityFolderScanner(root, areas=self.areas()).flat_domain_rows()
+        assert found == [
+            f"{self.AREA}/budget: not a domain of {self.AREA}",
+            f"{self.AREA}/user_ticket: not a domain of {self.AREA}",
+        ]
+
+    def test_the_decided_domain_folders_pass(self, tmp_path: Path) -> None:
+        files = [f"{self.AREA}/{name}/{name}.py" for name in sorted(self.DOMAINS)]
+        root = self.build(tmp_path, [*files, f"{self.AREA}/request/__pycache__/x.py", f"{self.AREA}/.hidden/x.py"])
+        assert EntityFolderScanner(root, areas=self.areas()).flat_domain_rows() == []
+
+    def test_a_flat_row_is_judged_in_the_tests_area_too(self, tmp_path: Path) -> None:
+        root = self.build(tmp_path, [f"{self.TESTS_AREA}/budget/test_budget.py"])
+        found = EntityFolderScanner(root, areas=self.areas()).flat_domain_rows()
+        assert found == [f"{self.TESTS_AREA}/budget: not a domain of {self.TESTS_AREA}"]
+
+    def test_an_area_that_names_no_folder_is_reported(self, tmp_path: Path) -> None:
+        root = self.build(tmp_path, [f"{self.AREA}/github/user.py"])
+        found = EntityFolderScanner(root, areas=self.areas()).stale_domain_areas()
+        assert found == [f"{self.TESTS_AREA} names no folder"]
+
+    def test_stale_areas_are_sorted_and_an_existing_area_is_not_reported(self, tmp_path: Path) -> None:
+        root = self.build(tmp_path, [f"{self.AREA}/github/user.py"])
+        areas = {"z/area": self.DOMAINS, "a/area": self.DOMAINS, self.AREA: self.DOMAINS}
+        found = EntityFolderScanner(root, areas=areas).stale_domain_areas()
+        assert found == ["a/area names no folder", "z/area names no folder"]
+
+    def test_no_area_is_stale_when_none_is_given(self, tmp_path: Path) -> None:
+        root = self.build(tmp_path, [])
+        assert EntityFolderScanner(root, areas={}).stale_domain_areas() == []

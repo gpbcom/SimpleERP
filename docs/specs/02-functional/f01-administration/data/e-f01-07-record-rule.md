@@ -20,6 +20,9 @@ A limit on the records a role's row applies to (BR-F1-12).
 
 ## Relations
 
+Its table is
+[`identity.role_record_rule`](../../../03-technical/data-model/tables/identity.md#identityrole_record_rule).
+
 See [E-F1-06 Role](e-f01-06-role.md#relations).
 
 ## Lifecycle

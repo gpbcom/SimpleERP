@@ -19,13 +19,19 @@ What was sold.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc03.statement_of_work`](../../../03-technical/data-model/tables/sc03.md#sc03statement_of_work).
+
+- **Refers to:** [E-F9-18 Project](../../../02-functional/f09-hr-and-projects/data/e-f09-18-project-and-task.md)
+- **Lists it holds:** deliverable
+- **Referred to by:** [E-SC03-05 Timesheet](e-sc03-05-timesheet.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Active : UC-SC03-01
+  [*] --> Draft : UC-SC03-01
+  Draft --> Sent : sent to the client, UC-SC03-01
+  Sent --> Signed : the client signs before any billable time, UC-SC03-01
 ```
 
 ## Indexes and search

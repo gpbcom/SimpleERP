@@ -134,7 +134,7 @@ None: no personal data and no secret among its fields.
 
 Open › goes to [S-F20-24 Service credits](../06-after-an-incident/s-f20-24-service-credits.md).
 
-The records also show on: [S-F20-19 Support plans](../04-govern-the-assistant/s-f20-19-support-plans.md).
+The records also show on: [S-F20-19 Hosted offers](../04-govern-the-assistant/s-f20-19-support-plans.md).
 
 ## States
 

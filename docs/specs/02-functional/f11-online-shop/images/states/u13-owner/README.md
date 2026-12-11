@@ -66,6 +66,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f11-28-shop-reports-e-f11-08-withdrawal-request-refunded-phone, light](s-f11-28-shop-reports-e-f11-08-withdrawal-request-refunded-phone-light.png) | ![s-f11-28-shop-reports-e-f11-08-withdrawal-request-refunded-phone, dark](s-f11-28-shop-reports-e-f11-08-withdrawal-request-refunded-phone-dark.png) |
 
+## s-f11-33-themes-e-f11-28-theme-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-33-themes-e-f11-28-theme-active-desktop, light](s-f11-33-themes-e-f11-28-theme-active-desktop-light.png) | ![s-f11-33-themes-e-f11-28-theme-active-desktop, dark](s-f11-33-themes-e-f11-28-theme-active-desktop-dark.png) |
+
+## s-f11-33-themes-e-f11-28-theme-active-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f11-33-themes-e-f11-28-theme-active-phone, light](s-f11-33-themes-e-f11-28-theme-active-phone-light.png) | ![s-f11-33-themes-e-f11-28-theme-active-phone, dark](s-f11-33-themes-e-f11-28-theme-active-phone-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

@@ -17,7 +17,10 @@ A country-pack set-up item.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`onboarding.legal_check_item`](../../../03-technical/data-model/tables/onboarding.md#onboardinglegal_check_item).
+
+- **Refers to:** [E-T11-02 Country rule](../../../03-technical/t11-legal-corpora/data/e-t11-02-country-rule.md)
 
 ## Lifecycle
 

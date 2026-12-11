@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import JsonValue
 
-from erp_platform.api.app_factory import AppFactory
+from erp_platform.api.app import AppFactory
 from erp_platform.service.contract.contract import ContractService
 
 

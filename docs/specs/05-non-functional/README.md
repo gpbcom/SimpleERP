@@ -21,6 +21,7 @@
 | 🔭 |  | [Observability](observability.md) | ✅ |
 | 🌐 |  | [Localisation](localisation.md) | ✅ |
 | ♿ |  | [Accessibility](accessibility.md) | ✅ |
+| 🖥️ |  | [Browsers and devices](browsers-and-devices.md) | ✅ |
 | 🤖 |  | [AI governance](ai-governance.md) | ✅ |
 | 🎙️ |  | [Meeting recording](meeting-recording.md) | ✅ |
 | 🇫🇷 |  | [Legal rules in France](legal-france.md) | ✅ |

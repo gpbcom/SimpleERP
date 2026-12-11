@@ -13,12 +13,12 @@
       "notComputed": "Not computed",
       "fewRuns": "Few runs: {sample_size}",
       "kpi": {
-        "approval_rate": "Approval rate",
-        "time_to_triage": "Time to triage",
-        "time_to_ship": "Time to ship",
-        "repair_cycles": "Repair cycles",
-        "first_pass_verification": "First-pass verification",
-        "spec_check_pass_rate": "Spec check pass rate",
+        "approval-rate": "Approval rate",
+        "time-to-triage": "Time to triage",
+        "time-to-ship": "Time to ship",
+        "repair-cycles": "Repair cycles",
+        "first-pass-verification": "First-pass verification",
+        "spec-check-pass-rate": "Spec check pass rate",
         "rework": "Rework"
       }
     }

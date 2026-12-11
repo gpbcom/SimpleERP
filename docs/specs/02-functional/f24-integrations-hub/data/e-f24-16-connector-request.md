@@ -36,6 +36,9 @@ their own).
 
 ## Relations
 
+Its table is
+[`connectors.connector_request`](../../../03-technical/data-model/tables/connectors.md#connectorsconnector_request).
+
 ```mermaid
 erDiagram
   CONNECTOR_REQUEST }o--o| CONNECTOR : delivers

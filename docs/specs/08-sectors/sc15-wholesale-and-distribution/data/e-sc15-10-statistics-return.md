@@ -17,13 +17,17 @@ A monthly EU statistics return.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc15.statistics_return`](../../../03-technical/data-model/tables/sc15.md#sc15statistics_return).
+
+It refers to no other entity.
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Recorded : UC-SC15-13
+  [*] --> Draft : compiled at month end, UC-SC15-13
+  Draft --> Checked : the missing data is completed, UC-SC15-13
+  Checked --> Filed : UC-SC15-13
 ```
 
 ## Indexes and search

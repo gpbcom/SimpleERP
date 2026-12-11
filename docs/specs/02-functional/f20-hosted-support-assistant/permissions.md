@@ -14,7 +14,8 @@
 | Approve a fix or restore | - | - | ask | ✅ |
 | Incidents, status page | read | read | read | ✅ |
 | Assistant rights, masking | - | - | - | ✅ |
-| Support plan | read | - | ✅ | - |
+| Hosted offer in force | read | - | ✅ | read |
+| Publish a new version of the hosted offer | - | - | - | ✅ |
 
 ## Record rules
 

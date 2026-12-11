@@ -62,6 +62,8 @@ F9 set up for the company.
 ## Entities
 
 - [E-F9-11 Appraisal](../../data/e-f09-11-appraisal.md)
+- [E-F9-55 Appraisal template](../../data/e-f09-55-appraisal-template.md): read, managed by HR
+  ([UC-F9-48](../15-work-location-headcount-and-learning/uc-f09-48-manage-the-hr-lists.md))
 - [E-F9-12 Qualification](../../data/e-f09-12-certification.md)
 
 ## Permissions

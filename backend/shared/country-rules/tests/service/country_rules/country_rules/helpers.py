@@ -6,7 +6,7 @@ from decimal import Decimal
 from typing import Dict, List, Tuple, Union
 
 # First-party imports
-from erp_models.money.money.money import Money
+from erp_models.money.money import Money
 
 VALUE_CASES: List[Tuple[str, date, Union[Money, Decimal]]] = [
     ("standard-rate", date(2024, 1, 1), Decimal("19.6")),

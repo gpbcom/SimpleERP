@@ -20,6 +20,9 @@ A loan, leasing or credit line simulated in a scenario.
 
 ## Relations
 
+Its table is
+[`simulation.financing_option`](../../../03-technical/data-model/tables/simulation.md#simulationfinancing_option).
+
 ```mermaid
 erDiagram
   SCENARIO ||--o{ FINANCING_OPTION : includes

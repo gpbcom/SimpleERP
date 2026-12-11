@@ -20,6 +20,9 @@ What a listing must show for product safety.
 
 ## Relations
 
+Its table is
+[`shop.product_safety_information`](../../../03-technical/data-model/tables/shop.md#shopproduct_safety_information).
+
 One per Online product.
 
 ## Lifecycle

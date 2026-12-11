@@ -12,10 +12,11 @@ from pydantic import JsonValue
 from erp_entities.service.base import BaseService
 from erp_models.base.no_payload import NoPayload
 from erp_models.exceptions.errors import SEOpenApiDocumentUnreadableError
-from erp_models.outputs.contract.contract_change import ContractChange
-from erp_models.outputs.contract.contract_report import ContractReport
+from erp_models.outputs.contract.change import ContractChange
+from erp_models.outputs.contract.document import OpenApiDocument
 from erp_models.outputs.contract.enums import ContractChangeKind
-from erp_models.paging.cursor_page.cursor_page import CursorPage
+from erp_models.outputs.contract.report import ContractReport
+from erp_models.paging.cursor_page import CursorPage
 from erp_platform.storage.contract.contract import ContractRepository
 
 
@@ -269,6 +270,7 @@ class ContractService(BaseService[ContractReport, None, NoPayload, NoPayload, No
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the contract report.", "create")
         raise self._unsupported("create")
 
     async def get(self, key: None) -> Optional[ContractReport]:
@@ -283,6 +285,7 @@ class ContractService(BaseService[ContractReport, None, NoPayload, NoPayload, No
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the contract report.", "get")
         raise self._unsupported("get")
 
     async def update(self, key: None, change: NoPayload) -> ContractReport:
@@ -298,6 +301,7 @@ class ContractService(BaseService[ContractReport, None, NoPayload, NoPayload, No
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the contract report.", "update")
         raise self._unsupported("update")
 
     async def list(self, query: NoPayload) -> CursorPage[ContractReport]:
@@ -312,6 +316,7 @@ class ContractService(BaseService[ContractReport, None, NoPayload, NoPayload, No
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the contract report.", "list")
         raise self._unsupported("list")
 
     async def delete(self, key: None) -> None:
@@ -323,18 +328,19 @@ class ContractService(BaseService[ContractReport, None, NoPayload, NoPayload, No
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the contract report.", "delete")
         raise self._unsupported("delete")
 
     async def check(
         self,
-        generated: Dict[str, JsonValue],
+        generated: OpenApiDocument,
         document_path: Path,
         baseline_path: Optional[Path],
     ) -> ContractReport:
         """Check the committed document against the live one and the baseline.
 
         Args:
-            generated (Dict[str, JsonValue]): The document the application generates now.
+            generated (OpenApiDocument): The document the application generates now.
             document_path (Path): The committed document.
             baseline_path (Optional[Path]): The baseline to look for breaking changes against, if any.
 
@@ -344,6 +350,9 @@ class ContractService(BaseService[ContractReport, None, NoPayload, NoPayload, No
         Raises:
             SEOpenApiDocumentUnreadableError: When the committed document or the baseline cannot be read.
         """
+        self.logger.info(
+            "Start check of the committed OpenAPI document %s, with baseline %s.", document_path, baseline_path
+        )
         committed = await self.contracts.read(document_path)
         if committed is None:
             self.logger.error("The committed OpenAPI document %s could not be read.", document_path)
@@ -363,7 +372,7 @@ class ContractService(BaseService[ContractReport, None, NoPayload, NoPayload, No
                     "Unreadable OpenAPI document. "  # noqa: E501
                     "The repository returned nothing."
                 )
-            breaking_changes = self._compare(baseline, committed)
+            breaking_changes = self._compare(baseline.root, committed.root)
         if stale:
             self.logger.warning("The committed OpenAPI document %s is stale.", document_path)
         if breaking_changes:

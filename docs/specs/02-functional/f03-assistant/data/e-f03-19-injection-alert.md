@@ -20,6 +20,8 @@ Instructions aimed at an AI found in content the AI assistant read.
 
 ## Relations
 
+Its table is [`ai.injection_alert`](../../../03-technical/data-model/tables/ai.md#aiinjection_alert).
+
 Linked to the Assistant answer (E-F3-02).
 
 ## Lifecycle

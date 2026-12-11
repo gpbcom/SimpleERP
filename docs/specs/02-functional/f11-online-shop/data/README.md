@@ -38,6 +38,11 @@ One file per entity.
 | 🗃️ | E-F11-25 | [Wishlist](e-f11-25-wishlist.md) | ✅ |
 | 🗃️ | E-F11-26 | [Online gift card](e-f11-26-online-gift-card.md) | ✅ |
 | 🗃️ | E-F11-27 | [Country price list](e-f11-27-country-price-list.md) | ✅ |
+| 🗃️ | E-F11-28 | [Theme](e-f11-28-theme.md) | ✅ |
+| 🗃️ | E-F11-29 | [Theme block](e-f11-29-theme-block.md) | ✅ |
+| 🗃️ | E-F11-30 | [Menu](e-f11-30-menu.md) | ✅ |
+| 🗃️ | E-F11-31 | [Redirect](e-f11-31-redirect.md) | ✅ |
+| 🗃️ | E-F11-32 | [Shop category](e-f11-32-shop-category.md) | ✅ |
 
 ---
 

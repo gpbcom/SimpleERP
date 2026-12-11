@@ -26,6 +26,8 @@ The result of one match or event of a team: score, notes, who entered and valida
 
 ## Relations
 
+Its table is [`sc18.match_result`](../../../03-technical/data-model/tables/sc18.md#sc18match_result).
+
 ```mermaid
 erDiagram
   RESULT }o--|| TEAM : of

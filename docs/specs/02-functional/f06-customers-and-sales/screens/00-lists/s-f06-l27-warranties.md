@@ -192,4 +192,5 @@ None.
 
 ---
 
-⬅️ [S-F6-L26 Solvency reports](s-f06-l26-solvency-reports.md) · ⬆️ [Up](README.md)
+⬅️ [S-F6-L26 Solvency reports](s-f06-l26-solvency-reports.md) · ⬆️ [Up](README.md) ·
+➡️ [S-F6-L28 Reminder profiles](s-f06-l28-reminder-profiles.md)

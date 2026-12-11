@@ -5,7 +5,7 @@ from typing import Dict, Optional
 
 from erp_entities.service.base import BaseService
 from erp_models.base.no_payload import NoPayload
-from erp_models.paging.cursor_page.cursor_page import CursorPage
+from erp_models.paging.cursor_page import CursorPage
 
 
 class NoteService(BaseService[str, int, str, str, NoPayload]):

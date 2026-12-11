@@ -212,6 +212,10 @@ class TicketGroups:
             - **An open ticket whose ``ticket-run`` is not live is stopped, not running** (L-70): on 2026-12-04 T1.46's
               run stopped at its last verifier round, and every report said "🔄 running" for the 20 minutes the
               person was deciding, beside "💤 no workflow run is live".
+            - **A ticket planned again is ``planning``, not ``approved``, while its ``ticket-plan`` run is live**
+              (L-86): the run rewrites ``PLAN.md`` only at its Write step, so the old approved plan was read. T1.29
+              showed "✅ approved" while it was planned again, and ``watch`` ended, every ticket "waiting for the
+              person" (2026-12-09, TKT-17, TKT-20).
             - A ticket held back only by an earlier ticket of the group that may start gets a note for the person: the
               two cannot start together, and once the earlier one runs, ``check`` refuses this one as well.
         """
@@ -241,9 +245,11 @@ class TicketGroups:
                 state = "running"
             else:
                 state = rule.plans.plan_state(main, ticket)
-                if state in ("no_plan", "planned") and ticket in planning:
+                if state in ("no_plan", "planned", "approved") and ticket in planning:
                     state = "planning"
-            blockers = rule.problems(main, ticket, done, merged, all_done, starting) if state == "approved" else []
+            blockers = (
+                rule.problems(main, ticket, done, merged, all_done, starting, planning) if state == "approved" else []
+            )
             if state == "approved" and not blockers:
                 for other in kept:
                     what = rule.overlap(main, ticket, other)

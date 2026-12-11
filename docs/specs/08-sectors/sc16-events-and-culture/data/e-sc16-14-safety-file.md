@@ -17,17 +17,23 @@ The safety file and checks.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc16.safety_file`](../../../03-technical/data-model/tables/sc16.md#sc16safety_file).
+
+- **Refers to:** [E-SC16-01 Show](e-sc16-01-show.md) (optional), [E-SC16-03 Venue room](e-sc16-03-venue-room.md)
+  (optional)
+- **Lists it holds:** check
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Ok : UC-SC16-13
   [*] --> Open : UC-SC16-13
-  [*] --> Blocked : UC-SC16-13
-  [*] --> Overdue : UC-SC16-13
-  [*] --> Complete : UC-SC16-13
+  Open --> Complete : every check is recorded and the event may open, UC-SC16-13
+  Open --> Overdue : a periodic check is late, UC-SC16-13
+  Overdue --> Complete : UC-SC16-13
+  Open --> Blocked : the opening is refused, UC-SC16-13
+  Overdue --> Blocked : the opening is refused, UC-SC16-13
+  Blocked --> Complete : UC-SC16-13
 ```
 
 ## Indexes and search

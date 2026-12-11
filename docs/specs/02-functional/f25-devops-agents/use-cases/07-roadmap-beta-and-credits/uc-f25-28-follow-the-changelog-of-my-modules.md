@@ -12,7 +12,9 @@
 The administrator and the employees read a changelog that lists, in plain words, what changed in each release for the
 modules the company has installed: what is new, what behaves differently, and what needs an action. An employee on a
 phone sees the changes that touch their own screens; the administrator sees them all, with breaking changes first.
-Modules the company has not installed never appear.
+Modules the company has not installed never appear. A reader who is not signed in reads the public changelog of the
+hosted product, every module and every release, without signing in
+([D599](../../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 5).
 
 ## Personas
 
@@ -65,6 +67,9 @@ A release a week; read when users want to know what changed.
   ([BR-F3-02](../../../f03-assistant/business-rules/br-f03-02-answers-use-only-what-the-user-may-see.md)).
 - 4a. A module is installed after a release: its older entries are shown, marked as before installation.
 - 5a. A module is removed: its entries leave the list and stay in the history.
+- 2a. The reader is signed out: the changelog lists every module, newest first, with no installed filter, no action flag
+  and no read mark; the page offers Sign in to see your modules
+  ([BR-F25-31](../../business-rules/br-f25-31-reading-is-public-voting-and-following-need-an-account.md)).
 
 ## Error flows
 
@@ -79,6 +84,8 @@ A release a week; read when users want to know what changed.
 
 - [BR-F25-21](../../business-rules/br-f25-21-the-changelog-shows-installed-modules-only.md)
 - [BR-F25-09](../../business-rules/br-f25-09-customer-told-in-plain-words.md)
+- [BR-F25-31 Reading is public, voting and following need an
+  account](../../business-rules/br-f25-31-reading-is-public-voting-and-following-need-an-account.md)
 
 ## Entities
 
@@ -88,8 +95,9 @@ A release a week; read when users want to know what changed.
 
 ## Permissions
 
-Administrator reads every entry of the installed modules. Employees read the entries touching the screens their role
-uses. Maintainers write the entries. The owner reads all entries.
+Anyone reads the public changelog, signed in or not. A signed-in administrator reads every entry of the installed
+modules. Employees read the entries touching the screens their role uses. Maintainers write the entries. The owner reads
+all entries.
 
 ## Notifications
 
@@ -145,6 +153,8 @@ sequenceDiagram
    screens.
 4. **Given** a module installed after a release **when** the administrator opens it **then** its older entries are shown
    marked as before installation.
+5. **Given** a visitor who is not signed in **when** they open the changelog **then** every module of release 3.5.0
+   shows, with no action flag, and no sign-in page.
 
 ## Non-functional notes
 

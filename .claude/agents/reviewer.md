@@ -36,6 +36,9 @@ Review that diff for:
 - **Screens (TKT-21):** for a ticket that changes a front end, every screen it builds is listed under "Screens
   touched", and each one has Playwright tests in `frontend/<app>/e2e/` that cover the states of its screen page and
   its HTML mock-ups (`docs/specs/04-ux/mockups/src/`). A `➖ No screen` reason is sound, or a blocking finding.
+- **Docker Compose (TKT-34, D595):** what the ticket delivers starts with a profile of `infra/compose/compose.yaml`, with
+  the variables, users and secrets of its chart, and no other Compose file is added. A service that only a cluster can
+  run, or a weak `No Compose change` reason, is a blocking finding.
 - **READMEs (TKT-29):** the README of each folder the ticket changes, and of the folders above it, says what the code
   now does, in the shape of the root README, with its Mermaid diagram and a graph redrawn from the new code
   (`readmes.py check` passes). A README that claims what the code does not do is a blocking finding.
@@ -79,3 +82,7 @@ only.
 Return only the structured result: verdict (approve when no finding is blocking, otherwise changes), findings (file,
 line, rule, what to change, the owning task id such as K13, severity), resolved (previous findings now fixed), the
 assumptions accepted, and note (the review note).
+
+**Your turn limit:** you have at most 60 turns (`maxTurns` above), each of your replies one turn. Hand off your work
+and return your result before you reach it: an agent stopped at its limit returns nothing, and the workflow retries
+it or stops (L-82).

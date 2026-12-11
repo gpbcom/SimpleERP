@@ -19,13 +19,19 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`rag.index_job`](../../data-model/tables/rag.md#ragindex_job).
+
+It refers to no other entity.
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Done : REQ-T08-05
+  [*] --> Waiting : REQ-T08-05
+  Waiting --> Running : REQ-T08-05
+  Running --> Done : REQ-T08-05
+  Running --> Failed : REQ-T08-05
+  Failed --> Waiting : tried again, REQ-T08-05
 ```
 
 ## Indexes and search

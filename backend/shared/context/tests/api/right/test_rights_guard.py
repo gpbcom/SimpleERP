@@ -4,7 +4,7 @@ import pytest
 
 from erp_context.api.rights.rights_guard import RightsGuard
 from erp_context.service.company_context.company_context import CompanyContextService
-from erp_models.catalogs.refusal.refusal_catalog import RefusalCatalog
+from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.context.enums import RefusalReason
 from erp_models.exceptions.errors import SEAccessDeniedError, SEAccessNoCompanyError
 from tests.api.allow_action_policy.allow_action_policy import AllowActionPolicy

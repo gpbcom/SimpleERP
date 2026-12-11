@@ -59,6 +59,7 @@ one module per purpose.** The rules:
   error families of `exceptions/errors/`, the runnables of `lifecycle/runnables/`, the exception handlers of
   `api/exception_handlers/`, the test support of `erp_testing`), each listed by path in `tests/conventions/helpers.py`
   with the reason it is about no entity.
+  [D600](d600-one-layout-for-the-api-layer.md) lists the folders of an `api/` layer outside `v1/`.
 - **Front-end scope.** Every app of `frontend/` (`frontend/devops`, `frontend/backoffice`, the portals and
   `frontend/mobile`), in its `src/` and in its `tests/` and `e2e/`, which follow `src/`. The shared packages of
   `frontend/packages/` are libraries about no entity and keep their layout.

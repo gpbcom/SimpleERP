@@ -828,6 +828,102 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f09-42-careers-and-succession-e-f09-50-succession-plan-closed-desktop, light](s-f09-42-careers-and-succession-e-f09-50-succession-plan-closed-desktop-light.png) | ![s-f09-42-careers-and-succession-e-f09-50-succession-plan-closed-desktop, dark](s-f09-42-careers-and-succession-e-f09-50-succession-plan-closed-desktop-dark.png) |
 
+## s-f09-45-hr-settings-e-f09-53-time-off-type-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-53-time-off-type-active-desktop, light](s-f09-45-hr-settings-e-f09-53-time-off-type-active-desktop-light.png) | ![s-f09-45-hr-settings-e-f09-53-time-off-type-active-desktop, dark](s-f09-45-hr-settings-e-f09-53-time-off-type-active-desktop-dark.png) |
+
+## s-f09-45-hr-settings-e-f09-53-time-off-type-active-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-53-time-off-type-active-phone, light](s-f09-45-hr-settings-e-f09-53-time-off-type-active-phone-light.png) | ![s-f09-45-hr-settings-e-f09-53-time-off-type-active-phone, dark](s-f09-45-hr-settings-e-f09-53-time-off-type-active-phone-dark.png) |
+
+## s-f09-45-hr-settings-e-f09-53-time-off-type-hidden-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-53-time-off-type-hidden-desktop, light](s-f09-45-hr-settings-e-f09-53-time-off-type-hidden-desktop-light.png) | ![s-f09-45-hr-settings-e-f09-53-time-off-type-hidden-desktop, dark](s-f09-45-hr-settings-e-f09-53-time-off-type-hidden-desktop-dark.png) |
+
+## s-f09-45-hr-settings-e-f09-53-time-off-type-hidden-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-53-time-off-type-hidden-phone, light](s-f09-45-hr-settings-e-f09-53-time-off-type-hidden-phone-light.png) | ![s-f09-45-hr-settings-e-f09-53-time-off-type-hidden-phone, dark](s-f09-45-hr-settings-e-f09-53-time-off-type-hidden-phone-dark.png) |
+
+## s-f09-45-hr-settings-e-f09-54-approval-type-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-54-approval-type-active-desktop, light](s-f09-45-hr-settings-e-f09-54-approval-type-active-desktop-light.png) | ![s-f09-45-hr-settings-e-f09-54-approval-type-active-desktop, dark](s-f09-45-hr-settings-e-f09-54-approval-type-active-desktop-dark.png) |
+
+## s-f09-45-hr-settings-e-f09-54-approval-type-active-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-54-approval-type-active-phone, light](s-f09-45-hr-settings-e-f09-54-approval-type-active-phone-light.png) | ![s-f09-45-hr-settings-e-f09-54-approval-type-active-phone, dark](s-f09-45-hr-settings-e-f09-54-approval-type-active-phone-dark.png) |
+
+## s-f09-45-hr-settings-e-f09-54-approval-type-hidden-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-54-approval-type-hidden-desktop, light](s-f09-45-hr-settings-e-f09-54-approval-type-hidden-desktop-light.png) | ![s-f09-45-hr-settings-e-f09-54-approval-type-hidden-desktop, dark](s-f09-45-hr-settings-e-f09-54-approval-type-hidden-desktop-dark.png) |
+
+## s-f09-45-hr-settings-e-f09-54-approval-type-hidden-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-54-approval-type-hidden-phone, light](s-f09-45-hr-settings-e-f09-54-approval-type-hidden-phone-light.png) | ![s-f09-45-hr-settings-e-f09-54-approval-type-hidden-phone, dark](s-f09-45-hr-settings-e-f09-54-approval-type-hidden-phone-dark.png) |
+
+## s-f09-45-hr-settings-e-f09-55-appraisal-template-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-55-appraisal-template-active-desktop, light](s-f09-45-hr-settings-e-f09-55-appraisal-template-active-desktop-light.png) | ![s-f09-45-hr-settings-e-f09-55-appraisal-template-active-desktop, dark](s-f09-45-hr-settings-e-f09-55-appraisal-template-active-desktop-dark.png) |
+
+## s-f09-45-hr-settings-e-f09-55-appraisal-template-active-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-55-appraisal-template-active-phone, light](s-f09-45-hr-settings-e-f09-55-appraisal-template-active-phone-light.png) | ![s-f09-45-hr-settings-e-f09-55-appraisal-template-active-phone, dark](s-f09-45-hr-settings-e-f09-55-appraisal-template-active-phone-dark.png) |
+
+## s-f09-45-hr-settings-e-f09-55-appraisal-template-hidden-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-55-appraisal-template-hidden-desktop, light](s-f09-45-hr-settings-e-f09-55-appraisal-template-hidden-desktop-light.png) | ![s-f09-45-hr-settings-e-f09-55-appraisal-template-hidden-desktop, dark](s-f09-45-hr-settings-e-f09-55-appraisal-template-hidden-desktop-dark.png) |
+
+## s-f09-45-hr-settings-e-f09-55-appraisal-template-hidden-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-55-appraisal-template-hidden-phone, light](s-f09-45-hr-settings-e-f09-55-appraisal-template-hidden-phone-light.png) | ![s-f09-45-hr-settings-e-f09-55-appraisal-template-hidden-phone, dark](s-f09-45-hr-settings-e-f09-55-appraisal-template-hidden-phone-dark.png) |
+
+## s-f09-45-hr-settings-e-f09-56-recruitment-stage-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-56-recruitment-stage-active-desktop, light](s-f09-45-hr-settings-e-f09-56-recruitment-stage-active-desktop-light.png) | ![s-f09-45-hr-settings-e-f09-56-recruitment-stage-active-desktop, dark](s-f09-45-hr-settings-e-f09-56-recruitment-stage-active-desktop-dark.png) |
+
+## s-f09-45-hr-settings-e-f09-56-recruitment-stage-active-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-56-recruitment-stage-active-phone, light](s-f09-45-hr-settings-e-f09-56-recruitment-stage-active-phone-light.png) | ![s-f09-45-hr-settings-e-f09-56-recruitment-stage-active-phone, dark](s-f09-45-hr-settings-e-f09-56-recruitment-stage-active-phone-dark.png) |
+
+## s-f09-45-hr-settings-e-f09-56-recruitment-stage-hidden-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-56-recruitment-stage-hidden-desktop, light](s-f09-45-hr-settings-e-f09-56-recruitment-stage-hidden-desktop-light.png) | ![s-f09-45-hr-settings-e-f09-56-recruitment-stage-hidden-desktop, dark](s-f09-45-hr-settings-e-f09-56-recruitment-stage-hidden-desktop-dark.png) |
+
+## s-f09-45-hr-settings-e-f09-56-recruitment-stage-hidden-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-e-f09-56-recruitment-stage-hidden-phone, light](s-f09-45-hr-settings-e-f09-56-recruitment-stage-hidden-phone-light.png) | ![s-f09-45-hr-settings-e-f09-56-recruitment-stage-hidden-phone, dark](s-f09-45-hr-settings-e-f09-56-recruitment-stage-hidden-phone-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

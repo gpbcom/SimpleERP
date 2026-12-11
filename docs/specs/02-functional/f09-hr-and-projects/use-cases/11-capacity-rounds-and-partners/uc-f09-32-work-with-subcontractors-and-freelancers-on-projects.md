@@ -69,7 +69,8 @@ Monthly in construction and services.
 ## Entities
 
 - [E-F9-27 Subcontractor assignment](../../data/e-f09-27-subcontractor-assignment.md)
-- [E-F9-18 Project and task](../../data/e-f09-18-project-and-task.md)
+- [E-F9-18 Project](../../data/e-f09-18-project-and-task.md)
+- [E-F9-58 Project task](../../data/e-f09-58-project-task.md)
 
 ## Permissions
 

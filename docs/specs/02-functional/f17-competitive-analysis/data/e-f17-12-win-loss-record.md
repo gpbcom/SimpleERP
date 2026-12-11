@@ -17,7 +17,10 @@ A deal won or lost against a competitor.
 
 ## Relations
 
-As its use cases.
+Its table is [`competition.win_loss`](../../../03-technical/data-model/tables/competition.md#competitionwin_loss).
+
+- **Refers to:** [E-F17-01 Competitor](e-f17-01-competitor.md),
+  [E-F6-02 Opportunity](../../f06-customers-and-sales/data/e-f06-02-opportunity.md)
 
 ## Lifecycle
 

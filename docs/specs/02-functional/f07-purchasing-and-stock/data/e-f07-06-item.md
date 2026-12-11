@@ -18,11 +18,18 @@ A item in purchasing and stock.
 | tracking | none, lot, serial | yes | - | none | lot | no | no |
 | expiry times | best before, removal, alert | no | - | - | - | no | no |
 | units | unit and purchase unit | yes | conversion | unit | m, 100 m reel | no | no |
-| category | category | yes | costing method (BR-F7-07) | - | Electrical | no | no |
+| category | item category (E-F7-30) | yes | an Active category; its costing method applies (BR-F7-07) | - | Electrical | no | no |
 
 ## Relations
 
-As its use cases.
+Its table is [`stock.item`](../../../03-technical/data-model/tables/stock.md#stockitem).
+
+```mermaid
+erDiagram
+  ITEM }o--|| ITEM_CATEGORY : grouped_in
+```
+
+- [E-F7-30 Item category](e-f07-30-item-category.md)
 
 ## Lifecycle
 

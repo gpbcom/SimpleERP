@@ -25,6 +25,8 @@ A meeting and what came out of it (D208 to D211).
 
 ## Relations
 
+Its table is [`meetings.meeting`](../../../03-technical/data-model/tables/meetings.md#meetingsmeeting).
+
 Has one [transcript](e-f04-02-transcript.md); linked to records.
 
 ## Lifecycle

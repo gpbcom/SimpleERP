@@ -21,6 +21,9 @@ A client's monthly platform usage and the amount re-billed by its IT provider.
 
 ## Relations
 
+Its table is
+[`billing.client_usage_statement`](../../../03-technical/data-model/tables/billing.md#billingclient_usage_statement).
+
 ```mermaid
 erDiagram
   CLIENT_USAGE_STATEMENT }o--|| RE_BILLING_RULE : uses

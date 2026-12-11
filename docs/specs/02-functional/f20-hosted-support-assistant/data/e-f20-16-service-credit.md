@@ -21,6 +21,9 @@ A credit for a month whose targets were missed.
 
 ## Relations
 
+Its table is
+[`support_assistant.service_credit`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantservice_credit).
+
 ```mermaid
 erDiagram
   COMPANY ||--o{ SERVICE_CREDIT : receives
@@ -57,7 +60,8 @@ CSV and JSON export through the API (T5); no bulk import.
 ## Used by
 
 - [UC-F20-24 Credit missed service-level targets](../use-cases/06-after-an-incident/uc-f20-24-credit-missed-service-level-targets.md)
-- [UC-F20-19 Choose a support plan and see its times](../use-cases/04-govern-the-assistant/uc-f20-19-choose-a-support-plan-and-see-its-times.md)
+- [UC-F20-19 See the hosted offer and its
+  times](../use-cases/04-govern-the-assistant/uc-f20-19-choose-a-support-plan-and-see-its-times.md)
 
 ## Open questions
 

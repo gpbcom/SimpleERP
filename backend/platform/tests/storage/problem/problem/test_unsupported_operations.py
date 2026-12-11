@@ -6,14 +6,14 @@ from pathlib import Path
 import pytest
 
 from erp_models.base.no_payload import NoPayload
-from erp_models.errors.error_catalog.error_catalog import ErrorCatalog
+from erp_models.errors.catalog import ErrorCatalog
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_platform.storage.problem.problem import ProblemRepository
 
 
 class TestUnsupportedOperations:
     def real_path(self) -> Path:
-        return Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "error_codes.yaml"
+        return Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "error-codes.yaml"
 
     async def call(self, repository: ProblemRepository, operation: str) -> None:
         match operation:

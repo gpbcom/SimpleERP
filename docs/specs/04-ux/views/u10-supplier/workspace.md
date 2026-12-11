@@ -28,8 +28,9 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F7-L03 Purchase orders](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l03-purchase-orders.md) | Purchasing and stock | All | UC-F7-12 |
 | [S-F7-L13 Call for tenders](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l13-call-for-tenders.md) | Purchasing and stock | All | UC-F7-14 |
 | [S-F9-L03 Departments](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l03-departments.md) | HR and projects | Mine: manager | D519, VC-8 |
-| [S-F9-L18 Project and tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l18-project-and-tasks.md) | HR and projects | Open: New, Planned, Active | UC-F9-32 |
+| [S-F9-L18 Projects](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l18-project-and-tasks.md) | HR and projects | Open: New, Planned, Active | UC-F9-32 |
 | [S-F9-L27 Subcontractor assignments](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l27-subcontractor-assignments.md) | HR and projects | Open: Proposed, Active | UC-F9-32 |
+| [S-F9-L53 Project tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l53-project-tasks.md) | HR and projects | Open | UC-F9-32 |
 
 ## Navigation
 

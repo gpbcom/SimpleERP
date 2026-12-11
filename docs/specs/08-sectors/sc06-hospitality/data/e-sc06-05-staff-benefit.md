@@ -18,7 +18,9 @@ A tip share or a staff meal.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc06.staff_benefit`](../../../03-technical/data-model/tables/sc06.md#sc06staff_benefit).
+
+- **Refers to:** [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md)
 
 ## Lifecycle
 

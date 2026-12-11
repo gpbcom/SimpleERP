@@ -51,7 +51,7 @@ A few tests a quarter; one test runs for two to four weeks.
 
 1. The marketing person opens the page test screen
    ([S-F18-28](../../screens/07-tests-visitors-and-accessibility/s-f18-28-page-ab-test.md)) and picks a page, then edits
-   a second version of it in the builder.
+   a second version of it in the website editor of F11.
 2. The marketing person chooses the goal (a form sent, a click, a visit to a next page), the share of visitors who see
    the new version, and the end date.
 3. SimpleERP shows the private preview of both versions and runs the automatic checks on each

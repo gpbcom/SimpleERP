@@ -13,14 +13,21 @@ A line of a bank statement.
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
-| account | bank account | yes | - | - | Crédit Agricole ...4521 | no | no |
+| account | bank account (E-F8-44) | yes | an account of the company that is not Closed | - | Crédit Agricole ...4521 | no | no |
 | date, amount, label | values | yes | - | - | 2026-11-12, 14,641.80, VIR DURAND SA F-2026-0512 | maybe | no |
 | source | aggregator, file | yes | - | - | aggregator | no | no |
 | state | to reconcile, reconciled, in suspense | yes | BR-F8-03 | to reconcile | reconciled | no | no |
 
 ## Relations
 
-As its use cases.
+Its table is [`accounting.bank_line`](../../../03-technical/data-model/tables/accounting.md#accountingbank_line).
+
+- **Refers to:** [E-F8-44 Bank account](e-f08-44-bank-account.md)
+- **Referred to by:** [E-F8-31 Closing checklist](e-f08-31-closing-checklist.md),
+  [E-F8-35 Remittance slip](e-f08-35-remittance-slip.md),
+  [E-F10-18 Card settlement](../../f10-point-of-sale/data/e-f10-18-card-settlement.md),
+  [E-F10-17 Cash movement](../../f10-point-of-sale/data/e-f10-17-cash-movement.md),
+  [E-F6-06 Customer payment](../../f06-customers-and-sales/data/e-f06-06-customer-payment.md)
 
 ## Lifecycle
 
@@ -28,9 +35,10 @@ As its use cases.
 stateDiagram-v2
   state "To reconcile" as ToReconcile
   state "In suspense" as InSuspense
-  [*] --> ToReconcile : UC-F8-06
-  ToReconcile --> Reconciled : UC-F8-04
-  Reconciled --> InSuspense : BR-F8-03
+  [*] --> ToReconcile : the line arrives from the aggregator or a file, UC-F8-06
+  ToReconcile --> Reconciled : a model, the AI or a person matches it, BR-F8-03
+  ToReconcile --> InSuspense : it cannot be matched yet and stays visible, BR-F8-03
+  InSuspense --> Reconciled : a person explains it, BR-F8-03
 ```
 
 ## Indexes and search

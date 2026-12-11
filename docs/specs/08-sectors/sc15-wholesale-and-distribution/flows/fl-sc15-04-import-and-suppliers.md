@@ -52,7 +52,7 @@ See each use case.
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
 | [E-SC15-06 Purchase proposal](../data/e-sc15-06-purchase-proposal.md) | Active | 1 [S-SC15-17](../screens/04-import-and-suppliers/s-sc15-17-buying.md) | Purchase proposals |
-| [E-F7-04 Transfer](../../../02-functional/f07-purchasing-and-stock/data/e-f07-04-transfer.md) | Sent, Received, Lost, Reserved, Flagged | Shown elsewhere: [S-F10-25 Store stock and transfers](../../../02-functional/f10-point-of-sale/screens/10-clienteling-transfers-and-tax-free/s-f10-25-store-stock-and-transfers.md) | Transfers |
+| [E-F7-04 Transfer](../../../02-functional/f07-purchasing-and-stock/data/e-f07-04-transfer.md) | In progress, Done | Shown elsewhere: [S-F7-06 Pick, pack and ship](../../../02-functional/f07-purchasing-and-stock/screens/04-pick-pack-and-ship/s-f07-06-pick-pack-and-ship.md) | Transfers |
 | [E-SC15-10 Statistics return](../data/e-sc15-10-statistics-return.md) | Recorded | 3 [S-SC15-13](../screens/04-import-and-suppliers/s-sc15-13-eu-statistics.md) | Statistics returns |
 | [E-SC15-13 Supplier scorecard](../data/e-sc15-13-supplier-scorecard.md) | Recorded | 4 [S-SC15-19](../screens/04-import-and-suppliers/s-sc15-19-supplier-performance.md) | Supplier scorecards |
 

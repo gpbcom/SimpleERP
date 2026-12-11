@@ -19,7 +19,13 @@ A consultant on an engagement.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`projects.resource_allocation`](../../../03-technical/data-model/tables/projects.md#projectsresource_allocation).
+
+- **Refers to:** [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md),
+  [E-F9-18 Project](../../../02-functional/f09-hr-and-projects/data/e-f09-18-project-and-task.md)
+- **Referred to by:** [E-SC03-17 Assignment contract](e-sc03-17-assignment-contract.md),
+  [E-SC03-15 Resource plan](e-sc03-15-resource-plan.md), [E-SC03-16 Staffing need](e-sc03-16-staffing-need.md)
 
 ## Lifecycle
 

@@ -15,7 +15,7 @@ from erp_harness.reports.progress.models.transcripts.api_call import ApiCall
 
 
 class TranscriptReader:
-    """The journals and the transcripts of a workflow's agents: their rows, their API calls, their time and tokens.
+    """The journals and the transcripts of a workflow's agents: rows, API calls, time, tokens and turns.
 
     Attributes:
         TOKEN_KINDS (Tuple[Tuple[str, str], ...]): Each usage field of a transcript with its short name.
@@ -26,6 +26,7 @@ class TranscriptReader:
         - **A transcript writes one row per content block of a reply, each with the reply's whole usage**: the rows
           of one message id are counted once, and a row without an id is a call of its own. Summing the rows counted a
           reply two or three times (2.4 times on average over 200 transcripts of P0).
+        - **An agent's turns are its API calls, each reply counted once**: the turns its ``maxTurns`` limit counts.
         - The class is silent, because it reads every row of every transcript.
     """
 
@@ -53,21 +54,22 @@ class TranscriptReader:
     # Internal Helpers Methods #
     ############################
 
-    def _model_of(self, run: Path, agent_id: str) -> str:
-        """Return the model an agent's meta file names, empty when it has none.
+    def _meta_of(self, run: Path, agent_id: str) -> JsonTypes.Object:
+        """Return an agent's meta file (its model, its kind of agent), empty when it has none.
 
         Args:
             run (Path): The folder of the run.
             agent_id (str): The ID of the agent.
 
         Returns:
-            str: The model named, or an empty string.
+            JsonTypes.Object: The fields of the meta file, none without one.
 
         Notes:
             - Runs for every event: its outcome is logged one level up by ``agent_stats`` and ``agent_window``.
         """
         meta_file = run / f"agent-{agent_id}.meta.json"
-        return json.loads(meta_file.read_text(encoding="utf-8")).get("model", "") if meta_file.exists() else ""
+        meta = json.loads(meta_file.read_text(encoding="utf-8")) if meta_file.exists() else {}
+        return meta if isinstance(meta, dict) else {}
 
     def _rows_of(self, run: Path, agent_id: str) -> List[JsonTypes.Object]:
         """Return the rows of an agent's transcript, none when it has no transcript.
@@ -170,6 +172,23 @@ class TranscriptReader:
                 found.append(ApiCall(self.stamp_of(row), call[0], call[1]))
         return found
 
+    def effort_of(self, rows: List[JsonTypes.Object]) -> str:
+        """Return the effort level a transcript records: the last one its replies name.
+
+        Args:
+            rows (List[JsonTypes.Object]): The rows of the transcript.
+
+        Returns:
+            str: The effort level (``medium``), empty when no row records one.
+
+        Notes:
+            - Runs for every event: its outcome is logged one level up by ``agent_stats`` and ``agent_window``.
+            - Claude Code writes the level on each reply's row (``effort``), from the agent's file or the session.
+        """
+        levels = [row.get("effort") for row in rows if row.get("type") == "assistant"]
+        levels = [level for level in levels if isinstance(level, str) and level]
+        return str(levels[-1]) if levels else ""
+
     def agent_stats(self, run: Path, agent_id: str) -> AgentStats:
         """Return the model, the tokens and the duration of an agent of a run.
 
@@ -178,15 +197,25 @@ class TranscriptReader:
             agent_id (str): The agent.
 
         Returns:
-            AgentStats: Its model, its input and output tokens, the seconds between its first and last row and the
-            moment of its first row.
+            AgentStats: Its model, its input and output tokens, the seconds between its first and last row, the
+            moment of its first row, its turns, its effort level and its kind of agent.
         """
         self.logger.debug("Returning the model, the tokens and the duration of an agent of a run.")
+        meta = self._meta_of(run, agent_id)
         rows = self._rows_of(run, agent_id)
         moments = [moment for moment in (self.stamp_of(row) for row in rows) if moment is not None]
-        used = sum(call.usage["input_tokens"] + call.usage["output_tokens"] for call in self.api_calls(rows))
+        calls = self.api_calls(rows)
+        used = sum(call.usage["input_tokens"] + call.usage["output_tokens"] for call in calls)
         duration = (max(moments) - min(moments)) if moments else None
-        return AgentStats(self._model_of(run, agent_id), used, duration, min(moments) if moments else None)
+        return AgentStats(
+            str(meta.get("model", "")),
+            used,
+            duration,
+            min(moments) if moments else None,
+            len(calls),
+            self.effort_of(rows),
+            str(meta.get("agentType", "")),
+        )
 
     def agent_window(self, run: Path, agent_id: str) -> AgentWindow:
         """Return a step's first and last moment, its tokens by kind, its model and the context of its first call.
@@ -196,7 +225,7 @@ class TranscriptReader:
             agent_id (str): The agent.
 
         Returns:
-            AgentWindow: The window of the step.
+            AgentWindow: The window of the step, with its turns, its effort level and its kind of agent.
 
         Notes:
             The context of the first call (input, cache write and cache read) is what the step pays before it does
@@ -206,7 +235,7 @@ class TranscriptReader:
         self.logger.debug(
             "Returning a step's first and last moment, its tokens by kind, its model and the context of its first call."
         )
-        model = self._model_of(run, agent_id)
+        meta = self._meta_of(run, agent_id)
         rows = self._rows_of(run, agent_id)
         moments = [moment for moment in (self.stamp_of(row) for row in rows) if moment is not None]
         used = {short_name: 0 for _, short_name in self.TOKEN_KINDS}
@@ -216,5 +245,12 @@ class TranscriptReader:
                 used[short_name] += call.usage[key]
         first_context = sum(calls[0].usage[key] for key in self.CONTEXT_KINDS) if calls else 0
         return AgentWindow(
-            min(moments) if moments else None, max(moments) if moments else None, used, model, first_context
+            min(moments) if moments else None,
+            max(moments) if moments else None,
+            used,
+            str(meta.get("model", "")),
+            first_context,
+            len(calls),
+            self.effort_of(rows),
+            str(meta.get("agentType", "")),
         )

@@ -31,6 +31,8 @@ The place is personal data when it is a person's home (a customer, a care recipi
 
 ## Relations
 
+Its table is [`maps.geocoded_place`](../../data-model/tables/maps.md#mapsgeocoded_place).
+
 ```mermaid
 erDiagram
   PLACE_BEARING_RECORD ||--o{ GEOCODED_PLACE : "has"

@@ -48,7 +48,7 @@ flowchart TD
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
 | [E-F1-19 Security policy](../data/e-f01-19-security-policy.md) | Active | 1 [S-F1-21](../screens/13-security-and-audit/s-f01-21-security-policies.md) | Security policies |
-| [E-F1-03 User](../data/e-f01-03-user.md) | Invited, Active, Deactivated | Shown elsewhere: [S-F1-03 Users](../screens/03-user-lifecycle/s-f01-03-users.md) | Users |
+| [E-F1-03 User](../data/e-f01-03-user.md) | Invited, Active, Deactivated, Reduced | Shown elsewhere: [S-F1-03 Users](../screens/03-user-lifecycle/s-f01-03-users.md) | Users |
 | [E-T02-04 Federated identity provider](../../../03-technical/t02-identity-and-access/data/e-t02-04-federated-identity-provider.md) | Active | Shown elsewhere: [S-T02-04 Federated identity provider](../../../03-technical/t02-identity-and-access/screens/s-t02-04-federated-identity-provider.md), from the admin list [S-T02-L04](../../../03-technical/t02-identity-and-access/screens/00-lists/s-t02-l04-federated-identity-providers.md) | Federated identity providers |
 | [E-T03-03 Chain checkpoint](../../../03-technical/t03-audit-trail/data/e-t03-03-chain-checkpoint.md) | Recorded | Shown elsewhere: [S-T03-03 Chain checkpoint](../../../03-technical/t03-audit-trail/screens/s-t03-03-chain-checkpoint.md), from the admin list [S-T03-L03](../../../03-technical/t03-audit-trail/screens/00-lists/s-t03-l03-chain-checkpoints.md) | Chain checkpoints |
 | [E-F1-20 SIEM destination](../data/e-f01-20-siem-destination.md) | Off, On, Failing | 2, 3, 4 [S-F1-22](../screens/13-security-and-audit/s-f01-22-audit-trail.md) | SIEM destinations |

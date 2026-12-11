@@ -414,6 +414,36 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f20-30-consented-access-e-f20-20-access-grant-ended-phone, light](s-f20-30-consented-access-e-f20-20-access-grant-ended-phone-light.png) | ![s-f20-30-consented-access-e-f20-20-access-grant-ended-phone, dark](s-f20-30-consented-access-e-f20-20-access-grant-ended-phone-dark.png) |
 
+## s-f20-33-offer-versions-e-f20-12-support-plan-announced-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f20-33-offer-versions-e-f20-12-support-plan-announced-desktop, light](s-f20-33-offer-versions-e-f20-12-support-plan-announced-desktop-light.png) | ![s-f20-33-offer-versions-e-f20-12-support-plan-announced-desktop, dark](s-f20-33-offer-versions-e-f20-12-support-plan-announced-desktop-dark.png) |
+
+## s-f20-33-offer-versions-e-f20-12-support-plan-announced-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f20-33-offer-versions-e-f20-12-support-plan-announced-phone, light](s-f20-33-offer-versions-e-f20-12-support-plan-announced-phone-light.png) | ![s-f20-33-offer-versions-e-f20-12-support-plan-announced-phone, dark](s-f20-33-offer-versions-e-f20-12-support-plan-announced-phone-dark.png) |
+
+## s-f20-33-offer-versions-e-f20-12-support-plan-ended-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f20-33-offer-versions-e-f20-12-support-plan-ended-desktop, light](s-f20-33-offer-versions-e-f20-12-support-plan-ended-desktop-light.png) | ![s-f20-33-offer-versions-e-f20-12-support-plan-ended-desktop, dark](s-f20-33-offer-versions-e-f20-12-support-plan-ended-desktop-dark.png) |
+
+## s-f20-33-offer-versions-e-f20-12-support-plan-in-force-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f20-33-offer-versions-e-f20-12-support-plan-in-force-desktop, light](s-f20-33-offer-versions-e-f20-12-support-plan-in-force-desktop-light.png) | ![s-f20-33-offer-versions-e-f20-12-support-plan-in-force-desktop, dark](s-f20-33-offer-versions-e-f20-12-support-plan-in-force-desktop-dark.png) |
+
+## s-f20-33-offer-versions-e-f20-12-support-plan-in-force-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f20-33-offer-versions-e-f20-12-support-plan-in-force-phone, light](s-f20-33-offer-versions-e-f20-12-support-plan-in-force-phone-light.png) | ![s-f20-33-offer-versions-e-f20-12-support-plan-in-force-phone, dark](s-f20-33-offer-versions-e-f20-12-support-plan-in-force-phone-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

@@ -3,10 +3,11 @@ from __future__ import annotations
 import pytest
 
 from erp_context.storage.request_context.request_context import RequestContextStore
-from erp_models.ids.company_id.company_id import CompanyId
-from erp_models.ids.record_id.record_id import RecordId
-from erp_models.testing.synthetic.synthetic_company import SyntheticCompany
-from erp_models.testing.synthetic.synthetic_user import SyntheticUser
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.request_id import RequestId
+from erp_models.ids.user_id import UserId
+from erp_models.testing.synthetic.company import SyntheticCompany
+from erp_models.testing.synthetic.user import SyntheticUser
 from erp_testing.context.synthetic_company_context import SyntheticCompanyContext
 
 
@@ -16,7 +17,7 @@ class TestSyntheticCompanyContext:
 
     def a_user(self, company: SyntheticCompany, number: int = 1) -> SyntheticUser:
         return SyntheticUser(
-            id=RecordId(value=f"U-{number}"),
+            id=UserId(value=f"U-{number}"),
             company_id=company.id,
             name=f"Synthetic User {number}",
             email=f"user{number}@simpleerp.test",
@@ -29,7 +30,7 @@ class TestSyntheticCompanyContext:
             current = RequestContextStore().get()
         assert current is not None
         assert current.user.company_id == company.id
-        assert current.user.user_id == user.id.value
+        assert current.user.user_id == user.id
 
     def test_outside_the_block_the_reader_is_back_to_its_previous_state(self) -> None:
         company = self.a_company()
@@ -56,11 +57,16 @@ class TestSyntheticCompanyContext:
             outer = RequestContextStore().get()
         assert outer is not None
         assert outer.user.company_id == outer_company.id
-        assert outer.user.user_id == "U-1"
+        assert outer.user.user_id == UserId(value="U-1")
 
     def test_the_context_property_matches_the_company_id_and_the_user_id(self) -> None:
         company = self.a_company()
         user = self.a_user(company)
         context = SyntheticCompanyContext(company, user).context
         assert context.user.company_id == company.id
-        assert context.user.user_id == user.id.value
+        assert context.user.user_id == user.id
+
+    def test_the_request_id_is_made_from_the_company_id(self) -> None:
+        company = self.a_company()
+        context = SyntheticCompanyContext(company, self.a_user(company)).context
+        assert context.request_id == RequestId(value=f"synthetic-{company.id}")

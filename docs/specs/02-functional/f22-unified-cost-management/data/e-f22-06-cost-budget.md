@@ -17,7 +17,14 @@ A monthly budget at one level.
 
 ## Relations
 
-As its use cases.
+Its table is [`billing.cost_budget`](../../../03-technical/data-model/tables/billing.md#billingcost_budget).
+
+- **Refers to:** [E-T12-01 Connector](../../../03-technical/t12-connectors-and-scrapers/data/e-t12-01-connector.md)
+  (optional), [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md) (optional)
+- **Referred to by:** [E-F22-08 Budget approval](e-f22-08-budget-approval.md),
+  [E-F22-07 Cost alert](e-f22-07-cost-alert.md), [E-F22-19 Credit pack](e-f22-19-credit-pack.md),
+  [E-F22-16 Savings recommendation](e-f22-16-savings-recommendation.md),
+  [E-F17-19 Data cost line](../../f17-competitive-analysis/data/e-f17-19-data-cost-line.md)
 
 ## Lifecycle
 

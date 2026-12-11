@@ -61,7 +61,7 @@ Monthly.
 ## Entities
 
 - [E-F20-16 Service credit](../../data/e-f20-16-service-credit.md)
-- [E-F20-12 Support plan](../../data/e-f20-12-support-plan.md)
+- [E-F20-12 Hosted offer](../../data/e-f20-12-support-plan.md)
 
 ## Permissions
 
@@ -120,7 +120,8 @@ paged on the server, the first page within 1 second; reports within 5 seconds or
 
 ## Related use cases
 
-- [UC-F20-19 Choose a support plan and see its times](../04-govern-the-assistant/uc-f20-19-choose-a-support-plan-and-see-its-times.md)
+- [UC-F20-19 See the hosted offer and its
+  times](../04-govern-the-assistant/uc-f20-19-choose-a-support-plan-and-see-its-times.md)
 - [UC-F20-23 Send the written incident report](uc-f20-23-send-the-written-incident-report.md)
 
 ## Open questions

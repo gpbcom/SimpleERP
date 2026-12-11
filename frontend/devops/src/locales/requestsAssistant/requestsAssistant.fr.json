@@ -1,0 +1,43 @@
+{
+  "nav": {
+    "requestsAssistant": "Assistant des demandes"
+  },
+  "tellCustomer": {
+    "assistant": {
+      "examples": "Exemples de questions",
+      "offline": "L’assistant est hors ligne.",
+      "queued": "Votre question est en attente et recevra sa réponse au retour de la connexion."
+    }
+  },
+  "requestsAssistant": {
+    "title": "Assistant des demandes",
+    "examplesTitle": "Exemples de questions",
+    "examples": {
+      "statusOne": "Où en est ma demande ?",
+      "statusAll": "Quel est l’état de toutes mes demandes ?",
+      "votes": "Quelles demandes publiques ont reçu mes votes ?",
+      "vote": "Je veux voter pour une demande refusée",
+      "withdraw": "Je veux retirer mon vote",
+      "comment": "Je veux commenter ma demande"
+    },
+    "request": "Numéro de la demande",
+    "question": "Votre question",
+    "comment": "Commentaire",
+    "ask": "Demander",
+    "addComment": "Ajouter un commentaire",
+    "vote": "Voter",
+    "conversation": "Conversation",
+    "confirm": "Confirmer",
+    "cancel": "Annuler",
+    "confirmPrompt": "Confirmer cette action ?",
+    "retry": "Réessayer",
+    "queued": "Votre question est en attente et recevra sa réponse au retour de la connexion.",
+    "answeredOffline": "{count} réponse(s) reçue(s) pendant votre absence",
+    "readOnly": "Lecture seule : entreprise uniquement",
+    "loading": "L’assistant répond",
+    "error": {
+      "title": "L’assistant n’a pas pu répondre",
+      "why": "Les valeurs saisies sont conservées."
+    }
+  }
+}

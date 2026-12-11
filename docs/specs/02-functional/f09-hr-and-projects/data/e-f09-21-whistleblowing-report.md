@@ -20,6 +20,8 @@ A report with its facts, files, handler and dates, identity protected.
 
 ## Relations
 
+Its table is [`hr.whistleblowing_report`](../../../03-technical/data-model/tables/hr.md#hrwhistleblowing_report).
+
 Handled by named Users.
 
 ## Lifecycle

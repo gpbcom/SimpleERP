@@ -46,6 +46,8 @@ and its records. The text of the macro is the reply text; the variables are chec
 
 ## Relations
 
+Its table is [`support.macro`](../../../03-technical/data-model/tables/support.md#supportmacro).
+
 ```mermaid
 erDiagram
   MACRO }o--o{ INTENT : for

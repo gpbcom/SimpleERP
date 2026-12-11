@@ -5,20 +5,22 @@ from typing import Dict, List
 
 from fastapi import FastAPI, Request
 
-from erp_context.api.company_context.company_context_middleware import CompanyContextMiddleware
+from erp_context.api.company_context.company_context import CompanyContextMiddleware
 from erp_context.api.problem.problem_builder import ProblemBuilder
-from erp_context.api.refusal_handler.refusal_handler import RefusalHandler
+from erp_context.api.refusal.refusal import RefusalHandler
 from erp_context.api.rights.rights_guard import RightsGuard
 from erp_context.service.company_context.company_context import CompanyContextService
 from erp_context.service.policy.policy import Policy
 from erp_context.service.rights.rights import RightsService
 from erp_context.storage.request_context.request_context import RequestContextStore
-from erp_models.catalogs.refusal.refusal_catalog import RefusalCatalog
-from erp_models.configuration.context_config.context_config import ContextConfig
-from erp_models.context.record_ref.record_ref import RecordRef
-from erp_models.context.user_context.user_context import UserContext
+from erp_models.catalogs.refusal.catalog import RefusalCatalog
+from erp_models.configuration.context import ContextConfig
+from erp_models.context.record_ref import RecordRef
+from erp_models.context.user import UserContext
 from erp_models.exceptions.errors import SEAccessError
-from erp_models.ids.company_id.company_id import CompanyId
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
+from erp_models.ids.user_id import UserId
 
 USER_ID = "user-9b2c"
 COMPANY_ID = "company-7f3a"
@@ -29,18 +31,18 @@ SECRET_TOKEN = "Bearer secret-token-123"
 
 def load_catalog() -> RefusalCatalog:
     """Load the shipped refusal catalogue, found from this file."""
-    path = Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "refusal_codes.yaml"
+    path = Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "refusal-codes.yaml"
     return RefusalCatalog.load(path)
 
 
 def a_user(company: str = COMPANY_ID) -> UserContext:
     """Build the user of the requests."""
-    return UserContext(user_id=USER_ID, company_id=CompanyId(value=company))
+    return UserContext(user_id=UserId(value=USER_ID), company_id=CompanyId(value=company))
 
 
 def a_record(company: str = COMPANY_ID, record_type: str = "invoice", record_id: str = "R-1") -> RecordRef:
     """Build a record reference of a company."""
-    return RecordRef(record_type=record_type, company_id=CompanyId(value=company), record_id=record_id)
+    return RecordRef(record_type=record_type, company_id=CompanyId(value=company), record_id=RecordId(value=record_id))
 
 
 def request_headers() -> Dict[str, str]:

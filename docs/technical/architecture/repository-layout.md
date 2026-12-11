@@ -129,12 +129,67 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
   (D576).
 - What several business domains share is a library under `backend/shared/`, imported by the services; a service never
   imports another service. The one-service-per-entity and one-repository-per-entity rules do not apply to the libraries.
+- **The tables are in one library, `common-storage-lib`** (`backend/shared/common-storage-lib/`, specified, not built yet:
+  [T1.57](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#t1-57)), between the `storage` layer of every service
+  and `erp_models`. It holds the tables, the database settings, the migrations and the adapters, and the closed `devops`
+  service may import it ([D601](../../specs/06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)).
+- **A repository has only `create`, `read`, `update`, `delete` and `list`** (specified, not built yet:
+  [T1.76](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#t1-76)). What else it did is a typed option of one of
+  the five, whose `TypedDict` is in the `internals/` folder beside the repository, as
+  `storage/agent/internals/devops_agent/list.py`
+  ([D602](../../specs/06-decisions/technical/d602-repositories-have-five-operations-only.md)).
+- **One layout for the `api` layer** (specified, not built yet:
+  [T1.75](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#t1-75)): beside `app.py`, `dependencies.py`, `lifespan.py`
+  and `v1/`, it holds only `exception_handlers/`, `error_handlers/`, `middlewares/` and `ai/`
+  ([D600](../../specs/06-decisions/technical/d600-one-layout-for-the-api-layer.md)).
 - **One folder per entity, in the back end and the front ends** ([D580](../../specs/06-decisions/technical/d580-one-folder-per-entity.md)).
   Below each layer of a package (below each kind folder of `erp_models`), a folder is named after one entity and holds
   only that entity's files, each file's name starting with the entity's name. A folder's entity is its name made singular, and an entity folder is
   never named in the plural (`service/customer/`, not `service/customers/`).
   A domain that mixes entities is split into sibling folders. The folders about no entity are listed in
-  `tests/conventions/helpers.py`. In a front end's `api/`, `components/`, `composables/`, `stores/`, `views/` and
+  `tests/conventions/helpers.py`.
+- **Folders grouped by domain** ([D582](../../specs/06-decisions/technical/d582-folders-grouped-by-domain.md)). The
+  folders of `service/`, `storage/` and the `erp_models` kinds `records/`, `schema/requests/`, `schema/responses/`,
+  `configuration/` and `catalogs/` sit under domain folders, which hold related entities and may hold sub-domain
+  folders. A file is named after its entity without its folders' prefix (`request/triage.py`, not
+  `request/request_triage.py`), in `utils/` too (`utils/log_context/context.py`). An entity folder may hold its own `utils/` for a helper that is not a service class, as
+  `service/platform/utils/guard.py`, the health-data check of the `platform` domain. The target groups of `devops` are:
+
+  ```text
+  backend/devops/src/erp_devops/
+    service/
+      github/        the USER tickets (github/user/ticket/), their drafts and the USER features (github/user/feature.py)
+      request/       the request, its triage and its intake
+      agent/         the DevOps agent, the evaluation set builder, the quality and the KPIs
+      spend/         the budget and the cost
+      copy/          the copy and its masker
+      platform/      the audit, the logs, the health, the configuration and the health-data check (utils/guard.py)
+      bases/ factories/ jobs/ runnables/ exceptions/   the folders about no entity
+    storage/         the same domain groups, with the GitHub issues, advisories and installation tokens under github/
+  erp_models/
+    records/github/user/ticket/ticket.py     the same domain groups in records/, schema/requests/, schema/responses/,
+                                             configuration/ and catalogs/
+  ```
+
+  The exact mapping of every current folder is fixed by the plan of T1.47, which the owner approves.
+- **Kebab case in values and non-Python names** ([D583](../../specs/06-decisions/technical/d583-hyphens-not-underscores-in-values-and-file-names.md)).
+  Enum values, string codes, the keys of `conf/catalogs/` and the message keys of the translation catalogues use hyphens,
+  as do the names of YAML, JSON, template, Markdown, Docker and front-end files (`error-codes.yaml`,
+  `openapi-before.json`). Python modules, packages and identifiers keep snake case. The tests are
+  `tests/conventions/kebab_case/`.
+- **No kind suffix in a file name** ([D584](../../specs/06-decisions/technical/d584-no-kind-suffix-in-file-names.md)).
+  A router mirrors its service, `api/v1/<domain>/<entity>.py` for `service/<domain>/<entity>.py`, the application is
+  `api/app.py` (`AppFactory`), and the handlers, the middleware and the factories drop their kind word
+  (`api/exception_handlers/run_problem.py`, `factories/runnable.py`). The class keeps its name. The tests are
+  `tests/conventions/file_names/`.
+- **The API tree mirrors the services** ([D586](../../specs/06-decisions/technical/d586-kebab-case-tags-and-api-mirrors-service.md)).
+  `api/v1/` follows the domains of `service/`: `api/v1/spend/budget.py` serves `service/spend/budget.py`. The only
+  exceptions are `api/v1/resource.py` and `api/v1/routers/`. Checked by `tests/conventions/api_mirror/`.
+- **Kebab-case router tags** (D586). Each endpoint has one tag in kebab case, set once on `APIRouter(tags=[...])`, and
+  `AppFactory.TAGS` names the same tags. Checked by `tests/conventions/tags/`, and the router classes by
+  `tests/conventions/routers/`.
+
+  In a front end's `api/`, `components/`, `composables/`, `stores/`, `views/` and
   `locales/`, each file sits in an entity sub-folder or in `shared/`, and no two files of one app's `src/` share a name,
   except `index.ts`. The rule is checked by `tests/conventions/entity_folders/test_entity_folders.py`, whose scanner
   `tests/conventions/entity_folders/entity_folder_scanner.py` reads every package of the tree, and by the tests of

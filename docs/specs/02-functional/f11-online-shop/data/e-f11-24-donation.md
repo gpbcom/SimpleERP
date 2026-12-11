@@ -25,6 +25,8 @@ A gift made at checkout to a stated beneficiary, with its receipt and its paymen
 
 ## Relations
 
+Its table is [`shop.donation`](../../../03-technical/data-model/tables/shop.md#shopdonation).
+
 ```mermaid
 erDiagram
   CHECKOUT ||--o{ DONATION : "carries"

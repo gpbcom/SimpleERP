@@ -20,7 +20,11 @@ A lot of a quote with its unit-price lines.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc01.quote_lot`](../../../03-technical/data-model/tables/sc01.md#sc01quote_lot).
+
+- **Refers to:** [E-F6-03 Quote](../../../02-functional/f06-customers-and-sales/data/e-f06-03-quote.md),
+  [E-SC01-17 BIM import](e-sc01-17-bim-import.md) (optional)
+- **Lists it holds:** line
 
 ## Lifecycle
 

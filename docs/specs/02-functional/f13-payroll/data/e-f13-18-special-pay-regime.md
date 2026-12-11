@@ -23,6 +23,9 @@ performer or farm worker under the MSA.
 
 ## Relations
 
+Its table is
+[`payroll.special_pay_regime`](../../../03-technical/data-model/tables/payroll.md#payrollspecial_pay_regime).
+
 ```mermaid
 erDiagram
   EMPLOYEE_PAY_PROFILE ||--o| SPECIAL_PAY_REGIME : follows

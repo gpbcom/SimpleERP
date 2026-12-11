@@ -17,7 +17,9 @@ A payment to a publisher.
 
 ## Relations
 
-As its use cases.
+Its table is [`store.payout`](../../../03-technical/data-model/tables/store.md#storepayout).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md)
 
 ## Lifecycle
 

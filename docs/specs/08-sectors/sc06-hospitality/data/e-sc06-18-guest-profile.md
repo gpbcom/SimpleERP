@@ -29,6 +29,8 @@ differs: it holds the allergies and stay preferences of a hotel or a restaurant 
 
 ## Relations
 
+Its table is [`sc06.guest_profile`](../../../03-technical/data-model/tables/sc06.md#sc06guest_profile).
+
 ```mermaid
 erDiagram
   GUEST_PROFILE ||--|| CUSTOMER : describes

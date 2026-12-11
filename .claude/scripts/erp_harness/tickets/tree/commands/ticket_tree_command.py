@@ -20,6 +20,8 @@ from erp_harness.tickets.tree.finish.ticket_publisher import TicketPublisher
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
+from erp_harness.tickets.tree.refresh.commit_replay import CommitReplay
+from erp_harness.tickets.tree.refresh.ticket_refresh import TicketRefresh
 from erp_harness.tickets.tree.state.ticket_homes import TicketHomes
 from erp_harness.tickets.tree.state.ticket_states import TicketStates
 from erp_harness.tickets.tree.work.shared_branch import SharedBranch
@@ -47,6 +49,7 @@ class TicketTreeCommand(HarnessCommand):
         tracker (TicketTracker): Adds the coordinator's files to a ticket.
         table (ChangesTable): Prints, checks and writes the changes table.
         documents (TicketDocuments): Checks the documents.
+        refresher (TicketRefresh): Rebuilds the branch on ``origin/develop`` when ``develop`` moved, and pushes it.
         finisher (TicketFinisher): Commits and publishes the ticket.
         team (TeamIntegrator): Integrates the accepted handoffs of a team ticket.
         logger (Logger): Logger instance.
@@ -54,11 +57,10 @@ class TicketTreeCommand(HarnessCommand):
     Notes:
         Carry the uncommitted work of a ticket between worktrees, and commit it once, when the ticket is done (TKT-5,
         TKT-16). Its usage, which ``--help`` prints, is ``USAGE``: ``prepare``, ``home``, ``status``, ``start``,
-        ``handoff``, ``integrate``, ``integrate-team``, ``track``, ``diff``, ``changes``, ``docs``, ``finish`` and
-        ``follow-develop``, each with ``--ticket <ID>``. Each prints JSON (or the diff or table asked for) on stdout,
-        and a
-        failure on stderr with exit code 1; a ticket ID of the wrong shape exits 2. The work is done by the classes of
-        ``erp_harness.tickets.tree``.
+        ``handoff``, ``integrate``, ``integrate-team``, ``track``, ``diff``, ``changes``, ``docs``, ``finish``,
+        ``refresh`` and ``follow-develop``, each with ``--ticket <ID>``. Each prints JSON (or the diff or table asked
+        for) on stdout, and a failure on stderr with exit code 1; a ticket ID of the wrong shape exits 2. The work is
+        done by the classes of ``erp_harness.tickets.tree``.
 
         - The notes the classes report (a worktree that could not be removed, a pull request step that failed after
           the push, a lock not rebuilt) are printed on stderr once the work stops, in the order they arose, before
@@ -88,6 +90,7 @@ Usage (any command but start and handoff may run from the main checkout or from 
     python3 .claude/scripts/tickets/ticket_tree.py docs      --ticket T0.07                 (prints nothing when all is well)
     python3 .claude/scripts/tickets/ticket_tree.py follow-develop --ticket T0.07 [--resolved <file> ...]
     python3 .claude/scripts/tickets/ticket_tree.py finish    --ticket T0.07 [--no-pull-request]
+    python3 .claude/scripts/tickets/ticket_tree.py refresh   --ticket T0.07                 (a ticket already pushed)
 
 Every ticket lives in its own worktree, its *home*: ``<repository>-tickets/<ID>/`` beside the main checkout, on the
 GitFlow branch ``feature/<ID>`` (TKT-15). The main checkout stays on ``develop``, so several tickets run at once
@@ -147,9 +150,10 @@ the script uses git *trees* (``git write-tree`` on a temporary index), which nev
   gets a three-way merge, and nothing changes at all when one of them conflicts (TKT-5, TKT-16). A file already
   merged with ``develop`` by hand is named with ``--resolved <file>`` (repeatable): it keeps its working copy instead
   of conflicting, unless it still holds a conflict marker.
-- ``finish`` makes the one commit on ``feature/<ID>``. With a remote ``origin``, it rebases that commit on
-  ``origin/develop`` when ``develop`` moved, pushes the branch and opens its pull request to ``develop`` (``Closes #n``,
-  label ``automerge``): GitHub merges it once CI passes (TKT-15). An open pull request is updated through the REST
+- ``finish`` makes the one commit on the shared branch. With a remote ``origin``, it fetches it and, when
+  ``origin/develop`` moved since the branch started, rebuilds the branch's own commits on top of it (as ``refresh``),
+  then pushes the branch and opens its pull request to ``develop`` (``Closes #n``, label ``automerge``): GitHub merges
+  it once CI passes (TKT-15). An open pull request is updated through the REST
   API, never ``gh pr edit``, whose GraphQL query fails on the deprecated Projects (classic) (L-30, L-36). Without a
   remote, it merges the branch into ``develop`` in the main checkout with ``--no-ff``. Once the commit is pushed or
   merged, it removes the state whatever the pull request step did: a failed pull request step is reported under
@@ -159,6 +163,14 @@ the script uses git *trees* (``git write-tree`` on a temporary index), which nev
   --lockfile-only``) in a clean tree of ``HEAD`` with the ticket's own files only, never the shared checkout's lock,
   which holds every running ticket's changes; that working copy is left as it is. A missing ``uv`` or ``pnpm`` leaves
   the lock as it is, with a note.
+- ``refresh`` does that rebuild for a ticket already pushed, from its commit alone (its state is gone): when
+  ``origin/develop`` is not an ancestor of the branch, every commit of the branch that ``develop`` lacks, the ticket's
+  among them, is rebuilt on top of it with its message and author, each file three-way merged on git trees. A lock
+  file, ``importers.yaml`` or a graph that both changed is taken from ``develop`` and written again in a clean worktree
+  beside the main checkout. The main checkout then moves to the new commit keeping every running ticket's uncommitted
+  work (as ``follow-develop`` moves it), and the branch is pushed with ``--force-with-lease`` on the remote commit it
+  read: the pull request stays. A conflict on any other file, in the commit or in the checkout, changes nothing and
+  names the files. Run again, it does nothing (TKT-5, TKT-23).
 
 Each command prints JSON (or the diff or table asked for) on stdout, and a failure on stderr with exit code 1.
 """  # noqa: E501
@@ -175,6 +187,7 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
         "changes",
         "docs",
         "finish",
+        "refresh",
         "follow-develop",
     )
 
@@ -197,6 +210,13 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
         self.tracker = TicketTracker(self.git, self.states, self.homes)
         self.table = ChangesTable(self.git, self.trees, self.states, self.homes)
         self.documents = TicketDocuments(self.table)
+        self.refresher = TicketRefresh(
+            self.notes,
+            self.git,
+            shared=self.shared,
+            replay=CommitReplay(self.notes, self.git, self.trees),
+            publisher=TicketPublisher(self.notes, self.git),
+        )
         self.finisher = TicketFinisher(
             self.notes,
             self.git,
@@ -206,6 +226,8 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
             table=self.table,
             documents=self.documents,
             integrator=self.integrator,
+            publisher=self.refresher.publisher,
+            refresher=self.refresher,
         )
         self.team = TeamIntegrator()
 
@@ -335,6 +357,8 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
                 return self.table.changes(top, ticket, mode)
             case "docs":
                 return self.documents.documents(top, ticket)
+            case "refresh":
+                return self.refresher.refresh(self.homes.home_of(top, ticket), ticket, False), 0
             case _:
                 return self.finisher.finish(top, ticket, not args.no_pull_request), 0
 

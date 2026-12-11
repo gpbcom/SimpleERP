@@ -19,7 +19,11 @@ A planned or done visit.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc04.visit`](../../../03-technical/data-model/tables/sc04.md#sc04visit).
+
+- **Refers to:** [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md),
+  [E-SC04-01 Care recipient](e-sc04-01-care-recipient.md)
+- **Referred to by:** [E-SC04-18 Care act](e-sc04-18-care-act.md), [E-SC04-07 Care incident](e-sc04-07-care-incident.md)
 
 ## Lifecycle
 

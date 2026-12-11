@@ -66,6 +66,18 @@ fix round; a path is read without its quotes, `:line:column` or `::test`, and a 
 still found. A file no task of the plan owns (the convention test itself) gets no fixer, and a reviewer's change text
 is never read for paths, as it names other files in passing.
 
+**Every failure of the verdict reaches the workflow, however many** (L-93). `checks.py` gives each file a check names
+its own failure, with no cap, and reads a pytest output one failed test at a time: each test's report goes to the
+ticket's files it names, else to its own test file (a test file before the source file a chained traceback starts
+in), so that no failed test is lost behind another one that names a file. It writes the verdict it prints, whole, to
+`docs/tickets/<ID>/tests-evidences/verdict.json`, after removing the last one when it starts. The workflow routes from
+that file, never from the verifier's reading of a cut output: after a failed verify it reads every page of
+`verdict.py page --ticket <ID> --page <N>` (at most 9,000 bytes each, a header with the count of its failure lines),
+each in its own runner call (TKT-7), refuses a page relayed short and reads it once more. Without a verdict file
+(`checks.py` killed or never run), or one that disagrees with the verifier, the verifier's verdict is kept, and a page
+that cannot be read adds the verifier's own failures. Each failure tells its fixer where its whole detail is in
+`verdict.json`, and the stop note of a run names the first ten open failures and where the rest are.
+
 The repository's own tests judge the layout from its files, never from a list written by hand: what a change to a
 folder's `README.md` selects in CI follows the marker files present in that folder (`pyproject.toml`,
 `package.json`, `Dockerfile`, `Chart.yaml`), so a ticket that fills a folder of the layout does not break a test of
@@ -123,7 +135,10 @@ person. `checks.py` stays the full gate, whatever the worker's light hook ran (T
 hold one of the machine's heavy-work slots (TKT-16), and every command they run is in a process group of its own,
 killed whole on its 900 s timeout or when `checks.py` is stopped (TKT-27).
 
-**Why:** "done" must mean merged code that works and that someone else can understand. On 2026-12-01 the verifier's
+**Why:** "done" must mean merged code that works and that someone else can understand. On 2026-12-11, in run
+wf_c2071621-51d of T1.57, `checks.py` found 51 ruff errors, 35 failed tests and 5 mypy errors, but kept 10 files per
+check, and its verdict line was cut by the verifier's Bash tool: two rounds in a row the verifier returned 6 failures,
+the tasks already integrated never got theirs, and the run could not converge in its two fix rounds. On 2026-12-01 the verifier's
 instruction to run `checks.py` again in the background when its call timed out made two runs overlap: a verifier
 relaunched `nohup checks.py` seconds after its run was killed, whose pytest-xdist workers still ran, and the load
 reached 100 to 150 on 22 cores with memory and swap full. On 2026-11-29 two runs of
@@ -147,7 +162,7 @@ document is checked byte for byte under two hash seeds, and a document built fro
 `/ticket-run` ends with the verifier's and the reviewer's verdicts in `PROGRESS.md`; the tests of
 `tests/harness/checks/` pass, one of them proving that another ticket's uncommitted change never reaches the clean
 tree, `tests/harness/checks/runs/test_checks_front_end.py` that a change to
-`backend/models/conf/catalogs/error_codes.yaml` checks `frontend/packages/i18n`, those of
+`backend/models/conf/catalogs/error-codes.yaml` checks `frontend/packages/i18n`, those of
 `tests/harness/checks/pre_push/` that the stack and Playwright run before the push and are removed
 (`test_checks_e2e.py`), those of `tests/harness/checks/e2e_load/` that the failed Playwright tests run once more,
 alone, that a test passing then is no failure, that only a test failing twice reaches the verdict and that timeouts
@@ -164,5 +179,10 @@ once `develop` moves, and without a remote the verdict says the checks ran on th
 or a failure of five offenders does not go to each of them, and
 `tests/harness/workflows/offenders/test_offender_routing.py` when an offender named in a verify failure's detail, or a
 path without `.py` or with its line, does not reach the task that owns it in the first fix round, or when a file no
-task owns gets a fixer; `tests/ci/images/test_os_packages_refresh.py` fails when a `Dockerfile` upgrades its
+task owns gets a fixer; `tests/harness/checks/failures/test_checks_every_offence.py` fails when a check's files past
+the tenth get no failure or a failed test that names none of the ticket's files reaches no file,
+`tests/harness/checks/verdict_file/test_checks_verdict_file.py` when `verdict.json` is not the verdict printed, an
+earlier one survives the start of the checks, or the pages lose a failure or pass their budget, and
+`tests/harness/workflows/offenders/test_whole_verdict.py` when the 80 failures of the file do not all reach their
+owners while the verifier read 6, or a page relayed short is taken; `tests/ci/images/test_os_packages_refresh.py` fails when a `Dockerfile` upgrades its
 OS packages without the refresh argument, or when `images.yml` does not give it a new value on every run.

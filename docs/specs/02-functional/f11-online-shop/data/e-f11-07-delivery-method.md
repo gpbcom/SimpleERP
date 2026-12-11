@@ -19,7 +19,11 @@ A way to deliver online orders.
 
 ## Relations
 
-As its use cases.
+Its table is [`shop.delivery_method`](../../../03-technical/data-model/tables/shop.md#shopdelivery_method).
+
+- **Lists it holds:** price rule
+- **Referred to by:** [E-F11-05 Checkout](e-f11-05-checkout.md),
+  [E-F11-27 Country price list](e-f11-27-country-price-list.md)
 
 ## Lifecycle
 

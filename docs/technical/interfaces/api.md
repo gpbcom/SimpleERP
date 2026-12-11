@@ -5,11 +5,11 @@ The entry points of SimpleERP: what calls it, and how.
 ## How a service is served
 
 Every service is a regular FastAPI application ([D406](../../specs/06-decisions/technical/d406-back-end.md)). Its `api`
-layer is the application, and `AppFactory.create()` in `api/app_factory.py` builds it: it reads `conf/app.yaml`,
+layer is the application, and `AppFactory.create()` in `api/app.py` builds it: it reads `conf/app.yaml`,
 configures logging and returns the `FastAPI` application. uvicorn serves it, in the image and on a laptop:
 
 ```bash
-uvicorn --factory <service_pkg>.api.app_factory:AppFactory.create --host <host> --port <port>
+uvicorn --factory <service_pkg>.api.app:AppFactory.create --host <host> --port <port>
 ```
 
 SimpleERP has no command line. No package of `backend/`, `plugins/` or `sdk/` holds a `cli` module, a `__main__.py`, a
@@ -65,7 +65,9 @@ A local secret goes in an ignored `.env` file, and never in a committed file ([T
 
 **Company and user headers.** Every request carries the company (`X-Company-Id`) and the user (`X-User-Id`) headers. The
 `CompanyContextMiddleware` of [`erp_context`](../../../backend/shared/context/README.md) checks them on every path that is
-not public, and tags each request with its request id (`X-Request-Id`).
+not public. Every request has a request id in the `X-Request-ID` header: the service keeps the one the caller sends, or
+makes one, sends it back on the response, and forwards it on the calls it makes to other services
+([D589](../../specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md)).
 
 **Typed front-end client.** The typed client of the platform API lives in
 [`frontend/packages/api-client`](../../../frontend/packages/api-client/README.md). It is generated from each service's

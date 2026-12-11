@@ -18,6 +18,8 @@ As [E-F8-18](../../../02-functional/f08-accounting/data/e-f08-18-grant.md#sector
 
 ## Relations
 
+Its table is [`accounting.grant_award`](../../../03-technical/data-model/tables/accounting.md#accountinggrant_award).
+
 As [E-F8-18](../../../02-functional/f08-accounting/data/e-f08-18-grant.md).
 
 ## Lifecycle

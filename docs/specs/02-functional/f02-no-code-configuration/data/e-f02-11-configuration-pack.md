@@ -17,9 +17,11 @@ A shareable bundle of configuration (D134, D135); sector packs are packs.
 | SimpleERP version | text | yes | - | the exporting one | 1.3.0 | no | - |
 | content | record types, templates, automations, roles | yes | no data, users or secrets (BR-F2-15) | - | Vehicles, 2 rules | no | - |
 | plugins needed | list | no | - | - | - | no | - |
-| sector | sector | no | one of SC01 to SC16 | - | SC07 Transport | no | - |
+| sector | sector | no | one of SC01 to SC20 | - | SC07 Transport | no | - |
 
 ## Relations
+
+Its table is [`config.configuration_pack`](../../../03-technical/data-model/tables/config.md#configconfiguration_pack).
 
 A sector pack is a pack linked to a sector (08-sectors).
 

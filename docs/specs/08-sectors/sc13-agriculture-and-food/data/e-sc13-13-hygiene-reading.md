@@ -17,7 +17,9 @@ A processing hygiene record.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc13.hygiene_reading`](../../../03-technical/data-model/tables/sc13.md#sc13hygiene_reading).
+
+It refers to no other entity.
 
 ## Lifecycle
 

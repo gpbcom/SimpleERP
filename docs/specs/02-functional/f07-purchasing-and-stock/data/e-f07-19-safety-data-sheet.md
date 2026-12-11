@@ -21,6 +21,8 @@ A hazardous item's safety data sheet and storage class.
 
 ## Relations
 
+Its table is [`stock.safety_data_sheet`](../../../03-technical/data-model/tables/stock.md#stocksafety_data_sheet).
+
 One current per Item; Locations carry storage classes.
 
 ## Lifecycle

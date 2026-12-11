@@ -9,13 +9,14 @@ from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.models.json_types import JsonTypes
+from erp_harness.plans.plan_compose import PlanCompose
 from erp_harness.plans.plan_graph import PlanGraph
 from erp_harness.plans.plan_interfaces import PlanInterfaces
 from erp_harness.tickets.ticket_screens import TicketScreens
 
 
 class PlanChecker:
-    """The check of one ``PLAN.md``: its status line, its json block and the task graph it holds (TKT-3, TKT-21).
+    """The check of one ``PLAN.md``: its status line, its json block and its task graph (TKT-3, TKT-21, TKT-34).
 
     Attributes:
         STATUS_LINES (Tuple[str, ...]): The status lines a plan may have.
@@ -25,6 +26,7 @@ class PlanChecker:
         graph (PlanGraph): Checks the tasks and their waves.
         interfaces (PlanInterfaces): Checks the pinned interfaces.
         screens (TicketScreens): Reads the screens of the plan's ticket.
+        compose (PlanCompose): Checks the Compose side of the plan.
         logger (Logger): Logger instance.
 
     Notes:
@@ -47,6 +49,7 @@ class PlanChecker:
         self.graph = PlanGraph()
         self.interfaces = PlanInterfaces()
         self.screens = TicketScreens()
+        self.compose = PlanCompose()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -124,6 +127,7 @@ class PlanChecker:
             return problems
         problems.extend(self.graph.check_graph(data, min_parallel))
         problems.extend(self._check_screens(path, data))
+        problems.extend(self.compose.check_compose(text, data))
         problems.extend(self.interfaces.check_interfaces(data))
         self.logger.info("Checked the plan %s: %d problems.", path, len(problems))
         return problems

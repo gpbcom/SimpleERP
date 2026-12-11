@@ -1,0 +1,10 @@
+$ uv run --all-packages pytest backend/shared/context/tests -q -n 2 -o verbosity_assertions=2 --basetemp /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1237853-fxi9s76o-pytest/backend-shared-context-tests
+(cwd ., on the ticket's own files only)
+
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 87%]
+..........                                                               [100%]
+82 passed in 0.60s
+warning: `VIRTUAL_ENV=/home/guillaume/Documents/Projects/Others/simple-erp/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead

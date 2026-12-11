@@ -28,6 +28,8 @@ crop ([E-SC13-04 Lot](e-sc13-04-lot.md)): its volume is bound by the management 
 
 ## Relations
 
+Its table is [`sc13.timber_lot`](../../../03-technical/data-model/tables/sc13.md#sc13timber_lot).
+
 ```mermaid
 erDiagram
   TIMBER_LOT }o--|| PLOT : "is marked on"

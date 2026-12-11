@@ -1,14 +1,16 @@
 🏠 [Specs](../../../../README.md) › 🧩 [Functional capabilities](../../../README.md) ›
 🛟 [F20 Hosted support assistant (hosted edition)](../../README.md) › 📝 [Use cases](../README.md) ›
-📝 [Use cases: FL-F20-04 Govern the AI assistant](README.md) › 📝 UC-F20-19 Choose a support plan and see its times
+📝 [Use cases: FL-F20-04 Govern the AI assistant](README.md) › 📝 UC-F20-19 See the hosted offer and its times
 
-# 📝 UC-F20-19 Choose a support plan and see its times
+# 📝 UC-F20-19 See the hosted offer and its times
 
 **Status:** ✅ specified
 
 ## Summary
 
-The owner sees the single hosted offer's support times and the targets met, with any service credit.
+The owner sees the single hosted offer in force: its price, its included quotas, its support times and its promises,
+the targets met, any service credit, and a later version when one has been announced. There is one offer and no choice
+of plan ([D374](../../../../06-decisions/vision/d374-revenue-and-pricing.md)).
 
 ## Personas
 
@@ -16,7 +18,7 @@ The owner sees the single hosted offer's support times and the targets met, with
 
 ## Goal
 
-Know the support promised and delivered.
+Know what the offer promises and what was delivered.
 
 ## Trigger
 
@@ -38,13 +40,15 @@ Monthly.
 ## Main flow
 
 1. Open (S-F20-19).
-2. See times (BR-F20-11).
+2. See the version in force with its times (BR-F20-11), quotas and promises (99.5 % a month).
 3. See targets met.
 4. See credits (UC-F20-24).
+5. If a later version is announced, see what changes and the date it applies (BR-F20-24).
 
 ## Alternative flows
 
 - 2a. Self-hosted subscription.
+- 5a. No later version is announced: the banner is absent.
 
 ## Error flows
 
@@ -54,12 +58,14 @@ Monthly.
 
 ## Business rules
 
-- [BR-F20-11 Response times per support plan](../../business-rules/br-f20-11-response-times-per-plan.md)
+- [BR-F20-11 Response times of the hosted offer](../../business-rules/br-f20-11-response-times-per-plan.md)
+- [BR-F20-24 A new version of the offer applies after its
+  notice](../../business-rules/br-f20-24-a-new-version-of-the-offer-applies-after-its-notice.md)
 - [BR-F20-17 Service credits for missed targets](../../business-rules/br-f20-17-service-credits-for-missed-targets.md)
 
 ## Entities
 
-- [E-F20-12 Support plan](../../data/e-f20-12-support-plan.md)
+- [E-F20-12 Hosted offer](../../data/e-f20-12-support-plan.md)
 - [E-F20-16 Service credit](../../data/e-f20-16-service-credit.md)
 
 ## Permissions
@@ -69,6 +75,7 @@ Owner.
 ## Notifications
 
 - Credits.
+- The owner and the administrators: a new version of the offer, 30 days before it applies (BR-F20-24).
 
 ## Audit events
 
@@ -84,7 +91,7 @@ Through T5 and T6 with the caller's rights (BR-F3-34).
 
 ## Screens
 
-- [S-F20-19 Support plans](../../screens/04-govern-the-assistant/s-f20-19-support-plans.md)
+- [S-F20-19 Hosted offers](../../screens/04-govern-the-assistant/s-f20-19-support-plans.md)
 
 ## Flowchart
 
@@ -95,9 +102,10 @@ See [FL-F20-04 Govern the AI assistant](../../flows/fl-f20-04-govern-the-assista
 ```mermaid
 sequenceDiagram
   actor O as Owner
-  participant S as Support plan
+  participant S as Hosted offer
   O->>S: Open
-  S-->>O: Urgent 1 h met 96 percent
+  S-->>O: Version 3: urgent 1 h met 96 percent
+  S-->>O: Version 4 announced for 2027-01-15
 ```
 
 ## Acceptance criteria
@@ -105,6 +113,8 @@ sequenceDiagram
 1. **Given** 1 hour urgent **when** shown **then** met share.
 2. **Given** missed **when** shown **then** credit.
 3. **Given** self-hosted **when** shown **then** subscription.
+4. **Given** version 3 in force and version 4 announced on 2026-12-15 for 2027-01-15 **when** the owner opens the screen
+   **then** both versions show, version 4 as announced with its date.
 
 ## Non-functional notes
 

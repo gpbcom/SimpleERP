@@ -56,7 +56,7 @@ find, filter, total and act on many commission lines at once
 | Label | Field | Format | Sortable |
 |---|---|---|---|
 | Rep | rep | person's name | yes |
-| State | state | badge: Approved, Paid | yes |
+| State | state | badge: Computed, Approved, Paid | yes |
 | Invoice | invoice | text | yes |
 | Amount | amount | amount, right-aligned | yes |
 | Statement | statement | label | yes |
@@ -67,7 +67,7 @@ Secrets are never a column (VR-4).
 
 | Facet | Values | Counted on |
 |---|---|---|
-| State | Approved, Paid | the visible rows (D488) |
+| State | Computed, Approved, Paid | the visible rows (D488) |
 | Rep | each person, the user first | the visible rows (D488) |
 | Invoice | each value | the visible rows (D488) |
 

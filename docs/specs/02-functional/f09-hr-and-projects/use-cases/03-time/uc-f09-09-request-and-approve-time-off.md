@@ -65,6 +65,8 @@ F9 set up for the company.
 
 - [E-F9-08 Time-off allocation](../../data/e-f09-08-time-off-allocation.md)
 - [E-F9-09 Time-off request](../../data/e-f09-09-time-off-request.md)
+- [E-F9-53 Time-off type](../../data/e-f09-53-time-off-type.md): read, managed by HR
+  ([UC-F9-48](../15-work-location-headcount-and-learning/uc-f09-48-manage-the-hr-lists.md))
 
 ## Permissions
 

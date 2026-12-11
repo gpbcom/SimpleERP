@@ -21,6 +21,8 @@ One kind of action that raises a legal warning, with its block, family, country-
 
 ## Relations
 
+Its table is [`legal.warning_trigger`](../../../03-technical/data-model/tables/legal.md#legalwarning_trigger).
+
 ```mermaid
 erDiagram
   WARNING_TRIGGER ||--o{ LEGAL_WARNING : raises

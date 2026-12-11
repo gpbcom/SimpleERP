@@ -4,36 +4,38 @@
 
 # 📏 BR-F18-02 Built from the ERP's data
 
-**Status:** ✅ specified
+**Status:** ✅ merged into BR-F11-29 Pages are built from the company's data (D599)
 
 ## Statement
 
-Products, services, contact details, sites, openings and the legal identity on the site come from the ERP; a change in
-the ERP updates the preview, never the live site without a publication.
+Merged into [BR-F11-29 Pages are built from the company's
+data](../../f11-online-shop/business-rules/br-f11-29-pages-are-built-from-the-companys-data.md)
+([D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+What the site shows of the company comes from the ERP, and a change updates the preview, never the live site without a
+publication.
 
 ## Why
 
-See [D385](../../../06-decisions/f18-hosted-websites-and-domains/d385-hosted-websites-coverage.md).
+As [BR-F11-29](../../f11-online-shop/business-rules/br-f11-29-pages-are-built-from-the-companys-data.md).
 
 ## Examples
 
-| Case | Result |
-|---|---|
-| New phone number in F1 | Preview updated, live site on next publication |
+As [BR-F11-29](../../f11-online-shop/business-rules/br-f11-29-pages-are-built-from-the-companys-data.md).
 
 ## Applies to
 
-Every F18 use case concerned.
-
-- [UC-F18-25 Use a sector page template](../use-cases/06-content-and-search/uc-f18-25-use-a-sector-page-template.md)
+- [BR-F11-29 Pages are built from the company's
+  data](../../f11-online-shop/business-rules/br-f11-29-pages-are-built-from-the-companys-data.md)
 
 ## Exceptions
 
-None.
+As [BR-F11-29](../../f11-online-shop/business-rules/br-f11-29-pages-are-built-from-the-companys-data.md).
 
 ## Configurable
 
-Pages chosen.
+As [BR-F11-29](../../f11-online-shop/business-rules/br-f11-29-pages-are-built-from-the-companys-data.md).
 
 ## Open questions
 

@@ -44,6 +44,9 @@ pays 130.00 EUR".
 
 ## Relations
 
+Its table is
+[`sc04.immediate_advance_claim`](../../../03-technical/data-model/tables/sc04.md#sc04immediate_advance_claim).
+
 ```mermaid
 erDiagram
   IMMEDIATE_ADVANCE_CLAIM }o--|| CARE_INVOICE : requests

@@ -20,6 +20,8 @@ The company's password, session, two-factor, IP and device rules, per role.
 
 ## Relations
 
+Its table is [`identity.security_policy`](../../../03-technical/data-model/tables/identity.md#identitysecurity_policy).
+
 One per company; applies to Users through their Roles.
 
 ## Lifecycle

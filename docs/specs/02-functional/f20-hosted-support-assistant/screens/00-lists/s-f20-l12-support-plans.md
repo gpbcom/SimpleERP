@@ -1,8 +1,8 @@
 🏠 [Specs](../../../../README.md) › 🧩 [Functional capabilities](../../../README.md) ›
 🛟 [F20 Hosted support assistant (hosted edition)](../../README.md) › 🖥️ [Screens](../README.md) ›
-🗂️ [Views: Hosted support assistant (hosted edition) menu](README.md) › 🗂️ S-F20-L12 Support plans
+🗂️ [Views: Hosted support assistant (hosted edition) menu](README.md) › 🗂️ S-F20-L12 Hosted offers
 
-# 🗂️ S-F20-L12 Support plans
+# 🗂️ S-F20-L12 Hosted offers
 
 **Status:** ✅ specified, reviewed by the owner on 2026-11-13 (D519); example images in step S8
 
@@ -10,7 +10,7 @@
 
 | Persona | Rows they see | What differs |
 |---|---|---|
-| [U13 Owner](../../../../01-users/personas/u13-owner.md) | as the permissions row "Support plan": ✅ | actions as [permissions](../../permissions.md) gives them |
+| [U13 Owner](../../../../01-users/personas/u13-owner.md) | as the permissions row "Hosted offer": ✅ | actions as [permissions](../../permissions.md) gives them |
 | [U05 Accounting](../../../../01-users/personas/u05-accounting.md) | the records their roles' record rules allow (T2) | columns, facets and actions as their roles' field rules allow (D488) |
 
 **Not embedded for:** U07, U48: their use cases only read these records, inside a screen of the use case, so they open
@@ -18,8 +18,8 @@ them from there (D493).
 
 ## Purpose
 
-The aggregated list of every [E-F20-12 Support plan](../../data/e-f20-12-support-plan.md) the user may see: to find,
-filter, total and act on many support plans at once
+The aggregated list of every [E-F20-12 Hosted offer](../../data/e-f20-12-support-plan.md) the user may see: to find,
+filter, total and act on many hosted offers at once
 ([D484](../../../../06-decisions/ux/d484-aggregated-list-view-per-record-type-and-persona-workspaces.md),
 [D485](../../../../06-decisions/ux/d485-every-entity-has-an-aggregated-view.md)). Written from the
 [list view template](../../../../_templates/list-view.md) and the
@@ -27,20 +27,20 @@ filter, total and act on many support plans at once
 
 ## Entry points
 
-- **Menu:** Hosted support assistant (hosted edition) › Support plans, in the capability's menu (D495).
+- **Menu:** Hosted support assistant (hosted edition) › Hosted offers, in the capability's menu (D495).
 - **Workspaces:** 2 persona workspaces embed it, each on its persona's default saved view (D493): see Shown in.
-- **Global search:** typing "support plans" offers this view.
-- **AI assistant:** "show the support plans that need attention" opens it with the filter as editable chips (D486).
+- **Global search:** typing "hosted offers" offers this view.
+- **AI assistant:** "show the hosted offers that need attention" opens it with the filter as editable chips (D486).
 
 ## Wireframe
 
 ```text
 +--------------------------------------------------------------------------------------------------------------+
-| Support plans    Hosted support assistant (hosted edition) › Support plans   [+ New]                         |
+| Hosted offers    Hosted support assistant (hosted edition) › Hosted offers   [+ New]                         |
 | [count]   [chart: count by state]                                                                            |
 | [View: All v] [* Describe what you want to see...] [Filter] [Chart] [Export] [Ask about this list]           |
 | FACETS            | (chips)                                                  n of N results                  |
-| state             | [ ] PLAN   STATE                                                                         |
+| state             | [ ] VERSION   STATE                                                                         |
 | Related records   |                                                                                          |
 | Counts, totals, facets and the chart use only the records you may see.                                       |
 +--------------------------------------------------------------------------------------------------------------+
@@ -50,8 +50,10 @@ filter, total and act on many support plans at once
 
 | Label | Field | Format | Sortable |
 |---|---|---|---|
-| Plan | plan | link to the record | yes |
-| State | state | badge: Active | yes |
+| Version | version | number | yes |
+| Starts on | starts on | date | yes |
+| Monthly price | monthly price | amount | yes |
+| State | state | badge: Announced, In force, Ended | yes |
 
 Secrets are never a column (VR-4).
 
@@ -59,13 +61,13 @@ Secrets are never a column (VR-4).
 
 | Facet | Values | Counted on |
 |---|---|---|
-| State | Active | the visible rows (D488) |
+| State | Announced, In force, Ended | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).
 
 ## Related-record filters
 
-None: support plans link to no other record type in their fields.
+None: hosted offers link to no other record type in their fields.
 
 ## KPI strip
 
@@ -93,9 +95,9 @@ None: no place.
 
 | Action | Where | Who | Result |
 |---|---|---|---|
-| New support plan | header | the personas whose roles may create it | the record's own page (Row opens) |
+| New version | header | hosting engineer | the screen S-F20-33, to publish a new version |
 | Tag | bulk bar | every persona of the list | tags the selected rows; audited |
-| Delete | bulk bar | when the record's rules and the role allow | deleted; audited |
+| Delete | bulk bar | never for a published version | a version of the offer is kept for ever, see E-F20-12 |
 | Export | toolbar, bulk bar | every persona of the list | CSV or XLSX of the visible rows and columns; audited (T3) |
 | Ask about this list | toolbar | every persona of the list | an answer from the visible rows only, with its sources (D489) |
 | Chart | toolbar | every persona of the list | a C-09 chart of the filtered rows, pinnable |
@@ -113,17 +115,17 @@ None: no personal data and no secret among its fields.
 
 ## Row opens
 
-Open › goes to [S-F20-19 Support plans](../04-govern-the-assistant/s-f20-19-support-plans.md).
+Open › goes to [S-F20-19 Hosted offers](../04-govern-the-assistant/s-f20-19-support-plans.md).
 
 The records also show on: [S-F20-24 Service credits](../06-after-an-incident/s-f20-24-service-credits.md).
 
 ## States
 
 - **Loading:** the KPI strip, the facets and the table as placeholders.
-- **Listed:** the first 50 support plans of the saved view, with the KPI strip and the facet counts.
+- **Listed:** the first 50 hosted offers of the saved view, with the KPI strip and the facet counts.
 - **Filtered:** the chips of the filter or the plain words, and the result count.
 - **No result:** "Nothing matches these filters", with Clear filters.
-- **Empty:** no support plan the user may see yet, with the create action when allowed.
+- **Empty:** no hosted offer the user may see yet, with the create action when allowed.
 - **Selected:** the bulk bar with the actions allowed on every selected row.
 - **Error:** the query failed, with Retry.
 
@@ -161,7 +163,7 @@ Drawn in step S8 (36k) from this page: one row per persona and device for each s
 
 | Where | Pages |
 |---|---|
-| Menu | [Hosted support assistant (hosted edition) › Support plans](README.md) |
+| Menu | [Hosted support assistant (hosted edition) › Hosted offers](README.md) |
 | Workspaces | [U13](../../../../04-ux/views/u13-owner/workspace.md), [U05](../../../../04-ux/views/u05-accounting/workspace.md) |
 | Flows | [FL-F20-04](../../flows/fl-f20-04-govern-the-assistant.md), [FL-F20-06](../../flows/fl-f20-06-after-an-incident.md) |
 

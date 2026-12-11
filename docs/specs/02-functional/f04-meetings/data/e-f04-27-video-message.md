@@ -29,6 +29,8 @@ A short video recorded by a user to share, with its transcript, summary, link an
 
 ## Relations
 
+Its table is [`meetings.video_message`](../../../03-technical/data-model/tables/meetings.md#meetingsvideo_message).
+
 ```mermaid
 erDiagram
   USER ||--o{ VIDEO_MESSAGE : records

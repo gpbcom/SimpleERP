@@ -4,9 +4,10 @@ from __future__ import annotations
 import re
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, List, Optional, Tuple
+from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.checks.failures.pytest_sections import PytestSections
 from erp_harness.layout.backend_layout import BackendLayout
 
 
@@ -14,13 +15,14 @@ class FailingFiles:
     """The routing of a failed check to the ticket's files its output names, so that the right task fixes it.
 
     Attributes:
-        FAILING_FILES_MAX (int): The most files one failure goes to.
         HIT_LINES_MAX (int): The most output lines kept for one file.
         LIST_LINE_FILES (int): The most changed files a line may name and still be a failure, not a list.
         PRINTED_PATH (re.Pattern[str]): A path of at least two components, as a tool prints it.
         IMAGE_TESTS (str): The folder of a package's image tests.
         ERROR_LINE (re.Pattern[str]): A line of pytest's failure explanation, which starts with ``E``.
         EXCERPT_MAX (int): The most characters kept of a line for one of the several files it names.
+        TAIL_LINES (int): How many of the last lines of a failed test's report its failures keep.
+        pytest (PytestSections): Reads the report of each failed test of a pytest output.
         logger (Logger): Logger instance.
 
     Notes:
@@ -31,15 +33,21 @@ class FailingFiles:
           offending file. Read as a list, it sent the failure to none of them. Each file named by a line that names
           several keeps only its own part of the line, from its path to the next file's, so that its fixer reads its
           own offence first.
+        - **Every offending file gets its failure, however many there are** (L-93). The routing kept the first ten
+          files of a check and left the rest to the next round: T1.57's ruff named 51 files and its pytest 96, and two
+          fix rounds could never reach them all.
+        - **A pytest output is routed one failed test at a time** (L-93): each test's report goes to the ticket's
+          files it names, else to its own test file, so that no failed test is lost behind another one that names a
+          file.
     """
 
-    FAILING_FILES_MAX: ClassVar[int] = 10
     HIT_LINES_MAX: ClassVar[int] = 12
     LIST_LINE_FILES: ClassVar[int] = 2
     PRINTED_PATH: ClassVar[re.Pattern[str]] = re.compile(r"[\w.\-]+(?:/[\w.\-]+)+")
     IMAGE_TESTS: ClassVar[str] = "/tests/image/"
     ERROR_LINE: ClassVar[re.Pattern[str]] = re.compile(r"^E\s")
     EXCERPT_MAX: ClassVar[int] = 400
+    TAIL_LINES: ClassVar[int] = 6
 
     def __init__(self, logger: Optional[Logger] = None) -> None:
         """Create the routing.
@@ -47,6 +55,7 @@ class FailingFiles:
         Args:
             logger (Optional[Logger]): Logger instance.
         """
+        self.pytest = PytestSections()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -125,7 +134,7 @@ class FailingFiles:
         Notes:
             A line naming many of the ticket's files is a list (an echoed command, a list of files checked), not a
             failure, unless it is a line of pytest's failure explanation, which lists the offenders of a test (L-45).
-            More than ``FAILING_FILES_MAX`` files are cut to that many, with a warning: the next round gets the rest.
+            Every file named is returned, however many (L-93).
         """
         lines = [
             line
@@ -139,13 +148,42 @@ class FailingFiles:
             if hits and not any(name in other for other, _ in found):
                 found.append((name, "\n".join(hits[: self.HIT_LINES_MAX])))
         order = {name: index for index, name in enumerate(changed)}
-        if len(found) > self.FAILING_FILES_MAX:
-            self.logger.warning(
-                "The output names %d changed files: the failure goes to the first %d.",
-                len(found),
-                self.FAILING_FILES_MAX,
-            )
-        return sorted(found, key=lambda pair: order.get(pair[0], 0))[: self.FAILING_FILES_MAX]
+        self.logger.debug("The output names %d changed files.", len(found))
+        return sorted(found, key=lambda pair: order.get(pair[0], 0))
+
+    def offences(self, out: str, changed: List[str], tail: str, root: Path) -> List[Tuple[str, str]]:
+        """Return each file a failed check's output blames, with its detail: one item per offending file (L-45).
+
+        Args:
+            out (str): The output of the check.
+            changed (List[str]): The files the ticket changed.
+            tail (str): The last lines of the output, which a failure that is not pytest's keeps after its own lines.
+            root (Path): The tree the check ran in.
+
+        Returns:
+            List[Tuple[str, str]]: Each file, in the order the output blames it, with its lines and the end of its
+            report; empty when the output blames no file.
+
+        Notes:
+            - A pytest output is read one failed test at a time (L-93): the ticket's files a test's report names get
+              its failure, each with the end of that report; a report that names none goes to its own test file.
+            - A file several tests blame gets one failure, with each test's detail.
+            - Any other output goes to the ticket's files it names, each with ``tail``.
+        """
+        sections = self.pytest.sections(out)
+        if not sections:
+            return [(path, f"{lines}\n...\n{tail}") for path, lines in self.failing_files(out, changed)]
+        blamed: Dict[str, List[str]] = {}
+        for section in sections:
+            lines = section.splitlines()
+            end = "\n".join(lines[-self.TAIL_LINES :])
+            named = [(path, f"{hits}\n...\n{end}") for path, hits in self.failing_files(section, changed)]
+            test_file = "" if named else self.pytest.test_file(section, root)
+            report = "\n".join([lines[0], "...", *lines[-self.HIT_LINES_MAX :]])
+            for path, text in named or ([(test_file, report)] if test_file else []):
+                blamed.setdefault(path, []).append(text)
+        self.logger.debug("%d failed tests blame %d files.", len(sections), len(blamed))
+        return [(path, "\n\n".join(texts)) for path, texts in blamed.items()]
 
     def image_test_dockerfiles(self, out: str, files: List[str], root: Path) -> List[str]:
         """Return the Dockerfile of each package whose image tests (``<package>/tests/image/``) a failed check names.

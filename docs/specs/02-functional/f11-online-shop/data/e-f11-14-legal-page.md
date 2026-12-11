@@ -19,13 +19,17 @@ A versioned legal page.
 
 ## Relations
 
-As its use cases.
+Its table is [`shop.legal_page`](../../../03-technical/data-model/tables/shop.md#shoplegal_page).
+
+- **Refers to:** [E-F15-03 Document check](../../f15-legal-assistant/data/e-f15-03-document-check.md) (optional)
+- **Referred to by:** [E-F11-05 Checkout](e-f11-05-checkout.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Active : BR-F11-15
+  [*] --> Draft : a version is written, BR-F11-15
+  Draft --> Active : the version is published and orders keep it, BR-F11-15
 ```
 
 ## Indexes and search

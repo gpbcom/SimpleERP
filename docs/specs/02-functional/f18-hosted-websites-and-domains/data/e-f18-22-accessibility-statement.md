@@ -38,6 +38,9 @@ which is one run of checks, not the public statement.
 
 ## Relations
 
+Its table is
+[`websites.accessibility_statement`](../../../03-technical/data-model/tables/websites.md#websitesaccessibility_statement).
+
 ```mermaid
 erDiagram
   ACCESSIBILITY_STATEMENT }o--|| HOSTED_WEBSITE : describes
@@ -55,8 +58,8 @@ stateDiagram-v2
   [*] --> Draft : a check is run and a draft is written, UC-F18-30
   Draft --> Published : the owner approves it, BR-F18-24
   Published --> Outdated : a year passes or the site changes much, BR-F18-24
-  Outdated --> Draft : a new check starts, UC-F18-30
   Published --> Replaced : a newer statement is published, UC-F18-30
+  Outdated --> Replaced : a new check leads to a newer statement, UC-F18-30
   Replaced --> [*] : UC-F18-30
 ```
 

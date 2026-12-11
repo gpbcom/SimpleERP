@@ -10,6 +10,7 @@
 
 - [U13 Owner](../../../../01-users/personas/u13-owner.md)
 - [U07 Administrator](../../../../01-users/personas/u07-administrator.md)
+- [U09 Customer](../../../../01-users/personas/u09-customer.md): reads the list, signed in or not.
 
 ## Purpose
 
@@ -17,7 +18,7 @@ List declined requests, anonymised, and collect votes.
 
 ## Entry points
 
-Help, Public requests; a declined request's message.
+Help, Public requests; a declined request's message; the public page of the product, with no sign-in.
 
 ## Wireframe
 
@@ -52,8 +53,9 @@ Kanban for purchases           declined           not planned       9   [Vote]
 
 | Action | Where | Who | Result |
 |---|---|---|---|
-| Vote | row | owner, administrator | vote counted |
-| Withdraw | row | owner, administrator | vote removed |
+| Vote | row | signed-in owner, administrator | vote counted |
+| Withdraw | row | signed-in owner, administrator | vote removed |
+| Sign in to vote | row | signed-out reader | opens the sign-in page, then returns to the row |
 
 ## States
 
@@ -63,6 +65,9 @@ Kanban for purchases           declined           not planned       9   [Vote]
   replaces them, and a longer load shows a progress line saying what loads.
 - Error: a second vote refused.
 - Read-only: employees read only.
+- Signed out: the list, the reasons and the counts as above, read without signing in; each row offers "Sign in to vote"
+  in place of Vote
+  ([BR-F25-31](../../business-rules/br-f25-31-reading-is-public-voting-and-following-need-an-account.md)).
 - Offline: The list last loaded stays visible; voting needs the network. Nothing else is queued: D38 keeps only today's
   schedule, time and intervention records offline; a banner says the connection is lost and the actions come back with
   it.

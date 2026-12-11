@@ -51,4 +51,5 @@ None.
 ---
 
 ⬅️ [BR-F1-35 Shared records keep one owner company](br-f01-35-shared-records-keep-one-owner-company.md) ·
-⬆️ [Up](README.md)
+⬆️ [Up](README.md) ·
+➡️ [BR-F1-37 An account is reduced one year after the person left](br-f01-37-an-account-is-reduced-one-year-after-the-person-left.md)

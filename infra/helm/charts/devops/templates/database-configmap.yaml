@@ -1,0 +1,11 @@
+{{- if and .Values.enabled (not .Values.database.host) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "devops.databaseName" . }}
+  labels:
+    {{- include "devops.databaseLabels" . | nindent 4 }}
+data:
+  create-users.sh: |
+    {{- .Files.Get "files/create-users.sh" | nindent 4 }}
+{{- end }}

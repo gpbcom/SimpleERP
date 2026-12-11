@@ -18,6 +18,7 @@ const FORCE = /(^|\s)--force(\s|$)/.test(RAW) || Boolean(args && typeof args ===
 if (!/^T\d{1,2}\.\d{2}$/.test(ID)) throw new Error('Usage: /ticket-run T1.07 [--force] (a ticket ID of the roadmap)')
 const MAX_PARALLEL = 8
 const MAX_FIX_ROUNDS = 2
+const OPEN_SHOWN = 10
 
 // TKT-18: the person reviews the code before anything is committed or pushed. The run that finishes the work stops with
 // this line in PLAN.md, under the plan's status line; the person changes it to PUSH_APPROVED and runs /ticket-run again.
@@ -119,9 +120,13 @@ function stepLine(step) {
   if (!step.when || !step.when.length) return run
   return `if ${step.when.map(n => `[ "$ERP_E_${n}" = 0 ]`).join(' && ')}; then ${run}; fi`
 }
+// L-77, TKT-7: a runner's shell starts in whatever folder its session was left in: on 2026-12-08 T1.30's plan checks
+// ran in docs/tickets/T1.30/ and found no script. A step without its own folder runs from the repository root, and
+// nothing runs when there is none, which the caller reports as a step that did not report.
 function batchLine(dir, steps) {
   const body = steps.map(stepLine).join('; ')
-  return dir ? `cd ${JSON.stringify(dir)} && { ${body}; }` : body
+  const home = dir ? `cd ${JSON.stringify(dir)}` : 'ERP_HOME="$(git rev-parse --show-toplevel)" && cd "$ERP_HOME"'
+  return `${home} && { ${body}; }`
 }
 // Each step's output and exit code, read from the marks only; a step whose marks are missing has exit_code null and
 // never passes. A single command whose closing mark is missing falls back on the runner's exit_code, as before.
@@ -245,7 +250,72 @@ function verifyPrompt() {
   return inHome(`Verify ticket ${ID}: python3 .claude/scripts/tickets/checks.py --ticket ${ID} checks only its own files. ` +
     'Run it once, in the foreground, in one Bash call with timeout 7200000, as your definition says; it may first wait for a heavy-work slot. ' +
     'Never run it again, in the background or otherwise: if the call times out, report it as one environment failure. ' +
-    'Return every failure of its verdict as it printed it, one per offending file, each file its exact path: never merge, drop or shorten one (L-45).')
+    'Return every failure of its verdict as it printed it, one per offending file, each file its exact path: never merge, drop or shorten one (L-45). ' +
+    `checks.py also writes that verdict whole to ${VERDICT_FILE}, which the workflow reads: when its output is cut, return passed and the failures you can read, and run nothing to read the rest (L-93).`)
+}
+// L-93: on T1.57 (2026-12-11, run wf_c2071621-51d) checks.py found 51 ruff errors, 26 + 9 failed tests and 5 mypy
+// errors, more than 80 failures, but the verdict is one JSON line that the verifier's Bash tool cut: two rounds in a
+// row it returned 6 failures, "The tool output was truncated", only those 6 went to their owners, the tasks already
+// integrated never got theirs, and the run could not converge in MAX_FIX_ROUNDS. checks.py also writes its whole
+// verdict to docs/tickets/<ID>/tests-evidences/verdict.json, removing the last one when it starts, and after a failed
+// verify the workflow reads it, page by page, each page in its own runner call small enough to relay whole (TKT-7, as
+// the outline's parts): the failures are routed from the file, never from the verifier's reading. Each page's header
+// says how many failures follow it; a page relayed short is read once more. A page that cannot be read adds the
+// verifier's own failures; no file (checks.py killed or never run) or one that disagrees with the verifier keeps the
+// verifier's verdict, as before. The fixers read each failure's whole detail in the file.
+const VERDICT_FILE = `docs/tickets/${ID}/tests-evidences/verdict.json`
+const VERDICT_READERS = 4
+function verdictPageOf(lines) {
+  let header = null
+  const failures = []
+  for (const raw of lines || []) {
+    const text = String(raw).trim()
+    if (!text.startsWith('{')) continue
+    let item = null
+    try { item = JSON.parse(text) } catch (error) { continue }
+    if (!header && Number.isInteger(item.page) && Number.isInteger(item.count) && Number.isInteger(item.pages)) header = item
+    else if (header && typeof item.check === 'string' && typeof item.file === 'string') failures.push(item)
+  }
+  return header && failures.length === header.count ? { header, failures } : null
+}
+async function verdictPage(n, phaseName, label) {
+  const command = `python3 .claude/scripts/tickets/verify/verdict.py page --ticket ${ID} --page ${n}`
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const ran = await runExactly(HOME, command, { exit: 0, quiet: false }, { phase: phaseName, label: `verdict page ${n} ${label}` })
+    if (!ran || !ran.passed) return null
+    const page = verdictPageOf(ran.problems)
+    if (page) return page
+    log(`${label}: verdict page ${n} came back incomplete (attempt ${attempt} of 2) (L-93)`)
+  }
+  return null
+}
+function verdictFailureOf(item) {
+  const where = HOME ? `${HOME}/${VERDICT_FILE}` : VERDICT_FILE
+  return {
+    check: item.check, file: item.file, environment: Boolean(item.environment),
+    detail: `${item.detail || ''} (whole detail: failures[${item.n}] of ${where})`,
+  }
+}
+async function wholeVerdict(reported, phaseName, label) {
+  if (!reported || reported.passed) return reported
+  const reportedFailures = Array.isArray(reported.failures) ? reported.failures : []
+  const first = await verdictPage(1, phaseName, label)
+  if (!first || first.header.passed !== false || !first.header.total) {
+    log(`${label}: no verdict of checks.py to read in ${VERDICT_FILE}; the ${reportedFailures.length} failure(s) the verifier returned are kept (L-93)`)
+    return reported
+  }
+  const numbers = Array.from({ length: Math.max(0, first.header.pages - 1) }, (_, i) => i + 2)
+  const pages = [first, ...await limited(numbers, VERDICT_READERS, n => verdictPage(n, phaseName, label))]
+  const failures = pages.filter(Boolean).flatMap(p => p.failures.map(verdictFailureOf))
+  const unread = pages.map((p, i) => (p ? 0 : i + 1)).filter(Boolean)
+  if (unread.length) {
+    const key = f => `${f.check}\n${f.file}`
+    const read = new Set(failures.map(key))
+    failures.push(...reportedFailures.filter(f => !read.has(key(f))))
+    log(`${label}: verdict page(s) ${unread.join(', ')} of ${first.header.pages} unread; the verifier's own failures are added (L-93)`)
+  }
+  log(`${label}: ${failures.length} failure(s) routed from ${VERDICT_FILE} (${first.header.total} in the verdict); the verifier returned ${reportedFailures.length} (L-93)`)
+  return { ...reported, failures }
 }
 // The tree of the integrated, uncommitted work after the last integration (TKT-5): the confirm-fixes review diffs from it.
 let currentTree = ''
@@ -293,8 +363,8 @@ function workerPrompt(t, extra) {
     `after each coherent batch of changes, not only at the end: it replaces your last hand-off, and an attempt that ends early keeps its work (L-62). ` +
     `Last, run it again after your last change, and report your decisions (choice, alternatives, trade-off, file:line) for IMPLEMENTATION.md.`
 }
-// L-62: a worker or a fixer whose agent ends without its structured result (out of context, after the runtime's nudge)
-// throws in the Workflow runtime, and the whole run failed with it. It is a task that did not finish: its result is
+// L-62: a worker or a fixer whose agent ends without its structured result (out of context, or at its maxTurns limit,
+// after the runtime's nudge, L-80) throws in the Workflow runtime, and the whole run failed with it. It is a task that did not finish: its result is
 // null, its note says so, and the retries take it as any other unfinished task, continuing from its last hand-off.
 const UNFINISHED = 'ended without its result'
 async function workerAgent(prompt, opts) {
@@ -313,7 +383,7 @@ async function runTasks(tasks, phaseName, extra) {
   return limited(tasks, MAX_PARALLEL, t =>
     workerAgent(workerPrompt(t, extra), {
       agentType: t.agent, isolation: 'worktree', schema: RESULT, phase: phaseName, label: `${t.id} ${t.agent}`,
-    }).then(r => ({ task: t, result: ownedBlockersOf(t, r) })))
+    }).then(async r => ({ task: t, result: await settledBlockersOf(t, ownedBlockersOf(t, r), phaseName) })))
 }
 
 // LV-P0-05: ticket_tree.py integrate applies the hand-offs deterministically, and in P0 the sonnet integrator only ran
@@ -437,8 +507,13 @@ function agentFor(f) {
 }
 // The paths named in a finding's file field, which may list several: "a/b.yaml:4 (also :9) and c/d.tpl:3, e/f".
 // Bare file names ("service.yaml") are left out: they belong to the path before them, whose owner is already found.
+// L-89: a bare name that a task of the plan owns is a file at the repository root ("pyproject.toml", "uv.lock") and
+// is kept. T1.53's K47 was blocked by pyproject.toml, which K42 owned; dropped, it had no owner and stopped the run.
 function pathsOf(item) {
-  return String(item.file || '').split(/[\s,;()]+/).map(normalise).filter(f => f.includes('/'))
+  return String(item.file || '').split(/[\s,;()]+/).map(normalise).filter(f => f.includes('/') || isRootFileOfPlan(f))
+}
+function isRootFileOfPlan(f) {
+  return namesAFile(f) && tasks.some(t => t.files.includes(f))
 }
 // Every task that owns the finding: the owners of each path it names, plus the tasks the reviewer names in its rule
 // ("Owners: K21 and K22"). A finding that spans two tasks goes to both, each fixing its own files; sending it to the
@@ -520,8 +595,8 @@ function ownedPathOf(f) {
 // and a blocker that names none of them stops the run for a plan change.
 function ownedBlockersOf(t, result) {
   if (!result || !Array.isArray(result.blocked_by)) return result
-  const owned = f => !ownedBy(t, f) && ownersOf({ file: f }).some(o => Number.isInteger(o.wave) && o !== t)
-  const blocked_by = result.blocked_by.flatMap(b => {
+  const owned = f => otherTaskOwns(t, f)
+  const blocked_by = result.blocked_by.flatMap(bracedBlockers).flatMap(b => {
     if (pathsOf(b).some(owned)) return [b]
     const named = detailPathsOf({ detail: b.problem }).filter(f => namesAFile(f) && owned(f))
     if (!named.length) return [b]
@@ -529,6 +604,94 @@ function ownedBlockersOf(t, result) {
     return named.map(f => ({ file: f, problem: `${b.problem} (found by ${pathsOf(b).join(', ') || b.file})` }))
   })
   return { ...result, blocked_by }
+}
+function otherTaskOwns(t, f) {
+  return !ownedBy(t, f) && ownersOf({ file: f }).some(o => Number.isInteger(o.wave) && o !== t)
+}
+// L-92: on T1.57 (2026-12-11) K21 named its blockers as a shell would, ".../tests/tables/{devops/copy/masked,
+// source/copy/company_source,outbox}/conftest.py": pathsOf split it at its commas into pieces no task owns, though K04
+// owns the three files through its globs, and the run stopped for a plan change. A brace group is expanded first, one
+// blocker per path, nested and several groups included; a group without a comma stays as it is written.
+function expandBraces(text) {
+  const s = String(text || '')
+  const open = s.indexOf('{')
+  if (open < 0) return [s]
+  const cuts = []
+  let depth = 0
+  let close = -1
+  for (let i = open; i < s.length && close < 0; i++) {
+    if (s[i] === '{') depth++
+    else if (s[i] === '}' && --depth === 0) close = i
+    else if (s[i] === ',' && depth === 1) cuts.push(i)
+  }
+  if (close < 0) return [s]
+  const head = s.slice(0, open)
+  if (!cuts.length) return expandBraces(s.slice(open + 1)).map(x => `${head}{${x}`)
+  const bounds = [open, ...cuts, close]
+  const rest = s.slice(close + 1)
+  return bounds.slice(1).flatMap((end, i) => expandBraces(s.slice(bounds[i] + 1, end) + rest).map(x => head + x))
+}
+function bracedBlockers(b) {
+  const files = [...new Set(expandBraces(b && b.file))]
+  if (files.length < 2) return [b]
+  log(`Blocker ${b.file} read as ${files.length} paths: ${files.join(', ')} (L-92)`)
+  return files.map(file => ({ ...b, file }))
+}
+// L-92: on the re-run of T1.57 K21 named .../tables/base.py, where the module is the package tables/base/, and two
+// migrations/*/versions/revision_0001.py, a name only a conventions-test fixture writes in tmp_path. No task owns a path
+// that does not exist, so the run stopped again for a plan change that could fix nothing. Before a blocker no task owns
+// can stop the run (L-44), the runner says which of its paths are missing from the main checkout (only then; when it
+// does not report, nothing changes). A missing path goes to the other task that owns its closest form (the package x/
+// for x.py, the module x.py for a path under x/); else it is set aside: the task's work is kept (counted done when
+// nothing else blocks it, as L-37 and L-90 do) and an assumption names the blocker for the reviewer (TKT-8). The Verify
+// step's failures then name the real files, which reach their owners, or a FIX-<file> fixer, as any failure does. A
+// blocker no task owns that names an existing file still stops the run (L-44), and so does a hand-off integrate refused
+// as a whole (blockHandOffs), whose paths are the worker's own changes and never pass here.
+const MISSING_MARK = 'ERP_MISSING='
+function unownedOfPlan(b) {
+  return !ownersOf({ file: b.file }).some(o => Number.isInteger(o.wave))
+}
+function closeOwnedPath(t, f) {
+  const candidates = []
+  if (/\.py$/.test(f)) {
+    const pkg = f.slice(0, -3)
+    candidates.push(`${pkg}/__init__.py`, ...tasks.flatMap(x => x.files).filter(x => x.startsWith(`${pkg}/`) && namesAFile(x) && !x.includes('*')))
+  }
+  const parent = f.replace(/\/[^/]+$/, '')
+  if (parent !== f && parent.includes('/')) candidates.push(`${parent}.py`)
+  return candidates.find(c => otherTaskOwns(t, c)) || ''
+}
+async function missingPathsOf(paths, label) {
+  const command = `for p in ${paths.map(shellQuote).join(' ')}; do test -e "$p" || echo "${MISSING_MARK}$p"; done`
+  const ran = await runExactly(HOME, command, { exit: 0, quiet: false }, { phase: label, label: `missing paths ${label}` })
+  if (!ran || !ran.passed) return new Set()
+  return new Set(ran.problems.map(String).filter(l => l.startsWith(MISSING_MARK)).map(l => l.slice(MISSING_MARK.length).trim()))
+}
+async function settledBlockersOf(t, result, label) {
+  if (!result || result.status !== 'blocked' || !Array.isArray(result.blocked_by)) return result
+  const unowned = result.blocked_by.filter(b => unownedOfPlan(b) && pathsOf(b).length > 0)
+  if (!unowned.length) return result
+  const missing = await missingPathsOf([...new Set(unowned.flatMap(pathsOf))], label)
+  const setAside = []
+  const blocked_by = result.blocked_by.flatMap(b => {
+    if (!unowned.includes(b) || !pathsOf(b).every(f => missing.has(f))) return [b]
+    const close = [...new Set(pathsOf(b).map(f => closeOwnedPath(t, f)).filter(Boolean))]
+    if (close.length) {
+      log(`${t.id}: its blocker ${b.file} does not exist, sent to the owner of ${close.join(', ')} (L-92)`)
+      return close.map(file => ({ file, problem: `${b.problem} (named as ${b.file}, which does not exist)` }))
+    }
+    setAside.push(b)
+    return []
+  })
+  if (!setAside.length) return { ...result, blocked_by }
+  const files = setAside.map(b => b.file).join(', ')
+  log(`${t.id}: ${files} does not exist and no task of the plan owns it: set aside, the run goes on (L-92)`)
+  note(`${label}: ${files} blocks ${t.id}, does not exist and no task owns it, set aside for the verifier`, 'workflow', '⚠️')
+  const assumptions = [...(result.assumptions || []), ...setAside.map(b =>
+    `Blocker set aside: ${b.file} does not exist and no task of the plan owns it (${String(b.problem || '').trim()}); the verifier checks the work (L-92)`)]
+  if (blocked_by.length) return { ...result, blocked_by, assumptions }
+  log(`${t.id}: blocked only by paths that do not exist, counted as done (L-92)`)
+  return { ...result, status: 'done', blocked_by, assumptions }
 }
 function offendersOf(failures) {
   const items = []
@@ -560,14 +723,18 @@ function taskOrder(a, b) {
 // L-34 e: one finding owned by several tasks is ONE fix task owning the union of their files (the agent of its first
 // task in plan order), and fix groups that share a file are merged, so that two fixers never change the same file in one
 // round.
+// L-88: a fix task merged again (a cycle of blocked fixers, one of them already a merge) lists the plan tasks it is made
+// of, never FIX-FIX-K12+K13+K42, so that start --task finds the pending hand-offs of its members.
 function mergeTasks(list) {
-  const uniq = list.filter((t, i) => list.findIndex(x => x.id === t.id) === i).sort(taskOrder)
+  const flat = list.flatMap(t => t.members || [t])
+  const uniq = flat.filter((t, i) => flat.findIndex(x => x.id === t.id) === i).sort(taskOrder)
   if (uniq.length === 1) return uniq[0]
   return {
     id: `FIX-${uniq.map(t => t.id).join('+')}`, title: `Fix for ${uniq.map(t => t.id).join(' and ')}`, agent: uniq[0].agent,
     files: [...new Set(uniq.flatMap(t => t.files))],
     brief: `You own the files of the tasks ${uniq.map(t => t.id).join(' and ')}: fix the problems below in them.`, done_when: 'the verifier passes',
     interfaces: uniq.flatMap(interfacesOf),
+    members: uniq,
   }
 }
 // L-71: what the plan pins of the tasks a fixer works for, "<id>: <interface>", which no fix may undo.
@@ -599,10 +766,28 @@ function groupFixes(items) {
 // TKT-19 (gap 18): a fixer of a verify or review round is blocked like a wave's task, by a file another task owns (T1.19:
 // K05 blocked three rounds in a row by K01's stale test). Each such file goes, in the same round, to its owner, and the
 // blocked fixer is retried once with its original items. A file no task of the plan owns is not sent (L-44).
+// L-90: a file whose owner's wave has not started is missing, not wrong (L-37), and is never sent to that owner.
 function blockersOf(fixed) {
-  return fixed.filter(r => r.result && r.result.status === 'blocked').flatMap(r => (r.result.blocked_by || [])
+  const sent = fixed.filter(r => r.result && r.result.status === 'blocked').flatMap(r => (r.result.blocked_by || [])
     .map(b => ({ file: b.file, check: 'blocked', detail: `${b.problem} (reported by ${r.task.id}, which it blocks)`, by: r.task }))
     .filter(b => ownersOf(b).every(o => Number.isInteger(o.wave) && !o.files.some(f => r.task.files.includes(f)))))
+  const unstarted = sent.filter(b => ownersOf(b).some(o => !startedTasks.has(o.id)))
+  if (unstarted.length) log(`${unstarted.length} blocking file(s) not sent, their owner's wave has not started (L-90): ${unstarted.map(b => b.file).join(', ')}`)
+  return sent.filter(b => !unstarted.includes(b))
+}
+// L-90: on T1.53 (2026-12-10) wave 10's fix round sent backend/devops/Dockerfile, which blocked K01's fixer, to K43, a
+// task of a later wave whose own work had not run. K43's fix hand-off was integrated, so ticket_tree.py status listed
+// K43 as integrated, every later run skipped its wave (TKT-11), and its chart and Compose changes were never made: two
+// 27-minute verifier rounds then failed on K14's tests, sent back to K14, which had nothing to change. A fixer blocked
+// only by files of tasks whose wave has not started did its work (L-37): it counts as done, and its hand-off is
+// integrated. Those tasks write the files in their own wave.
+function unstartedOnly(r, label) {
+  const b = (r.result && r.result.status === 'blocked' && r.result.blocked_by) || []
+  const owners = b.map(x => ownersOf({ file: x.file }))
+  if (!b.length || !owners.every(o => o.length > 0 && o.every(t => Number.isInteger(t.wave) && !startedTasks.has(t.id)))) return r
+  log(`${label}: ${r.task.id} blocked only by files of tasks whose wave has not started (${b.map(x => x.file).join(', ')}), counted as done (L-90)`)
+  note(`${label}: ${r.task.id} blocked only by files of waves still to run, counted as done`, 'workers', '✅')
+  return { task: r.task, result: { ...r.result, status: 'done' } }
 }
 // L-62: the fixers that ended without their result, retried once at once, each continuing from its last hand-off; a
 // retry that ends without its result too holds the run (stalled), which stops before the next verifier or reviewer round.
@@ -614,7 +799,7 @@ async function finishFixers(groups, results, label) {
   log(`${label}: ${ids.join(', ')} ${UNFINISHED}, retried once from the last hand-off (L-62)`)
   note(`${label}: ${ids.join(', ')} ${UNFINISHED}, retried once from the last hand-off`, 'workers', '🔁')
   const again = await runFixers(groups.filter(g => ids.includes(g.task.id)), label,
-    `An earlier attempt of this fix ${UNFINISHED} (most often out of context): its work is carried into your worktree by start. ` +
+    `An earlier attempt of this fix ${UNFINISHED} (out of context or at its turn limit): its work is carried into your worktree by start. ` +
     'Finish it, re-checking rather than redoing it, and hand off after each coherent batch of changes.')
   for (const r of again.filter(x => !x.result)) {
     stalled.push({ task: r.task.id, label })
@@ -657,7 +842,7 @@ async function fixOwnFiles(own, label) {
 async function fixRound(items, label) {
   const groups = groupFixes(items)
   log(`${label}: ${items.length} problem(s) sent to ${groups.length} fixer(s): ${groups.map(g => g.task.id).join(', ')}`)
-  const first = await finishFixers(groups, await runFixers(groups, label), label)
+  const first = (await finishFixers(groups, await runFixers(groups, label), label)).map(r => unstartedOnly(r, label))
   const ownBlocked = first.filter(selfBlocked)
   const results = first.filter(r => !ownBlocked.includes(r))
   const handed = results.filter(r => !r.direct)
@@ -676,7 +861,10 @@ async function fixRound(items, label) {
   collect(ownedHanded)
   await integrate(ownedHanded, label)
   holdUnowned(ownedHanded, label)
-  const retry = groups.filter(g => blocked.includes(g.task))
+  const cycle = cycleOf(groups.filter(g => blocked.includes(g.task)), ownerGroups, owned)
+  if (cycle) await fixCycle(cycle, label)
+  const retry = groups.filter(g => blocked.includes(g.task) && !(cycle && cycle.groups.includes(g)))
+  if (!retry.length) return
   log(`${label}: retrying ${retry.length} blocked fixer(s) once`)
   const again = (await runFixers(retry, label)).filter(r => !r.direct)
   for (const r of again.filter(x => !x.result)) {
@@ -686,6 +874,41 @@ async function fixRound(items, label) {
   collect(again)
   await integrate(again, label)
   holdUnowned(again, label)
+}
+// L-88: fixers that block each other. On T1.53 (2026-12-10) K42 was blocked by the test seeds of K12 and K13, whose
+// fixers were blocked by K42's api/app.py, which only K42's blocked hand-off repaired: each round sent each file to its
+// owner, every owner was blocked by the other's file, and four runs over five hours stopped "not done after one retry".
+// When an owner's fixer is blocked by a file of a fixer it was sent for, the tasks of that cycle, and the owners of
+// every other file the cycle names, become ONE fixer owning all their files, given every problem at once. Its worktree
+// carries the pending hand-offs of its members (ticket_tree.py start --task FIX-<members>).
+function blockedFiles(r) {
+  return (r && r.result && r.result.status === 'blocked' && r.result.blocked_by) || []
+}
+function sharesTask(a, b) {
+  return a.id === b.id || a.files.some(f => b.files.includes(f))
+}
+function cycleOf(blockedGroups, ownerGroups, owned) {
+  const closing = owned.filter(r => blockedFiles(r).some(b => ownersOf(b).some(o => blockedGroups.some(g => sharesTask(g.task, o)))))
+  if (!closing.length) return null
+  const groups = blockedGroups.filter(g => closing.some(r => blockedFiles(r).some(b => ownersOf(b).some(o => sharesTask(g.task, o)))))
+  const owners = ownerGroups.filter(g => closing.some(r => r.task === g.task))
+  const named = closing.flatMap(r => blockedFiles(r).map(b => ({
+    file: b.file, check: 'a file that stops another task', detail: `${b.problem} (reported by ${r.task.id}, which it blocks)`,
+  })))
+  const others = named.flatMap(ownersOf).filter(o => Number.isInteger(o.wave))
+  return { groups, task: mergeTasks([...groups.map(g => g.task), ...owners.map(g => g.task), ...others]), items: [...groups.flatMap(g => g.items), ...owners.flatMap(g => g.items), ...named] }
+}
+async function fixCycle(cycle, label) {
+  const ids = (cycle.task.members || [cycle.task]).map(t => t.id)
+  log(`${label}: ${ids.join(', ')} block each other; one fixer ${cycle.task.id} owns all their files (L-88)`)
+  note(`${label}: ${ids.join(', ')} block each other, merged into ${cycle.task.id}`, 'workers', '🔁')
+  const group = { task: cycle.task, items: cycle.items }
+  const merged = (await finishFixers([group], await runFixers([group], label,
+    'The tasks you are made of blocked each other, each needing a file of the other: you own all their files now, so fix every problem below yourself ' +
+    'and never name one of these files in blocked_by (L-88). The pending work of each of them is carried into your worktree by start.'), label)).filter(r => !r.direct)
+  collect(merged)
+  await integrate(merged, label)
+  holdUnowned(merged, label)
 }
 // TKT-19 (2026-12-01): a fix that needs a new path under the task's own folders (T1.40's entity_operations.py beside
 // K09's base classes, T1.42's K01 tests moved to a new modules/ sub-folder) no longer stops for a plan change.
@@ -712,14 +935,14 @@ async function runFixers(groups, label, extra) {
     }
     return workerAgent(workerPrompt(g.task, `Fix only these problems, within your files: ${JSON.stringify(g.items)}\n${FIX_NEW_FILES}${fixKeeps(g.task)}${extra ? `\n${extra}` : ''}`), {
       agentType: g.task.agent, isolation: 'worktree', schema: RESULT, phase: label, label: `${g.task.id} ${g.task.agent} (fix)`,
-    }).then(r => ({ task: g.task, result: ownedBlockersOf(g.task, r) }))
+    }).then(async r => ({ task: g.task, result: await settledBlockersOf(g.task, ownedBlockersOf(g.task, r), label) }))
   })
 }
 // L-62: the stop of a task that ended without its result on its retry too, never an exception: its work stays in its
 // last hand-off, which the next run continues from (TKT-11).
 function stalledOf(where, ids, others) {
   return {
-    stopped: `${where}: ${ids.join(', ')} ${UNFINISHED} on its retry too, its agent stopping before it reported (most often out of context)` +
+    stopped: `${where}: ${ids.join(', ')} ${UNFINISHED} on its retry too, its agent stopping before it reported (out of context or at its maxTurns limit; its transcript says which)` +
       (others.length ? `. Also ${others.join(', ')} not done after one retry` : '') + '.',
     next: `The work of ${ids.join(', ')} is kept in its last hand-off (python3 .claude/scripts/tickets/ticket_tree.py start --task <id> carries it into the next attempt). ` +
       `Run /ticket-run ${ID} again to continue it (TKT-11); if it runs out again, have the person split the task in ${HOME}/docs/tickets/${ID}/PLAN.md. ` +
@@ -803,6 +1026,8 @@ if (!Array.isArray(outline) || !outline.length || !integratedState) {
 // TKT-7: plan.py outline groups each task's files by folder ({ "dir/": ["name"] }) to stay under the runner's limit.
 const tasks = outline.map(t => ({ ...t, files: Array.isArray(t.files) ? t.files : Object.entries(t.files || {}).flatMap(([dir, names]) => names.map(n => dir + n)) }))
 const alreadyDone = new Set(Array.isArray(integratedState.integrated) ? integratedState.integrated : [])
+// L-90: the tasks whose own work has run: those already integrated, then the tasks of each wave once it starts.
+const startedTasks = new Set(alreadyDone)
 // TKT-12, LV-P0-07: the blocking findings the last review of an earlier run left open, and the tree it reviewed.
 const reviewState = gate.review.exit_code === 0 ? jsonOf(gate.review.output) : null
 const openReview = reviewState && Array.isArray(reviewState.blocking) && reviewState.blocking.length
@@ -866,6 +1091,7 @@ function unownedBlockers(r) {
 for (let w = 1; w <= waveCount; w++) {
   const waveTasks = tasks.filter(t => t.wave === w && !alreadyDone.has(t.id))
   if (!waveTasks.length) { log(`Wave ${w}/${waveCount}: nothing left`); continue }
+  waveTasks.forEach(t => startedTasks.add(t.id))
   log(`Wave ${w}/${waveCount}: ${waveTasks.length} tasks`)
   let results = (await runTasks(waveTasks, 'Waves')).map(r => laterOnly(r, w))
   const unowned = results.flatMap(unownedBlockers)
@@ -962,9 +1188,10 @@ for (let w = 1; w <= waveCount; w++) {
 }
 
 phase('Verify')
+tasks.forEach(t => startedTasks.add(t.id))
 let verdict = null
 for (let round = 0; round <= MAX_FIX_ROUNDS; round++) {
-  verdict = await agent(verifyPrompt(), { agentType: 'verifier', schema: VERDICT, phase: 'Verify', label: `verifier round ${round + 1}` })
+  verdict = await wholeVerdict(await agent(verifyPrompt(), { agentType: 'verifier', schema: VERDICT, phase: 'Verify', label: `verifier round ${round + 1}` }), 'Verify', `Verify ${round + 1}`)
   note(`Verify ${round + 1}${verdict && verdict.not_applicable && verdict.not_applicable.length ? ` (${verdict.not_applicable.length} not applicable)` : ''}`, 'verifier', verdict && verdict.passed ? '✅ passed' : `❌ ${verdict ? verdict.failures.length : '?'} failures`)
   if (!verdict || verdict.passed || round === MAX_FIX_ROUNDS) break
   // TKT-6: a missing tool or module is the environment's fault; fixers cannot repair it, so stop at once. So are
@@ -1039,7 +1266,7 @@ if (verdict && verdict.passed && !pushOnly && !planChanges.length && !stalled.le
     reviewedTree = currentTree
     await fixRound(blocking.map(f => ({ file: f.file, check: f.rule, detail: f.change })), 'Review')
     if (planChanges.length || stalled.length) break
-    verdict = await agent(verifyPrompt(), { agentType: 'verifier', schema: VERDICT, phase: 'Review', label: `verifier after review ${round + 1}` })
+    verdict = await wholeVerdict(await agent(verifyPrompt(), { agentType: 'verifier', schema: VERDICT, phase: 'Review', label: `verifier after review ${round + 1}` }), 'Review', `Verify after review ${round + 1}`)
     if (!verdict || !verdict.passed) break
   }
 }
@@ -1065,7 +1292,10 @@ if (!done) {
   const open = verdict && !verdict.passed
     ? verdict.failures.map(f => `${f.check} ${f.file}: ${f.detail}`)
     : blocking.map(f => `${f.file}: ${f.change}`)
-  note(`Stopped: ${reason}${open.length ? `. Open: ${open.map(o => o.slice(0, 300)).join('; ')}` : ''}`, 'workflow', '❌')
+  // L-93: the whole list of failures may be long; the Events row names the first ones and where the others are.
+  const shown = open.slice(0, OPEN_SHOWN).map(o => o.slice(0, 300)).join('; ')
+  const more = open.length > OPEN_SHOWN ? ` and ${open.length - OPEN_SHOWN} more${verdict && !verdict.passed ? `, in ${VERDICT_FILE}` : ''}` : ''
+  note(`Stopped: ${reason}${open.length ? `. Open: ${shown}${more}` : ''}`, 'workflow', '❌')
   note(`Work left uncommitted in ${HOME} on feature/tickets; /ticket-run ${ID} continues it`, 'workflow', '⚠️')
 }
 await recordEvents(progress, done ? [] : [{ name: 'timings', command: TIMINGS }], { phase: 'Finish', label: `events ${ID}` })

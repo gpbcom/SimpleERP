@@ -18,7 +18,9 @@ A co-ownership's works fund.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc10.works_fund`](../../../03-technical/data-model/tables/sc10.md#sc10works_fund).
+
+- **Refers to:** [E-SC10-16 Co-ownership](e-sc10-16-co-ownership.md)
 
 ## Lifecycle
 

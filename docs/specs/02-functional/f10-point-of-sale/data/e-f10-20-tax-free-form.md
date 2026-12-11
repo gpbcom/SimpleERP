@@ -20,6 +20,8 @@ A tax-free form for an export sale.
 
 ## Relations
 
+Its table is [`pos.tax_free_form`](../../../03-technical/data-model/tables/pos.md#postax_free_form).
+
 On a Receipt (E-F10-05).
 
 ## Lifecycle

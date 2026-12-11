@@ -21,6 +21,8 @@ A product's attributes, media and texts per channel and language.
 
 ## Relations
 
+Its table is [`shop.product_content`](../../../03-technical/data-model/tables/shop.md#shopproduct_content).
+
 Extends the Online product (E-F11-03).
 
 ## Lifecycle

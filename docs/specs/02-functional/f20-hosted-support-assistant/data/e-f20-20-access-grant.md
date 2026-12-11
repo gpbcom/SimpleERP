@@ -34,6 +34,9 @@ act inside a client company: an access grant is looked at, never acted in.
 
 ## Relations
 
+Its table is
+[`support_assistant.access_grant`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantaccess_grant).
+
 ```mermaid
 erDiagram
   ACCESS_GRANT }o--|| SUPPORT_REQUEST : for

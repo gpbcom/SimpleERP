@@ -17,7 +17,9 @@ A plugin withdrawn.
 
 ## Relations
 
-As its use cases.
+Its table is [`store.plugin_withdrawal`](../../../03-technical/data-model/tables/store.md#storeplugin_withdrawal).
+
+- **Refers to:** [E-F14-01 Store listing](e-f14-01-store-listing.md)
 
 ## Lifecycle
 

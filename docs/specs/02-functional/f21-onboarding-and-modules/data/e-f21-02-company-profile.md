@@ -17,7 +17,10 @@ Sector, size, country, sites.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`onboarding.company_profile`](../../../03-technical/data-model/tables/onboarding.md#onboardingcompany_profile).
+
+It refers to no other entity.
 
 ## Lifecycle
 

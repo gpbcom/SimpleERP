@@ -180,5 +180,5 @@ None.
 
 ---
 
-⬅️ [S-F20-L12 Support plans](s-f20-l12-support-plans.md) · ⬆️ [Up](README.md) ·
+⬅️ [S-F20-L12 Hosted offers](s-f20-l12-support-plans.md) · ⬆️ [Up](README.md) ·
 ➡️ [S-F20-L14 Upgrade release notes](s-f20-l14-upgrade-release-notes.md)

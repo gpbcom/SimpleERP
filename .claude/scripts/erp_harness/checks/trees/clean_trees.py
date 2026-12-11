@@ -288,19 +288,44 @@ class CleanTrees:
         """
         where = self._root(root)
         merged = self._merged_tree(changed, base, where)
+        tree = self.tree_worktree(merged, base.develop, where, temp)
+        self.logger.debug("Made the clean worktree %s onto origin/develop %s.", tree.name, base.develop[:12])
+        return tree
+
+    def tree_worktree(self, tree_id: str, start: str, root: Optional[Path] = None, temp: Optional[Path] = None) -> Path:
+        """Make a clean worktree detached at a commit, holding the files and the index of a git tree.
+
+        Args:
+            tree_id (str): The git tree the worktree holds.
+            start (str): The commit it is detached at.
+            root (Optional[Path]): A checkout of the repository, ``ROOT`` by default.
+            temp (Optional[Path]): The folder to make the tree in, ``checks_folder`` by default.
+
+        Returns:
+            Path: The clean tree, which the caller removes with ``remove_tree``.
+
+        Raises:
+            SECleanTreeError: When git cannot make the worktree.
+
+        Notes:
+            - The Git LFS filter is off, as in ``isolated_tree``, and nothing is committed: the tree's files are
+              staged in the worktree's own index.
+            - **A tree that cannot be made or filled leaves nothing** (TKT-27).
+        """
+        where = self._root(root)
         folder = temp if temp is not None else self.checks_folder(where)
         tree = Path(tempfile.mkdtemp(prefix=f"{self.TREE_PREFIX}{os.getpid()}-", dir=folder))
         code, out = self.runner.run(
-            [*self.GIT_WITHOUT_LFS, "worktree", "add", "--detach", "--force", "--no-checkout", str(tree), base.develop],
+            [*self.GIT_WITHOUT_LFS, "worktree", "add", "--detach", "--force", "--no-checkout", str(tree), start],
             cwd=where,
         )
         if code == 0:
-            code, out = self.runner.run([*self.GIT_WITHOUT_LFS, "read-tree", "--reset", "-u", merged], cwd=tree)
+            code, out = self.runner.run([*self.GIT_WITHOUT_LFS, "read-tree", "--reset", "-u", tree_id], cwd=tree)
         if code != 0:
             self.remove_tree(tree, where)
-            self.logger.error("git could not make the clean worktree %s onto origin/develop.", tree.name)
-            raise SECleanTreeError(f"Could not make the clean worktree for the checks onto origin/develop: {out}")
-        self.logger.debug("Made the clean worktree %s onto origin/develop %s.", tree.name, base.develop[:12])
+            self.logger.error("git could not make the clean worktree %s at %s.", tree.name, start[:12])
+            raise SECleanTreeError(f"Could not make the clean worktree at {start[:12]}: {out}")
+        self.logger.debug("Made the clean worktree %s of the tree %s.", tree.name, tree_id[:12])
         return tree
 
     def pytest_temp(self, tree: Path) -> Path:

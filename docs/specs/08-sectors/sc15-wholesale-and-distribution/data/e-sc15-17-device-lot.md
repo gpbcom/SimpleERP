@@ -30,6 +30,8 @@ customers reached and the recall state that regulated devices need.
 
 ## Relations
 
+Its table is [`sc15.device_lot`](../../../03-technical/data-model/tables/sc15.md#sc15device_lot).
+
 ```mermaid
 erDiagram
   DEVICE_LOT }o--|| LOT : is

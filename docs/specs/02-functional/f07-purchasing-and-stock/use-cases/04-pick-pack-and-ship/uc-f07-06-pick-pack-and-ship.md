@@ -42,7 +42,7 @@ Warehouses and rules set (UC-F7-13).
    [BR-F7-04](../../business-rules/br-f07-04-expiring-items-leave-first-expired-first.md)).
 3. Pickings are grouped in batches, waves or clusters; the operator scans on the pick screen
    ([S-F7-06](../../screens/04-pick-pack-and-ship/s-f07-06-pick-pack-and-ship.md)).
-4. Packed and shipped with a carrier: rate, label, tracking (T12).
+4. Packed and shipped with a carrier ([E-F7-31](../../data/e-f07-31-carrier.md)): rate, label, tracking (T12).
 
 ## Alternative flows
 
@@ -66,6 +66,8 @@ Warehouses and rules set (UC-F7-13).
 - [E-F7-06 Item](../../data/e-f07-06-item.md)
 - [E-F7-07 Location](../../data/e-f07-07-location.md)
 - [E-F7-10 Lot or serial](../../data/e-f07-10-lot-or-serial.md)
+- [E-F7-31 Carrier](../../data/e-f07-31-carrier.md): created, changed, archived; chosen when the transfer is packed
+- [E-F7-29 Stock move](../../data/e-f07-29-stock-move.md): created, one per line moved when the transfer is Done
 
 ## Permissions
 

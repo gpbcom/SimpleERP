@@ -26,6 +26,9 @@ One day's cash forecast: the opening balance, the expected receipts and payments
 
 ## Relations
 
+Its table is
+[`accounting.cash_forecast`](../../../03-technical/data-model/tables/accounting.md#accountingcash_forecast).
+
 ```mermaid
 erDiagram
   CASH_FORECAST }o--o{ BANK_LINE : starts_from

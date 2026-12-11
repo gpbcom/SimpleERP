@@ -16,9 +16,11 @@ An agreed schedule to pay a balance.
 | customer | customer | yes | - | - | Brasserie du Parc | no | - |
 | invoices | list | yes | open | - | 3 invoices | no | - |
 | instalments | date and amount | yes | sum to the balance | - | 3 x 1,400 EUR | no | - |
-| status | proposed, accepted, kept, broken, done | yes | - | proposed | accepted | no | - |
+| status | proposed, accepted, kept, broken | yes | kept and broken are final | proposed | accepted | no | - |
 
 ## Relations
+
+Its table is [`sales.instalment_plan`](../../../03-technical/data-model/tables/sales.md#salesinstalment_plan).
 
 Covers Invoices; payments are matched to instalments.
 
@@ -26,11 +28,10 @@ Covers Invoices; payments are matched to instalments.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Proposed : UC-F6-23
-  Proposed --> Accepted : UC-F6-23
-  Accepted --> Done : all paid, UC-F6-23
-  Accepted --> Broken : instalment missed, UC-F6-23
-  Accepted --> Kept : UC-F6-23
+  [*] --> Proposed : accounting proposes the schedule, UC-F6-23
+  Proposed --> Accepted : the customer accepts, UC-F6-23
+  Accepted --> Kept : every instalment is paid, UC-F6-23
+  Accepted --> Broken : an instalment is missed, UC-F6-23
 ```
 
 ## Indexes and search

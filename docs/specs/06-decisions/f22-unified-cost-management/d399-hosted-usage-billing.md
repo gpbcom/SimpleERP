@@ -29,6 +29,9 @@ The owner, on 2026-11-12, in the specification interview.
 
 BR-F22-09, BR-F22-10; the vision's business model.
 
+Read as the single hosted offer since [D599](../foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point
+1: one price and one quota, then billed per unit, as [D374](../vision/d374-revenue-and-pricing.md) says.
+
 ## Related
 
 - [F22 Unified platform cost management](../../02-functional/f22-unified-cost-management/README.md)

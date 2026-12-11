@@ -18,7 +18,10 @@ Results of the publication checks.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`websites.publication_check`](../../../03-technical/data-model/tables/websites.md#websitespublication_check).
+
+- **Refers to:** [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md) (optional)
 
 ## Lifecycle
 

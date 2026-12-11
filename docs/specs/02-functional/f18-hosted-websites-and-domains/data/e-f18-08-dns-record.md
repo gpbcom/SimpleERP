@@ -17,7 +17,9 @@ A record of the zone.
 
 ## Relations
 
-As its use cases.
+Its table is [`websites.dns_record`](../../../03-technical/data-model/tables/websites.md#websitesdns_record).
+
+It refers to no other entity.
 
 ## Lifecycle
 

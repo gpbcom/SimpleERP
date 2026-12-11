@@ -64,12 +64,13 @@ Entity states shown (VD-15):
 
 | Entity | State | What changes | Personas | Images |
 |---|---|---|---|---|
-| E-F6-03 Quote | Draft | Badge "Draft"; a new record starts here; next: To approve or Refused (UC-F6-03); fields editable within the role | U03 | `u03-sales/s-f06-03-quote-editor-e-f06-03-quote-draft-{desktop,phone,tablet}-{light,dark}.png` |
-| E-F6-03 Quote | To approve | Badge "To approve"; next: Sent, Refused or Expired (UC-F11-27, UC-F6-03, UC-F6-04); fields editable within the role | U03 | `u03-sales/s-f06-03-quote-editor-e-f06-03-quote-to-approve-{desktop,phone,tablet}-{light,dark}.png` |
+| E-F6-03 Quote | Draft | Badge "Draft"; a new record starts here; next: To approve or Sent (BR-F6-04, UC-F6-03); fields editable within the role | U03 | `u03-sales/s-f06-03-quote-editor-e-f06-03-quote-draft-{desktop,phone,tablet}-{light,dark}.png` |
+| E-F6-03 Quote | To approve | Badge "To approve"; next: Sent or Draft (BR-F6-04, UC-F6-03); fields editable within the role | U03 | `u03-sales/s-f06-03-quote-editor-e-f06-03-quote-to-approve-{desktop,phone,tablet}-{light,dark}.png` |
+| E-F6-03 Quote | Sent | Badge "Sent"; next: Accepted or Refused or Expired or Superseded (UC-F6-04, BR-F6-01, UC-F6-03); fields editable within the role | U03 | `u03-sales/s-f06-03-quote-editor-e-f06-03-quote-sent-{desktop,phone,tablet}-{light,dark}.png` |
+| E-F6-03 Quote | Accepted | Badge "Accepted"; final: read-only, no next state; the history shows how it got here | U03 | `u03-sales/s-f06-03-quote-editor-e-f06-03-quote-accepted-{desktop,phone,tablet}-{light,dark}.png` |
 | E-F6-03 Quote | Refused | Badge "Refused"; final: read-only, no next state; the history shows how it got here | U03 | `u03-sales/s-f06-03-quote-editor-e-f06-03-quote-refused-{desktop,phone,tablet}-{light,dark}.png` |
-| E-F6-03 Quote | Sent | Badge "Sent"; next: Accepted, Refused or Expired (UC-F11-27, UC-F6-03, UC-F6-04); fields editable within the role | U03 | `u03-sales/s-f06-03-quote-editor-e-f06-03-quote-sent-{desktop,phone,tablet}-{light,dark}.png` |
 | E-F6-03 Quote | Expired | Badge "Expired"; final: read-only, no next state; the history shows how it got here | U03 | `u03-sales/s-f06-03-quote-editor-e-f06-03-quote-expired-{desktop,phone,tablet}-{light,dark}.png` |
-| E-F6-03 Quote | Accepted | Badge "Accepted"; next: Expired (UC-F6-04); fields editable within the role | U03 | `u03-sales/s-f06-03-quote-editor-e-f06-03-quote-accepted-{desktop,phone,tablet}-{light,dark}.png` |
+| E-F6-03 Quote | Superseded | Badge "Superseded"; final: read-only, no next state; the history shows how it got here | U03 | `u03-sales/s-f06-03-quote-editor-e-f06-03-quote-superseded-{desktop,phone,tablet}-{light,dark}.png` |
 | E-F6-08 Sales price list | Active | Badge "Active"; a new record starts here; no other state; fields editable within the role | U03 | `u03-sales/s-f06-03-quote-editor-e-f06-08-sales-price-list-active-{desktop,phone,tablet}-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces

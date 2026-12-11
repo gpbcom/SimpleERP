@@ -21,6 +21,8 @@ The result of the checks on an agent's spec pull request.
 
 ## Relations
 
+It has no table: check run of the GitHub pull request.
+
 ```mermaid
 erDiagram
   AGENT_PULL_REQUEST ||--o{ SPEC_CHECK_REPORT : checked_by

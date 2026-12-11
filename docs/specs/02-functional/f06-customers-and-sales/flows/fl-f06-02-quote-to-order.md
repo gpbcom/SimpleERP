@@ -41,10 +41,10 @@ See each use case.
 
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
-| [E-F6-03 Quote](../data/e-f06-03-quote.md) | Draft, To approve, Sent, Accepted | 1, 3 [S-F6-04](../screens/02-quote-to-order/s-f06-04-customer-portal.md) | Quotes |
+| [E-F6-03 Quote](../data/e-f06-03-quote.md) | Draft, To approve, Sent, Accepted, Refused, Expired, Superseded | 1, 3 [S-F6-04](../screens/02-quote-to-order/s-f06-04-customer-portal.md) | Quotes |
 | [E-F6-04 Order](../data/e-f06-04-order.md) | Open, In progress, Cancelled, Done | 2 [S-F6-05](../screens/02-quote-to-order/s-f06-05-order.md) | Orders |
-| [E-F7-04 Transfer](../../f07-purchasing-and-stock/data/e-f07-04-transfer.md) | Sent | Shown elsewhere: [S-F10-25 Store stock and transfers](../../f10-point-of-sale/screens/10-clienteling-transfers-and-tax-free/s-f10-25-store-stock-and-transfers.md) | Transfers |
-| [E-F9-18 Project and task](../../f09-hr-and-projects/data/e-f09-18-project-and-task.md) | New, Planned, Active, Delivered, Done | Shown elsewhere: [S-F9-17 Projects](../../f09-hr-and-projects/screens/06-plan-and-deliver-work/s-f09-17-projects.md) | Project and tasks |
+| [E-F7-04 Transfer](../../f07-purchasing-and-stock/data/e-f07-04-transfer.md) | Planned | Shown elsewhere: [S-F7-06 Pick, pack and ship](../../f07-purchasing-and-stock/screens/04-pick-pack-and-ship/s-f07-06-pick-pack-and-ship.md) | Transfers |
+| [E-F9-18 Project](../../f09-hr-and-projects/data/e-f09-18-project-and-task.md) | New, Planned, Active, Delivered, Done | Shown elsewhere: [S-F9-17 Projects](../../f09-hr-and-projects/screens/06-plan-and-deliver-work/s-f09-17-projects.md) | Project and tasks |
 | [E-F1-17 Portal account](../../f01-administration/data/e-f01-17-portal-account.md) | Invited, Active, Blocked, Deactivated | Shown elsewhere: [S-F1-19 Portal accounts](../../f01-administration/screens/12-portal-accounts-and-integrations/s-f01-19-portal-accounts.md) | Portal accounts |
 
 ## Errors

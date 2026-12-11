@@ -20,6 +20,8 @@ A recorded age check on a restricted sale.
 
 ## Relations
 
+Its table is [`pos.age_check`](../../../03-technical/data-model/tables/pos.md#posage_check).
+
 On a Point of sale order.
 
 ## Lifecycle

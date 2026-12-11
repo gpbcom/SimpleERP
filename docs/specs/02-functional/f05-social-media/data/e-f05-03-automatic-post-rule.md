@@ -22,7 +22,11 @@ An event type set to automatic posting (BR-F5-02).
 
 ## Relations
 
-As its use cases.
+Its table is [`marketing.auto_post_rule`](../../../03-technical/data-model/tables/marketing.md#marketingauto_post_rule).
+
+- **Refers to:** [E-F5-19 Trigger event](e-f05-19-trigger-event.md),
+  [E-F5-02 Social account](e-f05-02-social-account.md) (optional)
+- **Lists it holds:** network
 
 ## Lifecycle
 

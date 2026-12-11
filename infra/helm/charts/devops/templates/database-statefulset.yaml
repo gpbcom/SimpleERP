@@ -1,0 +1,112 @@
+{{- if and .Values.enabled (not .Values.database.host) }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "devops.databaseName" . }}
+  labels:
+    {{- include "devops.databaseLabels" . | nindent 4 }}
+spec:
+  replicas: 1
+  serviceName: {{ include "devops.databaseName" . }}
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  selector:
+    matchLabels:
+      {{- include "devops.databaseSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "devops.databaseLabels" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      {{- if .Values.database.podSecurityContext }}
+      securityContext:
+        {{- toYaml .Values.database.podSecurityContext | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: postgres
+          image: {{ .Values.database.image | quote }}
+          imagePullPolicy: {{ .Values.global.image.pullPolicy }}
+          {{- if .Values.database.securityContext }}
+          securityContext:
+            {{- toYaml .Values.database.securityContext | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: postgres
+              containerPort: {{ .Values.database.port }}
+              protocol: TCP
+          env:
+            - name: POSTGRES_DB
+              value: {{ .Values.database.name | quote }}
+            - name: POSTGRES_USER
+              value: {{ .Values.database.users.owner | quote }}
+            - name: POSTGRES_PASSWORD_FILE
+              value: /run/secrets/database/owner-password
+            - name: POSTGRES_INITDB_ARGS
+              value: "--encoding=UTF8 --locale-provider=builtin --locale=C.UTF-8 --builtin-locale=C.UTF-8"
+            - name: PGPORT
+              value: {{ .Values.database.port | toString | quote }}
+            - name: DATABASE_SERVICE_USER
+              value: {{ .Values.database.users.service | quote }}
+            - name: DATABASE_LOADER_USER
+              value: {{ .Values.database.users.loader | quote }}
+          startupProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-p", {{ .Values.database.port | toString | quote }}]
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-p", {{ .Values.database.port | toString | quote }}]
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-p", {{ .Values.database.port | toString | quote }}]
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: database-passwords
+              mountPath: /run/secrets/database
+              readOnly: true
+            - name: create-users
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+          {{- if .Values.database.resources }}
+          resources:
+            {{- toYaml .Values.database.resources | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: database-passwords
+          secret:
+            secretName: {{ .Values.database.secretName | quote }}
+            items:
+              - key: owner-password
+                path: owner-password
+              - key: service-password
+                path: service-password
+              - key: loader-password
+                path: loader-password
+        - name: create-users
+          configMap:
+            name: {{ include "devops.databaseName" . }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        labels:
+          {{- include "devops.databaseSelectorLabels" . | nindent 10 }}
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- if .Values.database.storage.className }}
+        storageClassName: {{ .Values.database.storage.className | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.database.storage.size | quote }}
+{{- end }}

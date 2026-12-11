@@ -34,6 +34,7 @@ One file per rule.
 | 📏 | BR-F19-21 | [Fixed-price changes keep their price](br-f19-21-fixed-price-changes-keep-their-price.md) | ✅ |
 | 📏 | BR-F19-22 | [Pledges are charged only when the goal is met](br-f19-22-pledges-are-charged-only-when-the-goal-is-met.md) | ✅ |
 | 📏 | BR-F19-23 | [Maintenance covers upgrades within the plan](br-f19-23-maintenance-covers-upgrades-within-the-plan.md) | ✅ |
+| 📏 | BR-F19-24 | [A factory feature joins the product only through a product request](br-f19-24-a-factory-feature-joins-the-product-only-through-a-product-request.md) | ✅ |
 
 ---
 

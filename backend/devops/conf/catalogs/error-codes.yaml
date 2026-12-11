@@ -1,0 +1,23 @@
+# Devops error code catalogue (D122): each code with its title, why and action message keys and its support reference.
+# Keys only: the texts belong to the translation catalogues.
+codes:
+  DEVOPS-INTAKE-01:
+    title: errors.devops-intake-01.title
+    why: errors.devops-intake-01.why
+    action: errors.devops-intake-01.action
+    reference: DEVOPS-INTAKE-01
+  DEVOPS-INTAKE-02:
+    title: errors.devops-intake-02.title
+    why: errors.devops-intake-02.why
+    action: errors.devops-intake-02.action
+    reference: DEVOPS-INTAKE-02
+  DEVOPS-INTAKE-03:
+    title: errors.devops-intake-03.title
+    why: errors.devops-intake-03.why
+    action: errors.devops-intake-03.action
+    reference: DEVOPS-INTAKE-03
+  DEVOPS-REQUEST-01:
+    title: errors.devops-request-01.title
+    why: errors.devops-request-01.why
+    action: errors.devops-request-01.action
+    reference: DEVOPS-REQUEST-01

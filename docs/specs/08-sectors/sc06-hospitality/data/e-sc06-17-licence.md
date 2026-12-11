@@ -29,6 +29,8 @@ looks at the buyer.
 
 ## Relations
 
+Its table is [`sc06.alcohol_licence`](../../../03-technical/data-model/tables/sc06.md#sc06alcohol_licence).
+
 ```mermaid
 erDiagram
   LICENCE }o--|| SITE : "belongs to"

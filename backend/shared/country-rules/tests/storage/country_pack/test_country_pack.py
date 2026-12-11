@@ -8,7 +8,7 @@ import pytest
 
 from erp_country_rules.storage.country_pack.country_pack import CountryPackRepository
 from erp_models.catalogs.country.exceptions import SECountryPackUnreadable
-from erp_models.configuration.country_rules_config.country_rules_config import CountryRulesConfig
+from erp_models.configuration.country_rules import CountryRulesConfig
 from erp_models.exceptions.errors import SECountryPackNotFoundError
 
 
@@ -89,3 +89,22 @@ class TestCountryPackRepository:
         with caplog.at_level(logging.DEBUG, logger=logger.name), pytest.raises(SECountryPackNotFoundError):
             self.repository(tmp_path, logger).get("QQ")
         assert any(record.name == logger.name and record.levelno == logging.ERROR for record in caplog.records)
+
+    def test_the_first_record_of_get_is_an_info_start_line(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        self.write_pack(tmp_path)
+        logger = logging.getLogger("test.country_pack_repository")
+        with caplog.at_level(logging.DEBUG, logger=logger.name):
+            self.repository(tmp_path, logger).get("ZZ")
+        records = [record for record in caplog.records if record.name == logger.name]
+        assert records[0].levelno == logging.INFO
+        assert records[0].getMessage().startswith("Start ")
+
+    def test_a_refused_country_appears_in_no_log_message(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        logger = logging.getLogger("test.country_pack_repository_refused")
+        with caplog.at_level(logging.DEBUG, logger=logger.name), pytest.raises(SECountryPackNotFoundError):
+            self.repository(tmp_path, logger).get("forged\nline")
+        assert not any("forged" in record.getMessage() for record in caplog.records)

@@ -45,7 +45,9 @@ See each use case.
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
 | [E-F9-16 Shift](../data/e-f09-16-shift.md) | Draft, Published | 1 [S-F9-15](../screens/06-plan-and-deliver-work/s-f09-15-planning.md); 3 [S-F9-18](../screens/06-plan-and-deliver-work/s-f09-18-field-service.md) | Shifts |
-| [E-F9-18 Project and task](../data/e-f09-18-project-and-task.md) | New, Planned, Active, Delivered, Done | 2 [S-F9-17](../screens/06-plan-and-deliver-work/s-f09-17-projects.md); 3 [S-F9-18](../screens/06-plan-and-deliver-work/s-f09-18-field-service.md) | Project and tasks |
+| [E-F9-18 Project](../data/e-f09-18-project-and-task.md) | New, Planned, Active, Delivered, Done | 2 [S-F9-17](../screens/06-plan-and-deliver-work/s-f09-17-projects.md); 3 [S-F9-18](../screens/06-plan-and-deliver-work/s-f09-18-field-service.md) | Project and tasks |
+| [E-F9-57 Project step](../data/e-f09-57-project-step.md) | Active | 2 [S-F9-46](../screens/15-work-location-headcount-and-learning/s-f09-46-project-steps.md) | Project steps |
+| [E-F9-58 Project task](../data/e-f09-58-project-task.md) | Open, Closed | 2 [S-F9-17](../screens/06-plan-and-deliver-work/s-f09-17-projects.md); 3 [S-F9-18](../screens/06-plan-and-deliver-work/s-f09-18-field-service.md) | [S-F9-L53 Project tasks](../screens/00-lists/s-f09-l53-project-tasks.md) |
 | [E-SC03-08 Milestone](../../../08-sectors/sc03-services/data/e-sc03-08-milestone.md) | Planned, Accepted, Billed | Shown elsewhere: [S-SC03-07 Milestones](../../../08-sectors/sc03-services/screens/04-bill-and-recognise/s-sc03-07-milestones.md) | Milestones |
 | [E-F9-17 Timesheet line](../data/e-f09-17-timesheet-line.md) | Draft, Submitted, Validated, Billed | Shown elsewhere: [S-F9-16 Timesheets](../screens/03-time/s-f09-16-timesheets.md) | Timesheet lines |
 | [E-F6-05 Invoice](../../f06-customers-and-sales/data/e-f06-05-invoice.md) | Sent, Received, Refused, Paid, Draft, Issued, Partly paid, Overdue | Shown elsewhere: [S-F6-06 Invoice](../../f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-06-invoice.md) | Invoices |

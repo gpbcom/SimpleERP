@@ -21,6 +21,8 @@ A user's own account at an allowed service, used by the AI assistant for them on
 
 ## Relations
 
+Its table is [`ai.personal_connection`](../../../03-technical/data-model/tables/ai.md#aipersonal_connection).
+
 Belongs to one user; its calls are [outside calls](e-f03-08-outside-call.md).
 
 ## Lifecycle

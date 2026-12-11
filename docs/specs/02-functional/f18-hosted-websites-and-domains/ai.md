@@ -11,7 +11,8 @@ Every action of this capability can be triggered from the AI assistant, within t
 irreversible acts prepared for the user
 ([BR-F3-34](../f03-assistant/business-rules/br-f03-34-every-capability-is-reachable-from-the-assistant.md)).
 
-Lead the builder step by step, write and translate pages, check a job offer, explain a failed check, prepare a DNS plan.
+Lead the guide of the website editor of F11 step by step, write and translate pages, check a job offer, explain a failed
+check, prepare a DNS plan.
 
 ## Permissions
 

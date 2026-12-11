@@ -129,8 +129,8 @@ flowchart LR
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together,
-and a dashed edge a link graphify inferred rather than read. Its most connected nodes are `SyntheticCatalog`,
-`StandInServer`, `RequestContext`, `UserContext`, `PaidCall` and `PostgresTestServer`. Its main communities follow the
+and a dashed edge a link graphify inferred rather than read. Its most connected nodes are
+`CompanyContextService`, `OutboxStore`, `PostgresOutboxStore`, `StandInServer` and `PostgresContainer`. Its main communities follow the
 libraries: configuration (`app_config_loader.py`), the logging errors, `Runnable`, the refusals of the context, the
 country rules and the outbox relay. The [graph report](.graphify/GRAPH_REPORT.md) lists them all.
 

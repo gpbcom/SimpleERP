@@ -5,7 +5,7 @@ import os
 import subprocess
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, List, Optional, Tuple
+from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
@@ -44,7 +44,14 @@ class TicketGit:
     # Publicly Exposed Methods #
     ############################
 
-    def command(self, cwd: Path, *args: str, index: Optional[Path] = None, check: bool = True) -> Tuple[int, str]:
+    def command(
+        self,
+        cwd: Path,
+        *args: str,
+        index: Optional[Path] = None,
+        check: bool = True,
+        extra_env: Optional[Dict[str, str]] = None,
+    ) -> Tuple[int, str]:
         """Run git in a folder and return its exit code and its standard output, stripped.
 
         Args:
@@ -52,6 +59,7 @@ class TicketGit:
             *args (str): The arguments of git.
             index (Optional[Path]): A temporary index to use instead of the checkout's own.
             check (bool): Whether a failure raises.
+            extra_env (Optional[Dict[str, str]]): Variables added to the environment, such as the author of a commit.
 
         Returns:
             Tuple[int, str]: The exit code and the standard output.
@@ -59,7 +67,7 @@ class TicketGit:
         Raises:
             SETicketTreeError: When git is not installed, or fails while ``check`` is set.
         """
-        env = dict(os.environ)
+        env = {**os.environ, **(extra_env or {})}
         if index is not None:
             env["GIT_INDEX_FILE"] = str(index)
         try:

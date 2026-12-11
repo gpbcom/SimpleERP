@@ -4,8 +4,9 @@ from typing import List
 
 import pytest
 
+from erp_models.ids.company_id import CompanyId
+from erp_models.testing.synthetic.catalog import SyntheticCatalog
 from erp_models.testing.synthetic.exceptions import SESyntheticDataError, SESyntheticSectorUnknownError
-from erp_models.testing.synthetic.synthetic_catalog import SyntheticCatalog
 from erp_testing.synthetic.company_builder import CompanyBuilder
 from erp_testing.synthetic.synthetic_builder import SyntheticBuilder
 
@@ -44,6 +45,9 @@ class TestCompanyBuilder:
         builder = CompanyBuilder(small_catalog(), "sc01")
         ids: List[str] = [str(builder.build().id) for _ in range(20)]
         assert len(set(ids)) == 20
+
+    def test_the_id_is_a_company_id(self) -> None:
+        assert isinstance(CompanyBuilder(small_catalog(), "sc01").build().id, CompanyId)
 
     @pytest.mark.parametrize("sector", ["sc01", "sc02", "sc03"])
     def test_the_company_carries_its_sector(self, sector: str) -> None:

@@ -18,7 +18,9 @@ Something worrying during a visit.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc04.care_incident`](../../../03-technical/data-model/tables/sc04.md#sc04care_incident).
+
+- **Refers to:** [E-SC04-04 Visit](e-sc04-04-visit.md)
 
 ## Lifecycle
 

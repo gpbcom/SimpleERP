@@ -20,7 +20,7 @@ service around the open product ([D388](../../06-decisions/vision/d388-hosted-ed
 - **Talk:** plain-words chat, clarifying questions, screenshots, how-to answers, request tracking.
 - **Diagnose and fix:** read the namespace, explain, propose, approve, apply, verify, restore.
 - **Incidents:** escalation, status page, proactive alerts, security incidents and breaches.
-- **Govern:** rights, masking, quality, plans, exports.
+- **Govern:** rights, masking, quality, the hosted offer, exports.
 - **Keep customers informed:** maintenance notices, release notes, written incident reports, service credits, French and
   English, NIS2 facts, employees' help on the phone and from the screen (D477).
 

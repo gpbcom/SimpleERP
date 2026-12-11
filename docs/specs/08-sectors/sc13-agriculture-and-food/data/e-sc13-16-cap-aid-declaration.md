@@ -40,6 +40,8 @@ records", where a filed declaration is read-only.
 
 ## Relations
 
+Its table is [`sc13.cap_aid_declaration`](../../../03-technical/data-model/tables/sc13.md#sc13cap_aid_declaration).
+
 ```mermaid
 erDiagram
   CAP_AID_DECLARATION }o--o{ PLOT : declares

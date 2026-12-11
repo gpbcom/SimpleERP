@@ -19,7 +19,13 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`legal.article_version`](../../data-model/tables/legal.md#legalarticle_version).
+
+- **Refers to:** [E-F15-12 Legal source](../../../02-functional/f15-legal-assistant/data/e-f15-12-legal-source.md)
+- **Referred to by:**
+  [E-F15-05 Compliance duty](../../../02-functional/f15-legal-assistant/data/e-f15-05-compliance-duty.md),
+  [E-T11-04 Rule flag](e-t11-04-rule-flag.md),
+  [E-F15-04 Standard register entry](../../../02-functional/f15-legal-assistant/data/e-f15-04-standard-register-entry.md)
 
 ## Lifecycle
 

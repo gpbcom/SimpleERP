@@ -12,7 +12,7 @@ A role's row can limit its records to the user's own, the user's site, the user'
 
 ## Why
 
-The four kinds cover the needs of the eight example companies. See
+The four kinds cover the needs of the example companies. See
 [D77](../../../06-decisions/f01-administration/d77-record-rule-kinds.md).
 
 ## Examples

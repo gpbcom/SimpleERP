@@ -51,7 +51,7 @@ Confirmed by the owner (D282).
 | 📝 |  | [Use cases: FL-F8-02 Purchase to pay](02-purchase-to-pay/README.md) | 3 pages |
 | 📝 |  | [Use cases: FL-F8-03 Bank and collect](03-bank-and-collect/README.md) | 2 pages |
 | 📝 |  | [Use cases: FL-F8-04 Tax, assets and analytics](04-tax-assets-and-analytics/README.md) | 3 pages |
-| 📝 |  | [Use cases: FL-F8-05 Close, report and consolidate](05-close-report-and-consolidate/README.md) | 3 pages |
+| 📝 |  | [Use cases: FL-F8-05 Close, report and consolidate](05-close-report-and-consolidate/README.md) | 4 pages |
 | 📝 |  | [Use cases: FL-F8-06 Benchmark additions](06-benchmark-additions/README.md) | 6 pages |
 | 📝 |  | [Use cases: FL-F8-07 Client money, grants and non-profits](07-client-money-grants-and-non-profits/README.md) | 3 pages |
 | 📝 |  | [Use cases: FL-F8-08 Year-end duties](08-year-end-duties/README.md) | 3 pages |

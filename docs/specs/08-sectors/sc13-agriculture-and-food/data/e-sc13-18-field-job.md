@@ -30,6 +30,8 @@ driver and the work, not only the machine.
 
 ## Relations
 
+Its table is [`sc13.field_job`](../../../03-technical/data-model/tables/sc13.md#sc13field_job).
+
 ```mermaid
 erDiagram
   FIELD_JOB }o--|| MACHINE : uses

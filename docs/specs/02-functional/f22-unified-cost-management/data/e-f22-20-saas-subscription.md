@@ -30,6 +30,8 @@ calls and meters, a subscription is a tool the company's people use.
 
 ## Relations
 
+Its table is [`billing.saas_subscription`](../../../03-technical/data-model/tables/billing.md#billingsaas_subscription).
+
 ```mermaid
 erDiagram
   SAAS_SUBSCRIPTION }o--o| TOOL_CONNECTION : seats_read_from

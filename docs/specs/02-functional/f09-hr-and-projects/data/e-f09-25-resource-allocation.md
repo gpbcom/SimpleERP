@@ -19,6 +19,9 @@ Hours of a person planned on a project for a week.
 
 ## Relations
 
+Its table is
+[`projects.resource_allocation`](../../../03-technical/data-model/tables/projects.md#projectsresource_allocation).
+
 Between Employees and Projects (E-F9-18).
 
 ## Lifecycle

@@ -17,8 +17,8 @@ flowchart LR
     Repository -. subclasses .-> BaseRepository["erp_entities.storage.base<br/>BaseRepository"]
 ```
 
-- A product file is named after its entity or its action, never after its layer: `service/customers/customers.py`
-  holds `CustomerService`, and `storage/customers/customers.py` holds `CustomerRepository`
+- A product file is named after its entity or its action, never after its layer: `service/customer/customer.py`
+  holds `CustomerService`, and `storage/customer/customer.py` holds `CustomerRepository`
   ([D579](../../specs/06-decisions/technical/d579-product-file-names-name-the-entity-not-the-layer.md)). The class keeps
   its `Service` or `Repository` suffix, so the file name does not repeat the layer.
 - The rule is checked by `ENTITY_NAMED_FILES` of `tests/conventions/helpers.py`, which lists the four files that
@@ -35,6 +35,12 @@ flowchart LR
 - An entity is a resource of the API. One `service/<entity>/<entity>.py` holds one `<Entity>Service`, and one
   `storage/<entity>/<entity>.py` holds one `<Entity>Repository`, for each entity that has stored data. An entity with no
   stored data has no repository.
+- The folders of `service/` and `storage/` are grouped by domain, and a file is named after its entity without its
+  folders' prefix: `service/github/user/ticket/ticket.py` holds the USER ticket, and `service/request/triage.py` holds
+  the triage of a request ([D582](../../specs/06-decisions/technical/d582-folders-grouped-by-domain.md)).
+- No file name ends in a kind word: `api/app.py` holds `AppFactory`, `api/v1/spend/budget.py` holds the router of the
+  budget, which mirrors `service/spend/budget.py`, and `api/exception_handlers/run_problem.py` holds `RunProblemHandler`
+  ([D584](../../specs/06-decisions/technical/d584-no-kind-suffix-in-file-names.md)).
 - Each entity folder holds nothing else but its `exceptions/`. `service/exceptions/` and `storage/exceptions/` hold the
   error families several entities share, and `service/factories/` and `service/jobs/` hold the runnables. A service
   package holds only `api/`, `service/`, `storage/` and `utils/`
@@ -54,7 +60,15 @@ flowchart LR
   takes each repository it uses as a constructor parameter, named after its entity. When none is given, the service
   builds its own repository in the constructor, the conservative reading of D581 over "never builds one itself".
 - Every `<Entity>Repository` implements `create`, `read`, `update`, `delete` and `list`, as `async` methods. It has no
-  other public method. Its `list` returns every matching record in order, and the service builds the page.
+  other public method. Its `list` returns one page, which the database filters, sorts and cuts
+  ([D593](../../specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)). The repositories of `devops`
+  are `SqlRepository` subclasses (`storage/bases/sql.py`), which run SQLAlchemy expressions on the `Database` of the
+  service, never SQL text. A list is bounded by `limit()`. A list of the rows of one parent, of the keys given or
+  of aggregated rows is documented by its `Notes:` line, with its `where()` or `group_by()` call, as
+  [the rules a test enforces](conventions.md) lists.
+- **The database is the one place of the data** ([D593](../../specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)).
+  A service writes several repositories in one unit of work with `Database.transaction()`: the block commits when it
+  ends well, and a nested call joins the open transaction. The service opens it, not the repositories.
 - Every `<Entity>Service` implements `create`, `get`, `update`, `delete` and `list`, as `async` methods. `get` returns the
   resource or `None`, which the router answers 404. A single resource is read with `get(None)`.
 - Blocking work sits in private sync helpers, called through `asyncio.to_thread`. Sync methods are declared before the

@@ -20,6 +20,8 @@ A feed of products to a comparator.
 
 ## Relations
 
+Its table is [`shop.product_feed`](../../../03-technical/data-model/tables/shop.md#shopproduct_feed).
+
 Reads Product content.
 
 ## Lifecycle

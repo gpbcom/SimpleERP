@@ -20,7 +20,9 @@
 > **Status:** built by [T0.11](../../../docs/tickets/T0.11/TICKET.md), the client only. The **metering server** that
 > holds the budgets and answers the four routes is not built here: the tests use a stand-in server. The budgets, their
 > thresholds and their screens belong to [F22](../../../docs/specs/02-functional/f22-unified-cost-management/README.md),
-> and the list of legal duties comes from the country pack, which this library never reads.
+> and the list of legal duties comes from the country pack, which this library never reads. T1.54 moves the usage
+> events to the PostgreSQL outbox, as [D593](../../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md).
+> T1.50 adds the `INFO` log of each route and the `X-Request-ID` header, as [D589](../../../docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md).
 
 ## 📑 Table of contents
 
@@ -37,8 +39,8 @@
 
 `erp_metering` sits in `backend/shared/`, the service kit of
 [D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md), with no business rule of its own
-([D406](../../../docs/specs/06-decisions/technical/d406-back-end.md)). It imports `erp_models` and
-[`erp_outbox`](../outbox/README.md), and no service. Its public models are no longer in the library: they live in the shared models of [`erp_models`](../../models/README.md) (D576), so that every service and plugin reads the same contract. A service wraps each paid call (an AI model, a connector, a
+([D406](../../../docs/specs/06-decisions/technical/d406-back-end.md)). It imports `erp_logging` for the request
+context, `erp_models` and [`erp_outbox`](../outbox/README.md), and no service. Its public models are no longer in the library: they live in the shared models of [`erp_models`](../../models/README.md) (D576), so that every service and plugin reads the same contract. A service wraps each paid call (an AI model, a connector, a
 hosted service) in `MeteringClient.call`.
 
 | Delivers | Specification |
@@ -85,7 +87,7 @@ sequenceDiagram
 
 One call of [`MeteringClient.call`](src/erp_metering/service/metering/metering_client.py), in this order:
 
-1. **Check.** The client asks the server whether the budget of the [`PaidCall`](../../models/src/erp_models/schema/paid_call/paid_call.py)
+1. **Check.** The client asks the server whether the budget of the [`PaidCall`](../../models/src/erp_models/schema/metering/paid_call.py)
    has room (`POST /v1/budget-checks`). A spent budget raises
    [`SEMeteringBudgetExhaustedError`](../../models/src/erp_models/exceptions/errors/metering_errors.py)
    unless the call has a legal duty, which is flagged `over_budget` and goes on.
@@ -98,11 +100,18 @@ One call of [`MeteringClient.call`](src/erp_metering/service/metering/metering_c
 5. **Settle.** The real cost is sent (`POST /v1/reservations/{id}/settlement`). If the settlement fails, a warning is
    logged, and the call still returns its result and still writes its event.
 6. **Emit.** [`UsageEventWriter`](src/erp_metering/storage/usage_event/usage_event_writer.py) wraps the
-   [`UsageEvent`](../../models/src/erp_models/events/usage_event/usage_event.py) in an `EventEnvelope` of type `metering.usage` and adds
-   it to the [outbox](../outbox/README.md) in its own transaction. Only identifiers are logged, never the cost.
+   [`UsageEvent`](../../models/src/erp_models/events/usage.py) in an `EventEnvelope` of type `metering.usage` and adds
+   it to the [outbox](../outbox/README.md) in its own transaction, in the table `outbox_event` of the service's schema.
+   The write runs in a worker thread, so the event loop is never blocked. An event that cannot be written raises
+   [`SEMeteringUsageEventNotWrittenError`](../../models/src/erp_models/exceptions/errors/metering_errors.py). Only
+   identifiers are logged, never the cost.
 
 The HTTP side is the [`MeteringServerRepository`](src/erp_metering/storage/metering_server/metering_server.py), an
-`httpx` client for the four routes.
+`httpx` client for the four routes. When a request is bound in the log context, its id goes to the metering server in
+the `X-Request-ID` header, so one call can be traced across both servers ([D589](../../../docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md)).
+Every route logs an `INFO` line when it starts (`Start checking a budget...`, `Start reserving...`, `Start settling...`,
+`Start releasing...`) and another when it succeeds, and the client logs the outcome of each paid call. Only ids and
+outcomes are logged, never a cost.
 
 | Method and path | Use |
 | --- | --- |
@@ -117,10 +126,9 @@ The HTTP side is the [`MeteringServerRepository`](src/erp_metering/storage/meter
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together, and
-a dashed edge a link graphify inferred rather than read. Its most connected nodes are `MeteringServerRepository`, `MeteringClient` and `UsageEventWriter`. Its other nodes are `PaidCall` and its exception base
-`SEInvalidPaidCallException`, `MeteringServerRepository`, `UsageEvent`, `MeteringClient`, `SEMeteringError`,
-`Settlement` and `UsageEventWriter`. Most of the graph is Pydantic models and their field exceptions. The
-[graph report](.graphify/GRAPH_REPORT.md) lists its communities.
+a dashed edge a link graphify inferred rather than read. Its most connected nodes are `MeteringServerRepository` (12 edges), `MeteringClient` (10 edges) and
+`UsageEventWriter` (8 edges). Most of the other nodes are methods of these three classes and the Pydantic models they
+use. The [graph report](.graphify/GRAPH_REPORT.md) lists its communities.
 
 ```bash
 python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/metering
@@ -130,14 +138,14 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/metering
 
 ```text
 backend/shared/metering/
-├── pyproject.toml                        # The uv package erp-metering (erp-models, erp-outbox, httpx)
+├── pyproject.toml                        # The uv package erp-metering (erp-logging, erp-models, erp-outbox, httpx, pydantic, sqlalchemy)
 ├── src/erp_metering/
 │   ├── service/
 │   │   └── metering/                     # MeteringClient, the flow of one paid call
 │   └── storage/
 │       ├── metering_server/              # MeteringServerRepository, the HTTP client of the server
 │       └── usage_event/                  # UsageEventWriter, writes through the outbox
-└── tests/                                # Mirrors src/erp_metering/, with a stand-in metering server in stand_in/
+└── tests/                                # Mirrors src/erp_metering/, with the stand-in metering server (stand_in/stand_in_metering_server.py, stand_in_metering.py)
 ```
 
 ## 🚀 Usage
@@ -147,8 +155,9 @@ paid_call = PaidCall(company_id=company_id, module="assistant", feature="summary
 result = await client.call(paid_call, work)  # work returns (result, real cost)
 ```
 
-`PaidCall` carries the company, the module, the feature, an optional connector and user, the estimated cost and the
-`legal_duty` flag.
+`PaidCall` carries the company (a `CompanyId`), the module, the feature, an optional connector and user (a `UserId`),
+the estimated cost and the `legal_duty` flag. The reservation and settlement ids are `RecordId` values, typed in
+`erp_models` ([D591](../../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)).
 
 | Failure | What the client does |
 | --- | --- |
@@ -161,13 +170,18 @@ result = await client.call(paid_call, work)  # work returns (result, real cost)
 ## ✅ Testing
 
 ```bash
-uv run --package erp-metering pytest backend/shared/metering/tests -n 2
+uv run --all-packages pytest backend/shared/metering/tests -n 2
 ```
+
+The outbox of the tests is a real PostgreSQL server. [`OutboxDatabase`](../outbox/tests/outbox_database/outbox_database.py)
+starts it with Docker, from the image pinned in [`infra/compose/compose.yaml`](../../../infra/compose/compose.yaml), and
+the tests fail when it cannot start.
 
 The tests run against a real HTTP server on `127.0.0.1` with its budget held in memory, in
 [`tests/stand_in/`](tests/stand_in/). The flows are in
 [`tests/service/metering/metering_client/`](tests/service/metering/metering_client/): settled, failed, stopped at the
-budget and unavailable server.
+budget and unavailable server. The [`tests/storage/metering_server/`](tests/storage/metering_server/) tests check the
+route logs and the forwarded `X-Request-ID` header.
 
 ## 📖 Related documentation
 

@@ -21,6 +21,9 @@ The forecast error of one driver for one closed month.
 
 ## Relations
 
+Its table is
+[`simulation.driver_accuracy`](../../../03-technical/data-model/tables/simulation.md#simulationdriver_accuracy).
+
 ```mermaid
 erDiagram
   BASELINE_FORECAST ||--o{ DRIVER_ACCURACY : measured_by

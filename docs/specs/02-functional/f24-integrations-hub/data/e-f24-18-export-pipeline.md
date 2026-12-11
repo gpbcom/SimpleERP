@@ -28,6 +28,9 @@ recorded as a sync job.
 
 ## Relations
 
+Its table is
+[`integrations.export_pipeline`](../../../03-technical/data-model/tables/integrations.md#integrationsexport_pipeline).
+
 ```mermaid
 erDiagram
   EXPORT_PIPELINE ||--o{ SYNC_JOB : runs

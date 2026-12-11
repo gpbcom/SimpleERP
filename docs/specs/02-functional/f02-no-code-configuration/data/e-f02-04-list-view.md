@@ -30,6 +30,8 @@ unchanged.
 
 ## Relations
 
+Its table is [`config.list_view`](../../../03-technical/data-model/tables/config.md#configlist_view).
+
 A view belongs to one record type.
 
 ## Lifecycle

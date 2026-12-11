@@ -19,7 +19,10 @@ A corrective or preventive action.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc05.quality_action`](../../../03-technical/data-model/tables/sc05.md#sc05quality_action).
+
+- **Referred to by:** [E-SC05-14 Management review](e-sc05-14-management-review.md),
+  [E-SC05-08 Audit](e-sc05-08-audit.md)
 
 ## Lifecycle
 

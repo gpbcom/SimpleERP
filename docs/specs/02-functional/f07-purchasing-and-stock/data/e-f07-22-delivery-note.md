@@ -16,7 +16,7 @@ from the specifications and confirmed by the owner (D572).
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
-| number | text | yes | - | - | BL-2026-0912 | no | no |
+| number | text | yes | unique; one sequence per year for the delivery notes, numbered from the draft, gaps allowed (BR-F1-05) | sequence | BL-2026-0912 | no | no |
 | direction | incoming, outgoing | yes | one of the two | - | incoming | no | no |
 | partner | supplier (E-F7-01) or customer (E-F6-01) | yes | a supplier for an incoming note, a customer for an outgoing one | - | Rexel | no | no |
 | order | purchase order (E-F7-03) or order (E-F6-04) | no | an order of the same partner | - | PO-2026-077 | no | no |
@@ -40,6 +40,8 @@ and the delivery date a warranty starts from
 ([UC-F6-31](../../f06-customers-and-sales/use-cases/10-partners-contracts-and-warranties/uc-f06-31-handle-a-warranty-claim.md)).
 
 ## Relations
+
+Its table is [`stock.delivery_note`](../../../03-technical/data-model/tables/stock.md#stockdelivery_note).
 
 ```mermaid
 erDiagram
@@ -67,7 +69,8 @@ erDiagram
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Active : UC-F7-03
+  [*] --> Expected : the delivery is announced, UC-F7-03
+  Expected --> Active : the goods are received and the note no longer changes, UC-F7-03
 ```
 
 ## Indexes and search

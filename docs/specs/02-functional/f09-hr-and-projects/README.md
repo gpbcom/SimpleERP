@@ -28,6 +28,10 @@ timesheets, projects and field service, covering every HR feature of the benchma
 - **Workplace:** fleet, approvals, lunch, visitors.
 - **Work:** shifts and auto-planning, projects (tasks, milestones, Gantt, profitability, customer sharing), field
   service (map, worksheets, signatures, offline).
+- **Lists and steps ([D599](../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md),
+  2026-12-10):** HR manages the time-off types, approval types, appraisal templates and recruitment stages on one HR
+  settings screen, each list starting with the country pack's values; a project has its own task steps, each open or
+  done.
 - **Gaps and improvements round ([D466](../../06-decisions/f09-hr-and-projects/d466-f09-gaps-and-improvements.md),
   2026-11-12):** the equality index and pay transparency, a whistleblowing channel, the training plan with OPCO funding,
   work accidents and the occupational risk assessment, capacity planning across projects, rounds and route optimisation

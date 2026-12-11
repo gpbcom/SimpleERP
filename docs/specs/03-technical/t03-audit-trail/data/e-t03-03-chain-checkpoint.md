@@ -19,7 +19,9 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`audit.chain_checkpoint`](../../data-model/tables/audit.md#auditchain_checkpoint).
+
+It refers to no other entity.
 
 ## Lifecycle
 

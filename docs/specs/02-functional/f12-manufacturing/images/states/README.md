@@ -757,11 +757,23 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f12-31-cad-link-read-only-desktop, light](s-f12-31-cad-link-read-only-desktop-light.png) | ![s-f12-31-cad-link-read-only-desktop, dark](s-f12-31-cad-link-read-only-desktop-dark.png) |
 
+## s-f12-31-cad-link-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f12-31-cad-link-offline-desktop, light](s-f12-31-cad-link-offline-desktop-light.png) | ![s-f12-31-cad-link-offline-desktop, dark](s-f12-31-cad-link-offline-desktop-dark.png) |
+
 ## s-f12-31-cad-link-offline-tablet
 
 | Light | Dark |
 |---|---|
 | ![s-f12-31-cad-link-offline-tablet, light](s-f12-31-cad-link-offline-tablet-light.png) | ![s-f12-31-cad-link-offline-tablet, dark](s-f12-31-cad-link-offline-tablet-dark.png) |
+
+## s-f12-32-kanban-empty-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f12-32-kanban-empty-desktop, light](s-f12-32-kanban-empty-desktop-light.png) | ![s-f12-32-kanban-empty-desktop, dark](s-f12-32-kanban-empty-desktop-dark.png) |
 
 ## s-f12-32-kanban-empty-tablet
 
@@ -769,17 +781,35 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f12-32-kanban-empty-tablet, light](s-f12-32-kanban-empty-tablet-light.png) | ![s-f12-32-kanban-empty-tablet, dark](s-f12-32-kanban-empty-tablet-dark.png) |
 
+## s-f12-32-kanban-loading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f12-32-kanban-loading-desktop, light](s-f12-32-kanban-loading-desktop-light.png) | ![s-f12-32-kanban-loading-desktop, dark](s-f12-32-kanban-loading-desktop-dark.png) |
+
 ## s-f12-32-kanban-loading-tablet
 
 | Light | Dark |
 |---|---|
 | ![s-f12-32-kanban-loading-tablet, light](s-f12-32-kanban-loading-tablet-light.png) | ![s-f12-32-kanban-loading-tablet, dark](s-f12-32-kanban-loading-tablet-dark.png) |
 
+## s-f12-32-kanban-read-only-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f12-32-kanban-read-only-desktop, light](s-f12-32-kanban-read-only-desktop-light.png) | ![s-f12-32-kanban-read-only-desktop, dark](s-f12-32-kanban-read-only-desktop-dark.png) |
+
 ## s-f12-32-kanban-read-only-tablet
 
 | Light | Dark |
 |---|---|
 | ![s-f12-32-kanban-read-only-tablet, light](s-f12-32-kanban-read-only-tablet-light.png) | ![s-f12-32-kanban-read-only-tablet, dark](s-f12-32-kanban-read-only-tablet-dark.png) |
+
+## s-f12-32-kanban-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f12-32-kanban-offline-desktop, light](s-f12-32-kanban-offline-desktop-light.png) | ![s-f12-32-kanban-offline-desktop, dark](s-f12-32-kanban-offline-desktop-dark.png) |
 
 ## s-f12-32-kanban-offline-tablet
 
@@ -805,11 +835,23 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f12-33-mps-read-only-desktop, light](s-f12-33-mps-read-only-desktop-light.png) | ![s-f12-33-mps-read-only-desktop, dark](s-f12-33-mps-read-only-desktop-dark.png) |
 
+## s-f12-33-mps-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f12-33-mps-offline-desktop, light](s-f12-33-mps-offline-desktop-light.png) | ![s-f12-33-mps-offline-desktop, dark](s-f12-33-mps-offline-desktop-dark.png) |
+
 ## s-f12-33-mps-offline-phone
 
 | Light | Dark |
 |---|---|
 | ![s-f12-33-mps-offline-phone, light](s-f12-33-mps-offline-phone-light.png) | ![s-f12-33-mps-offline-phone, dark](s-f12-33-mps-offline-phone-dark.png) |
+
+## s-f12-34-tools-and-moulds-empty-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f12-34-tools-and-moulds-empty-desktop, light](s-f12-34-tools-and-moulds-empty-desktop-light.png) | ![s-f12-34-tools-and-moulds-empty-desktop, dark](s-f12-34-tools-and-moulds-empty-desktop-dark.png) |
 
 ## s-f12-34-tools-and-moulds-empty-tablet
 
@@ -817,17 +859,35 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f12-34-tools-and-moulds-empty-tablet, light](s-f12-34-tools-and-moulds-empty-tablet-light.png) | ![s-f12-34-tools-and-moulds-empty-tablet, dark](s-f12-34-tools-and-moulds-empty-tablet-dark.png) |
 
+## s-f12-34-tools-and-moulds-loading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f12-34-tools-and-moulds-loading-desktop, light](s-f12-34-tools-and-moulds-loading-desktop-light.png) | ![s-f12-34-tools-and-moulds-loading-desktop, dark](s-f12-34-tools-and-moulds-loading-desktop-dark.png) |
+
 ## s-f12-34-tools-and-moulds-loading-tablet
 
 | Light | Dark |
 |---|---|
 | ![s-f12-34-tools-and-moulds-loading-tablet, light](s-f12-34-tools-and-moulds-loading-tablet-light.png) | ![s-f12-34-tools-and-moulds-loading-tablet, dark](s-f12-34-tools-and-moulds-loading-tablet-dark.png) |
 
+## s-f12-34-tools-and-moulds-read-only-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f12-34-tools-and-moulds-read-only-desktop, light](s-f12-34-tools-and-moulds-read-only-desktop-light.png) | ![s-f12-34-tools-and-moulds-read-only-desktop, dark](s-f12-34-tools-and-moulds-read-only-desktop-dark.png) |
+
 ## s-f12-34-tools-and-moulds-read-only-tablet
 
 | Light | Dark |
 |---|---|
 | ![s-f12-34-tools-and-moulds-read-only-tablet, light](s-f12-34-tools-and-moulds-read-only-tablet-light.png) | ![s-f12-34-tools-and-moulds-read-only-tablet, dark](s-f12-34-tools-and-moulds-read-only-tablet-dark.png) |
+
+## s-f12-34-tools-and-moulds-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f12-34-tools-and-moulds-offline-desktop, light](s-f12-34-tools-and-moulds-offline-desktop-light.png) | ![s-f12-34-tools-and-moulds-offline-desktop, dark](s-f12-34-tools-and-moulds-offline-desktop-dark.png) |
 
 ## s-f12-34-tools-and-moulds-offline-tablet
 

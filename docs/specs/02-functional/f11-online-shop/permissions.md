@@ -9,7 +9,8 @@
 
 | Action | Marketing (U12) | Sales (U03) | Administrator (U07) | Warehouse (U15) | Management (U13) | Customer (U09) |
 |---|---|---|---|---|---|---|
-| Pages, themes, menus, SEO, languages | ✅ | - | ✅ | - | - | - |
+| Pages, themes and their blocks, menus, SEO, languages, redirects | ✅ | - | ✅ | - | - | - |
+| Shop categories (BR-F11-31) | ✅ | read | read | - | - | browse |
 | Catalogue online, ribbons, visibility | ✅ | read | - | - | - | browse |
 | Pricelists, promotions, codes | ✅ | ✅ B2B | - | - | - | use codes |
 | Approve B2B access (BR-F11-13) | - | ✅ | - | - | - | ask |

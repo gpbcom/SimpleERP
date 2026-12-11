@@ -38,5 +38,5 @@ None.
 
 ---
 
-⬅️ [BR-F20-11 Response times per support plan](br-f20-11-response-times-per-plan.md) · ⬆️ [Up](README.md) ·
+⬅️ [BR-F20-11 Response times of the hosted offer](br-f20-11-response-times-per-plan.md) · ⬆️ [Up](README.md) ·
 ➡️ [BR-F20-13 Health data out of the models' reach](br-f20-13-health-data-out-of-reach.md)

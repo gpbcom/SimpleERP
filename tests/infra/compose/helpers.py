@@ -30,6 +30,9 @@ elif argv[:1] == ["compose"] and "up" in argv:
     sys.exit(int(scenario.get("up_exit", 0)))
 elif argv[:1] == ["compose"] and "down" in argv:
     sys.exit(0)
+elif argv[:1] == ["compose"] and argv[-2:] == ["config", "--services"]:
+    for name in sorted(stats):
+        print(name)
 elif argv[:1] == ["compose"] and "ps" in argv and "--quiet" in argv:
     for name in sorted(stats):
         print("id-" + name)
@@ -103,6 +106,11 @@ def docker_calls(folder: Path) -> List[List[str]]:
         return []
     entries = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines() if line.strip()]
     return [entry["argv"] for entry in entries if entry.get("tool") == "docker"]
+
+
+def profiles_of(argv: List[str]) -> List[str]:
+    """Return the profiles a ``docker compose`` call turns on, in order."""
+    return [argv[index + 1] for index, word in enumerate(argv) if word == "--profile"]
 
 
 def run_script(name: str, args: List[str], env: Dict[str, str]) -> subprocess.CompletedProcess[str]:

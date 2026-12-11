@@ -18,7 +18,15 @@ A part owned by a customer.
 
 ## Relations
 
-As its use cases.
+Its table is [`stock.stock_owner`](../../../03-technical/data-model/tables/stock.md#stockstock_owner).
+
+- **Refers to:** [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md),
+  [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md),
+  [E-F7-07 Location](../../../02-functional/f07-purchasing-and-stock/data/e-f07-07-location.md),
+  [E-F7-01 Supplier record](../../../02-functional/f07-purchasing-and-stock/data/e-f07-01-supplier-record.md)
+  (optional), [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md)
+  (optional), [E-F7-10 Lot or serial](../../../02-functional/f07-purchasing-and-stock/data/e-f07-10-lot-or-serial.md)
+  (optional)
 
 ## Lifecycle
 

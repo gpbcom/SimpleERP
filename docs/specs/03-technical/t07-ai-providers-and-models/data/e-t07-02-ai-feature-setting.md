@@ -19,7 +19,12 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`ai.ai_feature_setting`](../../data-model/tables/ai.md#aiai_feature_setting).
+
+- **Referred to by:**
+  [E-F1-22 Record of processing activities](../../../02-functional/f01-administration/data/e-f01-22-record-of-processing-activities.md),
+  [E-F3-18 Evaluation run](../../../02-functional/f03-assistant/data/e-f03-18-evaluation-run.md),
+  [E-F15-09 AI use](../../../02-functional/f15-legal-assistant/data/e-f15-09-ai-use.md)
 
 The same item as
 [E-F1-09 AI feature setting](../../../02-functional/f01-administration/data/e-f01-09-ai-feature-setting.md)

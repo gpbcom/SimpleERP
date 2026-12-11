@@ -33,13 +33,11 @@ spec:
             - name: http
               containerPort: {{ .Values.containerPort }}
               protocol: TCP
-          {{- if .Values.env }}
           env:
-            {{- range $name, $value := $.Values.env }}
+            {{- range $name, $value := merge (dict) (.Values.env | default dict) (include "devops.databaseEnv" . | fromYaml) }}
             - name: {{ $name }}
               value: {{ $value | quote }}
             {{- end }}
-          {{- end }}
           livenessProbe:
             httpGet:
               path: {{ .Values.probe.path }}
@@ -49,26 +47,22 @@ spec:
               path: {{ .Values.probe.path }}
               port: http
           volumeMounts:
-            - name: source
-              mountPath: /var/lib/simpleerp/source
+            - name: database-passwords
+              mountPath: /run/secrets/database
               readOnly: true
-            - name: copies
-              mountPath: /var/lib/simpleerp/copies
           {{- if .Values.resources }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           {{- end }}
       volumes:
-        - name: source
-          {{- if .Values.source.claimName }}
-          persistentVolumeClaim:
-            claimName: {{ .Values.source.claimName | quote }}
-            readOnly: true
-          {{- else }}
-          emptyDir: {}
-          {{- end }}
-        - name: copies
-          emptyDir: {}
+        - name: database-passwords
+          secret:
+            secretName: {{ .Values.database.secretName | quote }}
+            items:
+              - key: owner-password
+                path: owner-password
+              - key: service-password
+                path: service-password
       {{- if .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml .Values.nodeSelector | nindent 8 }}

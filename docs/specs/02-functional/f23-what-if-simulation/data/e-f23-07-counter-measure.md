@@ -17,7 +17,10 @@ An option to soften an impact.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`simulation.counter_measure`](../../../03-technical/data-model/tables/simulation.md#simulationcounter_measure).
+
+It refers to no other entity.
 
 ## Lifecycle
 

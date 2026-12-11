@@ -55,14 +55,18 @@ As its use case's main flow.
   intervention records work offline). The app shows that it is offline and reloads the screen when the network is back.
 
 Shown entities (VD-15): [E-F8-08 Accounting budget](../../data/e-f08-08-accounting-budget.md),
-[E-F8-30 Analytic plan](../../data/e-f08-30-analytic-plan.md).
+[E-F8-30 Analytic plan](../../data/e-f08-30-analytic-plan.md),
+[E-F8-47 Analytic account](../../data/e-f08-47-analytic-account.md).
 
 Entity states shown (VD-15):
 
 | Entity | State | What changes | Personas | Images |
 |---|---|---|---|---|
 | E-F8-08 Accounting budget | Active | Badge "Active"; a new record starts here; no other state; fields editable within the role | U02, U05, U13 | `u02-manager/s-f08-09-analytics-and-budgets-e-f08-08-accounting-budget-active-{desktop,phone}-{light,dark}.png`, `u05-accounting/s-f08-09-analytics-and-budgets-e-f08-08-accounting-budget-active-desktop-{light,dark}.png`, `u13-owner/s-f08-09-analytics-and-budgets-e-f08-08-accounting-budget-active-{desktop,phone}-{light,dark}.png` |
-| E-F8-30 Analytic plan | Active | Badge "Active"; a new record starts here; no other state; fields editable within the role | U02, U05, U13 | `u02-manager/s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-{desktop,phone}-{light,dark}.png`, `u05-accounting/s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-desktop-{light,dark}.png`, `u13-owner/s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-{desktop,phone}-{light,dark}.png` |
+| E-F8-30 Analytic plan | Active | Badge "Active"; a new record starts here; next: Archived (UC-F8-09); fields editable within the role | U02, U05, U13 | `u02-manager/s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-{desktop,phone}-{light,dark}.png`, `u05-accounting/s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-desktop-{light,dark}.png`, `u13-owner/s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-{desktop,phone}-{light,dark}.png` |
+| E-F8-30 Analytic plan | Archived | Badge "Archived"; next: Active (UC-F8-09); fields editable within the role | U02, U05, U13 | `u02-manager/s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-{desktop,phone}-{light,dark}.png`, `u05-accounting/s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop-{light,dark}.png`, `u13-owner/s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-{desktop,phone}-{light,dark}.png` |
+| E-F8-47 Analytic account | Active | Badge "Active"; a new record starts here; next: Archived (UC-F8-09); fields editable within the role | U02, U05, U13 | `u02-manager/s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-{desktop,phone}-{light,dark}.png`, `u05-accounting/s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop-{light,dark}.png`, `u13-owner/s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-{desktop,phone}-{light,dark}.png` |
+| E-F8-47 Analytic account | Archived | Badge "Archived"; next: Active (UC-F8-09); fields editable within the role | U02, U05, U13 | `u02-manager/s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-{desktop,phone}-{light,dark}.png`, `u05-accounting/s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop-{light,dark}.png`, `u13-owner/s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-{desktop,phone}-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces
 list; step S8 (36k) draws them, and a system state has none. Rows without a hand-written text are derived from each

@@ -16,9 +16,12 @@ A commission earned or reversed on an invoice for a rep.
 | rep | user | yes | - | - | Lea Roux | yes | - |
 | invoice | invoice | yes | - | - | INV-2027-0042 | no | - |
 | amount | amount | yes | - | - | 300 EUR | yes | - |
-| statement | month, status | yes | - | - | January, approved | no | - |
+| statement month | month | yes | - | - | January | no | - |
+| state | Computed, Approved, Paid | yes | the lifecycle below; a reversal is a new row | Computed | Approved | no | - |
 
 ## Relations
+
+Its table is [`sales.commission_line`](../../../03-technical/data-model/tables/sales.md#salescommission_line).
 
 From a Commission plan; approved statements become pay inputs (F13).
 
@@ -26,8 +29,9 @@ From a Commission plan; approved statements become pay inputs (F13).
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Approved : UC-F6-25
-  Approved --> Paid : UC-F6-25
+  [*] --> Computed : a paid invoice earns the commission, BR-F6-18, UC-F6-25
+  Computed --> Approved : the statement is approved, UC-F6-25
+  Approved --> Paid : the pay input goes to F13, UC-F6-25
 ```
 
 Computed, approved, paid.

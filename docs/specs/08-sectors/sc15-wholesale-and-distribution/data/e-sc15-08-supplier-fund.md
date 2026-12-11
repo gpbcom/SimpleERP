@@ -17,7 +17,10 @@ A supplier promotion or fee.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc15.supplier_fund`](../../../03-technical/data-model/tables/sc15.md#sc15supplier_fund).
+
+- **Refers to:**
+  [E-F7-01 Supplier record](../../../02-functional/f07-purchasing-and-stock/data/e-f07-01-supplier-record.md)
 
 ## Lifecycle
 

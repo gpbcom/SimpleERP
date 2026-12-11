@@ -90,11 +90,11 @@ export function aTicket(overrides: Partial<UserTicket> = {}): UserTicket {
 export function aProblem(overrides: Partial<Problem> = {}): Problem {
   return {
     type: 'about:blank',
-    title: 'errors.devops_request_01.title',
+    title: 'errors.devops-request-01.title',
     status: 422,
-    detail: 'errors.devops_request_01.why',
+    detail: 'errors.devops-request-01.why',
     code: 'DEVOPS-REQUEST-01',
-    action: 'errors.devops_request_01.action',
+    action: 'errors.devops-request-01.action',
     reference: 'DEVOPS-REQUEST-01',
     ...overrides,
   }

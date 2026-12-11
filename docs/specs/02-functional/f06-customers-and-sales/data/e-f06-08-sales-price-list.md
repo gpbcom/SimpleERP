@@ -21,7 +21,15 @@ Prices and discount rules for a group, currency or period.
 
 ## Relations
 
-As its use cases.
+Its table is [`sales.price_list`](../../../03-technical/data-model/tables/sales.md#salesprice_list).
+
+- **Refers to:** [E-F1-06 Role](../../f01-administration/data/e-f01-06-role.md) (optional),
+  [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md) (optional)
+- **Lists it holds:** discount threshold, rule
+- **Referred to by:** [E-F17-18 Price suggestion](../../f17-competitive-analysis/data/e-f17-18-price-suggestion.md),
+  [E-F10-01 Point of sale](../../f10-point-of-sale/data/e-f10-01-point-of-sale.md),
+  [E-F6-01 Customer record](e-f06-01-customer-record.md), [E-F6-25 Frame contract](e-f06-25-frame-contract.md),
+  [E-F6-03 Quote](e-f06-03-quote.md)
 
 ## Lifecycle
 

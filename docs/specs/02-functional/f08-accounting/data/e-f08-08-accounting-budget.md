@@ -19,7 +19,11 @@ A budget per analytic plan and account.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`accounting.accounting_budget`](../../../03-technical/data-model/tables/accounting.md#accountingaccounting_budget).
+
+- **Refers to:** [E-F8-30 Analytic plan](e-f08-30-analytic-plan.md), [E-F8-01 Account](e-f08-01-account.md) (optional)
+- **Lists it holds:** line
 
 ## Lifecycle
 

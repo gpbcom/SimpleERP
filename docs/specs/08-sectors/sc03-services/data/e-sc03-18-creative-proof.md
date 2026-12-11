@@ -30,6 +30,8 @@ A creative proof sent to a client for approval: the version, the file, the appro
 
 ## Relations
 
+Its table is [`sc03.creative_proof`](../../../03-technical/data-model/tables/sc03.md#sc03creative_proof).
+
 ```mermaid
 erDiagram
   CREATIVE_PROOF }o--|| ENGAGEMENT : "belongs to"

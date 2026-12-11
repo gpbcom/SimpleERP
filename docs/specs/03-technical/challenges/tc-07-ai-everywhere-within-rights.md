@@ -23,7 +23,7 @@ with the user's rights, confirmations for changes, and an audit of what the AI d
 
 ## Why it is hard
 
-- Hundreds of actions across 21 capabilities must be described as tools without drifting from the API.
+- Hundreds of actions across 25 capabilities must be described as tools without drifting from the API.
 - An agent acting on its own (support agents, scheduled agents) needs limits: budget, allow-list, confirmation policy.
 - Prompt injection from documents, emails and scraped pages can try to make the AI act.
 

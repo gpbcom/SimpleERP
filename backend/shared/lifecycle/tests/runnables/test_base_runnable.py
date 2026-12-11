@@ -5,8 +5,8 @@ from logging import getLogger
 
 import pytest
 
-from backend.shared.lifecycle.tests.runnables.recording_async_runnable import RecordingAsyncRunnable
-from backend.shared.lifecycle.tests.runnables.recording_runnable import RecordingRunnable
+from backend.shared.lifecycle.tests.runnables.recording.recording_async_runnable import RecordingAsyncRunnable
+from backend.shared.lifecycle.tests.runnables.recording.recording_runnable import RecordingRunnable
 from erp_lifecycle.runnables.async_runnable import AsyncRunnable
 from erp_lifecycle.runnables.base_runnable import BaseRunnable
 from erp_lifecycle.runnables.runnable import Runnable

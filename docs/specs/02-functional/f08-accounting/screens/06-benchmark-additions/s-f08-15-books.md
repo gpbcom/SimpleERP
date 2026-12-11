@@ -58,8 +58,8 @@ Entity states shown (VD-15):
 
 | Entity | State | What changes | Personas | Images |
 |---|---|---|---|---|
-| E-F8-13 Book | Closed | Badge "Closed"; a new record starts here; next: Refused (UC-F8-15); fields editable within the role | U05, U08 | `u05-accounting/s-f08-15-books-e-f08-13-book-closed-desktop-{light,dark}.png`, `u08-external-accountant/s-f08-15-books-e-f08-13-book-closed-desktop-{light,dark}.png` |
-| E-F8-13 Book | Refused | Badge "Refused"; final: read-only, no next state; the history shows how it got here | U05, U08 | `u05-accounting/s-f08-15-books-e-f08-13-book-refused-desktop-{light,dark}.png`, `u08-external-accountant/s-f08-15-books-e-f08-13-book-refused-desktop-{light,dark}.png` |
+| E-F8-13 Book | Open | Badge "Open"; a new record starts here; next: Closed (UC-F8-15); fields editable within the role | U05, U08 | `u05-accounting/s-f08-15-books-e-f08-13-book-open-desktop-{light,dark}.png`, `u08-external-accountant/s-f08-15-books-e-f08-13-book-open-desktop-{light,dark}.png` |
+| E-F8-13 Book | Closed | Badge "Closed"; final: read-only, no next state; the history shows how it got here | U05, U08 | `u05-accounting/s-f08-15-books-e-f08-13-book-closed-desktop-{light,dark}.png`, `u08-external-accountant/s-f08-15-books-e-f08-13-book-closed-desktop-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces
 list; step S8 (36k) draws them, and a system state has none. Rows without a hand-written text are derived from each

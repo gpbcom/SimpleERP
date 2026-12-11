@@ -18,7 +18,9 @@ A maintenance or repair job.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc07.vehicle_repair`](../../../03-technical/data-model/tables/sc07.md#sc07vehicle_repair).
+
+- **Refers to:** [E-F9-13 Company vehicle](../../../02-functional/f09-hr-and-projects/data/e-f09-13-company-vehicle.md)
 
 ## Lifecycle
 

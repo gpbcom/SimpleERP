@@ -30,9 +30,9 @@ const decisionFailed = ref(false)
 const refusal = ref<HandoffRefusal | null>(null)
 
 const DECISION_KEYS: Record<string, string> = {
-  change_contract: 'actions.changeTheContract',
-  ask_changes: 'actions.askForChangesByHand',
-  take_over: 'actions.takeOver',
+  'change-contract': 'actions.changeTheContract',
+  'ask-changes': 'actions.askForChangesByHand',
+  'take-over': 'actions.takeOver',
   decline: 'actions.declineTheRun',
 }
 
@@ -58,13 +58,13 @@ async function decide(choice: RepairDecision): Promise<void> {
   try {
     await decideRepairs(runId, { decision: choice, comment: '' })
     decided.value = choice
-    if (choice === 'change_contract') await router.push({ name: 'agentTeamContractApproval' })
+    if (choice === 'change-contract') await router.push({ name: 'agentTeamContractApproval' })
   } catch (error) {
     decisionFailed.value = true
     if (error instanceof ApiProblemError) {
       refusals.show({ code: error.code, status: error.status })
       const values = (error as Partial<ValuedProblemError>).values ?? {}
-      if (error.code === 'handoff_refused') {
+      if (error.code === 'handoff-refused') {
         refusal.value = { test: String(values.test ?? ''), finding: String(values.finding ?? '') }
       }
     }

@@ -35,7 +35,8 @@ Once per company, then once per new establishment.
 
 ## Postconditions
 
-- Success: each establishment has its identifiers, contribution accounts, agreement family and pay calendar.
+- Success: each establishment has its identifiers, contribution accounts, agreement family, health and provident schemes
+  and pay calendar.
 - Failure: the set-up stays incomplete and no run can start; the missing items are listed.
 
 ## Main flow
@@ -46,19 +47,23 @@ Once per company, then once per new establishment.
    pension and provident bodies).
 3. The payroll officer chooses the collective agreement from the country pack's list; SimpleERP links its family
    (E-F13-23).
-4. The payroll officer sets the pay calendar: inputs closing day, pay day, declaration day.
-5. SimpleERP checks completeness and marks payroll ready; the administrator is told.
+4. The payroll officer adds the establishment's health and provident schemes, each with its insurer, the employer's and
+   the employee's shares and its start date (E-F13-32).
+5. The payroll officer sets the pay calendar: inputs closing day, pay day, declaration day.
+6. SimpleERP checks completeness and marks payroll ready; the administrator is told.
 
 ## Alternative flows
 
 - 1a. Several establishments: each is set separately; one can copy another's accounts.
 - 3a. The agreement is not in the country pack: the payroll officer is asked to name it; the run uses the general rules
   and the agreement is flagged as missing.
+- 4a. A scheme stops or changes its shares: the payroll officer sets its end date and adds the scheme that follows; its
+  memberships end on that date (UC-F13-21).
 
 ## Error flows
 
 - 2e. An identifier fails its format check (CR-FR-001): refused with the expected format.
-- 5e. A required account is missing: payroll stays "not ready" and the missing account is named.
+- 6e. A required account is missing: payroll stays "not ready" and the missing account is named.
 - Any step: a service does not answer; the call is retried first (BR-F3-32), then the message follows the error pattern
   (D122) and what was typed stays on the screen.
 
@@ -72,6 +77,7 @@ Once per company, then once per new establishment.
 
 - [E-F13-01 Payroll establishment](../../data/e-f13-01-payroll-establishment.md)
 - [E-F13-23 Agreement family](../../data/e-f13-23-agreement-family.md)
+- [E-F13-32 Health or provident scheme](../../data/e-f13-32-health-or-provident-scheme.md)
 
 ## Permissions
 
@@ -83,7 +89,7 @@ Payroll officer and administrator change the set-up; HR and the owner read it.
 
 ## Audit events
 
-Each establishment, account, agreement and calendar change, with who, when, old and new value.
+Each establishment, account, agreement, scheme and calendar change, with who, when, old and new value.
 
 ## AI involvement
 

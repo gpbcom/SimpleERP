@@ -80,6 +80,7 @@ A few installations a week for a medium company.
 - [E-SC19-07 Installation](../../data/e-sc19-07-installation.md): created, changed, commissioned
 - [E-F6-03 Quote](../../../../02-functional/f06-customers-and-sales/data/e-f06-03-quote.md): read, the accepted quote
 - [E-F9-18](../../../../02-functional/f09-hr-and-projects/data/e-f09-18-project-and-task.md): read, the project
+- [E-F9-58 Project task](../../../../02-functional/f09-hr-and-projects/data/e-f09-58-project-task.md): read, its tasks
 - [E-SC19-08 Grant file](../../data/e-sc19-08-grant-file.md): read, the grant file
 
 ## Permissions

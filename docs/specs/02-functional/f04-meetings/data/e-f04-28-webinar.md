@@ -28,6 +28,8 @@ A live online talk with its registrations, attendance, questions, replay and lea
 
 ## Relations
 
+Its table is [`meetings.webinar`](../../../03-technical/data-model/tables/meetings.md#meetingswebinar).
+
 ```mermaid
 erDiagram
   WEBINAR ||--o{ REGISTRATION : receives

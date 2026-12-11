@@ -90,7 +90,7 @@ describe('agentTeamActions', () => {
       })
     })
 
-    it.each(['change_contract', 'ask_changes', 'take_over', 'decline'] as const)(
+    it.each(['change-contract', 'ask-changes', 'take-over', 'decline'] as const)(
       'decides the repairs with %s and a comment',
       async (decision) => {
         const baseUrl = await start('runs/r-1/repairs/decision')

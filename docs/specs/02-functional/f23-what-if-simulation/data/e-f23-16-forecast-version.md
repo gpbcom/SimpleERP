@@ -27,6 +27,9 @@ scenarios start from: a version is the dated copy kept for comparison.
 
 ## Relations
 
+Its table is
+[`simulation.forecast_version`](../../../03-technical/data-model/tables/simulation.md#simulationforecast_version).
+
 ```mermaid
 erDiagram
   FORECAST_VERSION }o--|| BASELINE_FORECAST : rolled_from

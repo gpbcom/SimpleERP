@@ -19,7 +19,11 @@ A sale or letting mandate.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc10.mandate`](../../../03-technical/data-model/tables/sc10.md#sc10mandate).
+
+- **Refers to:** [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md),
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md) (optional)
+- **Referred to by:** [E-SC10-02 Property listing](e-sc10-02-property-listing.md)
 
 ## Lifecycle
 

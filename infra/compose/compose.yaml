@@ -1,12 +1,39 @@
-# One company on one server, with one command:
-#   ERP_IMAGE_TAG=<commit sha> docker compose -f infra/compose/compose.yaml up -d --wait
-# Before the first start, create the PostgreSQL password file:
-#   mkdir -p infra/compose/secrets && openssl rand -base64 24 > infra/compose/secrets/postgres_password
+# The one Compose file of SimpleERP. A profile picks what runs:
+#   server   one company on one server
+#   laptop   the same images on a laptop, published on the loopback address only
+#   devops   the closed DevOps service of the hosted edition (D388), its console and its own PostgreSQL
+# Start one with:
+#   ERP_IMAGE_TAG=<commit sha> docker compose -f infra/compose/compose.yaml --profile <profile> up -d --wait
+# Before the first start, create the password files, as infra/compose/README.md says.
 name: simpleerp
+
+x-platform: &platform
+  image: ${ERP_IMAGE_PREFIX:-ghcr.io/gpbcom/simpleerp}-platform:${ERP_IMAGE_TAG:?Set ERP_IMAGE_TAG to the commit SHA of the images to run.}
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/health', timeout=3)"]
+    interval: 10s
+    timeout: 5s
+    retries: 5
+    start_period: 15s
+
+x-backoffice: &backoffice
+  image: ${ERP_IMAGE_PREFIX:-ghcr.io/gpbcom/simpleerp}-backoffice:${ERP_IMAGE_TAG:?Set ERP_IMAGE_TAG to the commit SHA of the images to run.}
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+    interval: 10s
+    timeout: 3s
+    retries: 5
+    start_period: 5s
 
 services:
   postgres:
-    image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    profiles: [server, laptop]
+    image: &postgres-image postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
     restart: unless-stopped
     environment:
       POSTGRES_DB: simpleerp
@@ -24,38 +51,134 @@ services:
       start_period: 10s
 
   platform:
-    image: ${ERP_IMAGE_PREFIX:-ghcr.io/gpbcom/simpleerp}-platform:${ERP_IMAGE_TAG:?Set ERP_IMAGE_TAG to the commit SHA of the images to install.}
-    restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
+    <<: *platform
+    profiles: [server]
     ports:
       - "${ERP_PLATFORM_PORT:-8000}:8000"
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/health', timeout=3)"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 15s
 
   backoffice:
-    image: ${ERP_IMAGE_PREFIX:-ghcr.io/gpbcom/simpleerp}-backoffice:${ERP_IMAGE_TAG:?Set ERP_IMAGE_TAG to the commit SHA of the images to install.}
-    restart: unless-stopped
+    <<: *backoffice
+    profiles: [server]
     depends_on:
       platform:
         condition: service_healthy
     ports:
       - "${ERP_BACKOFFICE_PORT:-8080}:8080"
+
+  # The laptop serves its own user alone. It sets no memory or CPU limit: the budget of D408 is measured by T0.25.
+  platform-laptop:
+    <<: *platform
+    profiles: [laptop]
+    networks:
+      default:
+        aliases: [platform]
+    ports:
+      - "127.0.0.1:${ERP_PLATFORM_PORT:-8000}:8000"
+
+  backoffice-laptop:
+    <<: *backoffice
+    profiles: [laptop]
+    depends_on:
+      platform-laptop:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ERP_BACKOFFICE_PORT:-8080}:8080"
+
+  # The same images, users, variables and first-start script as the chart infra/helm/charts/devops.
+  devops-database:
+    profiles: [devops]
+    image: *postgres-image
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: devops
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale-provider=builtin --locale=C.UTF-8 --builtin-locale=C.UTF-8"
+      POSTGRES_USER: devops-owner
+      POSTGRES_PASSWORD_FILE: /run/secrets/database/owner-password
+      DATABASE_SERVICE_USER: devops-service
+      DATABASE_LOADER_USER: devops-loader
+    secrets:
+      - source: devops-owner-password
+        target: /run/secrets/database/owner-password
+      - source: devops-service-password
+        target: /run/secrets/database/service-password
+      - source: devops-loader-password
+        target: /run/secrets/database/loader-password
+    volumes:
+      - devops-database:/var/lib/postgresql
+      - ../helm/charts/devops/files/create-users.sh:/docker-entrypoint-initdb.d/create-users.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
-      interval: 10s
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "devops-owner", "-d", "devops"]
+      interval: 5s
       timeout: 3s
-      retries: 5
+      retries: 10
+      start_period: 10s
+
+  devops:
+    profiles: [devops]
+    image: ${ERP_IMAGE_PREFIX:-ghcr.io/gpbcom/simpleerp}-devops:${ERP_IMAGE_TAG:?Set ERP_IMAGE_TAG to the commit SHA of the images to run.}
+    labels:
+      com.simpleerp.edition: hosted
+    build:
+      context: ../..
+      dockerfile: backend/devops/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      devops-database:
+        condition: service_healthy
+    environment:
+      ERP__DATABASE__HOST: devops-database
+      ERP__DATABASE__PORT: "5432"
+      ERP__DATABASE__NAME: devops
+      ERP__DATABASE__OWNER_USER: devops-owner
+      ERP__DATABASE__SERVICE_USER: devops-service
+      ERP__DATABASE__LOADER_USER: devops-loader
+      ERP__DATABASE__OWNER_PASSWORD_KEY: database/owner-password
+      ERP__DATABASE__SERVICE_PASSWORD_KEY: database/service-password
+    secrets:
+      - source: devops-owner-password
+        target: /run/secrets/database/owner-password
+      - source: devops-service-password
+        target: /run/secrets/database/service-password
+    ports:
+      - "127.0.0.1:${ERP_DEVOPS_API_PORT:-8002}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  devops-console:
+    profiles: [devops]
+    image: ${ERP_IMAGE_PREFIX:-ghcr.io/gpbcom/simpleerp}-devops-console:${ERP_IMAGE_TAG:?Set ERP_IMAGE_TAG to the commit SHA of the images to run.}
+    labels:
+      com.simpleerp.edition: hosted
+    build:
+      context: ../..
+      dockerfile: frontend/devops/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      devops:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ERP_DEVOPS_PORT:-8081}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
       start_period: 5s
 
 secrets:
   postgres_password:
     file: ./secrets/postgres_password
+  devops-owner-password:
+    file: ${ERP_DEVOPS_SECRETS_DIR:-./secrets/devops}/owner-password
+  devops-service-password:
+    file: ${ERP_DEVOPS_SECRETS_DIR:-./secrets/devops}/service-password
+  devops-loader-password:
+    file: ${ERP_DEVOPS_SECRETS_DIR:-./secrets/devops}/loader-password
 
 volumes:
   postgres-data:
+  devops-database:

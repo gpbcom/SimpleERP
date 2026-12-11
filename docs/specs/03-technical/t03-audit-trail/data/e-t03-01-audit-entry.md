@@ -19,7 +19,10 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`audit.audit_entry`](../../data-model/tables/audit.md#auditaudit_entry).
+
+- **Refers to:** [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md) (optional)
+- **Lists it holds:** change
 
 ## Lifecycle
 

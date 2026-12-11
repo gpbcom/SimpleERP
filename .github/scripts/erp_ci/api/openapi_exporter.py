@@ -22,7 +22,7 @@ class OpenapiExporter:
     Notes:
         - A service has no command line: its application serves its OpenAPI, and this class writes the committed
           copy. It finds the one package of ``<service folder>/src/``, changes the working folder to the service
-          folder, imports ``<package>.api.app_factory``, calls ``AppFactory.create()`` and writes ``app.openapi()``,
+          folder, imports ``<package>.api.app``, calls ``AppFactory.create()`` and writes ``app.openapi()``,
           indented, unescaped, in UTF-8 and ending with a newline.
         - **The package comes from the environment** (``uv run --package <service>``), not from ``sys.path``: the
           export never edits the import path of the process.
@@ -92,7 +92,7 @@ class OpenapiExporter:
             raise SEOpenapiPackageCountError(message)
         try:
             os.chdir(folder)
-            module = importlib.import_module(f"{packages[0]}.api.app_factory")
+            module = importlib.import_module(f"{packages[0]}.api.app")
             document = module.AppFactory.create().openapi()
             text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
         except Exception as error:

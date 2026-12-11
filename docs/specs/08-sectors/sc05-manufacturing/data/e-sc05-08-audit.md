@@ -18,7 +18,10 @@ An internal or supplier audit.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc05.quality_audit`](../../../03-technical/data-model/tables/sc05.md#sc05quality_audit).
+
+- **Refers to:** [E-SC05-09 Quality action](e-sc05-09-quality-action.md) (optional)
+- **Lists it holds:** finding
 
 ## Lifecycle
 

@@ -33,6 +33,8 @@ are read before they ship; only OpenStreetMap's (ODbL) is named here.
 
 ## Relations
 
+Its table is [`maps.geodata_source`](../../data-model/tables/maps.md#mapsgeodata_source).
+
 ```mermaid
 erDiagram
   GEODATA_SOURCE ||--o{ GEOCODED_PLACE : geocodes

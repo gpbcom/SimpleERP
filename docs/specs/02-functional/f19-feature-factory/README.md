@@ -15,6 +15,11 @@ price as a credit ([D389](../../06-decisions/f19-feature-factory/d389-generated-
 [D390](../../06-decisions/f19-feature-factory/d390-feature-price-and-promotion-credit.md)). A closed hosted service
 around the open product ([D388](../../06-decisions/vision/d388-hosted-edition-open-core.md)).
 
+A need reaches the factory only when the routing test of the DevOps agents sends it there: one company asked for it, a
+plugin on the public API can deliver it, and it serves that company's own way of working; every other need goes to the
+open product ([D604](../../06-decisions/f25-devops-agents/d604-a-customer-need-goes-to-the-product-or-to-the-factory.md),
+[BR-F25-10](../f25-devops-agents/business-rules/br-f25-10-custom-needs-go-to-the-factory.md)).
+
 ## Scope
 
 - **Order:** describe, specify, quote.

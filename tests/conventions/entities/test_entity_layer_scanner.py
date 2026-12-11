@@ -179,6 +179,27 @@ class TestEntityLayerScanner:
         root = self.write(tmp_path, files)
         assert self.scan(root, "stray_layer_files") == ["backend/devops/src/erp_devops/service/pricing.py"]
 
+    def test_a_domain_tree_of_devops_is_accepted(self, tmp_path: Path) -> None:
+        files = self.service("backend/devops", "erp_devops", "devops")
+        base = "backend/devops/src/erp_devops"
+        files[f"{base}/service/platform/audit.py"] = "x = 1\n"
+        files[f"{base}/storage/github/user/ticket/ticket.py"] = "x = 1\n"
+        files[f"{base}/storage/github/user/ticket/exceptions/ticket_errors.py"] = "x = 1\n"
+        root = self.write(tmp_path, files)
+        assert self.scan(root, "stray_layer_files") == []
+
+    def test_a_domain_tree_is_not_accepted_in_another_service(self, tmp_path: Path) -> None:
+        files = self.service()
+        files[f"{self.BASE}/service/platform/audit.py"] = "x = 1\n"
+        root = self.write(tmp_path, files)
+        assert self.scan(root, "stray_layer_files") == [f"{self.BASE}/service/platform/audit.py"]
+
+    def test_a_file_at_the_root_of_a_devops_layer_is_stray_in_the_domain_tree(self, tmp_path: Path) -> None:
+        files = self.service("backend/devops", "erp_devops", "devops")
+        files["backend/devops/src/erp_devops/storage/audit.py"] = "x = 1\n"
+        root = self.write(tmp_path, files)
+        assert self.scan(root, "stray_layer_files") == ["backend/devops/src/erp_devops/storage/audit.py"]
+
     @pytest.mark.parametrize("rule", RULES)
     def test_the_shared_libraries_are_not_checked(self, tmp_path: Path, rule: str) -> None:
         files = {

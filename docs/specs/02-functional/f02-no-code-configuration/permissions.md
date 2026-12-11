@@ -19,12 +19,20 @@
 | Export a pack (UC-F2-11) | yes | yes | no |
 | Import, publish to the store (UC-F2-11) | yes | no | no |
 | Request types (UC-F2-30) | yes | on record types their roles see | no |
+| Add and open files, in the folders they have the right on (UC-F2-36) | yes | yes | yes, within the folder's access right |
+| Delete and restore their own documents (UC-F2-37) | yes | yes | yes, the owner only |
+| Delete and restore any document, erase from the Bin (UC-F2-37) | yes | no | no |
+| File limits, virus scan, storage used (UC-F2-38) | yes | no | no |
 
 ## Record rules
 
 Configurators act only on the record types their other roles can see
 ([D96](../../06-decisions/f02-no-code-configuration/d96-configurator-role.md)); rule and workflow accounts never exceed
 their author (BR-F2-12).
+
+A document kept by law (a "kept until" date in the future) cannot be deleted by anyone, administrators included
+([BR-F2-35](business-rules/br-f02-35-a-deleted-document-stays-30-days-in-the-bin.md)). A folder's access rights
+([E-F2-35](data/e-f02-35-document-folder.md)) decide who reads, adds and manages.
 
 ## Open questions
 

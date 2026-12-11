@@ -29,6 +29,8 @@ this record says why the movement was made.
 
 ## Relations
 
+Its table is [`sc17.product_use`](../../../03-technical/data-model/tables/sc17.md#sc17product_use).
+
 ```mermaid
 erDiagram
   PRODUCT_USE }o--|| SALON_BOOKING : in

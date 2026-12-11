@@ -18,7 +18,10 @@ A risk review or suspicion.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc11.vigilance_record`](../../../03-technical/data-model/tables/sc11.md#sc11vigilance_record).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md)
 
 ## Lifecycle
 

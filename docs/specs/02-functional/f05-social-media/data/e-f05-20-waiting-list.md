@@ -36,6 +36,8 @@ mock-up (Open day Lyon yard, Gala 2027).
 
 ## Relations
 
+Its table is [`marketing.waiting_list`](../../../03-technical/data-model/tables/marketing.md#marketingwaiting_list).
+
 ```mermaid
 erDiagram
   WAITING_LIST }o--o| REGISTRATION_EVENT : for

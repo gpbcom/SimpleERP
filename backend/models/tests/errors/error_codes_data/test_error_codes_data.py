@@ -6,13 +6,13 @@ from typing import ClassVar
 
 import pytest
 
-from erp_models.errors.error_catalog.error_catalog import ErrorCatalog
+from erp_models.errors.catalog import ErrorCatalog
 from erp_models.exceptions import SEError, SEException, SEInvalidModelException
 
 
 class TestErrorCodesData:
-    PATH: ClassVar[Path] = Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "error_codes.yaml"
-    KEY_PATTERN: ClassVar[str] = r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$"
+    PATH: ClassVar[Path] = Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "error-codes.yaml"
+    KEY_PATTERN: ClassVar[str] = r"^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$"
 
     @pytest.fixture
     def catalog(self) -> ErrorCatalog:

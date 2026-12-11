@@ -38,4 +38,5 @@ Platform features, P4 to P11); the pilot's date of D451 is superseded by the pha
 
 ---
 
-⬅️ [Q19 Which LinkedIn search sourcing uses](q19-which-linkedin-search-sourcing-uses.md) · ⬆️ [Up](README.md)
+⬅️ [Q19 Which LinkedIn search sourcing uses](q19-which-linkedin-search-sourcing-uses.md) · ⬆️ [Up](README.md) ·
+➡️ [Q21 A factory feature the product takes up](q21-a-factory-feature-the-product-takes-up.md)

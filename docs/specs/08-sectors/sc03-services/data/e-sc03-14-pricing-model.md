@@ -32,6 +32,8 @@ material 2026", "Fixed price, small" and "Retainer, monthly"; the models show on
 
 ## Relations
 
+Its table is [`sc03.pricing_model`](../../../03-technical/data-model/tables/sc03.md#sc03pricing_model).
+
 ```mermaid
 erDiagram
   ENGAGEMENT }o--|| PRICING_MODEL : priced by

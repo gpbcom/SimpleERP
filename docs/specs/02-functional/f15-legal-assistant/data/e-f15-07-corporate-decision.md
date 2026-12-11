@@ -23,6 +23,8 @@ decisions register.
 
 ## Relations
 
+Its table is [`legal.corporate_decision`](../../../03-technical/data-model/tables/legal.md#legalcorporate_decision).
+
 ```mermaid
 erDiagram
   CORPORATE_DECISION ||--o{ COMPLIANCE_DUTY : meets

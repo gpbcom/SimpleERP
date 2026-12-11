@@ -7,34 +7,36 @@
 
 ## Purpose
 
-The authorisation a member signs for the club to debit their account: its reference, signature date, account and state
-([D562](../../../06-decisions/sectors/d562-benchmark-gaps-sc18-sports-and-fitness.md)). The payments it produces are
-customer payments ([E-F6-06](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md)); this
-record is the legal basis of the debit.
+The use of a direct debit mandate for a club's dues: which membership the mandate pays
+([D562](../../../06-decisions/sectors/d562-benchmark-gaps-sc18-sports-and-fitness.md)). The mandate itself, its
+reference, its account, its signature and its sequence are the general [E-F6-29 Direct debit
+mandate](../../../02-functional/f06-customers-and-sales/data/e-f06-29-direct-debit-mandate.md), kept once. The payments
+it produces are customer payments
+([E-F6-06](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md)).
 
 ## Fields
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
 | member | customer record (E-F6-01) | yes | a customer of the company | - | Mia L. | yes | no |
-| reference | text | yes | unique | generated | RUM-2026-0881 | no | no |
-| account | masked IBAN | yes | a valid account | - | FR76 **** 1234 | yes | no |
-| signed on | date and time | yes | before the first debit | - | 2026-11-21 10:09 | no | no |
-| sequence | choice | yes | first or recurrent | first | first | no | no |
+| mandate | direct debit mandate (E-F6-29) | yes | a mandate signed by the member | created with it | RUM-2026-0881 | no | no |
 | membership | club membership (E-SC18-01) | yes | a membership of the member | - | M-2026-201 | no | no |
-| revoked on | date | no | set at revocation | - | - | no | no |
-| state | Pending, Active, Suspended, Revoked, Expired | yes | the lifecycle below | Pending | Active | no | no |
+| state | Pending, Active, Suspended, Revoked, Expired | yes | the state of its mandate | Pending | Active | no | no |
 | owner | user | yes | a user of the company | the creator | Claire P. | yes | no |
 
 ## Relations
 
+Its table is [`sc18.dues_mandate`](../../../03-technical/data-model/tables/sc18.md#sc18dues_mandate).
+
 ```mermaid
 erDiagram
   DUES_MANDATE }o--|| CLUB_MEMBERSHIP : pays
+  DUES_MANDATE ||--|| DIRECT_DEBIT_MANDATE : uses
   DUES_MANDATE }o--|| CUSTOMER : signed by
 ```
 
 - [E-SC18-01 Club membership](e-sc18-01-club-membership.md)
+- [E-F6-29 Direct debit mandate](../../../02-functional/f06-customers-and-sales/data/e-f06-29-direct-debit-mandate.md)
 - [E-F6-01](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md)
 - [E-F6-06](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md)
 
@@ -54,7 +56,7 @@ stateDiagram-v2
 
 ## Indexes and search
 
-By member, reference, state and signature date; the account is never searched.
+By member, mandate, membership and state; the reference and the signature date are searched on the mandate.
 
 ## Retention
 

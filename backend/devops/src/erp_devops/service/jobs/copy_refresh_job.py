@@ -3,26 +3,34 @@ from __future__ import annotations
 # Standard library imports
 from datetime import UTC, datetime
 from logging import Logger
-from typing import ClassVar, Dict, Optional
+from typing import ClassVar, Optional
 
 # Third-party imports
-from pydantic import JsonValue, ValidationError
+from pydantic import ValidationError
 
 # First-party imports
 from erp_devops.service.copy.exceptions.copy_errors import SECopyRefreshFailedError, SECopyRunBoundToAnotherCompanyError
-from erp_devops.service.health_data_guard.health_data_guard import HealthDataGuard  # isort : skip
-from erp_devops.service.masker.masker import Masker
+from erp_devops.service.copy.masker import Masker
+from erp_devops.service.platform.utils.guard import HealthDataGuard  # isort : skip
 from erp_devops.service.runnables.async_runnable import AsyncRunnable
-from erp_devops.storage.company_source.company_source import CompanySourceRepository
-from erp_devops.storage.company_source.exceptions import SECompanySourceNotFoundError, SECompanySourceUnreadableError
+from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
-from erp_devops.storage.copy.exceptions import SECopyStorageUnreadableError
-from erp_models.records.company_profile.company_profile import CompanyProfile
-from erp_models.records.company_profile.exceptions import SEInvalidCompanyProfileException
-from erp_models.records.company_snapshot.company_snapshot import CompanySnapshot
-from erp_models.records.company_snapshot.exceptions import SEInvalidCompanySnapshotException
-from erp_models.records.masked_copy.masked_copy import MaskedCopy
-from erp_models.schema.responses.copy_summary.enums import CopyState
+from erp_devops.storage.copy.exceptions import (
+    SECompanySourceNotFoundError,
+    SECompanySourceUnreadableError,
+)
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
+from erp_models.records.copy.company.exceptions import (
+    SEInvalidCompanyProfileException,
+    SEInvalidCompanySnapshotException,
+)
+from erp_models.records.copy.company.profile import CompanyProfile
+from erp_models.records.copy.company.snapshot import CompanySnapshot
+from erp_models.records.copy.company.source import CompanySource
+from erp_models.records.copy.enums import CopyTool
+from erp_models.records.copy.masked import MaskedCopy
+from erp_models.schema.responses.copy.enums import CopyState
 
 
 class CopyRefreshJob(AsyncRunnable):
@@ -30,8 +38,8 @@ class CopyRefreshJob(AsyncRunnable):
 
     Attributes:
         UNKNOWN_COUNTRY (str): The country written on a failed record, since the company's own is not known.
-        run_id (str): The run the copy serves.
-        company_id (str): The company to copy.
+        run_id (RecordId): The run the copy serves.
+        company_id (CompanyId): The company to copy.
         copies (CopyRepository): Where the copy is saved.
         sources (CompanySourceRepository): Where the company's live data is read, never written.
         guard (HealthDataGuard): The check that keeps health data out of reach.
@@ -53,8 +61,8 @@ class CopyRefreshJob(AsyncRunnable):
 
     def __init__(
         self,
-        run_id: str,
-        company_id: str,
+        run_id: RecordId,
+        company_id: CompanyId,
         copies: CopyRepository,
         sources: CompanySourceRepository,
         guard: HealthDataGuard,
@@ -64,8 +72,8 @@ class CopyRefreshJob(AsyncRunnable):
         """Initialise the job.
 
         Args:
-            run_id (str): The run the copy serves.
-            company_id (str): The company to copy.
+            run_id (RecordId): The run the copy serves.
+            company_id (CompanyId): The company to copy.
             copies (CopyRepository): Where the copy is saved.
             sources (CompanySourceRepository): Where the live data is read.
             guard (HealthDataGuard): The health-data check.
@@ -86,11 +94,11 @@ class CopyRefreshJob(AsyncRunnable):
     # Internal Helpers Methods #
     ############################
 
-    def _profile_of(self, content: Optional[Dict[str, JsonValue]]) -> CompanyProfile:
+    def _profile_of(self, content: Optional[CompanySource]) -> CompanyProfile:
         """Read the identity of a company from its source: its country and sectors.
 
         Args:
-            content (Optional[Dict[str, JsonValue]]): The company's source.
+            content (Optional[CompanySource]): The company's source.
 
         Returns:
             CompanyProfile: The company's profile.
@@ -98,7 +106,7 @@ class CopyRefreshJob(AsyncRunnable):
         Raises:
             SECompanySourceUnreadableError: When the source is missing or its identity is not valid.
         """
-        source = content if content is not None else {}
+        source = content.root if content is not None else {}
         try:
             profile = CompanyProfile.model_validate(
                 {
@@ -108,16 +116,18 @@ class CopyRefreshJob(AsyncRunnable):
                 }
             )
         except (ValidationError, SEInvalidCompanyProfileException) as error:
-            self.logger.error("The profile of company %s is invalid.", self.company_id)
-            raise SECompanySourceUnreadableError(f"The profile of company {self.company_id!r} is invalid.") from error
-        self.logger.info("Read the profile of company %s.", self.company_id)
+            self.logger.error("The profile of the company is invalid.")
+            raise SECompanySourceUnreadableError(
+                f"The profile of company {self.company_id.value!r} is invalid."
+            ) from error
+        self.logger.info("Read the profile of the company.")
         return profile
 
-    def _snapshot_of(self, content: Optional[Dict[str, JsonValue]]) -> CompanySnapshot:
+    def _snapshot_of(self, content: Optional[CompanySource]) -> CompanySnapshot:
         """Read all the data of a company from its source, before masking.
 
         Args:
-            content (Optional[Dict[str, JsonValue]]): The company's source.
+            content (Optional[CompanySource]): The company's source.
 
         Returns:
             CompanySnapshot: The company's data.
@@ -126,11 +136,13 @@ class CopyRefreshJob(AsyncRunnable):
             SECompanySourceUnreadableError: When the source is missing or its data is not valid.
         """
         try:
-            snapshot = CompanySnapshot.model_validate(content if content is not None else {})
+            snapshot = CompanySnapshot.model_validate(content.root if content is not None else {})
         except (ValidationError, SEInvalidCompanySnapshotException) as error:
-            self.logger.error("The snapshot of company %s is invalid.", self.company_id)
-            raise SECompanySourceUnreadableError(f"The snapshot of company {self.company_id!r} is invalid.") from error
-        self.logger.info("Read the snapshot of company %s: %d logs.", self.company_id, len(snapshot.logs))
+            self.logger.error("The snapshot of the company is invalid.")
+            raise SECompanySourceUnreadableError(
+                f"The snapshot of company {self.company_id.value!r} is invalid."
+            ) from error
+        self.logger.info("Read the snapshot of the company: %d logs.", len(snapshot.logs))
         return snapshot
 
     async def _record(self, state: CopyState, country: str) -> MaskedCopy:
@@ -151,7 +163,7 @@ class CopyRefreshJob(AsyncRunnable):
             refreshed_at=datetime.now(UTC),
         )
         await self.copies.create(record)
-        self.logger.info("Saved a %s record of company %s for run %s.", state.value, self.company_id, self.run_id)
+        self.logger.info("Saved a %s record for run %s.", state.value, self.run_id)
         return record
 
     ############################
@@ -162,7 +174,7 @@ class CopyRefreshJob(AsyncRunnable):
         """Start from the refreshing state, with no record."""
         self.state = CopyState.REFRESHING
         self.copy = None
-        self.logger.debug("Refreshing the copy of company %s for run %s.", self.company_id, self.run_id)
+        self.logger.debug("Refreshing the copy for run %s.", self.run_id)
 
     async def run(self) -> None:
         """Refresh the copy: hold it for a person when out of reach, otherwise snapshot, mask and save.
@@ -171,17 +183,15 @@ class CopyRefreshJob(AsyncRunnable):
             SECopyRunBoundToAnotherCompanyError: When the run already has a copy of another company.
             SECopyRefreshFailedError: When the company's data cannot be found or read.
         """
-        existing = await self.copies.read(self.run_id)
+        existing = await self.copies.read_part(self.run_id, CopyTool.COPY_STATUS, None)
         if existing is not None and existing.company_id != self.company_id:
             self.state = CopyState.FAILED
             self.logger.error(
-                "Refused to move run %s from company %s to company %s.",
+                "Refused to move run %s to another company.",
                 self.run_id,
-                existing.company_id,
-                self.company_id,
             )
             raise SECopyRunBoundToAnotherCompanyError(
-                f"Run {self.run_id!r} is already bound to another company. "  # noqa: E501
+                f"Run {self.run_id.value!r} is already bound to another company. "  # noqa: E501
                 "Its copy is kept."
             )
         try:
@@ -190,7 +200,7 @@ class CopyRefreshJob(AsyncRunnable):
             if not self.guard.allows(profile):
                 self.copy = await self._record(CopyState.HELD_FOR_PERSON, profile.country)
                 self.state = CopyState.HELD_FOR_PERSON
-                self.logger.warning("Company %s is held for a person, run %s.", self.company_id, self.run_id)
+                self.logger.warning("The company is held for a person, run %s.", self.run_id)
                 return
             snapshot = self._snapshot_of(content)
             masked = self.masker.mask(snapshot, self.run_id, datetime.now(UTC))
@@ -198,23 +208,21 @@ class CopyRefreshJob(AsyncRunnable):
         except (
             SECompanySourceNotFoundError,
             SECompanySourceUnreadableError,
-            SECopyStorageUnreadableError,
         ) as error:
             self.copy = await self._record(CopyState.FAILED, self.UNKNOWN_COUNTRY)
             self.state = CopyState.FAILED
             self.logger.error(
-                "Failed to refresh the copy of company %s for run %s with %s.",
-                self.company_id,
+                "Failed to refresh the copy for run %s with %s.",
                 self.run_id,
                 type(error).__name__,
             )
             raise SECopyRefreshFailedError(
-                f"Failed to refresh the copy of company {self.company_id!r} for run {self.run_id!r}. "  # noqa: E501
+                f"Failed to refresh the copy of company {self.company_id.value!r} for run {self.run_id.value!r}. "  # noqa: E501
                 f"The source failed with {type(error).__name__}."
             ) from error
         self.copy = masked
         self.state = CopyState.READY
-        self.logger.info("Refreshed the copy of company %s for run %s.", self.company_id, self.run_id)
+        self.logger.info("Refreshed the copy for run %s.", self.run_id)
 
     async def close(self) -> None:
         """Release nothing, since the job holds no resource."""

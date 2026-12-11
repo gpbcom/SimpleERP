@@ -19,7 +19,10 @@ A route in purchasing and stock.
 
 ## Relations
 
-As its use cases.
+Its table is [`stock.route`](../../../03-technical/data-model/tables/stock.md#stockroute).
+
+- **Refers to:** [E-F7-07 Location](e-f07-07-location.md) (optional)
+- **Lists it holds:** rule
 
 ## Lifecycle
 

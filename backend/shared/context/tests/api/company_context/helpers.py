@@ -7,12 +7,12 @@ from typing import Dict, List, Optional
 
 from fastapi import FastAPI
 
-from erp_context.api.company_context.company_context_middleware import CompanyContextMiddleware
+from erp_context.api.company_context.company_context import CompanyContextMiddleware
 from erp_context.api.problem.problem_builder import ProblemBuilder
 from erp_context.service.company_context.company_context import CompanyContextService
 from erp_context.storage.request_context.request_context import RequestContextStore
-from erp_models.catalogs.refusal.refusal_catalog import RefusalCatalog
-from erp_models.configuration.context_config.context_config import ContextConfig
+from erp_models.catalogs.refusal.catalog import RefusalCatalog
+from erp_models.configuration.context import ContextConfig
 
 COMPANY_HEADER = "X-Company-Id"
 USER_HEADER = "X-User-Id"
@@ -24,7 +24,7 @@ LOGGER_NAME = "erp_context.tests.middleware"
 
 
 def catalog_path() -> Path:
-    return Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "refusal_codes.yaml"
+    return Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "refusal-codes.yaml"
 
 
 def load_catalog() -> RefusalCatalog:
@@ -38,10 +38,10 @@ def whoami(calls: List[str], service: CompanyContextService, store: RequestConte
     seen_by_storage = store.get()
     return {
         "service_company": seen_by_service.user.company_id.value if seen_by_service else None,
-        "service_user": seen_by_service.user.user_id if seen_by_service else None,
-        "service_request": seen_by_service.request_id if seen_by_service else None,
+        "service_user": str(seen_by_service.user.user_id) if seen_by_service else None,
+        "service_request": str(seen_by_service.request_id) if seen_by_service else None,
         "storage_company": seen_by_storage.user.company_id.value if seen_by_storage else None,
-        "storage_user": seen_by_storage.user.user_id if seen_by_storage else None,
+        "storage_user": str(seen_by_storage.user.user_id) if seen_by_storage else None,
     }
 
 
@@ -49,7 +49,7 @@ def health(calls: List[str], store: RequestContextStore) -> Dict[str, Optional[s
     """Return a status and the request id of the context bound for the call, if any."""
     calls.append(PUBLIC_PATH)
     seen = store.get()
-    return {"status": "ok", "bound": None if seen is None else seen.request_id}
+    return {"status": "ok", "bound": None if seen is None else str(seen.request_id)}
 
 
 def build_app(logger: Optional[Logger] = None) -> FastAPI:

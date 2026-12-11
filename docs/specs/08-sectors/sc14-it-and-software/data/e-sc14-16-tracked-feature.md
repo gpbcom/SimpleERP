@@ -18,7 +18,14 @@ A feature or issue from the development tool.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc14.tracked_feature`](../../../03-technical/data-model/tables/sc14.md#sc14tracked_feature).
+
+- **Refers to:**
+  [E-F24-02 Tool connection](../../../02-functional/f24-integrations-hub/data/e-f24-02-tool-connection.md),
+  [E-F16-01 Customer request](../../../02-functional/f16-customer-support-agents/data/e-f16-01-customer-request.md)
+  (optional)
+- **Lists it holds:** request
+- **Referred to by:** [E-SC14-08 Software release note](e-sc14-08-software-release-note.md)
 
 ## Lifecycle
 
@@ -27,6 +34,8 @@ stateDiagram-v2
   state "In progress" as InProgress
   [*] --> InProgress : BR-SC14-14
 ```
+
+The state is the one the outside tool gives, kept as its text.
 
 ## Indexes and search
 

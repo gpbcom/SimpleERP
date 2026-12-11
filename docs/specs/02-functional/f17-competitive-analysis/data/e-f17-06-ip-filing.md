@@ -17,7 +17,9 @@ A patent, trademark or design.
 
 ## Relations
 
-As its use cases.
+Its table is [`competition.ip_filing`](../../../03-technical/data-model/tables/competition.md#competitionip_filing).
+
+- **Refers to:** [E-F17-01 Competitor](e-f17-01-competitor.md)
 
 ## Lifecycle
 

@@ -21,6 +21,8 @@
 ## Record rules
 
 - Suppliers see only their own orders and invoices (D17).
+- Warehouses, item categories and carriers: administrators create and change them; managers and warehouse
+  operators read them (UC-F7-13, UC-F7-06).
 - Moves are never deleted (BR-F7-05); stock never goes negative unless allowed (BR-F7-08).
 - Read access where a use case needs it
   ([D519](../../06-decisions/ux/d519-view-cards-reviewed-list-pages-and-workspaces.md), VC-15: "Read access where the

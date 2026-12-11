@@ -1,46 +1,50 @@
 # Graph Report - infra
 
 ## Corpus Check
-- 86 files · ~7,231 words
+- 90 files · ~8,315 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 245 nodes · 244 edges · 19 communities (18 shown, 1 thin omitted)
+- 351 nodes · 395 edges · 23 communities (21 shown, 2 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- devops/values.yaml
+- interval
+- devops
 - backoffice/values.yaml
+- database
+- devops/values.yaml
 - egressProxy
+- devops-database
 - platform/values.yaml
 - containers
-- platform
-- healthcheck
 - runner-scale-set.yaml
 - helm/values.yaml
 - helm/Chart.yaml
-- postgres
+- secrets
 - runners/Chart.yaml
+- backoffice-laptop
 - backoffice/Chart.yaml
 - devops/Chart.yaml
 - platform/Chart.yaml
-- services
 - install.sh script
 - flags
 - measure-memory.sh
+- volumes
+- create-users.sh
 
 ## God Nodes (most connected - your core abstractions)
-1. `postgres` - 7 edges
-2. `egressProxy` - 7 edges
-3. `healthcheck` - 6 edges
-4. `platform` - 6 edges
-5. `healthcheck` - 6 edges
-6. `backoffice` - 6 edges
-7. `healthcheck` - 6 edges
-8. `containers` - 6 edges
-9. `securityContext` - 5 edges
-10. `services` - 4 edges
+1. `database` - 12 edges
+2. `devops` - 11 edges
+3. `test` - 10 edges
+4. `interval` - 10 edges
+5. `timeout` - 10 edges
+6. `retries` - 10 edges
+7. `start_period` - 10 edges
+8. `services` - 9 edges
+9. `environment` - 9 edges
+10. `devops-console` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `install.sh script` --calls--> `check-machine.sh script`  [EXTRACTED]
@@ -49,97 +53,109 @@
 ## Import Cycles
 - None detected.
 
-## Communities (19 total, 1 thin omitted)
+## Communities (23 total, 2 thin omitted)
 
-### Community 0 - "devops/values.yaml"
+### Community 0 - "interval"
 Cohesion: 0.07
-Nodes (26): affinity, containerPort, enabled, env, global, image, image, name (+18 more)
+Nodes (49): depends_on, healthcheck, image, healthcheck, ports, profiles, restart, aliases (+41 more)
 
-### Community 1 - "backoffice/values.yaml"
+### Community 1 - "devops"
+Cohesion: 0.07
+Nodes (32): context, dockerfile, devops, devops-database, build, condition, build, depends_on (+24 more)
+
+### Community 2 - "backoffice/values.yaml"
 Cohesion: 0.08
 Nodes (25): affinity, clusterDomain, containerPort, enabled, env, global, image, image (+17 more)
 
-### Community 2 - "egressProxy"
+### Community 3 - "database"
+Cohesion: 0.08
+Nodes (26): drop, database, host, image, name, peers, podSecurityContext, port (+18 more)
+
+### Community 4 - "devops/values.yaml"
+Cohesion: 0.08
+Nodes (24): affinity, containerPort, enabled, env, global, image, image, name (+16 more)
+
+### Community 5 - "egressProxy"
 Cohesion: 0.09
 Nodes (24): aiGateway, host, port, clusterDomain, controllerNamespace, dns, namespace, podLabels (+16 more)
 
-### Community 3 - "platform/values.yaml"
+### Community 6 - "devops-database"
+Cohesion: 0.10
+Nodes (23): environment, image, profiles, restart, secrets, volumes, secrets, DATABASE_LOADER_USER (+15 more)
+
+### Community 7 - "platform/values.yaml"
 Cohesion: 0.09
 Nodes (22): affinity, containerPort, enabled, env, global, image, image, name (+14 more)
 
-### Community 4 - "containers"
+### Community 8 - "containers"
 Cohesion: 0.12
 Nodes (17): command, env, image, name, securityContext, name, value, simpleerp.io/role (+9 more)
 
-### Community 5 - "platform"
-Cohesion: 0.13
-Nodes (14): postgres, name, depends_on, image, ports, restart, condition, file (+6 more)
-
-### Community 6 - "healthcheck"
-Cohesion: 0.21
-Nodes (15): depends_on, healthcheck, image, ports, restart, platform, interval, retries (+7 more)
-
-### Community 7 - "runner-scale-set.yaml"
+### Community 9 - "runner-scale-set.yaml"
 Cohesion: 0.13
 Nodes (14): controllerServiceAccount, name, namespace, githubConfigSecret, githubConfigUrl, url, url, maxRunners (+6 more)
 
-### Community 8 - "helm/values.yaml"
+### Community 10 - "helm/values.yaml"
 Cohesion: 0.17
 Nodes (11): backoffice, enabled, devops, enabled, global, image, prefix, pullPolicy (+3 more)
 
-### Community 9 - "helm/Chart.yaml"
+### Community 11 - "helm/Chart.yaml"
 Cohesion: 0.18
 Nodes (10): apiVersion, appVersion, dependencies, condition, name, version, description, name (+2 more)
 
-### Community 10 - "postgres"
+### Community 12 - "secrets"
 Cohesion: 0.22
-Nodes (9): POSTGRES_DB, POSTGRES_PASSWORD_FILE, POSTGRES_USER, environment, image, restart, secrets, volumes (+1 more)
+Nodes (9): file, file, file, file, secrets, devops-loader-password, devops-owner-password, devops-service-password (+1 more)
 
-### Community 11 - "runners/Chart.yaml"
+### Community 13 - "runners/Chart.yaml"
 Cohesion: 0.22
 Nodes (8): annotations, simpleerp.io/arc-chart-version, apiVersion, appVersion, description, name, type, version
 
-### Community 12 - "backoffice/Chart.yaml"
+### Community 14 - "backoffice-laptop"
+Cohesion: 0.25
+Nodes (8): depends_on, image, ports, profiles, restart, platform-laptop, condition, backoffice-laptop
+
+### Community 15 - "backoffice/Chart.yaml"
 Cohesion: 0.29
 Nodes (6): apiVersion, appVersion, description, name, type, version
 
-### Community 13 - "devops/Chart.yaml"
+### Community 16 - "devops/Chart.yaml"
 Cohesion: 0.29
 Nodes (6): apiVersion, appVersion, description, name, type, version
 
-### Community 14 - "platform/Chart.yaml"
+### Community 17 - "platform/Chart.yaml"
 Cohesion: 0.29
 Nodes (6): apiVersion, appVersion, description, name, type, version
 
-### Community 15 - "services"
-Cohesion: 0.33
-Nodes (5): ports, ports, services, backoffice, platform
-
-### Community 16 - "install.sh script"
+### Community 18 - "install.sh script"
 Cohesion: 0.50
 Nodes (3): check-machine.sh script, install.sh script, usage()
 
-### Community 17 - "flags"
+### Community 19 - "flags"
 Cohesion: 0.40
 Nodes (4): flags, logLevel, watchSingleNamespace, replicaCount
 
+### Community 21 - "volumes"
+Cohesion: 0.67
+Nodes (3): volumes, devops-database, postgres-data
+
 ## Knowledge Gaps
-- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `services` connect `platform` to `postgres`, `healthcheck`?**
-  _High betweenness centrality (0.013) - this node is a cross-community bridge._
-- **Should `devops/values.yaml` be split into smaller, more focused modules?**
-  _Cohesion score 0.07407407407407407 - nodes in this community are weakly interconnected._
-- **Why does `postgres` connect `postgres` to `platform`, `healthcheck`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+- **Why does `services` connect `interval` to `devops`, `backoffice-laptop`, `devops-database`?**
+  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+- **Should `interval` be split into smaller, more focused modules?**
+  _Cohesion score 0.07428571428571429 - nodes in this community are weakly interconnected._
+- **Why does `devops` connect `devops` to `interval`, `devops-database`?**
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+- **Should `devops` be split into smaller, more focused modules?**
+  _Cohesion score 0.06653225806451613 - nodes in this community are weakly interconnected._
+- **Why does `devops-database` connect `devops-database` to `interval`?**
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Should `backoffice/values.yaml` be split into smaller, more focused modules?**
   _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
-- **Why does `template` connect `containers` to `runner-scale-set.yaml`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
-- **Should `egressProxy` be split into smaller, more focused modules?**
-  _Cohesion score 0.09 - nodes in this community are weakly interconnected._
-- **Should `platform/values.yaml` be split into smaller, more focused modules?**
-  _Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected._
+- **Should `database` be split into smaller, more focused modules?**
+  _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._

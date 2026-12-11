@@ -20,7 +20,23 @@ A construction site.
 
 ## Relations
 
-As its use cases.
+Its table is [`projects.project`](../../../03-technical/data-model/tables/projects.md#projectsproject).
+
+- **Refers to:** [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md),
+  [E-F2-01 Custom field](../../../02-functional/f02-no-code-configuration/data/e-f02-01-custom-field.md) (optional)
+- **Lists it holds:** milestone
+- **Referred to by:**
+  [E-F22-09 Allocation rule](../../../02-functional/f22-unified-cost-management/data/e-f22-09-allocation-rule.md),
+  [E-F9-51 Change request](../../../02-functional/f09-hr-and-projects/data/e-f09-51-change-request.md),
+  [E-F9-37 Field worksheet](../../../02-functional/f09-hr-and-projects/data/e-f09-37-field-worksheet.md),
+  [E-F9-58 Project task](../../../02-functional/f09-hr-and-projects/data/e-f09-58-project-task.md),
+  [E-F9-25 Resource allocation](../../../02-functional/f09-hr-and-projects/data/e-f09-25-resource-allocation.md),
+  [E-F9-27 Subcontractor assignment](../../../02-functional/f09-hr-and-projects/data/e-f09-27-subcontractor-assignment.md),
+  [E-F9-17 Timesheet line](../../../02-functional/f09-hr-and-projects/data/e-f09-17-timesheet-line.md),
+  [E-F7-02 Purchase request](../../../02-functional/f07-purchasing-and-stock/data/e-f07-02-purchase-request.md),
+  [E-SC01-10 Acceptance record](e-sc01-10-acceptance-record.md), [E-SC01-13 As-built file](e-sc01-13-as-built-file.md),
+  [E-SC01-16 Off-plan lot](e-sc01-16-off-plan-lot.md), [E-SC01-15 Revision formula](e-sc01-15-revision-formula.md) and
+  18 others, shown on the [interactive page](../../../03-technical/data-model/data-model.html)
 
 ## Lifecycle
 

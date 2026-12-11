@@ -20,7 +20,11 @@ Preventive or corrective work on equipment.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`manufacturing.maintenance_request`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingmaintenance_request).
+
+- **Refers to:** [E-F12-09 Equipment](e-f12-09-equipment.md)
+- **Lists it holds:** file
 
 ## Lifecycle
 

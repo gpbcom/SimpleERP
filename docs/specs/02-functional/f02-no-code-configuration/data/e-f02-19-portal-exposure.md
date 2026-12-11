@@ -20,6 +20,8 @@ How a record type shows on a portal: audience, fields, related lists and actions
 
 ## Relations
 
+Its table is [`config.portal_exposure`](../../../03-technical/data-model/tables/config.md#configportal_exposure).
+
 One record type may have several exposures, one per audience; Portal accounts (E-F1-17) use them.
 
 ## Lifecycle

@@ -21,6 +21,8 @@ A sales call's scores (D234).
 
 ## Relations
 
+Its table is [`meetings.scorecard`](../../../03-technical/data-model/tables/meetings.md#meetingsscorecard).
+
 Belongs to its meeting or owner.
 
 ## Lifecycle

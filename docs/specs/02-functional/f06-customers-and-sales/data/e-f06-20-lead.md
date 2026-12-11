@@ -47,6 +47,8 @@ The consent a form collected is kept in
 
 ## Relations
 
+Its table is [`sales.lead`](../../../03-technical/data-model/tables/sales.md#saleslead).
+
 ```mermaid
 erDiagram
   LEAD }o--o| CUSTOMER_RECORD : about

@@ -51,4 +51,5 @@ None.
 
 ---
 
-⬅️ [BR-F8-31](br-f08-31-trips-outside-the-travel-policy-need-approval.md) · ⬆️ [Up](README.md)
+⬅️ [BR-F8-31](br-f08-31-trips-outside-the-travel-policy-need-approval.md) · ⬆️ [Up](README.md) ·
+➡️ [BR-F8-33 Only balances are shared with the parent, with consent](br-f08-33-only-balances-are-shared-with-the-parent-with-consent.md)

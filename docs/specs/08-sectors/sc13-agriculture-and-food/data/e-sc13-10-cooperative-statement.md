@@ -17,7 +17,9 @@ Deliveries and payments.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc13.cooperative_statement`](../../../03-technical/data-model/tables/sc13.md#sc13cooperative_statement).
+
+It refers to no other entity.
 
 ## Lifecycle
 

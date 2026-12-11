@@ -342,18 +342,6 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f06-14-usage-billing-e-f06-10-rate-plan-and-meter-active-phone, light](s-f06-14-usage-billing-e-f06-10-rate-plan-and-meter-active-phone-light.png) | ![s-f06-14-usage-billing-e-f06-10-rate-plan-and-meter-active-phone, dark](s-f06-14-usage-billing-e-f06-10-rate-plan-and-meter-active-phone-dark.png) |
 
-## s-f06-15-account-e-f06-01-customer-record-accepted-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f06-15-account-e-f06-01-customer-record-accepted-desktop, light](s-f06-15-account-e-f06-01-customer-record-accepted-desktop-light.png) | ![s-f06-15-account-e-f06-01-customer-record-accepted-desktop, dark](s-f06-15-account-e-f06-01-customer-record-accepted-desktop-dark.png) |
-
-## s-f06-15-account-e-f06-01-customer-record-accepted-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f06-15-account-e-f06-01-customer-record-accepted-phone, light](s-f06-15-account-e-f06-01-customer-record-accepted-phone-light.png) | ![s-f06-15-account-e-f06-01-customer-record-accepted-phone, dark](s-f06-15-account-e-f06-01-customer-record-accepted-phone-dark.png) |
-
 ## s-f06-15-account-e-f06-01-customer-record-active-desktop
 
 | Light | Dark |
@@ -774,6 +762,24 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f06-03-quote-editor-e-f06-03-quote-accepted-tablet, light](s-f06-03-quote-editor-e-f06-03-quote-accepted-tablet-light.png) | ![s-f06-03-quote-editor-e-f06-03-quote-accepted-tablet, dark](s-f06-03-quote-editor-e-f06-03-quote-accepted-tablet-dark.png) |
 
+## s-f06-03-quote-editor-e-f06-03-quote-superseded-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-03-quote-editor-e-f06-03-quote-superseded-desktop, light](s-f06-03-quote-editor-e-f06-03-quote-superseded-desktop-light.png) | ![s-f06-03-quote-editor-e-f06-03-quote-superseded-desktop, dark](s-f06-03-quote-editor-e-f06-03-quote-superseded-desktop-dark.png) |
+
+## s-f06-03-quote-editor-e-f06-03-quote-superseded-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-03-quote-editor-e-f06-03-quote-superseded-phone, light](s-f06-03-quote-editor-e-f06-03-quote-superseded-phone-light.png) | ![s-f06-03-quote-editor-e-f06-03-quote-superseded-phone, dark](s-f06-03-quote-editor-e-f06-03-quote-superseded-phone-dark.png) |
+
+## s-f06-03-quote-editor-e-f06-03-quote-superseded-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f06-03-quote-editor-e-f06-03-quote-superseded-tablet, light](s-f06-03-quote-editor-e-f06-03-quote-superseded-tablet-light.png) | ![s-f06-03-quote-editor-e-f06-03-quote-superseded-tablet, dark](s-f06-03-quote-editor-e-f06-03-quote-superseded-tablet-dark.png) |
+
 ## s-f06-03-quote-editor-e-f06-08-sales-price-list-active-tablet
 
 | Light | Dark |
@@ -816,6 +822,150 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f06-09-subscriptions-e-f06-07-subscription-contract-active-tablet, light](s-f06-09-subscriptions-e-f06-07-subscription-contract-active-tablet-light.png) | ![s-f06-09-subscriptions-e-f06-07-subscription-contract-active-tablet, dark](s-f06-09-subscriptions-e-f06-07-subscription-contract-active-tablet-dark.png) |
 
+## s-f06-09-subscriptions-e-f06-07-subscription-contract-draft-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-07-subscription-contract-draft-desktop, light](s-f06-09-subscriptions-e-f06-07-subscription-contract-draft-desktop-light.png) | ![s-f06-09-subscriptions-e-f06-07-subscription-contract-draft-desktop, dark](s-f06-09-subscriptions-e-f06-07-subscription-contract-draft-desktop-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-07-subscription-contract-draft-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-07-subscription-contract-draft-phone, light](s-f06-09-subscriptions-e-f06-07-subscription-contract-draft-phone-light.png) | ![s-f06-09-subscriptions-e-f06-07-subscription-contract-draft-phone, dark](s-f06-09-subscriptions-e-f06-07-subscription-contract-draft-phone-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-07-subscription-contract-draft-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-07-subscription-contract-draft-tablet, light](s-f06-09-subscriptions-e-f06-07-subscription-contract-draft-tablet-light.png) | ![s-f06-09-subscriptions-e-f06-07-subscription-contract-draft-tablet, dark](s-f06-09-subscriptions-e-f06-07-subscription-contract-draft-tablet-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-07-subscription-contract-ended-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-07-subscription-contract-ended-desktop, light](s-f06-09-subscriptions-e-f06-07-subscription-contract-ended-desktop-light.png) | ![s-f06-09-subscriptions-e-f06-07-subscription-contract-ended-desktop, dark](s-f06-09-subscriptions-e-f06-07-subscription-contract-ended-desktop-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-07-subscription-contract-ended-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-07-subscription-contract-ended-phone, light](s-f06-09-subscriptions-e-f06-07-subscription-contract-ended-phone-light.png) | ![s-f06-09-subscriptions-e-f06-07-subscription-contract-ended-phone, dark](s-f06-09-subscriptions-e-f06-07-subscription-contract-ended-phone-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-07-subscription-contract-ended-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-07-subscription-contract-ended-tablet, light](s-f06-09-subscriptions-e-f06-07-subscription-contract-ended-tablet-light.png) | ![s-f06-09-subscriptions-e-f06-07-subscription-contract-ended-tablet, dark](s-f06-09-subscriptions-e-f06-07-subscription-contract-ended-tablet-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-07-subscription-contract-paused-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-07-subscription-contract-paused-desktop, light](s-f06-09-subscriptions-e-f06-07-subscription-contract-paused-desktop-light.png) | ![s-f06-09-subscriptions-e-f06-07-subscription-contract-paused-desktop, dark](s-f06-09-subscriptions-e-f06-07-subscription-contract-paused-desktop-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-07-subscription-contract-paused-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-07-subscription-contract-paused-phone, light](s-f06-09-subscriptions-e-f06-07-subscription-contract-paused-phone-light.png) | ![s-f06-09-subscriptions-e-f06-07-subscription-contract-paused-phone, dark](s-f06-09-subscriptions-e-f06-07-subscription-contract-paused-phone-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-07-subscription-contract-paused-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-07-subscription-contract-paused-tablet, light](s-f06-09-subscriptions-e-f06-07-subscription-contract-paused-tablet-light.png) | ![s-f06-09-subscriptions-e-f06-07-subscription-contract-paused-tablet, dark](s-f06-09-subscriptions-e-f06-07-subscription-contract-paused-tablet-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-active-desktop, light](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-active-desktop-light.png) | ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-active-desktop, dark](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-active-desktop-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-active-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-active-phone, light](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-active-phone-light.png) | ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-active-phone, dark](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-active-phone-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-active-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-active-tablet, light](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-active-tablet-light.png) | ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-active-tablet, dark](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-active-tablet-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-expired-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-expired-desktop, light](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-expired-desktop-light.png) | ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-expired-desktop, dark](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-expired-desktop-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-expired-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-expired-phone, light](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-expired-phone-light.png) | ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-expired-phone, dark](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-expired-phone-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-expired-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-expired-tablet, light](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-expired-tablet-light.png) | ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-expired-tablet, dark](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-expired-tablet-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-pending-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-pending-desktop, light](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-pending-desktop-light.png) | ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-pending-desktop, dark](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-pending-desktop-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-pending-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-pending-phone, light](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-pending-phone-light.png) | ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-pending-phone, dark](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-pending-phone-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-pending-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-pending-tablet, light](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-pending-tablet-light.png) | ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-pending-tablet, dark](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-pending-tablet-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-revoked-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-revoked-desktop, light](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-revoked-desktop-light.png) | ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-revoked-desktop, dark](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-revoked-desktop-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-revoked-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-revoked-phone, light](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-revoked-phone-light.png) | ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-revoked-phone, dark](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-revoked-phone-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-revoked-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-revoked-tablet, light](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-revoked-tablet-light.png) | ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-revoked-tablet, dark](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-revoked-tablet-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-suspended-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-suspended-desktop, light](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-suspended-desktop-light.png) | ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-suspended-desktop, dark](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-suspended-desktop-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-suspended-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-suspended-phone, light](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-suspended-phone-light.png) | ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-suspended-phone, dark](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-suspended-phone-dark.png) |
+
+## s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-suspended-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-suspended-tablet, light](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-suspended-tablet-light.png) | ![s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-suspended-tablet, dark](s-f06-09-subscriptions-e-f06-29-direct-debit-mandate-suspended-tablet-dark.png) |
+
 ## s-f06-11-lead-scoring-e-f06-20-lead-active-tablet
 
 | Light | Dark |
@@ -846,6 +996,24 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f06-13-rentals-e-f06-09-rental-booked-tablet, light](s-f06-13-rentals-e-f06-09-rental-booked-tablet-light.png) | ![s-f06-13-rentals-e-f06-09-rental-booked-tablet, dark](s-f06-13-rentals-e-f06-09-rental-booked-tablet-dark.png) |
 
+## s-f06-13-rentals-e-f06-09-rental-cancelled-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-13-rentals-e-f06-09-rental-cancelled-desktop, light](s-f06-13-rentals-e-f06-09-rental-cancelled-desktop-light.png) | ![s-f06-13-rentals-e-f06-09-rental-cancelled-desktop, dark](s-f06-13-rentals-e-f06-09-rental-cancelled-desktop-dark.png) |
+
+## s-f06-13-rentals-e-f06-09-rental-cancelled-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-13-rentals-e-f06-09-rental-cancelled-phone, light](s-f06-13-rentals-e-f06-09-rental-cancelled-phone-light.png) | ![s-f06-13-rentals-e-f06-09-rental-cancelled-phone, dark](s-f06-13-rentals-e-f06-09-rental-cancelled-phone-dark.png) |
+
+## s-f06-13-rentals-e-f06-09-rental-cancelled-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f06-13-rentals-e-f06-09-rental-cancelled-tablet, light](s-f06-13-rentals-e-f06-09-rental-cancelled-tablet-light.png) | ![s-f06-13-rentals-e-f06-09-rental-cancelled-tablet, dark](s-f06-13-rentals-e-f06-09-rental-cancelled-tablet-dark.png) |
+
 ## s-f06-13-rentals-e-f06-09-rental-picked-up-tablet
 
 | Light | Dark |
@@ -870,23 +1038,65 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f06-14-usage-billing-e-f06-10-rate-plan-and-meter-active-tablet, light](s-f06-14-usage-billing-e-f06-10-rate-plan-and-meter-active-tablet-light.png) | ![s-f06-14-usage-billing-e-f06-10-rate-plan-and-meter-active-tablet, dark](s-f06-14-usage-billing-e-f06-10-rate-plan-and-meter-active-tablet-dark.png) |
 
-## s-f06-15-account-e-f06-01-customer-record-accepted-tablet
-
-| Light | Dark |
-|---|---|
-| ![s-f06-15-account-e-f06-01-customer-record-accepted-tablet, light](s-f06-15-account-e-f06-01-customer-record-accepted-tablet-light.png) | ![s-f06-15-account-e-f06-01-customer-record-accepted-tablet, dark](s-f06-15-account-e-f06-01-customer-record-accepted-tablet-dark.png) |
-
 ## s-f06-15-account-e-f06-01-customer-record-active-tablet
 
 | Light | Dark |
 |---|---|
 | ![s-f06-15-account-e-f06-01-customer-record-active-tablet, light](s-f06-15-account-e-f06-01-customer-record-active-tablet-light.png) | ![s-f06-15-account-e-f06-01-customer-record-active-tablet, dark](s-f06-15-account-e-f06-01-customer-record-active-tablet-dark.png) |
 
+## s-f06-15-account-e-f06-01-customer-record-archived-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-15-account-e-f06-01-customer-record-archived-desktop, light](s-f06-15-account-e-f06-01-customer-record-archived-desktop-light.png) | ![s-f06-15-account-e-f06-01-customer-record-archived-desktop, dark](s-f06-15-account-e-f06-01-customer-record-archived-desktop-dark.png) |
+
+## s-f06-15-account-e-f06-01-customer-record-archived-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-15-account-e-f06-01-customer-record-archived-phone, light](s-f06-15-account-e-f06-01-customer-record-archived-phone-light.png) | ![s-f06-15-account-e-f06-01-customer-record-archived-phone, dark](s-f06-15-account-e-f06-01-customer-record-archived-phone-dark.png) |
+
+## s-f06-15-account-e-f06-01-customer-record-archived-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f06-15-account-e-f06-01-customer-record-archived-tablet, light](s-f06-15-account-e-f06-01-customer-record-archived-tablet-light.png) | ![s-f06-15-account-e-f06-01-customer-record-archived-tablet, dark](s-f06-15-account-e-f06-01-customer-record-archived-tablet-dark.png) |
+
 ## s-f06-15-account-e-f06-11-timeline-entry-recorded-tablet
 
 | Light | Dark |
 |---|---|
 | ![s-f06-15-account-e-f06-11-timeline-entry-recorded-tablet, light](s-f06-15-account-e-f06-11-timeline-entry-recorded-tablet-light.png) | ![s-f06-15-account-e-f06-11-timeline-entry-recorded-tablet, dark](s-f06-15-account-e-f06-11-timeline-entry-recorded-tablet-dark.png) |
+
+## s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-active-desktop, light](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-active-desktop-light.png) | ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-active-desktop, dark](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-active-desktop-dark.png) |
+
+## s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-expired-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-expired-desktop, light](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-expired-desktop-light.png) | ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-expired-desktop, dark](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-expired-desktop-dark.png) |
+
+## s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-pending-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-pending-desktop, light](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-pending-desktop-light.png) | ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-pending-desktop, dark](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-pending-desktop-dark.png) |
+
+## s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-revoked-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-revoked-desktop, light](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-revoked-desktop-light.png) | ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-revoked-desktop, dark](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-revoked-desktop-dark.png) |
+
+## s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-suspended-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-suspended-desktop, light](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-suspended-desktop-light.png) | ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-suspended-desktop, dark](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-suspended-desktop-dark.png) |
 
 ---
 

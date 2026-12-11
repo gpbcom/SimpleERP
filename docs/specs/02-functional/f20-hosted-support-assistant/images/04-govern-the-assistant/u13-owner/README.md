@@ -9,17 +9,17 @@ Images of [FL-F20-04 Govern the AI assistant](../../../flows/fl-f20-04-govern-th
 light and dark mode (D120, D121). Errors follow the
 [error message pattern](../../../../../04-ux/design-system/patterns/error-messages.md).
 
-## 4 Support plans and times (desktop)
+## 4 Hosted offer and its times (desktop)
 
 | Light | Dark |
 |---|---|
-| ![Support plans and times, light](4-plans-desktop-light.png) | ![Support plans and times, dark](4-plans-desktop-dark.png) |
+| ![Hosted offer and its times, light](4-plans-desktop-light.png) | ![Hosted offer and its times, dark](4-plans-desktop-dark.png) |
 
-## 4 Support plans and times (phone)
+## 4 Hosted offer and its times (phone)
 
 | Light | Dark |
 |---|---|
-| ![Support plans and times, light](4-plans-phone-light.png) | ![Support plans and times, dark](4-plans-phone-dark.png) |
+| ![Hosted offer and its times, light](4-plans-phone-light.png) | ![Hosted offer and its times, dark](4-plans-phone-dark.png) |
 ---
 
 ⬆️ [Up](../README.md)

@@ -21,6 +21,8 @@ A year's equality index, pay gaps per category and measures.
 
 ## Relations
 
+Its table is [`hr.equality_index`](../../../03-technical/data-model/tables/hr.md#hrequality_index).
+
 Computed from payroll (F13) and Employees.
 
 ## Lifecycle

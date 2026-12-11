@@ -51,5 +51,4 @@ has reviewed the requirements.
 
 ---
 
-⬅️ [Connectors and scrapers](../t12-connectors-and-scrapers/README.md) · ⬆️ [Up](../README.md)
-
+⬅️ [Connectors and scrapers](../t12-connectors-and-scrapers/README.md) · ⬆️ [Up](../README.md) · ➡️ [Data model](../data-model/README.md)

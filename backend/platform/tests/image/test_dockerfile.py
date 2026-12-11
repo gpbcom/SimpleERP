@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import ClassVar
 
@@ -33,3 +34,11 @@ class TestDockerfile:
         assert command in stage
         assert "USER " in stage
         assert stage.index(command) < stage.index("USER ")
+
+    def test_the_image_serves_the_application_factory_with_uvicorn(self) -> None:
+        commands = [line for line in self.runtime_stage().splitlines() if line.startswith("CMD ")]
+
+        assert len(commands) == 1
+        assert "uvicorn" in commands[0]
+        assert "--factory erp_platform.api.app:AppFactory.create" in " ".join(json.loads(commands[0][4:]))
+        assert "app_factory" not in commands[0]

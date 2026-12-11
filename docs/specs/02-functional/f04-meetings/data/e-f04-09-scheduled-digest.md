@@ -21,6 +21,9 @@ A recurring request run by the AI assistant (UC-F4-15).
 
 ## Relations
 
+Its table is
+[`meetings.scheduled_digest`](../../../03-technical/data-model/tables/meetings.md#meetingsscheduled_digest).
+
 Belongs to its meeting or owner.
 
 ## Lifecycle

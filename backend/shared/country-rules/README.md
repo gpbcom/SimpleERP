@@ -84,17 +84,18 @@ flowchart LR
    upper-cases the country and requires two ASCII letters. It reads `<packs_dir>/<country in lower case>/rules.yaml`
    once and keeps the pack in memory. A missing file raises `SECountryPackNotFoundError`, and an unreadable one
    `SECountryPackUnreadable`.
-3. **Validate the pack.** [`CountryPack`](../../models/src/erp_models/catalogs/country/country_pack.py) holds `country`,
-   `version` and `rules`, and refuses duplicate rule names. A [`CountryRule`](../../models/src/erp_models/catalogs/country/country_rule.py)
+3. **Validate the pack.** [`CountryPack`](../../models/src/erp_models/catalogs/country/pack.py) holds `country`,
+   `version` and `rules`, and refuses duplicate rule names. A [`CountryRule`](../../models/src/erp_models/catalogs/country/rule.py)
    refuses overlapping versions.
 4. **Find the rule.** An unknown name raises `SECountryRuleNotFoundError`.
-5. **Find the version.** A [`RuleVersion`](../../models/src/erp_models/catalogs/rule_version/rule_version.py) has `valid_from`, an
+5. **Find the version.** A [`RuleVersion`](../../models/src/erp_models/catalogs/country/rule_version.py) has `valid_from`, an
    optional inclusive `valid_to` and a `value`. The one with `valid_from <= date <= valid_to` wins. When none does,
    `SECountryRuleNotInForceError` is raised.
 6. **Return the value,** a `Decimal` or an `erp_models` `Money`, and log which version answered.
 
-**Logging.** The pack reader logs each pack it loads at `INFO`, and each refusal (an unknown rule, a date with no
-version in force, an unreadable file) at `ERROR` just before it raises. A value is logged at `DEBUG` only, by version.
+**Logging.** The pack reader logs `Start reading the country pack` at `INFO` before it reads a file, then each pack it
+loads at `INFO`, and each refusal (an unknown rule, a date with no version in force, an unreadable file) at `ERROR`
+just before it raises. A value is logged at `DEBUG` only, by version.
 
 ## 🕸️ Code graph
 

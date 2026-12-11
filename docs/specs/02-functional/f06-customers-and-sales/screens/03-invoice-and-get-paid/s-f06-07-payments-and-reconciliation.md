@@ -58,8 +58,10 @@ Entity states shown (VD-15):
 
 | Entity | State | What changes | Personas | Images |
 |---|---|---|---|---|
-| E-F6-06 Customer payment | Matched | Badge "Matched"; a new record starts here; no other state; fields editable within the role | U05, U09 | `u05-accounting/s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-matched-desktop-{light,dark}.png`, `u09-customer/s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-matched-phone-{light,dark}.png` |
-| E-F6-06 Customer payment | Refused | Badge "Refused"; a new record starts here; no other state; fields editable within the role | U05, U09 | `u05-accounting/s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-refused-desktop-{light,dark}.png`, `u09-customer/s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-refused-phone-{light,dark}.png` |
+| E-F6-06 Customer payment | Unmatched | Badge "Unmatched"; a new record starts here; next: Matched (UC-F6-07); fields editable within the role | U05, U09 | `u05-accounting/s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-unmatched-desktop-{light,dark}.png`, `u09-customer/s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-unmatched-phone-{light,dark}.png` |
+| E-F6-06 Customer payment | Matched | Badge "Matched"; a new record starts here; next: Reversed (UC-F8-05); fields editable within the role | U05, U09 | `u05-accounting/s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-matched-desktop-{light,dark}.png`, `u09-customer/s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-matched-phone-{light,dark}.png` |
+| E-F6-06 Customer payment | Failed | Badge "Failed"; final: read-only, no next state; the history shows how it got here | U05, U09 | `u05-accounting/s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-failed-desktop-{light,dark}.png`, `u09-customer/s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-failed-phone-{light,dark}.png` |
+| E-F6-06 Customer payment | Reversed | Badge "Reversed"; final: read-only, no next state; the history shows how it got here | U05, U09 | `u05-accounting/s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-reversed-desktop-{light,dark}.png`, `u09-customer/s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-reversed-phone-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces
 list; step S8 (36k) draws them, and a system state has none. Rows without a hand-written text are derived from each

@@ -29,6 +29,12 @@
 | 🗃️ | E-F9-50 | [Succession plan](e-f09-50-succession-plan.md) | ✅ |
 | 🗃️ | E-F9-51 | [Change request](e-f09-51-change-request.md) | ✅ |
 | 🗃️ | E-F9-52 | [Online course](e-f09-52-online-course.md) | ✅ |
+| 🗃️ | E-F9-53 | [Time-off type](e-f09-53-time-off-type.md) | ✅ |
+| 🗃️ | E-F9-54 | [Approval type](e-f09-54-approval-type.md) | ✅ |
+| 🗃️ | E-F9-55 | [Appraisal template](e-f09-55-appraisal-template.md) | ✅ |
+| 🗃️ | E-F9-56 | [Recruitment stage](e-f09-56-recruitment-stage.md) | ✅ |
+| 🗃️ | E-F9-57 | [Project step](e-f09-57-project-step.md) | ✅ |
+| 🗃️ | E-F9-58 | [Project task](e-f09-58-project-task.md) | ✅ |
 
 Pages: [1](README.md) · **2**
 

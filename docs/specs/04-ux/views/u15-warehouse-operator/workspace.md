@@ -46,6 +46,9 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F7-L23 Stock owners](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l23-stock-owners.md) | Purchasing and stock | All | UC-F7-25 |
 | [S-F7-L25 Packaging deposits](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l25-packaging-deposits.md) | Purchasing and stock | All | UC-F7-28 |
 | [S-F7-L27 Slotting proposals](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l27-slotting-proposals.md) | Purchasing and stock | All | UC-F7-30 |
+| [S-F7-L28 Warehouses](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l28-warehouses.md) | Purchasing and stock | All | UC-F7-16 |
+| [S-F7-L29 Stock moves](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l29-stock-moves.md) | Purchasing and stock | All | UC-F7-03, UC-F7-06, UC-F7-07 |
+| [S-F7-L31 Carriers](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l31-carriers.md) | Purchasing and stock | All | UC-F7-06 |
 | [S-F9-L03 Departments](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l03-departments.md) | HR and projects | Mine: manager | UC-F3-08 |
 | [S-F10-L03 Point of sale orders](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l03-point-of-sale-orders.md) | Point of sale (plugin) | Mine: customer | UC-F10-26 |
 | [S-F11-L07 Delivery methods](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l07-delivery-methods.md) | Online shop (plugin) | All | UC-F11-07 |

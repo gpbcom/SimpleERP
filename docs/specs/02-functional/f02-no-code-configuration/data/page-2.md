@@ -11,6 +11,8 @@
 | 🗃️ | E-F2-32 | [Scheduled trigger](e-f02-32-scheduled-trigger.md) | ✅ |
 | 🗃️ | E-F2-33 | [Translation entry](e-f02-33-translation-entry.md) | ✅ |
 | 🗃️ | E-F2-34 | [Cleaning rule](e-f02-34-cleaning-rule.md) | ✅ |
+| 🗃️ | E-F2-35 | [Document folder](e-f02-35-document-folder.md) | ✅ |
+| 🗃️ | E-F2-36 | [File setting](e-f02-36-file-setting.md) | ✅ |
 
 Pages: [1](README.md) · **2**
 

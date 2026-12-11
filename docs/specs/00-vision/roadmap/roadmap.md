@@ -54,6 +54,8 @@ the hosted support assistant (F20) and the USER features (GH-23).
 
 **Exit criteria:** An agent turns a specification ticket of step 2 into a pull request that passes CI, its
 evidence and a maintainer's review; its runners run in the isolated European cluster (D442).
+This is proven during step 2, by [T2.90](phases/03-p2-platform-core.md#t2-90), once T2.72 gives the agents their
+runners.
 ### Step 2: Platform
 
 The whole platform before any business area (D16): companies and isolation, identity, audit, plugins, API, MCP and A2A,

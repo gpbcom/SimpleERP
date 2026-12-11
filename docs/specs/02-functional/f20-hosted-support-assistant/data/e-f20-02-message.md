@@ -17,7 +17,10 @@ A message of the conversation.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`support_assistant.message`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantmessage).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md)
 
 ## Lifecycle
 

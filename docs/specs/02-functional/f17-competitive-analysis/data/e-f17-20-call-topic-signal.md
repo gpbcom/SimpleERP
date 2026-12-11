@@ -20,6 +20,9 @@ A theme from F4's call topics that names a competitor, counted per period, witho
 
 ## Relations
 
+Its table is
+[`competition.call_topic_signal`](../../../03-technical/data-model/tables/competition.md#competitioncall_topic_signal).
+
 ```mermaid
 erDiagram
   COMPETITOR ||--o{ CALL_TOPIC_SIGNAL : named_in

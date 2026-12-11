@@ -10,6 +10,18 @@ class SEInvalidRequestStatusException(Exception):
     """
 
 
+class SERequestStatusDeclinedWithoutReason(SEInvalidRequestStatusException):
+    """Exception raised when a declined request has no ``reason``."""
+
+
+class SERequestStatusInvalidChangedAt(SEInvalidRequestStatusException):
+    """Exception raised when an invalid ``changed_at`` is provided."""
+
+
+class SERequestStatusInvalidReason(SEInvalidRequestStatusException):
+    """Exception raised when an invalid ``reason`` is provided."""
+
+
 class SERequestStatusInvalidRelease(SEInvalidRequestStatusException):
     """Exception raised when an invalid ``release`` is provided."""
 
@@ -20,6 +32,14 @@ class SERequestStatusInvalidRequest(SEInvalidRequestStatusException):
 
 class SERequestStatusInvalidStatus(SEInvalidRequestStatusException):
     """Exception raised when an invalid ``status`` is provided."""
+
+
+class SERequestStatusInvalidTitle(SEInvalidRequestStatusException):
+    """Exception raised when an invalid ``title`` is provided."""
+
+
+class SERequestStatusPlannedWithoutRelease(SEInvalidRequestStatusException):
+    """Exception raised when a planned request has no ``release``."""
 
 
 class SERequestStatusShippedWithoutRelease(SEInvalidRequestStatusException):

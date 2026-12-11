@@ -23,6 +23,8 @@ A dated legal duty of the company: what to do, by when, by whom, from which rule
 
 ## Relations
 
+Its table is [`legal.compliance_duty`](../../../03-technical/data-model/tables/legal.md#legalcompliance_duty).
+
 ```mermaid
 erDiagram
   COMPLIANCE_DUTY }o--|| LAW_PACK : comes_from

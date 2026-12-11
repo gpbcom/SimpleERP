@@ -27,6 +27,8 @@ A personal to-do or memo of one user, private unless shared
 
 ## Relations
 
+Its table is [`ai.to_do`](../../../03-technical/data-model/tables/ai.md#aito_do).
+
 ```mermaid
 erDiagram
   USER ||--o{ TO_DO : owns

@@ -31,6 +31,8 @@ From [E-SC04-05 Round](../../../08-sectors/sc04-home-care/data/e-sc04-05-round.m
 
 ## Relations
 
+Its table is [`hr.round`](../../../03-technical/data-model/tables/hr.md#hrround).
+
 Holds Shifts or Field tasks; built by the optimiser.
 
 ## Lifecycle

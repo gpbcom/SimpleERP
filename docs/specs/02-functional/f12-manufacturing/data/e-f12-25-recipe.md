@@ -34,6 +34,8 @@ the restaurant adds its cost per portion from the latest purchase prices.
 
 ## Relations
 
+Its table is [`manufacturing.recipe`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingrecipe).
+
 Batches are Manufacturing orders (E-F12-04) using it; lots traced.
 
 ## Lifecycle

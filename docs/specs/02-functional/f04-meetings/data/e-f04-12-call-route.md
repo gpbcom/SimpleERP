@@ -19,7 +19,13 @@ How incoming calls are routed.
 
 ## Relations
 
-As its use cases.
+Its table is [`meetings.call_route`](../../../03-technical/data-model/tables/meetings.md#meetingscall_route).
+
+- **Refers to:**
+  [`meetings.call_route_queue`](../../../03-technical/data-model/tables/meetings.md#meetingscall_route_queue) (optional)
+- **Lists it holds:** hour, menu option
+- **Referred to by:**
+  [`meetings.call_route_queue`](../../../03-technical/data-model/tables/meetings.md#meetingscall_route_queue)
 
 ## Lifecycle
 

@@ -19,7 +19,12 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`identity.service_account`](../../data-model/tables/identity.md#identityservice_account).
+
+- **Refers to:** [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md),
+  [E-F1-06 Role](../../../02-functional/f01-administration/data/e-f01-06-role.md) (optional)
+- **Referred to by:** [E-F1-18 API token](../../../02-functional/f01-administration/data/e-f01-18-api-token.md),
+  [E-T09-04 Namespace access grant](../../t09-install-backups-and-updates/data/e-t09-04-namespace-access-grant.md)
 
 ## Lifecycle
 

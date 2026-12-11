@@ -31,9 +31,14 @@ The legal values this page relies on, from the France country pack (D293):
 - [CR-FR-206 Staff committee consulted before monitoring tools](../10-country-packs/france/labour/cr-fr-206-cse-consulted-on-monitoring.md)
 - [CR-FR-207 Call recording at work kept proportionate](../10-country-packs/france/data-protection/cr-fr-207-call-recording-proportionate.md)
 
+- **Files:** a recording is a file of its company's bucket, up to 5 GB, sent in parts, scanned before anyone opens it
+  ([D597](../06-decisions/technical/d597-files-in-the-company-s-s3-bucket.md)).
+- **Tests:** a recording that starts without its announcement fails the test of BR-F4-01, and a recording older than its
+  retention period is found deleted by the nightly job ([Data retention](data-retention.md)).
+
 ## Open questions
 
-⬜ To be specified.
+None.
 
 ---
 

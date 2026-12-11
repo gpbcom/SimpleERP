@@ -18,7 +18,9 @@ Tax per night and guest.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc06.tourist_tax_line`](../../../03-technical/data-model/tables/sc06.md#sc06tourist_tax_line).
+
+It refers to no other entity.
 
 ## Lifecycle
 

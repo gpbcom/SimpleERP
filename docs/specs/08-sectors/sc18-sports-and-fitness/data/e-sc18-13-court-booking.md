@@ -29,6 +29,8 @@ this record adds the booker, the rate and the payment.
 
 ## Relations
 
+Its table is [`sc18.court_booking`](../../../03-technical/data-model/tables/sc18.md#sc18court_booking).
+
 ```mermaid
 erDiagram
   COURT_BOOKING }o--|| COURT : on

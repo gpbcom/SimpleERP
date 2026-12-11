@@ -679,6 +679,12 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f11-28-shop-reports-offline-phone, light](s-f11-28-shop-reports-offline-phone-light.png) | ![s-f11-28-shop-reports-offline-phone, dark](s-f11-28-shop-reports-offline-phone-dark.png) |
 
+## s-f11-29-checkout-donations-empty-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-29-checkout-donations-empty-desktop, light](s-f11-29-checkout-donations-empty-desktop-light.png) | ![s-f11-29-checkout-donations-empty-desktop, dark](s-f11-29-checkout-donations-empty-desktop-dark.png) |
+
 ## Entity states by persona
 
 - [U03 Sales](u03-sales/README.md)
@@ -697,11 +703,23 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f11-29-checkout-donations-empty-phone, light](s-f11-29-checkout-donations-empty-phone-light.png) | ![s-f11-29-checkout-donations-empty-phone, dark](s-f11-29-checkout-donations-empty-phone-dark.png) |
 
+## s-f11-29-checkout-donations-loading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-29-checkout-donations-loading-desktop, light](s-f11-29-checkout-donations-loading-desktop-light.png) | ![s-f11-29-checkout-donations-loading-desktop, dark](s-f11-29-checkout-donations-loading-desktop-dark.png) |
+
 ## s-f11-29-checkout-donations-loading-phone
 
 | Light | Dark |
 |---|---|
 | ![s-f11-29-checkout-donations-loading-phone, light](s-f11-29-checkout-donations-loading-phone-light.png) | ![s-f11-29-checkout-donations-loading-phone, dark](s-f11-29-checkout-donations-loading-phone-dark.png) |
+
+## s-f11-29-checkout-donations-read-only-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-29-checkout-donations-read-only-desktop, light](s-f11-29-checkout-donations-read-only-desktop-light.png) | ![s-f11-29-checkout-donations-read-only-desktop, dark](s-f11-29-checkout-donations-read-only-desktop-dark.png) |
 
 ## s-f11-29-checkout-donations-read-only-phone
 
@@ -709,11 +727,23 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f11-29-checkout-donations-read-only-phone, light](s-f11-29-checkout-donations-read-only-phone-light.png) | ![s-f11-29-checkout-donations-read-only-phone, dark](s-f11-29-checkout-donations-read-only-phone-dark.png) |
 
+## s-f11-29-checkout-donations-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-29-checkout-donations-offline-desktop, light](s-f11-29-checkout-donations-offline-desktop-light.png) | ![s-f11-29-checkout-donations-offline-desktop, dark](s-f11-29-checkout-donations-offline-desktop-dark.png) |
+
 ## s-f11-29-checkout-donations-offline-phone
 
 | Light | Dark |
 |---|---|
 | ![s-f11-29-checkout-donations-offline-phone, light](s-f11-29-checkout-donations-offline-phone-light.png) | ![s-f11-29-checkout-donations-offline-phone, dark](s-f11-29-checkout-donations-offline-phone-dark.png) |
+
+## s-f11-30-wishlists-empty-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-30-wishlists-empty-desktop, light](s-f11-30-wishlists-empty-desktop-light.png) | ![s-f11-30-wishlists-empty-desktop, dark](s-f11-30-wishlists-empty-desktop-dark.png) |
 
 ## s-f11-30-wishlists-empty-phone
 
@@ -721,11 +751,23 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f11-30-wishlists-empty-phone, light](s-f11-30-wishlists-empty-phone-light.png) | ![s-f11-30-wishlists-empty-phone, dark](s-f11-30-wishlists-empty-phone-dark.png) |
 
+## s-f11-30-wishlists-loading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-30-wishlists-loading-desktop, light](s-f11-30-wishlists-loading-desktop-light.png) | ![s-f11-30-wishlists-loading-desktop, dark](s-f11-30-wishlists-loading-desktop-dark.png) |
+
 ## s-f11-30-wishlists-loading-phone
 
 | Light | Dark |
 |---|---|
 | ![s-f11-30-wishlists-loading-phone, light](s-f11-30-wishlists-loading-phone-light.png) | ![s-f11-30-wishlists-loading-phone, dark](s-f11-30-wishlists-loading-phone-dark.png) |
+
+## s-f11-30-wishlists-read-only-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-30-wishlists-read-only-desktop, light](s-f11-30-wishlists-read-only-desktop-light.png) | ![s-f11-30-wishlists-read-only-desktop, dark](s-f11-30-wishlists-read-only-desktop-dark.png) |
 
 ## s-f11-30-wishlists-read-only-phone
 
@@ -733,11 +775,23 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f11-30-wishlists-read-only-phone, light](s-f11-30-wishlists-read-only-phone-light.png) | ![s-f11-30-wishlists-read-only-phone, dark](s-f11-30-wishlists-read-only-phone-dark.png) |
 
+## s-f11-30-wishlists-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-30-wishlists-offline-desktop, light](s-f11-30-wishlists-offline-desktop-light.png) | ![s-f11-30-wishlists-offline-desktop, dark](s-f11-30-wishlists-offline-desktop-dark.png) |
+
 ## s-f11-30-wishlists-offline-phone
 
 | Light | Dark |
 |---|---|
 | ![s-f11-30-wishlists-offline-phone, light](s-f11-30-wishlists-offline-phone-light.png) | ![s-f11-30-wishlists-offline-phone, dark](s-f11-30-wishlists-offline-phone-dark.png) |
+
+## s-f11-31-gift-cards-online-empty-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-31-gift-cards-online-empty-desktop, light](s-f11-31-gift-cards-online-empty-desktop-light.png) | ![s-f11-31-gift-cards-online-empty-desktop, dark](s-f11-31-gift-cards-online-empty-desktop-dark.png) |
 
 ## s-f11-31-gift-cards-online-empty-phone
 
@@ -745,17 +799,35 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f11-31-gift-cards-online-empty-phone, light](s-f11-31-gift-cards-online-empty-phone-light.png) | ![s-f11-31-gift-cards-online-empty-phone, dark](s-f11-31-gift-cards-online-empty-phone-dark.png) |
 
+## s-f11-31-gift-cards-online-loading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-31-gift-cards-online-loading-desktop, light](s-f11-31-gift-cards-online-loading-desktop-light.png) | ![s-f11-31-gift-cards-online-loading-desktop, dark](s-f11-31-gift-cards-online-loading-desktop-dark.png) |
+
 ## s-f11-31-gift-cards-online-loading-phone
 
 | Light | Dark |
 |---|---|
 | ![s-f11-31-gift-cards-online-loading-phone, light](s-f11-31-gift-cards-online-loading-phone-light.png) | ![s-f11-31-gift-cards-online-loading-phone, dark](s-f11-31-gift-cards-online-loading-phone-dark.png) |
 
+## s-f11-31-gift-cards-online-read-only-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-31-gift-cards-online-read-only-desktop, light](s-f11-31-gift-cards-online-read-only-desktop-light.png) | ![s-f11-31-gift-cards-online-read-only-desktop, dark](s-f11-31-gift-cards-online-read-only-desktop-dark.png) |
+
 ## s-f11-31-gift-cards-online-read-only-phone
 
 | Light | Dark |
 |---|---|
 | ![s-f11-31-gift-cards-online-read-only-phone, light](s-f11-31-gift-cards-online-read-only-phone-light.png) | ![s-f11-31-gift-cards-online-read-only-phone, dark](s-f11-31-gift-cards-online-read-only-phone-dark.png) |
+
+## s-f11-31-gift-cards-online-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-31-gift-cards-online-offline-desktop, light](s-f11-31-gift-cards-online-offline-desktop-light.png) | ![s-f11-31-gift-cards-online-offline-desktop, dark](s-f11-31-gift-cards-online-offline-desktop-dark.png) |
 
 ## s-f11-31-gift-cards-online-offline-phone
 
@@ -769,11 +841,23 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f11-32-cross-border-empty-desktop, light](s-f11-32-cross-border-empty-desktop-light.png) | ![s-f11-32-cross-border-empty-desktop, dark](s-f11-32-cross-border-empty-desktop-dark.png) |
 
+## s-f11-32-cross-border-empty-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f11-32-cross-border-empty-phone, light](s-f11-32-cross-border-empty-phone-light.png) | ![s-f11-32-cross-border-empty-phone, dark](s-f11-32-cross-border-empty-phone-dark.png) |
+
 ## s-f11-32-cross-border-loading-desktop
 
 | Light | Dark |
 |---|---|
 | ![s-f11-32-cross-border-loading-desktop, light](s-f11-32-cross-border-loading-desktop-light.png) | ![s-f11-32-cross-border-loading-desktop, dark](s-f11-32-cross-border-loading-desktop-dark.png) |
+
+## s-f11-32-cross-border-loading-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f11-32-cross-border-loading-phone, light](s-f11-32-cross-border-loading-phone-light.png) | ![s-f11-32-cross-border-loading-phone, dark](s-f11-32-cross-border-loading-phone-dark.png) |
 
 ## s-f11-32-cross-border-read-only-desktop
 
@@ -781,11 +865,71 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f11-32-cross-border-read-only-desktop, light](s-f11-32-cross-border-read-only-desktop-light.png) | ![s-f11-32-cross-border-read-only-desktop, dark](s-f11-32-cross-border-read-only-desktop-dark.png) |
 
+## s-f11-32-cross-border-read-only-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f11-32-cross-border-read-only-phone, light](s-f11-32-cross-border-read-only-phone-light.png) | ![s-f11-32-cross-border-read-only-phone, dark](s-f11-32-cross-border-read-only-phone-dark.png) |
+
+## s-f11-32-cross-border-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-32-cross-border-offline-desktop, light](s-f11-32-cross-border-offline-desktop-light.png) | ![s-f11-32-cross-border-offline-desktop, dark](s-f11-32-cross-border-offline-desktop-dark.png) |
+
 ## s-f11-32-cross-border-offline-phone
 
 | Light | Dark |
 |---|---|
 | ![s-f11-32-cross-border-offline-phone, light](s-f11-32-cross-border-offline-phone-light.png) | ![s-f11-32-cross-border-offline-phone, dark](s-f11-32-cross-border-offline-phone-dark.png) |
+
+## s-f11-33-themes-empty-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-33-themes-empty-desktop, light](s-f11-33-themes-empty-desktop-light.png) | ![s-f11-33-themes-empty-desktop, dark](s-f11-33-themes-empty-desktop-dark.png) |
+
+## s-f11-33-themes-loading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-33-themes-loading-desktop, light](s-f11-33-themes-loading-desktop-light.png) | ![s-f11-33-themes-loading-desktop, dark](s-f11-33-themes-loading-desktop-dark.png) |
+
+## s-f11-33-themes-read-only-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-33-themes-read-only-desktop, light](s-f11-33-themes-read-only-desktop-light.png) | ![s-f11-33-themes-read-only-desktop, dark](s-f11-33-themes-read-only-desktop-dark.png) |
+
+## s-f11-33-themes-offline-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f11-33-themes-offline-phone, light](s-f11-33-themes-offline-phone-light.png) | ![s-f11-33-themes-offline-phone, dark](s-f11-33-themes-offline-phone-dark.png) |
+
+## s-f11-34-shop-categories-empty-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-34-shop-categories-empty-desktop, light](s-f11-34-shop-categories-empty-desktop-light.png) | ![s-f11-34-shop-categories-empty-desktop, dark](s-f11-34-shop-categories-empty-desktop-dark.png) |
+
+## s-f11-34-shop-categories-loading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-34-shop-categories-loading-desktop, light](s-f11-34-shop-categories-loading-desktop-light.png) | ![s-f11-34-shop-categories-loading-desktop, dark](s-f11-34-shop-categories-loading-desktop-dark.png) |
+
+## s-f11-34-shop-categories-read-only-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-34-shop-categories-read-only-desktop, light](s-f11-34-shop-categories-read-only-desktop-light.png) | ![s-f11-34-shop-categories-read-only-desktop, dark](s-f11-34-shop-categories-read-only-desktop-dark.png) |
+
+## s-f11-34-shop-categories-offline-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f11-34-shop-categories-offline-phone, light](s-f11-34-shop-categories-offline-phone-light.png) | ![s-f11-34-shop-categories-offline-phone, dark](s-f11-34-shop-categories-offline-phone-dark.png) |
 
 ---
 

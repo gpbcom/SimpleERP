@@ -4,7 +4,10 @@
 
 **Status:** ✅ specified; for SC09 to SC16, the company details were confirmed by the owner on 2026-11-27 (D572)
 
-Sample companies used to test that SimpleERP fits any field.
+Sample companies used to test that SimpleERP fits any field. The 16 pages below cover SC01 to SC16; the sectors SC17 to
+SC20 (beauty and wellness, sports and fitness, trades and home services, public bodies) have no example company page
+here yet; their personas ([U52](../personas/u52-beautician.md) to [U56](../personas/u56-citizen.md)) name the companies
+they work in.
 
 ## Contents
 

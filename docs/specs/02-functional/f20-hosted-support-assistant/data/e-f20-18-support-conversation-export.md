@@ -36,6 +36,9 @@ conversation chosen, the PDF alternative, the zip when too large, the masked scr
 
 ## Relations
 
+Its table is
+[`support_assistant.conversation_export`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantconversation_export).
+
 ```mermaid
 erDiagram
   SUPPORT_REQUEST ||--o{ SUPPORT_CONVERSATION_EXPORT : exported_as

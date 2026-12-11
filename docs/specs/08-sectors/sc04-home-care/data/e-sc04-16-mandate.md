@@ -29,6 +29,8 @@ family's name; the mandate is what lets the provider prepare it.
 
 ## Relations
 
+Its table is [`sc04.mandate`](../../../03-technical/data-model/tables/sc04.md#sc04mandate).
+
 ```mermaid
 erDiagram
   MANDATE }o--|| CUSTOMER_RECORD : given by

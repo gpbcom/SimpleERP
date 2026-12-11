@@ -435,6 +435,50 @@ Each aggregated list view, for every persona that can open it, on a desktop and 
 | ![s-f08-l43-trips-u02-manager-desktop, light](s-f08-l43-trips-u02-manager-desktop-light.png) | ![s-f08-l43-trips-u02-manager-desktop, dark](s-f08-l43-trips-u02-manager-desktop-dark.png) |
 | ![s-f08-l43-trips-u02-manager-phone, light](s-f08-l43-trips-u02-manager-phone-light.png) | ![s-f08-l43-trips-u02-manager-phone, dark](s-f08-l43-trips-u02-manager-phone-dark.png) |
 
+## S-F8-L44 Bank accounts
+
+| Light | Dark |
+|---|---|
+| ![s-f08-l44-bank-accounts-u05-accounting-desktop, light](s-f08-l44-bank-accounts-u05-accounting-desktop-light.png) | ![s-f08-l44-bank-accounts-u05-accounting-desktop, dark](s-f08-l44-bank-accounts-u05-accounting-desktop-dark.png) |
+| ![s-f08-l44-bank-accounts-u05-accounting-phone, light](s-f08-l44-bank-accounts-u05-accounting-phone-light.png) | ![s-f08-l44-bank-accounts-u05-accounting-phone, dark](s-f08-l44-bank-accounts-u05-accounting-phone-dark.png) |
+| ![s-f08-l44-bank-accounts-u13-owner-desktop, light](s-f08-l44-bank-accounts-u13-owner-desktop-light.png) | ![s-f08-l44-bank-accounts-u13-owner-desktop, dark](s-f08-l44-bank-accounts-u13-owner-desktop-dark.png) |
+| ![s-f08-l44-bank-accounts-u13-owner-phone, light](s-f08-l44-bank-accounts-u13-owner-phone-light.png) | ![s-f08-l44-bank-accounts-u13-owner-phone, dark](s-f08-l44-bank-accounts-u13-owner-phone-dark.png) |
+| ![s-f08-l44-bank-accounts-u08-external-accountant-desktop, light](s-f08-l44-bank-accounts-u08-external-accountant-desktop-light.png) | ![s-f08-l44-bank-accounts-u08-external-accountant-desktop, dark](s-f08-l44-bank-accounts-u08-external-accountant-desktop-dark.png) |
+| ![s-f08-l44-bank-accounts-u08-external-accountant-phone, light](s-f08-l44-bank-accounts-u08-external-accountant-phone-light.png) | ![s-f08-l44-bank-accounts-u08-external-accountant-phone, dark](s-f08-l44-bank-accounts-u08-external-accountant-phone-dark.png) |
+
+## S-F8-L45 Sharing consents
+
+| Light | Dark |
+|---|---|
+| ![s-f08-l45-sharing-consents-u07-administrator-desktop, light](s-f08-l45-sharing-consents-u07-administrator-desktop-light.png) | ![s-f08-l45-sharing-consents-u07-administrator-desktop, dark](s-f08-l45-sharing-consents-u07-administrator-desktop-dark.png) |
+| ![s-f08-l45-sharing-consents-u07-administrator-phone, light](s-f08-l45-sharing-consents-u07-administrator-phone-light.png) | ![s-f08-l45-sharing-consents-u07-administrator-phone, dark](s-f08-l45-sharing-consents-u07-administrator-phone-dark.png) |
+| ![s-f08-l45-sharing-consents-u05-accounting-desktop, light](s-f08-l45-sharing-consents-u05-accounting-desktop-light.png) | ![s-f08-l45-sharing-consents-u05-accounting-desktop, dark](s-f08-l45-sharing-consents-u05-accounting-desktop-dark.png) |
+| ![s-f08-l45-sharing-consents-u05-accounting-phone, light](s-f08-l45-sharing-consents-u05-accounting-phone-light.png) | ![s-f08-l45-sharing-consents-u05-accounting-phone, dark](s-f08-l45-sharing-consents-u05-accounting-phone-dark.png) |
+| ![s-f08-l45-sharing-consents-u13-owner-desktop, light](s-f08-l45-sharing-consents-u13-owner-desktop-light.png) | ![s-f08-l45-sharing-consents-u13-owner-desktop, dark](s-f08-l45-sharing-consents-u13-owner-desktop-dark.png) |
+| ![s-f08-l45-sharing-consents-u13-owner-phone, light](s-f08-l45-sharing-consents-u13-owner-phone-light.png) | ![s-f08-l45-sharing-consents-u13-owner-phone, dark](s-f08-l45-sharing-consents-u13-owner-phone-dark.png) |
+
+## S-F8-L46 Received balances
+
+| Light | Dark |
+|---|---|
+| ![s-f08-l46-received-balances-u08-external-accountant-desktop, light](s-f08-l46-received-balances-u08-external-accountant-desktop-light.png) | ![s-f08-l46-received-balances-u08-external-accountant-desktop, dark](s-f08-l46-received-balances-u08-external-accountant-desktop-dark.png) |
+| ![s-f08-l46-received-balances-u08-external-accountant-phone, light](s-f08-l46-received-balances-u08-external-accountant-phone-light.png) | ![s-f08-l46-received-balances-u08-external-accountant-phone, dark](s-f08-l46-received-balances-u08-external-accountant-phone-dark.png) |
+| ![s-f08-l46-received-balances-u13-owner-desktop, light](s-f08-l46-received-balances-u13-owner-desktop-light.png) | ![s-f08-l46-received-balances-u13-owner-desktop, dark](s-f08-l46-received-balances-u13-owner-desktop-dark.png) |
+| ![s-f08-l46-received-balances-u13-owner-phone, light](s-f08-l46-received-balances-u13-owner-phone-light.png) | ![s-f08-l46-received-balances-u13-owner-phone, dark](s-f08-l46-received-balances-u13-owner-phone-dark.png) |
+| ![s-f08-l46-received-balances-u05-accounting-desktop, light](s-f08-l46-received-balances-u05-accounting-desktop-light.png) | ![s-f08-l46-received-balances-u05-accounting-desktop, dark](s-f08-l46-received-balances-u05-accounting-desktop-dark.png) |
+| ![s-f08-l46-received-balances-u05-accounting-phone, light](s-f08-l46-received-balances-u05-accounting-phone-light.png) | ![s-f08-l46-received-balances-u05-accounting-phone, dark](s-f08-l46-received-balances-u05-accounting-phone-dark.png) |
+
+## S-F8-L47 Analytic accounts
+
+| Light | Dark |
+|---|---|
+| ![s-f08-l47-analytic-accounts-u02-manager-desktop, light](s-f08-l47-analytic-accounts-u02-manager-desktop-light.png) | ![s-f08-l47-analytic-accounts-u02-manager-desktop, dark](s-f08-l47-analytic-accounts-u02-manager-desktop-dark.png) |
+| ![s-f08-l47-analytic-accounts-u02-manager-phone, light](s-f08-l47-analytic-accounts-u02-manager-phone-light.png) | ![s-f08-l47-analytic-accounts-u02-manager-phone, dark](s-f08-l47-analytic-accounts-u02-manager-phone-dark.png) |
+| ![s-f08-l47-analytic-accounts-u13-owner-desktop, light](s-f08-l47-analytic-accounts-u13-owner-desktop-light.png) | ![s-f08-l47-analytic-accounts-u13-owner-desktop, dark](s-f08-l47-analytic-accounts-u13-owner-desktop-dark.png) |
+| ![s-f08-l47-analytic-accounts-u13-owner-phone, light](s-f08-l47-analytic-accounts-u13-owner-phone-light.png) | ![s-f08-l47-analytic-accounts-u13-owner-phone, dark](s-f08-l47-analytic-accounts-u13-owner-phone-dark.png) |
+| ![s-f08-l47-analytic-accounts-u05-accounting-desktop, light](s-f08-l47-analytic-accounts-u05-accounting-desktop-light.png) | ![s-f08-l47-analytic-accounts-u05-accounting-desktop, dark](s-f08-l47-analytic-accounts-u05-accounting-desktop-dark.png) |
+| ![s-f08-l47-analytic-accounts-u05-accounting-phone, light](s-f08-l47-analytic-accounts-u05-accounting-phone-light.png) | ![s-f08-l47-analytic-accounts-u05-accounting-phone, dark](s-f08-l47-analytic-accounts-u05-accounting-phone-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

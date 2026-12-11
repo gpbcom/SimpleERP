@@ -29,6 +29,8 @@ account for is the grant of accounting ([E-F8-18 Grant](../../../02-functional/f
 
 ## Relations
 
+Its table is [`sc19.grant_file`](../../../03-technical/data-model/tables/sc19.md#sc19grant_file).
+
 ```mermaid
 erDiagram
   GRANT_FILE ||--|| INSTALLATION : is for

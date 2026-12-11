@@ -17,7 +17,10 @@ An owner's raise or one-off approval.
 
 ## Relations
 
-As its use cases.
+Its table is [`billing.budget_approval`](../../../03-technical/data-model/tables/billing.md#billingbudget_approval).
+
+- **Refers to:** [E-F22-06 Cost budget](e-f22-06-cost-budget.md),
+  [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md)
 
 ## Lifecycle
 

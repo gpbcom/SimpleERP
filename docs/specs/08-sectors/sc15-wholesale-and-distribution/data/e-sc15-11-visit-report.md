@@ -18,7 +18,11 @@ A rep's visit.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc15.visit_report`](../../../03-technical/data-model/tables/sc15.md#sc15visit_report).
+
+- **Refers to:** [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md),
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md),
+  [E-F6-04 Order](../../../02-functional/f06-customers-and-sales/data/e-f06-04-order.md) (optional)
 
 ## Lifecycle
 

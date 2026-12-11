@@ -20,6 +20,8 @@ A question asked offline on a phone, waiting for the network (D182).
 
 ## Relations
 
+Its table is [`ai.queued_question`](../../../03-technical/data-model/tables/ai.md#aiqueued_question).
+
 Becomes a question of a [conversation](e-f03-01-conversation.md) once sent.
 
 ## Lifecycle

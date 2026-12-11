@@ -62,7 +62,7 @@ sequenceDiagram
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
 | [E-F24-11 Connector category](../data/e-f24-11-connector-category.md) | Active, Retired | 1 [S-F24-02](../screens/01-find-and-connect/s-f24-02-connect.md) | Connector categories |
-| [E-F6-06 Customer payment](../../f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Matched, Refused | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
+| [E-F6-06 Customer payment](../../f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Matched, Failed | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
 | [E-F9-01 Employee record](../../f09-hr-and-projects/data/e-f09-01-employee-record.md) | Active | Shown elsewhere: [S-F9-01 Employee](../../f09-hr-and-projects/screens/01-people/s-f09-01-employee.md) | Employee records |
 | [E-F13-07 Payslip](../../f13-payroll/data/e-f13-07-payslip.md) | Published, Available | Shown elsewhere: [S-F13-08 Payslips](../../f13-payroll/screens/02-monthly-pay-run/s-f13-08-payslips.md) | Payslips |
 | [E-F24-14 E-invoicing registration](../data/e-f24-14-e-invoicing-registration.md) | Registering, Testing, Live, Failed | 4 [S-F24-22](../screens/06-business-tools/s-f24-22-e-invoicing-platform.md) | E-invoicing registrations |

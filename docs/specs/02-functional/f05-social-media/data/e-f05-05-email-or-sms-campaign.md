@@ -24,7 +24,13 @@ An email or SMS campaign. Its send date and time follow the SMS sending window o
 
 ## Relations
 
-As its use cases.
+Its table is [`marketing.campaign`](../../../03-technical/data-model/tables/marketing.md#marketingcampaign).
+
+- **Refers to:** [E-F5-09 Contact segment](e-f05-09-contact-segment.md)
+- **Lists it holds:** variant
+- **Referred to by:** [E-F5-16 A/B test](e-f05-16-a-b-test.md), [E-F5-17 Campaign budget](e-f05-17-campaign-budget.md),
+  [E-F5-13 Landing page and form](e-f05-13-landing-page-and-form.md),
+  [E-SC16-17 Attendee message](../../../08-sectors/sc16-events-and-culture/data/e-sc16-17-attendee-message.md)
 
 ## Lifecycle
 

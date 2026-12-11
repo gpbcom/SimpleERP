@@ -19,7 +19,13 @@ A reservation.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc06.room_reservation`](../../../03-technical/data-model/tables/sc06.md#sc06room_reservation).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md),
+  [E-F24-02 Tool connection](../../../02-functional/f24-integrations-hub/data/e-f24-02-tool-connection.md) (optional),
+  [E-SC06-07 Rate plan](e-sc06-07-rate-plan.md) (optional)
+- **Referred to by:** [E-SC06-09 Folio](e-sc06-09-folio.md)
 
 ## Lifecycle
 

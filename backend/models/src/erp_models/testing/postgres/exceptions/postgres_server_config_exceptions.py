@@ -9,10 +9,6 @@ class SEPostgresServerConfigInvalidDatabase(SEInvalidPostgresServerConfigExcepti
     """Exception raised when an invalid ``database`` is provided."""
 
 
-class SEPostgresServerConfigInvalidSearchDirs(SEInvalidPostgresServerConfigException):
-    """Exception raised when an invalid ``search_dirs`` is provided."""
-
-
 class SEPostgresServerConfigInvalidStartTimeoutS(SEInvalidPostgresServerConfigException):
     """Exception raised when an invalid ``start_timeout_s`` is provided."""
 

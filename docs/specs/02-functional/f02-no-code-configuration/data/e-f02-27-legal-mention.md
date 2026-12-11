@@ -36,6 +36,8 @@ mentions](../../../10-country-packs/france/invoicing/cr-fr-015-invoice-mandatory
 
 ## Relations
 
+Its table is [`config.legal_mention`](../../../03-technical/data-model/tables/config.md#configlegal_mention).
+
 Placed on every [document template](e-f02-06-document-template.md) of its document types, where it is a locked block;
 written from a country pack rule, such as
 [CR-FR-015](../../../10-country-packs/france/invoicing/cr-fr-015-invoice-mandatory-mentions.md) for invoices.

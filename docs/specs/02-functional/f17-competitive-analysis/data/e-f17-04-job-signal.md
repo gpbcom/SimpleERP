@@ -17,7 +17,9 @@ Job offers counted by role and place.
 
 ## Relations
 
-As its use cases.
+Its table is [`competition.job_signal`](../../../03-technical/data-model/tables/competition.md#competitionjob_signal).
+
+- **Refers to:** [E-F17-01 Competitor](e-f17-01-competitor.md)
 
 ## Lifecycle
 

@@ -61,21 +61,28 @@ Entity states shown (VD-15):
 
 | Entity | State | What changes | Personas | Images |
 |---|---|---|---|---|
-| E-F6-01 Customer record | Active | Badge "Active"; final: read-only, no next state; the history shows how it got here | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-01-customer-record-active-phone-{light,dark}.png` |
-| E-F6-03 Quote | Draft | Badge "Draft"; a new record starts here; next: To approve or Refused (UC-F6-03); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-03-quote-draft-phone-{light,dark}.png` |
-| E-F6-03 Quote | To approve | Badge "To approve"; next: Sent, Refused or Expired (UC-F11-27, UC-F6-03, UC-F6-04); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-03-quote-to-approve-phone-{light,dark}.png` |
-| E-F6-03 Quote | Sent | Badge "Sent"; next: Accepted, Refused or Expired (UC-F11-27, UC-F6-03, UC-F6-04); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-03-quote-sent-phone-{light,dark}.png` |
-| E-F6-03 Quote | Accepted | Badge "Accepted"; next: Expired (UC-F6-04); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-03-quote-accepted-phone-{light,dark}.png` |
-| E-F6-07 Subscription contract | Active | Badge "Active"; a new record starts here; no other state; fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-07-subscription-contract-active-phone-{light,dark}.png` |
-| E-F6-05 Invoice | Sent | Badge "Sent"; a new record starts here; next: Received or Refused (UC-F6-06); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-05-invoice-sent-phone-{light,dark}.png` |
-| E-F6-05 Invoice | Received | Badge "Received"; next: Paid or Refused (UC-F6-06); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-05-invoice-received-phone-{light,dark}.png` |
-| E-F6-05 Invoice | Paid | Badge "Paid"; next: Draft or Refused (BR-F6-07, UC-F6-06); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-05-invoice-paid-phone-{light,dark}.png` |
-| E-F6-05 Invoice | Draft | Badge "Draft"; next: Issued or Refused (UC-F6-06); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-05-invoice-draft-phone-{light,dark}.png` |
+| E-F6-01 Customer record | Active | Badge "Active"; a new record starts here; next: Archived (UC-F6-17); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-01-customer-record-active-phone-{light,dark}.png` |
+| E-F6-01 Customer record | Archived | Badge "Archived"; next: Active (UC-F6-17); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-01-customer-record-archived-phone-{light,dark}.png` |
+| E-F6-03 Quote | Draft | Badge "Draft"; a new record starts here; next: To approve or Sent (BR-F6-04, UC-F6-03); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-03-quote-draft-phone-{light,dark}.png` |
+| E-F6-03 Quote | To approve | Badge "To approve"; next: Sent or Draft (BR-F6-04, UC-F6-03); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-03-quote-to-approve-phone-{light,dark}.png` |
+| E-F6-03 Quote | Sent | Badge "Sent"; next: Accepted or Refused or Expired or Superseded (UC-F6-04, BR-F6-01, UC-F6-03); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-03-quote-sent-phone-{light,dark}.png` |
+| E-F6-03 Quote | Accepted | Badge "Accepted"; final: read-only, no next state; the history shows how it got here | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-03-quote-accepted-phone-{light,dark}.png` |
+| E-F6-03 Quote | Refused | Badge "Refused"; final: read-only, no next state; the history shows how it got here | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-03-quote-refused-phone-{light,dark}.png` |
+| E-F6-03 Quote | Expired | Badge "Expired"; final: read-only, no next state; the history shows how it got here | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-03-quote-expired-phone-{light,dark}.png` |
+| E-F6-03 Quote | Superseded | Badge "Superseded"; final: read-only, no next state; the history shows how it got here | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-03-quote-superseded-phone-{light,dark}.png` |
+| E-F6-07 Subscription contract | Draft | Badge "Draft"; a new record starts here; next: Active or Ended (UC-F6-10); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-07-subscription-contract-draft-phone-{light,dark}.png` |
+| E-F6-07 Subscription contract | Active | Badge "Active"; next: Active or Paused or Ended (UC-F6-10); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-07-subscription-contract-active-phone-{light,dark}.png` |
+| E-F6-07 Subscription contract | Paused | Badge "Paused"; next: Active or Ended (UC-F6-10); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-07-subscription-contract-paused-phone-{light,dark}.png` |
+| E-F6-07 Subscription contract | Ended | Badge "Ended"; final: read-only, no next state; the history shows how it got here | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-07-subscription-contract-ended-phone-{light,dark}.png` |
+| E-F6-05 Invoice | Draft | Badge "Draft"; a new record starts here; next: Issued (BR-F6-07, UC-F6-06); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-05-invoice-draft-phone-{light,dark}.png` |
+| E-F6-05 Invoice | Issued | Badge "Issued"; next: Partly paid or Paid or Overdue (UC-F6-07, UC-F6-09, UC-F6-08); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-05-invoice-issued-phone-{light,dark}.png` |
+| E-F6-05 Invoice | Partly paid | Badge "Partly paid"; next: Paid or Overdue (UC-F6-07, UC-F6-08); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-05-invoice-partly-paid-phone-{light,dark}.png` |
+| E-F6-05 Invoice | Paid | Badge "Paid"; final: read-only, no next state; the history shows how it got here | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-05-invoice-paid-phone-{light,dark}.png` |
+| E-F6-05 Invoice | Overdue | Badge "Overdue"; next: Partly paid or Paid (UC-F6-07); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-05-invoice-overdue-phone-{light,dark}.png` |
 | E-F6-21 Payment reminder | Active | Badge "Active"; a new record starts here; next: Paused or Stopped (UC-F6-24, UC-F6-23, BR-F6-05); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-21-payment-reminder-active-phone-{light,dark}.png` |
 | E-F6-21 Payment reminder | Paused | Badge "Paused"; next: Active or Stopped (UC-F6-24); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-21-payment-reminder-paused-phone-{light,dark}.png` |
 | E-F6-21 Payment reminder | Stopped | Badge "Stopped"; final: read-only, no next state; the history shows how it got here | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-21-payment-reminder-stopped-phone-{light,dark}.png` |
 | E-F6-17 Invoice dispute | Open | Badge "Open"; a new record starts here; next: Settled (UC-F6-24); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-17-invoice-dispute-open-phone-{light,dark}.png` |
-| E-F6-01 Customer record | Accepted | Badge "Accepted"; a new record starts here; next: Active (UC-F6-11); fields editable within the role | U09 | `u09-customer/s-f06-04-customer-portal-e-f06-01-customer-record-accepted-phone-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces
 list; step S8 (36k) draws them, and a system state has none. Rows without a hand-written text are derived from each

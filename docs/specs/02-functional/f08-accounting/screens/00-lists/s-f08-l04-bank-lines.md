@@ -54,7 +54,7 @@ total and act on many bank lines at once
 | Label | Field | Format | Sortable |
 |---|---|---|---|
 | Account | account | text | yes |
-| State | state | badge: ToReconcile, Reconciled, InSuspense | yes |
+| State | state | badge: Toreconcile, Reconciled, Insuspense | yes |
 | Amount | amount | amount, right-aligned | yes |
 | Date | date | text | yes |
 
@@ -65,7 +65,7 @@ Secrets are never a column (VR-4).
 | Facet | Values | Counted on |
 |---|---|---|
 | Account | each value | the visible rows (D488) |
-| State | ToReconcile, Reconciled, InSuspense | the visible rows (D488) |
+| State | Toreconcile, Reconciled, Insuspense | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).
 

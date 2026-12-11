@@ -27,6 +27,8 @@ A prepaid support contract: a block of hours bought by a customer, with its bala
 
 ## Relations
 
+Its table is [`support.support_contract`](../../../03-technical/data-model/tables/support.md#supportsupport_contract).
+
 ```mermaid
 erDiagram
   SUPPORT_CONTRACT }o--|| CUSTOMER : bought_by

@@ -17,7 +17,11 @@ A provider and how it is paid.
 
 ## Relations
 
-As its use cases.
+Its table is [`billing.paid_provider`](../../../03-technical/data-model/tables/billing.md#billingpaid_provider).
+
+- **Referred to by:** [E-F22-19 Credit pack](e-f22-19-credit-pack.md),
+  [E-F22-02 Metered call record](e-f22-02-metered-call-record.md),
+  [E-F22-03 Provider price list](e-f22-03-provider-price-list.md)
 
 ## Lifecycle
 

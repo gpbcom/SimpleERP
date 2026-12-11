@@ -41,6 +41,8 @@ SimpleERP ([BR-F25-04](../business-rules/br-f25-04-read-only-on-production.md)).
 
 ## Relations
 
+It has no table: kept with the run on GitHub, as the harness does today.
+
 ```mermaid
 erDiagram
   WORK_CONTRACT }o--|| AGENT_TICKET : plans

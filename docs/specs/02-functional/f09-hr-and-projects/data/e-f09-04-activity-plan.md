@@ -19,7 +19,10 @@ An onboarding or offboarding plan.
 
 ## Relations
 
-As its use cases.
+Its table is [`hr.activity_plan`](../../../03-technical/data-model/tables/hr.md#hractivity_plan).
+
+- **Refers to:** [E-F9-03 Department](e-f09-03-department.md) (optional)
+- **Lists it holds:** step
 
 ## Lifecycle
 

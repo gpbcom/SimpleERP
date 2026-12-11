@@ -36,6 +36,8 @@ the columns of [S-SC03-L15 Resource plans](../screens/00-lists/s-sc03-l15-resour
 
 ## Relations
 
+Its table is [`sc03.resource_plan`](../../../03-technical/data-model/tables/sc03.md#sc03resource_plan).
+
 ```mermaid
 erDiagram
   RESOURCE_PLAN ||--o{ STAFFING_ASSIGNMENT : books

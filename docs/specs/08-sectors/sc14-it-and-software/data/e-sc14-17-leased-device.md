@@ -31,6 +31,8 @@ certificate.
 
 ## Relations
 
+Its table is [`sc14.leased_device`](../../../03-technical/data-model/tables/sc14.md#sc14leased_device).
+
 ```mermaid
 erDiagram
   LEASED_DEVICE }o--|| SERIAL : "is"

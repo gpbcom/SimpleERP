@@ -17,7 +17,9 @@ An authorised return.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc15.return_authorisation`](../../../03-technical/data-model/tables/sc15.md#sc15return_authorisation).
+
+- **Refers to:** [E-F6-04 Order](../../../02-functional/f06-customers-and-sales/data/e-f06-04-order.md)
 
 ## Lifecycle
 

@@ -33,6 +33,8 @@ Purposes the team setting may state: safety, planning of the next visit, proof o
 
 ## Relations
 
+Its table is [`hr.live_position`](../../../03-technical/data-model/tables/hr.md#hrlive_position).
+
 ```mermaid
 erDiagram
   EMPLOYEE ||--o{ LIVE_POSITION : shares

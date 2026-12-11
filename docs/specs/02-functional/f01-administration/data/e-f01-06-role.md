@@ -30,6 +30,8 @@ their record rules cover ([BR-F9-32](../../f09-hr-and-projects/business-rules/br
 
 ## Relations
 
+Its table is [`identity.role`](../../../03-technical/data-model/tables/identity.md#identityrole).
+
 ```mermaid
 erDiagram
   ROLE ||--o{ RECORD_RULE : limits

@@ -35,6 +35,8 @@ issuer), the confidence, the place in the document, and the decision (confirmed,
 
 ## Relations
 
+Its table is [`hr.attribute_reading`](../../../03-technical/data-model/tables/hr.md#hrattribute_reading).
+
 ```mermaid
 erDiagram
   EMPLOYEE ||--o{ ATTRIBUTE_READING : "is read about"

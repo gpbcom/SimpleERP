@@ -29,6 +29,8 @@ from the search basics of the company's own site
 
 ## Relations
 
+Its table is [`competition.keyword`](../../../03-technical/data-model/tables/competition.md#competitionkeyword).
+
 ```mermaid
 erDiagram
   KEYWORD }o--|| DATA_PROVIDER : read_from

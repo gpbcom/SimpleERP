@@ -9,7 +9,9 @@
 ## Statement
 
 The roadmap shows an item only if its ticket carries the maintainers' approval label and is not a private case; a ticket
-that is declined, pending, a vulnerability case or marked for health data never appears, and no reporter is named.
+that is declined, pending, a vulnerability case or marked for health data never appears, and no reporter is named. What
+it shows is read by anyone without signing in, since it holds no customer data
+([BR-F25-31](br-f25-31-reading-is-public-voting-and-following-need-an-account.md)).
 
 ## Why
 
@@ -27,6 +29,7 @@ maintainers' ([BR-F25-07](br-f25-07-approval-before-ready.md)) and security repo
 | A vulnerability case before disclosure | not shown |
 | A declined request | not on the roadmap, shown on the public declined list instead |
 | A ticket whose reporter asked for anonymity | shown without any name |
+| A visitor who is not signed in | passes: reads the roadmap |
 
 ## Applies to
 

@@ -21,6 +21,8 @@ One user's calendar kept in step with SimpleERP (D228 to D230).
 
 ## Relations
 
+Its table is [`meetings.calendar_sync`](../../../03-technical/data-model/tables/meetings.md#meetingscalendar_sync).
+
 Feeds [meetings](e-f04-01-meeting.md); a personal connection (E-F3-07) in personal mode.
 
 ## Lifecycle

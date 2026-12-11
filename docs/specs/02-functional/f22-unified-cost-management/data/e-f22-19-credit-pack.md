@@ -9,8 +9,8 @@
 
 A prepaid pack of units of one kind of paid usage, with its balance, its expiry and its automatic top-up rule
 ([D541](../../../06-decisions/f22-unified-cost-management/d541-benchmark-gaps-f22-unified-cost-management.md)). It
-differs from the hosted quota ([E-F22-05 Hosted quota](e-f22-05-hosted-quota.md)): the quota is the plan's monthly
-allowance and is never bought, while a pack is bought, drawn down and expires.
+differs from the hosted quota ([E-F22-05 Hosted quota](e-f22-05-hosted-quota.md)): the quota is the hosted offer's
+monthly allowance and is never bought, while a pack is bought, drawn down and expires.
 
 ## Fields
 
@@ -29,6 +29,8 @@ allowance and is never bought, while a pack is bought, drawn down and expires.
 | owner | user | yes | a user of the company | the creator | Claire P. | yes | no |
 
 ## Relations
+
+Its table is [`billing.credit_pack`](../../../03-technical/data-model/tables/billing.md#billingcredit_pack).
 
 ```mermaid
 erDiagram

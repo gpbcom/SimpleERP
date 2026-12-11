@@ -28,6 +28,8 @@ recommendation is advice the owner may dismiss, a rule is the setting the router
 
 ## Relations
 
+Its table is [`billing.routing_rule`](../../../03-technical/data-model/tables/billing.md#billingrouting_rule).
+
 ```mermaid
 erDiagram
   ROUTING_RULE }o--|| EVALUATION_QUESTION : judged_by

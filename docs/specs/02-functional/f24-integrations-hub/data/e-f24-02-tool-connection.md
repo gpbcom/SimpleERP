@@ -50,7 +50,25 @@ on the search the linked account offers
 
 ## Relations
 
-As its use cases.
+Its table is
+[`integrations.tool_connection`](../../../03-technical/data-model/tables/integrations.md#integrationstool_connection).
+
+- **Refers to:** [E-T12-01 Connector](../../../03-technical/t12-connectors-and-scrapers/data/e-t12-01-connector.md),
+  [E-T12-02 Credential](../../../03-technical/t12-connectors-and-scrapers/data/e-t12-02-credential.md) (optional),
+  [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md) (optional)
+- **Referred to by:**
+  [E-F1-22 Record of processing activities](../../f01-administration/data/e-f01-22-record-of-processing-activities.md),
+  [E-F22-20 SaaS subscription](../../f22-unified-cost-management/data/e-f22-20-saas-subscription.md),
+  [E-F24-17 Connector draft](e-f24-17-connector-draft.md),
+  [E-T12-06 Sync state](../../../03-technical/t12-connectors-and-scrapers/data/e-t12-06-sync-state.md),
+  [E-F24-13 Webhook subscription](e-f24-13-webhook-subscription.md),
+  [E-F9-46 Outreach sequence](../../f09-hr-and-projects/data/e-f09-46-outreach-sequence.md),
+  [E-F9-44 Sourcing search](../../f09-hr-and-projects/data/e-f09-44-sourcing-search.md),
+  [E-F24-14 E-invoicing registration](e-f24-14-e-invoicing-registration.md),
+  [E-F24-19 Firm sync](e-f24-19-firm-sync.md), [E-F24-03 Suite component](e-f24-03-suite-component.md),
+  [E-F24-06 Sync job](e-f24-06-sync-job.md),
+  [E-F13-30 Payroll handover](../../f13-payroll/data/e-f13-30-payroll-handover.md) and 3 others, shown on the
+  [interactive page](../../../03-technical/data-model/data-model.html)
 
 The same item as
 [E-T12-05 Tool connection](../../../03-technical/t12-connectors-and-scrapers/data/e-t12-05-tool-connection.md)

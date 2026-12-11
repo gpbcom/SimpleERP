@@ -20,6 +20,8 @@ An item of the brand kit or asset library, with its rights.
 
 ## Relations
 
+Its table is [`marketing.brand_asset`](../../../03-technical/data-model/tables/marketing.md#marketingbrand_asset).
+
 Used by posts, emails, pages and document templates.
 
 ## Lifecycle

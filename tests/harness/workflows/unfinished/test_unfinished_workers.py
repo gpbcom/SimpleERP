@@ -99,6 +99,20 @@ class TestUnfinishedWorkers:
         assert stopped.startswith(f"Verify: {FIXER} ended without its result on its retry too")
         assert "/ticket-run T9.99 again" in str(result_of(ran)["next"])
 
+    def test_a_retried_fixer_is_told_its_attempt_may_have_hit_its_turn_limit(self, tmp_path: Path) -> None:
+        answers: Dict[str, JsonValue] = {"test-writer": [DONE, THROW, DONE], "verifier": [FAILED, PASSED]}
+        ran = simulate(tmp_path, RUN, gate_commands(), answers)
+        retry_prompt = str(calls_of(ran, "test-writer")[2]["prompt"])
+        assert "ended without its result (out of context or at its turn limit)" in retry_prompt
+        assert "most often out of context" not in retry_prompt
+
+    def test_a_stop_after_a_second_end_names_the_turn_limit_and_the_transcript(self, tmp_path: Path) -> None:
+        answers: Dict[str, JsonValue] = {"test-writer": [DONE, THROW, THROW], "verifier": FAILED}
+        ran = simulate(tmp_path, RUN, gate_commands(), answers)
+        stopped = str(result_of(ran)["stopped"])
+        assert "(out of context or at its maxTurns limit; its transcript says which)" in stopped
+        assert "most often out of context" not in stopped
+
     def test_the_same_owners_named_in_another_order_make_the_same_fix_task(self, tmp_path: Path) -> None:
         fixers = []
         for name, failed in (("first", FAILED), ("second", REVERSED)):

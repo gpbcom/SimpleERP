@@ -26,6 +26,8 @@ what the club needs: whether the person is fit, for what and until when.
 
 ## Relations
 
+Its table is [`sc18.medical_certificate`](../../../03-technical/data-model/tables/sc18.md#sc18medical_certificate).
+
 ```mermaid
 erDiagram
   MEDICAL_CERTIFICATE }o--|| CUSTOMER : of

@@ -12,7 +12,7 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   `docs/tickets/HARNESS-EFFICIENCY-P<n>.md`, one file per phase, next to the tickets' folders:
   1. `python3 .claude/scripts/reports/efficiency.py collect --phase P<n>` gathers the facts deterministically, from
      the repository only: every ticket's `PROGRESS.md` (the timings of TKT-10: overall, agent and waiting time, runs,
-     tokens by model, every phase and step; the events: plans, approvals, waves, blocked files, verify rounds and
+     tokens by model, every phase and step with its effort level and turns; the events: plans, approvals, waves, blocked files, verify rounds and
      stops, review rounds and blocking findings, the person's decisions; the follow-ups), `REVIEW.md`, `PLAN.md`,
      `tests-evidences/`, the ticket graph (dependencies, size estimates) and the first-parent history of
      `origin/develop` (the merge of each ticket, and the harness, CI and fix merges during the phase and after it:
@@ -55,6 +55,7 @@ to the harness can be shown to have paid off.
 `tests/harness/efficiency/` pass (the collector on fixture tickets, a report without its sections or with a placeholder
 refused, a done phase without its report named, the start rule refusing a ticket of the next phase until the report is
 valid in the checkout or on `develop`, `--force` passing, every report of the repository valid, and the code review
-time, the first-call context, the coordinator's work and the pull requests left to a person read), those of
+time, the first-call context, the coordinator's work and the pull requests left to a person read, and each kind of
+agent's and each ticket's turns and agents capped at their `maxTurns`, `test_efficiency_turns.py`, L-81), those of
 `tests/harness/progress/test_progress_coordinator.py` and `tests/harness/roadmap_gantt/test_roadmap_gantt_calibrate.py`
 pass; `grep -n 'tkt-30' .claude/rules/tickets.md docs/harness/rules/tkt-30.md` finds the index entry and the heading.

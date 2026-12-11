@@ -17,7 +17,9 @@ A sales card per competitor.
 
 ## Relations
 
-As its use cases.
+Its table is [`competition.battle_card`](../../../03-technical/data-model/tables/competition.md#competitionbattle_card).
+
+- **Refers to:** [E-F17-01 Competitor](e-f17-01-competitor.md)
 
 ## Lifecycle
 

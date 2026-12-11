@@ -28,6 +28,8 @@ coaching package ([E-SC18-10 Coaching package](e-sc18-10-coaching-package.md)).
 
 ## Relations
 
+Its table is [`sc18.training_programme`](../../../03-technical/data-model/tables/sc18.md#sc18training_programme).
+
 ```mermaid
 erDiagram
   TRAINING_PROGRAMME }o--|| CUSTOMER : for

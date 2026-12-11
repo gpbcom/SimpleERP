@@ -177,7 +177,8 @@ class TestTicketWorkflows:
         text = read_text(path)
         assert "async function runExactly(dir, command, expect, opts)" in text
         assert "async function runSteps(dir, steps, opts)" in text
-        assert "cd ${JSON.stringify(dir)} && " in text
+        assert "cd ${JSON.stringify(dir)}" in text
+        assert 'ERP_HOME="$(git rev-parse --show-toplevel)" && cd "$ERP_HOME"' in text
         assert "work from there" not in text
         assert "From the repository root" not in text
 

@@ -221,27 +221,47 @@ class TicketPublisher:
         self.logger.info("Opened the pull request of %s.", branch)
         return url.splitlines()[-1]
 
-    def publish(self, home: Path, ticket: str, open_pull_request: bool) -> JsonTypes.Object:
+    def publish(
+        self, home: Path, ticket: str, open_pull_request: bool, lease: Optional[str] = None
+    ) -> JsonTypes.Object:
         """Push the branch that holds the ticket's commit and open or update its pull request (TKT-15).
 
         Args:
             home (Path): The ticket's home.
             ticket (str): The ticket ID.
             open_pull_request (bool): Whether to open or update the pull request after the push.
+            lease (Optional[str]): The commit the remote branch must still be at, empty when it must not exist: the
+                push then replaces it with ``--force-with-lease`` and nothing else. ``None`` pushes as before.
 
         Returns:
             JsonTypes.Object: Whether it pushed, the branch, and the pull request or the error of its step.
 
         Raises:
             SETicketTreeError: When the push fails.
+
+        Notes:
+            ``TicketRefresh`` gives the lease once it has rebuilt the branch on ``origin/develop``: the push replaces
+            the commits it read on the remote, and fails if anything else was pushed since.
         """
         branch = self.git.current_branch(home)
         remote = self.git.REMOTE
-        code, output = self.git.command(home, "push", "--quiet", "--set-upstream", remote, branch, check=False)
-        if code != 0:
+        if lease is not None:
+            code, output = self.git.command(
+                home,
+                "push",
+                "--quiet",
+                f"--force-with-lease=refs/heads/{branch}:{lease}",
+                "--set-upstream",
+                remote,
+                branch,
+                check=False,
+            )
+        else:
+            code, output = self.git.command(home, "push", "--quiet", "--set-upstream", remote, branch, check=False)
+        if code != 0 and lease is None:
             self.git.command(home, "fetch", "--quiet", "--prune", remote, check=False)
             code, output = self.git.command(home, "push", "--quiet", "--set-upstream", remote, branch, check=False)
-        if code != 0:
+        if code != 0 and lease is None:
             code, output = self.git.command(
                 home, "push", "--quiet", "--force-with-lease", "--set-upstream", remote, branch, check=False
             )

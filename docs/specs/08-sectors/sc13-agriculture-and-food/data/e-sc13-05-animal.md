@@ -18,7 +18,10 @@ An identified animal.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc13.animal`](../../../03-technical/data-model/tables/sc13.md#sc13animal).
+
+- **Lists it holds:** movement
+- **Referred to by:** [E-SC13-06 Veterinary treatment](e-sc13-06-veterinary-treatment.md)
 
 ## Lifecycle
 

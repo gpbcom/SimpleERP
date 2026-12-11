@@ -54,7 +54,7 @@
       {
         "kind": "workflow",
         "path": ".claude/workflows/ticket-plan.js",
-        "what": "writes the facts before the planner, points the planner at them, and copies each task's pinned interface into its brief; its plan schema accepts only the task ids K01, K02..., and its prompt has every interface written in full"
+        "what": "writes the facts before the planner, points the planner at them, and has plan.py write write PLAN.md from the planner's answer, never an agent (L-76); its plan schema accepts only the task ids K01, K02... and refuses an empty title, brief or done_when and a task without a file, and its prompt has every interface written in full"
       },
       {
         "kind": "test",
@@ -105,6 +105,21 @@
         "kind": "test",
         "path": "tests/harness/workflows/stale_paths/test_stale_plan_paths_gate.py",
         "what": "a stale path stops the run at the gate before prepare, with next telling the person to fix, approve and re-run the plan; --force notes it and goes on"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/plan.py",
+        "what": "plan.py write writes PLAN.md from the planner's answer in the run's journal, with its waves and each pinned interface copied into its brief (L-76)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/plan/test_plan_write.py",
+        "what": "a graph of 286,000 characters is written whole, the page awaits approval with every assumption, the interface reaches its brief once, the newest run's answer is written, and nothing is written without an answer or with a cycle (L-76)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/plan/test_plan_waves.py",
+        "what": "each task comes after its dependencies, no wave holds a file twice, unknown dependencies are dropped and a cycle is refused"
       }
     ],
     "TKT-4": [
@@ -164,6 +179,21 @@
         "kind": "test",
         "path": "tests/harness/ticket_tree/finish_trailers/test_ticket_tree_finish_trailers.py",
         "what": "the ticket's commit and its local merge end with the DCO sign-off of git's identity, then the Co-Authored-By line; without an identity finish refuses and commits nothing"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/ticket_tree.py",
+        "what": "finish and refresh rebuild the branch's own commits on origin/develop when develop moved, redraw the generated files both changed, move the main checkout keeping the running tickets' work, and push with a lease (L-78)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/refresh/test_ticket_tree_refresh.py",
+        "what": "refresh rebuilds a published ticket's commit on the develop that moved with its message and author, takes the graph from develop and redraws it, keeps the other tickets' uncommitted files and pushes; a conflict in the commit or in the checkout changes nothing; a second run changes nothing"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/refresh/test_ticket_tree_finish_rebase.py",
+        "what": "finish rebuilds the ticket's commit on origin/develop when develop moved, before its push, and keeps it on its base otherwise"
       },
       {
         "kind": "hook",
@@ -265,12 +295,12 @@
       {
         "kind": "test",
         "path": "tests/harness/checks/runs/test_checks_front_end.py",
-        "what": "the front-end checks run through pnpm; a change outside the front end checks the front-end projects that CI's detect_changes.py selects for it, so backend/models/conf/catalogs/error_codes.yaml checks frontend/packages/i18n (T1.39)"
+        "what": "the front-end checks run through pnpm; a change outside the front end checks the front-end projects that CI's detect_changes.py selects for it, so backend/models/conf/catalogs/error-codes.yaml checks frontend/packages/i18n (T1.39)"
       },
       {
         "kind": "test",
         "path": "tests/ci/detect_changes/catalogs/test_catalog_mirrors.py",
-        "what": "a back-end catalogue that frontend/packages/i18n mirrors (backend/platform/conf/catalogs/error_codes.yaml) selects that package, in CI and so in checks.py"
+        "what": "a back-end catalogue that frontend/packages/i18n mirrors (backend/platform/conf/catalogs/error-codes.yaml) selects that package, in CI and so in checks.py"
       },
       {
         "kind": "test",
@@ -406,6 +436,31 @@
         "kind": "test",
         "path": "tests/ci/export_openapi/test_export_openapi_check.py",
         "what": "a stale, reformatted or seed-dependent OpenAPI document fails the check"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/workflows/checks/test_images_workflow.py",
+        "what": "the images are built, scanned, pushed, signed and tested with Playwright before publishing, under one run tag that every attempt of the run shares, so a re-run of the failed jobs finds the images it kept"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/verify/verdict.py",
+        "what": "prints the whole verdict of checks.py, written to tests-evidences/verdict.json, in pages a runner relays whole, so that the workflow routes every failure, never the part of the verdict the verifier read (L-93)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/verdict_file/test_checks_verdict_file.py",
+        "what": "checks.py writes the verdict it prints to verdict.json and removes the last one before its checks; the pages of a 160-failure verdict hold each failure once, each under its byte budget (L-93)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/failures/test_checks_every_offence.py",
+        "what": "every file ruff or mypy names gets its own failure, beyond ten, and each failed test of a pytest output reaches the files its own report names, else its test file (L-93, T1.57's shapes)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/offenders/test_whole_verdict.py",
+        "what": "a failed verify routes the 80 failures of verdict.json when the verifier read 6, a page per runner call, a page relayed short is refused, and without a verdict file the verifier's failures are routed (L-93)"
       }
     ],
     "TKT-7": [
@@ -413,6 +468,11 @@
         "kind": "test",
         "path": "tests/harness/wiring/test_agent_definitions.py",
         "what": "every agent has the model and effort of TKT-7"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/wiring/test_agent_definitions.py",
+        "what": "the planner has the turns TKT-7 states, in its file and its prompt, and stops reading before the last ones (L-75)"
       },
       {
         "kind": "test",
@@ -483,6 +543,46 @@
         "kind": "test",
         "path": "tests/harness/workflows/unreported/test_unreported_runner_steps.py",
         "what": "a runner step that reports nothing (no result, an empty output, or lines without the marks of the steps that ran) is retried once with the same command line and never read as a verdict; silent twice, the gate stops with that, never with Plan not approved (T1.39)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/test_batched_steps.py",
+        "what": "a runner step without its own folder runs from the repository root, and nothing runs outside a repository (L-77)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/wiring/test_agent_definitions.py",
+        "what": "every agent is told its own turn limit, the maxTurns of its file, once, and to hand off its work before it (L-82)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/efficiency/turns/test_efficiency_turns.py",
+        "what": "efficiency.py effort gives every role at every effort level its runs, median tokens, median and largest turns, agents capped or unfinished and check or review rounds that failed; a step written before the measure counts as not recorded (L-83)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/wiring/test_agent_definitions.py",
+        "what": "TKT-7 states the protocol that changes an effort level: one role at a time, on a feature/harness-* branch, for a stated number of tickets, compared with efficiency.py effort and recorded (L-83)"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/reports/efficiency.py",
+        "what": "effort compares every role at every effort level over the phases given, the figures TKT-7 changes a level on (L-83)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/workflows/agent/test_agent_effort.py",
+        "what": "agent.yml requires an effort input and passes it as --effort after --model; every workflow that calls it sets the effort of its model's TKT-7 tier (opus high, sonnet medium, haiku low), agent-check.yml a choice of the five levels; the run report gets the level (L-84)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/agent_run_report/test_agent_run_report.py",
+        "what": "agent_run_report.py run records the effort level in GITHUB_OUTPUT and the step summary, and says when none was set (L-84)"
+      },
+      {
+        "kind": "ci",
+        "path": ".github/workflows/agent.yml",
+        "what": "every CI agent run is started with the effort level its caller sets, and its report records it (L-84)"
       }
     ],
     "TKT-8": [
@@ -552,13 +652,23 @@
         "kind": "test",
         "path": "tests/harness/tickets/test_groups.py",
         "what": "a ticket-plan or ticket-run started by its script path counts as live: watch shows the plan being written and keeps going, and the ticket at its gate holds its area (L-74)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/test_progress_turns.py",
+        "what": "the watch shows 🧱 capped at N turns for an agent that ended without its result at its file's maxTurns, and failed below it; an agent without a file is never capped (L-81)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/report/test_runs_section.py",
+        "what": "the report shows a ⛔ deadlocked line for tasks that block each other, and ⚠️ for an agent whose transcript ended on its result that the journal has not recorded (L-88)"
       }
     ],
     "TKT-10": [
       {
         "kind": "script",
         "path": ".claude/scripts/reports/progress.py",
-        "what": "timings and tokens written into PROGRESS.md"
+        "what": "timings and tokens written into PROGRESS.md, each step with its effort level (from its transcript, else its agent file) and its turns (L-81)"
       },
       {
         "kind": "workflow",
@@ -599,6 +709,11 @@
         "kind": "test",
         "path": "tests/harness/progress/records/test_progress_timings_file.py",
         "what": "progress.py timings --write --file writes the timings into the file given, never the main checkout's"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/test_progress_turns.py",
+        "what": "each step of the timings records its effort level and its turns; a step that ended without its result at its file's maxTurns shows 🧱 capped at N turns, below it ❌ ended without its result; a verifier whose checks failed or a reviewer that asked for changes shows 🔁 (L-81)"
       }
     ],
     "TKT-11": [
@@ -625,7 +740,7 @@
       {
         "kind": "workflow",
         "path": ".claude/workflows/ticket-run.js",
-        "what": "a worker or fixer whose agent ends without its result is a task not finished, retried once from its last hand-off; a retry that ends the same way stops the run with stopped and next, never an exception; every worker starts with --task and hands off after each coherent batch; mergeTasks sorts a fix task's tasks in plan order, so its FIX ID is stable (L-62)"
+        "what": "a worker or fixer whose agent ends without its result is a task not finished, retried once from its last hand-off; a retry that ends the same way stops the run with stopped and next, never an exception; the retry prompt and the stop name both causes, out of context or the maxTurns limit (L-80); every worker starts with --task and hands off after each coherent batch; mergeTasks sorts a fix task's tasks in plan order, so its FIX ID is stable (L-62)"
       },
       {
         "kind": "test",
@@ -635,7 +750,7 @@
       {
         "kind": "test",
         "path": "tests/harness/workflows/unfinished/test_unfinished_workers.py",
-        "what": "a wave worker or a fixer that ends without its result is retried once, in the same round for a fixer, and the run goes on; a second end stops the run with stopped and next before the next verifier; every worker starts with --task and hands off after each batch (L-62); the same owners named in another order make the same FIX ID"
+        "what": "a wave worker or a fixer that ends without its result is retried once, in the same round for a fixer, and the run goes on; a second end stops the run with stopped and next before the next verifier; the fixer's retry prompt and the stop name the turn limit beside the context (L-80); every worker starts with --task and hands off after each batch (L-62); the same owners named in another order make the same FIX ID"
       }
     ],
     "TKT-12": [
@@ -921,6 +1036,11 @@
         "kind": "test",
         "path": "tests/harness/check_touched/runs/test_check_touched_worktree.py",
         "what": "the stop hook holds a heavy-work slot while its checks run"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/group/test_live_plan_runs.py",
+        "what": "the start rule refuses a ticket whose ticket-plan run writes its plan again (L-86)"
       }
     ],
     "TKT-17": [
@@ -1092,6 +1212,31 @@
         "kind": "test",
         "path": "tests/harness/workflows/blockers/owners/test_fixer_interfaces.py",
         "what": "a fixer is given the interfaces the plan pins for its tasks, and a check that contradicts one is a blocker that stops the run for a plan change, never sent back to the fixer as its own file (L-71)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/blockers/cycles/test_blocked_cycles.py",
+        "what": "tasks whose fixers block each other, each waiting on a file of the other, become one fixer owning all their files, given every problem of the cycle, instead of being retried until the run stops (L-88)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/continuation/test_merged_fixer_continuation.py",
+        "what": "ticket_tree.py start --task FIX-<members> carries the pending hand-off of each member into the merged fixer's worktree (L-88)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/blockers/owners/test_root_file_owners.py",
+        "what": "a file at the repository root that blocks a worker (pyproject.toml, uv.lock) goes to the task of the plan that owns it, and stops the run for a plan change only when no task owns it (L-89)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/blockers/unstarted/test_unstarted_owners.py",
+        "what": "a fixer's blocking file whose owner has not done its own work (a later wave) is never sent to that owner, whose fix would mark it integrated, and the fixer counts as done (L-90)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/blockers/paths/test_blocker_paths.py",
+        "what": "a blocker's brace path reaches the owner of each of its paths, and a path missing from the main checkout that no task owns goes to the owner of its closest form or is set aside without stopping the run, while an existing file no task owns or a refused hand-off still stops it (L-92)"
       }
     ],
     "TKT-20": [
@@ -1108,7 +1253,7 @@
       {
         "kind": "test",
         "path": "tests/harness/tickets/test_groups.py",
-        "what": "groups, done sub-issues left out, the watch that keeps going while the plans of a group are written"
+        "what": "groups, done sub-issues left out, the watch that keeps going while the plans of a group are written, approve taking the changed plan of a stopped ticket"
       },
       {
         "kind": "script",
@@ -1119,6 +1264,11 @@
         "kind": "test",
         "path": "tests/harness/roadmap_gantt/test_roadmap_gantt_pilots.py",
         "what": "one pilot per kind of new area, the ticket that can start first; an area an earlier phase built needs none; a kind merged once is rehearsed"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/group/test_live_plan_runs.py",
+        "what": "approve says why for every ticket it leaves, approves once the plan run returned its last step, and a ticket planned again is plan being written, never startable, keeping the watch going (L-85, L-86)"
       }
     ],
     "TKT-21": [
@@ -1528,7 +1678,7 @@
       {
         "kind": "script",
         "path": ".claude/scripts/reports/efficiency.py",
-        "what": "collect gathers a phase's facts from the repository (and GitHub when known); check prints every report with a section missing, out of order, without a lever, a lever without a priority or a placeholder left, and the missing report of every done phase"
+        "what": "collect gathers a phase's facts from the repository (and GitHub when known); check prints every report with a section missing, out of order, without a lever, a lever without a priority or a placeholder left, and the missing report of every done phase; collect gives each kind of agent its turns and its agents capped (L-81)"
       },
       {
         "kind": "script",
@@ -1589,6 +1739,11 @@
         "kind": "test",
         "path": "tests/harness/roadmap_gantt/test_roadmap_gantt_calibrate.py",
         "what": "calibrate sets the agent hours of each size from a finished phase: the median with enough tickets, else the phase's ratio (LV-P0-14)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/efficiency/turns/test_efficiency_turns.py",
+        "what": "collect gives each kind of agent and each ticket its median and largest turns and its agents capped at their maxTurns, from the turns the timings record (L-81)"
       }
     ],
     "TKT-31": [
@@ -1775,6 +1930,28 @@
         "kind": "agent",
         "path": ".claude/agents/reviewer.md",
         "what": "reads a harness change against AGENT.md, Harness code"
+      }
+    ],
+    "TKT-34": [
+      {
+        "kind": "script",
+        "path": ".claude/skills/ticket/scripts/check_plan.py",
+        "what": "a plan that changes an image or a chart has a task that owns infra/compose/compose.yaml, or says why Compose needs no change, and no plan adds another Compose file"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/check_plan/test_check_plan_compose.py",
+        "what": "the Compose check of the plan"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/planner.md",
+        "what": "plans the Compose side of every image and chart the ticket changes"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/reviewer.md",
+        "what": "the ticket's work starts with Compose, with the variables, users and secrets of its chart"
       }
     ]
   }

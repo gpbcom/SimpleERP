@@ -30,6 +30,8 @@ rental state and the deposit.
 
 ## Relations
 
+Its table is [`sc18.rental_item`](../../../03-technical/data-model/tables/sc18.md#sc18rental_item).
+
 ```mermaid
 erDiagram
   RENTAL_ITEM }o--|| ITEM : is

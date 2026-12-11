@@ -17,6 +17,8 @@ As [E-F9-03](../../f09-hr-and-projects/data/e-f09-03-department.md#merged-in-e-f
 
 ## Relations
 
+Its table is [`hr.department`](../../../03-technical/data-model/tables/hr.md#hrdepartment).
+
 As [E-F9-03](../../f09-hr-and-projects/data/e-f09-03-department.md).
 
 ## Lifecycle

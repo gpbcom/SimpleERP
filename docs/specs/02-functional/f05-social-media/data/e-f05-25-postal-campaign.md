@@ -27,6 +27,9 @@ A postal mailing: the letter, the segment, the contacts left out, the cost and t
 
 ## Relations
 
+Its table is
+[`marketing.postal_campaign`](../../../03-technical/data-model/tables/marketing.md#marketingpostal_campaign).
+
 ```mermaid
 erDiagram
   POSTAL_CAMPAIGN }o--|| BRAND_ASSET : prints

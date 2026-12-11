@@ -13,6 +13,8 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   - every prerequisite of the ticket in `docs/specs/00-vision/roadmap/phases/gantt/ticket-graph.json` is **done**: merged on
     `origin/develop` (its `EXPLAIN.md` is there), or committed on `feature/tickets` (finished, its pull request open),
     since the shared branch already holds its code;
+  - no `ticket-plan` run is writing the ticket's plan again (L-86): the run rewrites `PLAN.md` only at its Write step,
+    so until it ends the old approved plan would start, and the new one still needs the person's approval (TKT-3);
   - no open ticket changes one of the same areas: **area lock**, which keeps two tickets of the same checkout from
     changing the same files. An area is a folder of the layout (`backend/services/<service>`, or `backend/<service>`
     holding a `Dockerfile` in the layout of D576, both found while the services move, `backend/shared/<lib>`,
@@ -71,8 +73,9 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   `frontend/packages`, `infra`, `packs`...). No plan holds them, so they lock nothing; `ticket_tree.py integrate`
   never applies nor records them from a hand-off, and writes them again in the shared checkout once the hand-offs
   are in (`derived`); `checks.py` writes them again in its clean tree before the checks, and `finish` commits them
-  written from the ticket's own files, as it does the lock files; `follow-develop` takes `develop`'s version of one
-  both changed, then writes it again. A container's README text stays a file of the ticket that changes it.
+  written from the ticket's own files, as it does the lock files; `follow-develop`, `finish` and `refresh` take
+  `develop`'s version of one both changed, as of any README folder's graph, then write it again (L-78). A container's
+  README text stays a file of the ticket that changes it.
 - **The shared branch follows `develop` while tickets run.** When `develop` already holds every commit of
   `feature/tickets` (the tickets committed on it are merged), `python3 .claude/scripts/tickets/ticket_tree.py
   follow-develop --ticket <ID>` moves the branch to `origin/develop`, so a harness fix merged on `develop` reaches the

@@ -9,7 +9,9 @@
 ## Statement
 
 Each paid call (AI request, connector action, scraping page, data provider query) records its company, user, module,
-feature, provider, units and cost where it is made, before its result is returned.
+feature, provider, units and cost where it is made, before its result is returned. The GB of files stored by a hosted
+company is the one metered usage that is not a call: it is read once a day from the company's bucket and counted by the
+hosted quota ([BR-F22-09](br-f22-09-hosted-quota-then-units.md)).
 
 ## Why
 
@@ -20,6 +22,7 @@ See [D397](../../../06-decisions/f22-unified-cost-management/d397-cost-managemen
 | Case | Result |
 |---|---|
 | Assistant answer by an outside model | 1 840 tokens, 0.011 EUR, F3 |
+| 42 GB in the bucket of a hosted company on the 12th | one reading of 42 GB for that day, no call record |
 
 ## Applies to
 

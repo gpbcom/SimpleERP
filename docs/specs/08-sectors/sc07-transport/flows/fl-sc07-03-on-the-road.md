@@ -49,7 +49,7 @@ See each use case.
 |---|---|---|---|
 | [E-SC07-02 Trip](../data/e-sc07-02-trip.md) | Planned, Sent, Assigned | Shown elsewhere: [S-SC07-02 Trip planning](../screens/01-orders-and-planning/s-sc07-02-trip-planning.md) | Trips |
 | [E-SC07-05 Consignment note](../data/e-sc07-05-consignment-note.md) | Recorded | 1 [S-SC07-05](../screens/03-on-the-road/s-sc07-05-consignment-notes.md) | Consignment notes |
-| [E-F7-04 Transfer](../../../02-functional/f07-purchasing-and-stock/data/e-f07-04-transfer.md) | Sent, Received, Lost, Reserved, Flagged | Shown elsewhere: [S-F10-25 Store stock and transfers](../../../02-functional/f10-point-of-sale/screens/10-clienteling-transfers-and-tax-free/s-f10-25-store-stock-and-transfers.md) | Transfers |
+| [E-F7-04 Transfer](../../../02-functional/f07-purchasing-and-stock/data/e-f07-04-transfer.md) | In progress, Done | Shown elsewhere: [S-F7-06 Pick, pack and ship](../../../02-functional/f07-purchasing-and-stock/screens/04-pick-pack-and-ship/s-f07-06-pick-pack-and-ship.md) | Transfers |
 | [E-SC07-07 Transport incident](../data/e-sc07-07-transport-incident.md) | Active | 3 [S-SC07-07](../screens/03-on-the-road/s-sc07-07-proof-of-delivery.md) | Transport incidents |
 | [E-SC07-06 Stop](../data/e-sc07-06-stop.md) | New, Open, Done, Closed | 2 [S-SC07-06](../screens/03-on-the-road/s-sc07-06-driver-app.md); 3 [S-SC07-07](../screens/03-on-the-road/s-sc07-07-proof-of-delivery.md) | Stops |
 

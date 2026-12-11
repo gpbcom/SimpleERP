@@ -18,15 +18,17 @@ A report to a funder or authority.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc04.activity_report`](../../../03-technical/data-model/tables/sc04.md#sc04activity_report).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Sent : UC-SC04-14
-  Sent --> Held : UC-SC04-14
-  Held --> Sent : UC-SC04-14
+  [*] --> Held : generated, then checked, UC-SC04-14
+  Held --> Sent : the owner sends or files it, UC-SC04-14
 ```
 
 ## Indexes and search

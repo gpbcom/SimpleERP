@@ -28,6 +28,8 @@ this one is the act that citizens read and that becomes enforceable.
 
 ## Relations
 
+Its table is [`sc20.council_decision`](../../../03-technical/data-model/tables/sc20.md#sc20council_decision).
+
 ```mermaid
 erDiagram
   COUNCIL_DECISION }o--o| DELIBERATION : publishes

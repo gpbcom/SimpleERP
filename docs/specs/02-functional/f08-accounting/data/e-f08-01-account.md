@@ -20,7 +20,18 @@ An account of the chart.
 
 ## Relations
 
-As its use cases.
+Its table is [`accounting.account`](../../../03-technical/data-model/tables/accounting.md#accountingaccount).
+
+- **Referred to by:**
+  [`accounting.account_balance`](../../../03-technical/data-model/tables/accounting.md#accountingaccount_balance),
+  [E-F8-08 Accounting budget](e-f08-08-accounting-budget.md), [E-F8-44 Bank account](e-f08-44-bank-account.md),
+  [E-F8-39 Entry template](e-f08-39-entry-template.md), [E-F8-27 FEC file](e-f08-27-fec-file.md),
+  [E-F8-03 Journal entry](e-f08-03-journal-entry.md), [E-F8-34 Loan](e-f08-34-loan.md),
+  [E-F8-05 Reconciliation model](e-f08-05-reconciliation-model.md), [E-F8-33 Tax rate](e-f08-33-tax-rate.md),
+  [E-F8-24 Variance comment](e-f08-24-variance-comment.md),
+  [E-F22-09 Allocation rule](../../f22-unified-cost-management/data/e-f22-09-allocation-rule.md),
+  [E-F19-15 Factory posting](../../f19-feature-factory/data/e-f19-15-factory-posting.md) and 4 others, shown on the
+  [interactive page](../../../03-technical/data-model/data-model.html)
 
 ## Lifecycle
 

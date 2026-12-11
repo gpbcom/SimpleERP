@@ -18,7 +18,18 @@ A plugin or sector pack in the store.
 
 ## Relations
 
-As its use cases.
+Its table is [`store.store_listing`](../../../03-technical/data-model/tables/store.md#storestore_listing).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md)
+- **Referred to by:** [E-F14-02 Plugin installation](e-f14-02-plugin-installation.md),
+  [E-T04-04 Plugin limits](../../../03-technical/t04-plugin-runtime/data/e-t04-04-plugin-limits.md),
+  [E-F14-15 End-of-life notice](e-f14-15-end-of-life-notice.md),
+  [E-F14-16 Maintainer transfer](e-f14-16-maintainer-transfer.md),
+  [E-F14-04 Plugin price plan](e-f14-04-plugin-price-plan.md), [E-F14-06 Plugin review](e-f14-06-plugin-review.md),
+  [E-F14-03 Plugin version](e-f14-03-plugin-version.md), [E-F14-11 Plugin withdrawal](e-f14-11-plugin-withdrawal.md),
+  [E-F14-10 Private store](e-f14-10-private-store.md), [E-F14-22 Test instance](e-f14-22-test-instance.md),
+  [E-F14-25 Theme](e-f14-25-theme.md), [E-F14-23 Trial](e-f14-23-trial.md) and 2 others, shown on the
+  [interactive page](../../../03-technical/data-model/data-model.html)
 
 ## Lifecycle
 

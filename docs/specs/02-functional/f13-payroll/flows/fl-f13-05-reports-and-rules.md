@@ -44,7 +44,7 @@ See each use case.
 | [E-F13-15 Yearly payroll report](../data/e-f13-15-yearly-payroll-report.md) | Checked, Filed | 1 [S-F13-18](../screens/05-reports-and-rules/s-f13-18-yearly-reports.md) | Yearly payroll reports |
 | [E-F13-24 Payroll cost allocation](../data/e-f13-24-payroll-cost-allocation.md) | Computed, Posted | 3 [S-F13-27](../screens/05-reports-and-rules/s-f13-27-payroll-analytics.md) | Payroll cost allocations |
 | [E-F1-02 Company site](../../f01-administration/data/e-f01-02-company-site.md) | Open, Closed | Shown elsewhere: [S-F1-02 Sites](../../f01-administration/screens/02-manage-sites/s-f01-02-sites.md) | Company sites |
-| [E-F9-18 Project and task](../../f09-hr-and-projects/data/e-f09-18-project-and-task.md) | New, Planned, Active, Delivered, Done | Shown elsewhere: [S-F9-17 Projects](../../f09-hr-and-projects/screens/06-plan-and-deliver-work/s-f09-17-projects.md) | Project and tasks |
+| [E-F9-18 Project](../../f09-hr-and-projects/data/e-f09-18-project-and-task.md) | New, Planned, Active, Delivered, Done | Shown elsewhere: [S-F9-17 Projects](../../f09-hr-and-projects/screens/06-plan-and-deliver-work/s-f09-17-projects.md) | Project and tasks |
 | [E-F13-25 Analytic axis](../data/e-f13-25-analytic-axis.md) | Active | 3 [S-F13-27](../screens/05-reports-and-rules/s-f13-27-payroll-analytics.md) | Analytic axis |
 | [E-T11-01 Country pack](../../../03-technical/t11-legal-corpora/data/e-t11-01-country-pack.md) | Active | Shown elsewhere: [S-T11-01 Country pack](../../../03-technical/t11-legal-corpora/screens/s-t11-01-country-pack.md), from the admin list [S-T11-L01](../../../03-technical/t11-legal-corpora/screens/00-lists/s-t11-l01-country-packs.md) | Country packs |
 

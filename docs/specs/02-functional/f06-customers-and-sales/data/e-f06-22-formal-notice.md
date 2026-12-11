@@ -23,7 +23,7 @@ from the specifications and confirmed by the owner (D572).
 | channel | email, post | no | post when the email bounced | - | post | no | no |
 | sent at | date and time | no | not in the future | - | 2026-11-20 08:00 | no | no |
 | handed over to | collection agency, court procedure | no | a person's decision, never automatic | - | collection agency | no | no |
-| state | Active | yes | the lifecycle below | Active | Active | no | no |
+| state | Sent, Handed over, Closed | yes | the lifecycle below | Sent | Sent | no | no |
 
 The title shown in the list is the customer and the invoice: "Notice Durand SA, F-2026-0310"
 ([S-F6-L22](../screens/00-lists/s-f06-l22-formal-notices.md)). The formal notice is the last step of the reminder
@@ -35,6 +35,8 @@ automatic reminders mock-up of [S-F6-08](../screens/03-invoice-and-get-paid/s-f0
 last step ("Formal notice sent").
 
 ## Relations
+
+Its table is [`sales.formal_notice`](../../../03-technical/data-model/tables/sales.md#salesformal_notice).
 
 ```mermaid
 erDiagram
@@ -51,7 +53,12 @@ erDiagram
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Active : UC-F6-08
+  state "Handed over" as HandedOver
+  [*] --> Sent : the last step of the reminder sequence goes out, UC-F6-08
+  Sent --> HandedOver : a person hands it to a collection agency or a court procedure, UC-F6-08
+  Sent --> Closed : the invoices are paid, UC-F6-08
+  HandedOver --> [*] : the procedure continues outside, UC-F6-08
+  Closed --> [*] : nothing more is due, UC-F6-08
 ```
 
 ## Indexes and search

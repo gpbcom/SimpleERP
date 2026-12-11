@@ -181,4 +181,5 @@ None.
 
 ---
 
-⬅️ [S-F7-L26 EDI messages](s-f07-l26-edi-messages.md) · ⬆️ [Up](README.md)
+⬅️ [S-F7-L26 EDI messages](s-f07-l26-edi-messages.md) · ⬆️ [Up](README.md) ·
+➡️ [S-F7-L28 Warehouses](s-f07-l28-warehouses.md)

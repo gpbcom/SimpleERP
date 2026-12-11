@@ -53,8 +53,8 @@ Agriculture › Baskets; the season's page; the member's phone.
 | Member | E-SC13-20 member | link | no | yes |
 | Basket size | E-SC13-20 size | small, medium or large | yes while Pending | yes |
 | Pick-up point | E-SC13-20 pick-up point | text from the settings | yes while Pending | yes |
-| Season price | E-SC13-20 price | amount in EUR | no | no |
-| Instalments | E-SC13-20 instalments | list of dates and amounts | yes while Pending | yes |
+| Season price | E-F6-07 price of the subscription contract | amount in EUR | no | no |
+| Instalments | E-F6-07 dated instalments | list of dates and amounts | yes while Pending | yes |
 | Paid | E-SC13-20 paid | amount in EUR | no | no |
 | Absences | E-SC13-20 absences | list of weeks | yes while Active | no |
 

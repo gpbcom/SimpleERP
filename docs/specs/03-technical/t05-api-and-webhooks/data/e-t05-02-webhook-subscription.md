@@ -19,7 +19,11 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`gateway.webhook_subscription`](../../data-model/tables/gateway.md#gatewaywebhook_subscription).
+
+- **Refers to:**
+  [E-F24-02 Tool connection](../../../02-functional/f24-integrations-hub/data/e-f24-02-tool-connection.md)
+- **Referred to by:** [E-T05-03 Webhook delivery](e-t05-03-webhook-delivery.md)
 
 The same item as
 [E-F24-13 Webhook subscription](../../../02-functional/f24-integrations-hub/data/e-f24-13-webhook-subscription.md)

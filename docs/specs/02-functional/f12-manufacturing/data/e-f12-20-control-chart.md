@@ -19,6 +19,9 @@ A control point's measures, limits and signals.
 
 ## Relations
 
+Its table is
+[`manufacturing.control_chart`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingcontrol_chart).
+
 Reads Quality checks of its control point (E-F12-07).
 
 ## Lifecycle

@@ -22,6 +22,8 @@ A user's proposed item or fix, waiting for an editor (D176).
 
 ## Relations
 
+Its table is [`ai.knowledge_proposal`](../../../03-technical/data-model/tables/ai.md#aiknowledge_proposal).
+
 About one [item](e-f03-09-knowledge-item.md) or one [folder](e-f03-10-knowledge-folder.md).
 
 ## Lifecycle

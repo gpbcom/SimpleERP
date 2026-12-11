@@ -17,7 +17,7 @@ A SPECS or PRODUCT ticket created by an agent.
 
 ## Relations
 
-As its use cases.
+It has no table: GitHub issue.
 
 ## Lifecycle
 

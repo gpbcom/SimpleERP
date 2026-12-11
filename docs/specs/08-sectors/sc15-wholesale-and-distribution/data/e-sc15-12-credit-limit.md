@@ -20,6 +20,8 @@ As
 
 ## Relations
 
+Its table is [`sales.credit_limit`](../../../03-technical/data-model/tables/sales.md#salescredit_limit).
+
 As [E-F6-12](../../../02-functional/f06-customers-and-sales/data/e-f06-12-credit-limit.md).
 
 ## Lifecycle

@@ -20,6 +20,8 @@ Targets per rep, team or territory and the commission rules for a period.
 
 ## Relations
 
+Its table is [`sales.commission_plan`](../../../03-technical/data-model/tables/sales.md#salescommission_plan).
+
 Commission lines are computed from it.
 
 ## Lifecycle

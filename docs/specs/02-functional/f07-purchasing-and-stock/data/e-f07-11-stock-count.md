@@ -19,7 +19,12 @@ A stock count in purchasing and stock.
 
 ## Relations
 
-As its use cases.
+Its table is [`stock.stock_count`](../../../03-technical/data-model/tables/stock.md#stockstock_count).
+
+- **Refers to:** [E-F7-07 Location](e-f07-07-location.md), [E-F7-06 Item](e-f07-06-item.md) (optional),
+  [E-F7-10 Lot or serial](e-f07-10-lot-or-serial.md) (optional)
+- **Lists it holds:** line
+- **Referred to by:** [E-F7-24 Periodic count](e-f07-24-periodic-count.md)
 
 ## Lifecycle
 

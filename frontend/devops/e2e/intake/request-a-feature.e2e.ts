@@ -116,7 +116,7 @@ test.describe('S-F25-02 Request a feature', () => {
     await expect(dialog.getByRole('heading')).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'Try again' })).toBeVisible()
     await expect(dialog).toContainText('DEVOPS-INTAKE-01')
-    await expect(dialog).not.toContainText('errors.devops_intake_01')
+    await expect(dialog).not.toContainText('errors.devops-intake-01')
     expect(intake.attempts).toBeGreaterThanOrEqual(2)
     await expect(need(page)).toHaveValue(NEED)
     await expect(example(page)).toHaveValue(EXAMPLE)

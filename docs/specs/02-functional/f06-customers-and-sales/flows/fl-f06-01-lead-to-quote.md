@@ -47,7 +47,7 @@ See each use case.
 |---|---|---|---|
 | [E-F6-20 Lead](../data/e-f06-20-lead.md) | Active | 1 [S-F6-02](../screens/01-lead-to-quote/s-f06-02-lead.md) | Leads |
 | [E-F6-02 Opportunity](../data/e-f06-02-opportunity.md) | Active | 1 [S-F6-02](../screens/01-lead-to-quote/s-f06-02-lead.md); 2 [S-F6-01](../screens/01-lead-to-quote/s-f06-01-pipeline.md) | Opportunities |
-| [E-F6-03 Quote](../data/e-f06-03-quote.md) | Draft, To approve, Sent | 3 [S-F6-03](../screens/01-lead-to-quote/s-f06-03-quote-editor.md) | Quotes |
+| [E-F6-03 Quote](../data/e-f06-03-quote.md) | Draft, To approve, Sent, Accepted, Refused, Expired, Superseded | 3 [S-F6-03](../screens/01-lead-to-quote/s-f06-03-quote-editor.md) | Quotes |
 | [E-F6-08 Sales price list](../data/e-f06-08-sales-price-list.md) | Active | 3 [S-F6-03](../screens/01-lead-to-quote/s-f06-03-quote-editor.md); 4 [S-F6-10](../screens/01-lead-to-quote/s-f06-10-price-lists.md) | Sales price lists |
 
 ## Errors

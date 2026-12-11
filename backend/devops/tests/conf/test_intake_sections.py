@@ -10,9 +10,9 @@ import yaml
 from pydantic import JsonValue
 
 # First-party imports
-from erp_models.configuration.devops_config.devops_config import DevOpsConfig
-from erp_models.configuration.github_app_config.github_app_config import GithubAppConfig
-from erp_models.configuration.intake_config.intake_config import IntakeConfig
+from erp_models.configuration.github.app import GithubAppConfig
+from erp_models.configuration.platform.devops import DevOpsConfig
+from erp_models.configuration.request.intake import IntakeConfig
 
 
 class TestIntakeSections:

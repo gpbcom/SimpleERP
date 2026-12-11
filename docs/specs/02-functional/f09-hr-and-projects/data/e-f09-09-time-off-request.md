@@ -13,13 +13,20 @@ A request for time off.
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
-| type | time-off type | yes | - | - | Paid leave | no | no |
+| type | link to [E-F9-53 Time-off type](e-f09-53-time-off-type.md) | yes | a visible type | - | Paid leave | no | no |
 | dates | range | yes | not on blackout days | - | 21 Dec to 3 Jan | no | no |
 | state | to approve, approved, refused, cancelled | yes | BR-F9-05 | to approve | approved | no | no |
 
 ## Relations
 
-As its use cases.
+Its table is [`hr.time_off_request`](../../../03-technical/data-model/tables/hr.md#hrtime_off_request).
+
+- **Refers to:** [E-F9-53 Time-off type](e-f09-53-time-off-type.md),
+  [E-F9-01 Employee record](e-f09-01-employee-record.md) (optional)
+- **Referred to by:** [E-F13-22 Leave pay valuation](../../f13-payroll/data/e-f13-22-leave-pay-valuation.md)
+
+- [E-F9-53 Time-off type](e-f09-53-time-off-type.md): the list value this record uses; a hidden value stays on the
+  records that already use it
 
 ## Lifecycle
 

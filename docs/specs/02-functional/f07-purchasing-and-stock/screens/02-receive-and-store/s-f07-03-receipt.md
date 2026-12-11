@@ -66,11 +66,12 @@ Entity states shown (VD-15):
 
 | Entity | State | What changes | Personas | Images |
 |---|---|---|---|---|
-| E-F7-04 Transfer | Sent | Badge "Sent"; a new record starts here; next: Received or Lost (UC-F10-26); fields editable within the role | U15 | `u15-warehouse-operator/s-f07-03-receipt-e-f07-04-transfer-sent-{phone,tablet}-{light,dark}.png` |
-| E-F7-04 Transfer | Received | Badge "Received"; next: Reserved or Lost (UC-F10-26); fields editable within the role | U15 | `u15-warehouse-operator/s-f07-03-receipt-e-f07-04-transfer-received-{phone,tablet}-{light,dark}.png` |
+| E-F7-04 Transfer | Planned | Badge "Planned"; a new record starts here; next: In progress or Cancelled (UC-F7-06); fields editable within the role | U15 | `u15-warehouse-operator/s-f07-03-receipt-e-f07-04-transfer-planned-{phone,tablet}-{light,dark}.png` |
+| E-F7-04 Transfer | In progress | Badge "In progress"; next: Done or In transit or Cancelled (UC-F7-03, UC-F10-26, UC-F7-06); fields editable within the role | U15 | `u15-warehouse-operator/s-f07-03-receipt-e-f07-04-transfer-in-progress-{phone,tablet}-{light,dark}.png` |
+| E-F7-04 Transfer | Done | Badge "Done"; final: read-only, no next state; the history shows how it got here | U15 | `u15-warehouse-operator/s-f07-03-receipt-e-f07-04-transfer-done-{phone,tablet}-{light,dark}.png` |
+| E-F7-04 Transfer | In transit | Badge "In transit"; next: Done or Lost (UC-F10-26); fields editable within the role | U15 | `u15-warehouse-operator/s-f07-03-receipt-e-f07-04-transfer-in-transit-{phone,tablet}-{light,dark}.png` |
 | E-F7-04 Transfer | Lost | Badge "Lost"; final: read-only, no next state; the history shows how it got here | U15 | `u15-warehouse-operator/s-f07-03-receipt-e-f07-04-transfer-lost-{phone,tablet}-{light,dark}.png` |
-| E-F7-04 Transfer | Reserved | Badge "Reserved"; next: Flagged (UC-F10-26); fields editable within the role | U15 | `u15-warehouse-operator/s-f07-03-receipt-e-f07-04-transfer-reserved-{phone,tablet}-{light,dark}.png` |
-| E-F7-04 Transfer | Flagged | Badge "Flagged"; next: Reserved (UC-F10-26); fields editable within the role | U15 | `u15-warehouse-operator/s-f07-03-receipt-e-f07-04-transfer-flagged-{phone,tablet}-{light,dark}.png` |
+| E-F7-04 Transfer | Cancelled | Badge "Cancelled"; final: read-only, no next state; the history shows how it got here | U15 | `u15-warehouse-operator/s-f07-03-receipt-e-f07-04-transfer-cancelled-{phone,tablet}-{light,dark}.png` |
 | E-F7-22 Delivery note | Active | Badge "Active"; a new record starts here; no other state; fields editable within the role | U15 | `u15-warehouse-operator/s-f07-03-receipt-e-f07-22-delivery-note-active-{phone,tablet}-{light,dark}.png` |
 | E-F7-10 Lot or serial | Active | Badge "Active"; a new record starts here; no other state; fields editable within the role | U15 | `u15-warehouse-operator/s-f07-03-receipt-e-f07-10-lot-or-serial-active-{phone,tablet}-{light,dark}.png` |
 | E-F7-19 Safety data sheet | Active | Badge "Active"; a new record starts here; next: Superseded (UC-F7-23); fields editable within the role | U15 | `u15-warehouse-operator/s-f07-03-receipt-e-f07-19-safety-data-sheet-active-{phone,tablet}-{light,dark}.png` |

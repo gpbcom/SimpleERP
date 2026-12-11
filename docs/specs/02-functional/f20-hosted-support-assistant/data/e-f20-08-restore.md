@@ -17,7 +17,11 @@ A data restore.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`support_assistant.restore`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantrestore).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md),
+  [E-T09-02 Restore point](../../../03-technical/t09-install-backups-and-updates/data/e-t09-02-restore-point.md)
 
 ## Lifecycle
 

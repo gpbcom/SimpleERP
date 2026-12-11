@@ -30,6 +30,8 @@ subscription ([D561](../../../06-decisions/sectors/d561-benchmark-gaps-sc17-beau
 
 ## Relations
 
+Its table is [`sc17.salon_membership`](../../../03-technical/data-model/tables/sc17.md#sc17salon_membership).
+
 ```mermaid
 erDiagram
   SALON_MEMBERSHIP ||--|| SUBSCRIPTION_CONTRACT : billed by

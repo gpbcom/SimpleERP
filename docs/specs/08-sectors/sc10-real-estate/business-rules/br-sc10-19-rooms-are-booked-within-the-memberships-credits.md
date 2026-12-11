@@ -8,8 +8,10 @@
 ## Statement
 
 A room is booked first from the credits of the member's plan; hours beyond the credits are booked only if the member
-accepts to pay them at the room's price, and they are added to the month's invoice. A room cannot be booked twice for
-the same slot.
+accepts to pay them at the room's price, and they are sent as metered usage to the member's subscription contract
+([E-F6-07](../../../02-functional/f06-customers-and-sales/data/e-f06-07-subscription-contract.md),
+[BR-F6-24](../../../02-functional/f06-customers-and-sales/business-rules/br-f06-24-a-sector-contract-that-bills-over-time-is-a-subscription-contract.md)),
+which bills them on the month's invoice. A room cannot be booked twice for the same slot.
 
 ## Why
 

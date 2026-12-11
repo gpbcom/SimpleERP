@@ -20,6 +20,9 @@ The company's registration on its e-invoicing platform and its go-live state.
 
 ## Relations
 
+Its table is
+[`integrations.einvoicing_registration`](../../../03-technical/data-model/tables/integrations.md#integrationseinvoicing_registration).
+
 ```mermaid
 erDiagram
   CONNECTION ||--|| E_INVOICING_REGISTRATION : registers

@@ -36,8 +36,8 @@ Monthly.
 - The company's namespace has a month of readings and incidents
   ([E-F20-05 Cluster reading](../../data/e-f20-05-cluster-reading.md),
   [E-F20-07 Service incident](../../data/e-f20-07-service-incident.md)).
-- The company's support plan sets the targets the report compares with
-  ([E-F20-12 Support plan](../../data/e-f20-12-support-plan.md)).
+- The company's hosted offer sets the targets the report compares with
+  ([E-F20-12 Hosted offer](../../data/e-f20-12-support-plan.md)).
 
 ## Postconditions
 
@@ -53,8 +53,9 @@ Monthly.
    holds it if something does ([BR-F20-22](../../business-rules/br-f20-22-reports-contain-no-personal-data.md)).
 3. The administrator and the owner receive it by email with a link; the administrator opens the health report screen
    ([S-F20-31](../../screens/08-engineers-sharing-and-reports/s-f20-31-health-report.md)).
-4. The screen shows availability against the plan, the incidents of the month with their duration, the speed, the last
-   backup and the last restore test, the storage and quota used, and the requests answered within the plan's times.
+4. The screen shows availability against the 99.5 % promise of the offer, the incidents of the month with their
+   duration, the speed, the last backup and the last restore test, the storage and quota used, and the requests answered
+   within the offer's times.
 5. The report lists up to five pieces of advice in plain words (storage nearly full, a slow report, an unused module
    that costs money).
 6. The owner reads the one-page summary on a phone and may ask the AI assistant a question about it.
@@ -143,8 +144,8 @@ sequenceDiagram
 
 ## Acceptance criteria
 
-1. **Given** a month with 99.7 percent availability and a 99.9 percent target **when** the report is built **then** it
-   names the missed target and the credit due.
+1. **Given** a month with 99.4 percent availability and the 99.5 percent promise **when** the report is built **then**
+   it names the missed target and the credit due.
 2. **Given** a report that holds an email address **when** the check runs **then** the report is held and not sent.
 3. **Given** a month with readings missing on 3 days **when** the report is built **then** it says which days are
    missing.

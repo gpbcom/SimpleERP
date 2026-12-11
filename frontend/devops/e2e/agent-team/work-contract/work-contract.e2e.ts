@@ -89,7 +89,7 @@ test.describe('S-F25-29 Work contract', () => {
   }) => {
     const t = screenTexts('workContract')
     await asPersona(page, 'U47')
-    await refuse(page, CONTRACT_PATH, 'contract_not_written', { reason: 'no study note' }, { method: 'GET' })
+    await refuse(page, CONTRACT_PATH, 'contract-not-written', { reason: 'no study note' }, { method: 'GET' })
     await page.goto(CONTRACT_ROUTE)
     const alert = page.getByRole('alert').first()
     await expect(alert).toBeVisible()

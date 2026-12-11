@@ -18,7 +18,11 @@ A deadline or hearing.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc11.deadline`](../../../03-technical/data-model/tables/sc11.md#sc11deadline).
+
+- **Refers to:** [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md),
+  [E-SC11-05 Matter](e-sc11-05-matter.md)
+- **Referred to by:** [E-SC11-18 Service act](e-sc11-18-service-act.md)
 
 ## Lifecycle
 

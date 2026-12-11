@@ -3,59 +3,51 @@
 
 # 🗃️ E-F18-02 Page
 
-**Status:** ✅ specified
+**Status:** ✅ merged into E-F11-02 Web page (D599)
 
 ## Purpose
 
-A page and its source data.
+Merged into [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md)
+([D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+A page of a hosted site is a web page of F11, with its kind, its language, its source (company data, F5 post, sector
+template) and its state Held, which F18 had more. Its audience and its A/B tests stay in F18
+([E-F18-20](e-f18-20-page-test.md), [E-F18-23](e-f18-23-page-audience.md)).
 
 ## Fields
 
-| Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
-|---|---|---|---|---|---|---|---|
-| site, kind, language, content | records | yes | BR-F18-02 | - | Acme, services, fr | no | yes |
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Relations
 
-As its use cases.
+Its table is [`shop.web_page`](../../../03-technical/data-model/tables/shop.md#shopweb_page).
+
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Lifecycle
 
-```mermaid
-stateDiagram-v2
-  [*] --> Published : UC-F18-01
-  Published --> Live : UC-F18-08
-  Live --> Held : UC-F18-25
-  Held --> Live : UC-F18-08
-```
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Indexes and search
 
-By number, date, partner.
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Retention
 
-Kept for the period of its kind of record in the country pack (D293), or else its kind's default in the
-[retention schedule](../../../05-non-functional/data-retention.md).
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Audit
 
-Every change.
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Import and export
 
-CSV, FEC where relevant.
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Used by
 
-- [UC-F18-01](../use-cases/01-build-the-site/uc-f18-01-build-the-site-with-the-guide.md)
-- [UC-F18-03](../use-cases/01-build-the-site/uc-f18-03-generate-pages-from-the-erp-s-data.md)
-- [UC-F18-04](../use-cases/01-build-the-site/uc-f18-04-add-a-contact-page-that-feeds-leads.md)
-- [UC-F18-08](../use-cases/01-build-the-site/uc-f18-08-generate-legal-notices-privacy-and-cookies.md)
-- [UC-F18-16](../use-cases/04-test-and-publish/uc-f18-16-edit-the-site-after-publication.md)
-- [UC-F18-17](../use-cases/01-build-the-site/uc-f18-17-offer-the-site-in-several-languages.md)
-- [UC-F18-19](../use-cases/01-build-the-site/uc-f18-19-connect-the-online-shop.md)
-- [UC-F18-25 Use a sector page template](../use-cases/06-content-and-search/uc-f18-25-use-a-sector-page-template.md)
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Open questions
 

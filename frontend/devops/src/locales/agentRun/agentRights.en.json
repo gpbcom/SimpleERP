@@ -12,11 +12,11 @@
         "contents": "Contents",
         "deploy": "Deploy",
         "issues": "Issues",
-        "masked_copy_read": "Masked copy read",
+        "masked-copy-read": "Masked copy read",
         "merge": "Merge",
-        "pull_requests": "Pull requests",
-        "remove_approval_label": "Remove the approval label",
-        "set_ready": "Set Ready"
+        "pull-requests": "Pull requests",
+        "remove-approval-label": "Remove the approval label",
+        "set-ready": "Set Ready"
       },
       "audit": {
         "title": "Audit trail",
@@ -25,11 +25,11 @@
         "next": "Next page",
         "none": "No audit entry",
         "kinds": {
-          "run_recorded": "Run recorded",
+          "run-recorded": "Run recorded",
           "read": "Read",
           "write": "Write",
-          "right_changed": "Right changed",
-          "right_refused": "Right refused"
+          "right-changed": "Right changed",
+          "right-refused": "Right refused"
         },
         "decision": {
           "allowed": "Allowed",

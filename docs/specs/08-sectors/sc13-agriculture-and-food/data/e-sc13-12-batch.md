@@ -19,7 +19,22 @@ farm's lots used and the output lot.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`manufacturing.manufacturing_order`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingmanufacturing_order).
+
+- **Refers to:** [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md),
+  [E-F12-01 Bill of materials](../../../02-functional/f12-manufacturing/data/e-f12-01-bill-of-materials.md) (optional),
+  [E-F12-04 Manufacturing order](../../../02-functional/f12-manufacturing/data/e-f12-04-manufacturing-order.md)
+  (optional), [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md)
+  (optional), [E-F6-05 Invoice](../../../02-functional/f06-customers-and-sales/data/e-f06-05-invoice.md) (optional),
+  [E-F7-10 Lot or serial](../../../02-functional/f07-purchasing-and-stock/data/e-f07-10-lot-or-serial.md) (optional)
+- **Lists it holds:** part
+- **Referred to by:**
+  [E-F12-06 Component consumption](../../../02-functional/f12-manufacturing/data/e-f12-06-component-consumption.md),
+  [E-F12-31 Kanban card](../../../02-functional/f12-manufacturing/data/e-f12-31-kanban-card.md),
+  [E-F12-12 Master plan line](../../../02-functional/f12-manufacturing/data/e-f12-12-master-plan-line.md),
+  [E-F12-08 Non-conformity](../../../02-functional/f12-manufacturing/data/e-f12-08-non-conformity.md),
+  [E-F12-21 Work-in-progress valuation](../../../02-functional/f12-manufacturing/data/e-f12-21-work-in-progress-valuation.md)
 
 ## Lifecycle
 

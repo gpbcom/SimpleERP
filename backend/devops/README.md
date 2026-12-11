@@ -25,11 +25,19 @@
 > logs) are in place, one service and one repository per entity, on devops's own bases (T1.40, D578). The intake API
 > (`POST /v1/intake/requests`), its read API under `/v1/intake/`, the health check, the agent routes, the cost, budget
 > and quality routes and the masked copies with their MCP server are in place. The triage has no route or repository
-> yet. The screens that send a request come with T1.09, duplicates and the proposal workflow with T1.16, the board with
-> T1.24, the vulnerability case with T1.28, and the status follow-up with T1.26, all in phase P1
+> yet. The request statuses, the in-app notices, the notices written to the email outbox and the votes of declined requests
+> are in place (T1.26). Nothing sends the email notices or the webhooks yet: both are written to outbox files. The
+> screens that send a request come with T1.09, duplicates and the proposal workflow with T1.16, the board with
+> T1.24, all in phase P1. The vulnerability case (T1.28) is in place: its routes, its deadline alerts and its records,
+> with the EU reporting platform not called (see [Vulnerability cases](#vulnerability-cases)). The customer's follow-up
+> (comments, the rating of a shipped feature, the choice on the feature-factory offer) and the views of the votes are in
+> place too (T1.35), the factory itself with P11 (see [Customer follow-up](#customer-follow-up-ratings-and-the-factory-offer))
 > ([roadmap](../../docs/specs/00-vision/roadmap/phases/02-p1-devops-agents.md)). The bug job that reproduces a bug on a
 > copy comes with T1.21, the sources of hosted companies come later, and the country-specific lists with T11. The
 > workflow step that sends the records comes with T1.04 and T1.23. The platform's cost management comes with P3.
+>
+> The records are in the `devops` PostgreSQL database, and the migrations that create its tables run at startup
+> (T1.53, [D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)). See [Database](#database).
 
 ## 📑 Table of contents
 
@@ -56,6 +64,30 @@ not on the service itself: the intake, run, right, audit and copy routes check n
 must keep them to SimpleERP. Only the cost, budget and quality routes check a caller's role, named in the
 `X-SimpleERP-Role` header ([D452](../../docs/specs/06-decisions/ux/d452-repository-maintainer-and-hosting-engineer.md)).
 It never answers a request with more than the receipt of the submission: the reference and the status a customer sees.
+
+**Typed contracts ([D590](../../docs/specs/06-decisions/technical/d590-no-json-dictionaries-in-public-signatures.md)).**
+Every endpoint takes a typed request body, whose model in [`erp_models`](../models/README.md) holds its own checks. A
+body that a model refuses is answered `422` with the problem `DEVOPS-REQUEST-01`, which names the fields at fault on
+every route and never the values sent, so that a customer's text is not echoed back. The MCP servers, the A2A card,
+the tool runner, the configuration and company-source repositories and `LogService` take and return models of
+`erp_models` too, and no public signature of the service carries a JSON dictionary.
+
+**Typed identifiers ([D591](../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)).**
+A request, a company, a record and a user are named by the opaque identifiers of `erp_models`: `RequestId`,
+`CompanyId`, `RecordId` and `UserId`, never a plain text. The providers of
+[`api/dependencies.py`](src/erp_devops/api/dependencies.py) that build them are `get_company`, `get_run_id`,
+`get_reference` and `get_voter`, and each refuses an identifier that its model refuses.
+
+**Request context and logs ([D589](../../docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md)).**
+Every HTTP request carries an `X-Request-ID`, and each line the service logs for it names that identifier, so one
+request can be followed from its first line to its last in `logs/devops.jsonl`. The steps are in
+[Request context and logs](#request-context-and-logs), under How it works.
+
+**Data in PostgreSQL ([D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)).**
+Every record of the service is in one PostgreSQL database, `devops`, reached through SQLAlchemy with the `psycopg`
+driver ([`pyproject.toml`](pyproject.toml)). Nothing is kept in a file: the database gives the records their
+transactions, their indexes and their constraints, so that the service can run more than one copy. The schema is
+described in the [Database](#database) section, and it is checked by the tests of the repositories.
 
 It is staged in this repository under `backend/devops` because the ticket graph names it there. Its code is the closed
 hosted service of [D388](../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md), and it belongs in a
@@ -145,6 +177,22 @@ of customers out of GitHub.
   ([BR-F25-09](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-09-customer-told-in-plain-words.md),
   [E-F25-09](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-09-request-status.md)). The status follow-up
   comes with T1.26.
+- **The customer may comment on its own request.** An owner or an administrator of a company reads and adds comments
+  on the requests of that company only, and a comment holds from 1 to 2000 characters once stripped, so that the
+  maintainers read a short, bounded text with its author and its time
+  ([UC-F25-14](../../docs/specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-14-follow-my-request-s-status.md),
+  [BR-F25-09](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-09-customer-told-in-plain-words.md)).
+- **The owner rates a shipped feature, from 1 to 5.** The owner of a company rates a request the company reported, once
+  it is shipped. A rating is an integer from 1 to 5, a request that is not shipped is refused, and the last rating of a
+  company wins ([UC-F25-15](../../docs/specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-15-be-told-when-it-ships.md),
+  [BR-F25-09](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-09-customer-told-in-plain-words.md)).
+  A company needs it so that the maintainers learn whether a shipped feature met the need.
+- **The owner decides on the feature-factory offer.** A need specific to one company is offered as a feature-factory
+  feature with its price ([BR-F25-10](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-10-custom-needs-go-to-the-factory.md),
+  [UC-F25-16](../../docs/specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-16-offer-the-feature-factory-for-a-custom-need.md)).
+  The owner accepts or declines it, and the choice is recorded once per offer. In phase P1 the choice changes no
+  status: the request stays public as a vote, as [BR-F25-17](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-17-declined-requests-stay-public-as-votes.md)
+  requires, and the feature factory itself (F19) comes in phase P11.
 - **Every agent run is recorded and metered.** Each run leaves one record with the repository, the request it served, the
   turns, the input and output tokens and the cost in US dollars, and the reads and writes it made
   ([E-F25-10](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md),
@@ -199,7 +247,7 @@ of customers out of GitHub.
   disclosed without a fix or with deadlines but no exploitation
   ([BR-F25-12](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-12-security-reports-stay-private.md),
   [E-F25-12](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-12-vulnerability-case.md)). The vulnerability
-  case comes with T1.28.
+  case is described under [Vulnerability cases](#vulnerability-cases).
 - **Health data is out of reach.** A report from a company of a health sector, or one that would need a certified model
   path, is never sent to GitHub or to an agent: it goes to a person, with no agent in the loop
   ([BR-F25-13](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-13-health-data-out-of-reach.md)).
@@ -225,6 +273,15 @@ of customers out of GitHub.
   [D415](../../docs/specs/06-decisions/technical/d415-supply-chain-controls.md)). The boundary test of
   [`tests/boundary/`](tests/boundary/) fails on a copied file, and CI runs it.
 
+### Request statuses, notices and votes
+
+A customer is told in plain words what happens to a request, in the app and in an email notice written to the notices
+outbox file (nothing sends the email yet), and the AI that writes the notice is always named (BR-F25-09). When a need
+is specific to one company, the feature factory is offered to that company rather than a change to the common product
+(BR-F25-10). A declined request is not hidden: it stays public, and the
+companies that need it can vote for it, so that the maintainers see the demand (BR-F25-17). The mechanism is in
+[Request statuses, notices and votes](#request-statuses-notices-and-votes), under How it works.
+
 ## ⚙️ How it works
 
 Every entity has one service, in [`service/<entity>/`](src/erp_devops/service/), and one repository, in
@@ -233,36 +290,47 @@ Every entity has one service, in [`service/<entity>/`](src/erp_devops/service/),
 | Entity | Service | Repository | Operations answered |
 | --- | --- | --- | --- |
 | Request, with its triage | [`RequestService`](src/erp_devops/service/request/request.py) | [`RequestRepository`](src/erp_devops/storage/request/request.py) | `create`, `get`, `list`, and the triage's `rank`, `check`, `flag_late`, `acknowledge` and `resolve` |
-| USER ticket, with its draft | [`UserTicketService`](src/erp_devops/service/user_ticket/user_ticket.py) | [`UserTicketRepository`](src/erp_devops/storage/user_ticket/user_ticket.py) | `create`, `get`, `list`, and `draft()` |
-| USER feature | [`UserFeatureService`](src/erp_devops/service/user_feature/user_feature.py) | the USER ticket and request repositories | `create`, `get`, `list` |
-| Vulnerability | none (its case comes with T1.28) | [`VulnerabilityRepository`](src/erp_devops/storage/vulnerability/vulnerability.py) | `create` |
-| Budget, with run admission | [`BudgetService`](src/erp_devops/service/budget/budget.py) | [`BudgetRepository`](src/erp_devops/storage/budget/budget.py) | `create`, `set_budget`, `status`, `evaluate` and `admit` |
-| Agent run and rights | [`DevOpsAgentService`](src/erp_devops/service/devops_agent/devops_agent.py) | [`DevOpsAgentRepository`](src/erp_devops/storage/devops_agent/devops_agent.py) | `create`, `get`, `list`, and `authorise` |
+| Request status, with its notices and webhooks | [`RequestStatusService`](src/erp_devops/service/request/status.py) | [`RequestStatusRepository`](src/erp_devops/storage/request/status.py) | `create`, `get`, `list`, `record`, `get_own`, `list_notices`, `offer_factory`, `study_again` and `update` |
+| Request vote | [`RequestVoteService`](src/erp_devops/service/request/vote.py) | [`RequestVoteRepository`](src/erp_devops/storage/request/vote.py) | `create`, `get`, `list`, `update` and `delete` |
+| USER ticket, with its draft | [`UserTicketService`](src/erp_devops/service/github/user/ticket/ticket.py) | [`UserTicketRepository`](src/erp_devops/storage/github/user/ticket/ticket.py) | `create`, `get`, `list`, and `draft()` |
+| USER feature | [`UserFeatureService`](src/erp_devops/service/github/user/feature.py) | the USER ticket and request repositories | `create`, `get`, `list` |
+| Vulnerability | none (its case comes with T1.28) | [`VulnerabilityRepository`](src/erp_devops/storage/github/vulnerability/vulnerability.py) | `create` |
+| Budget, with run admission | [`BudgetService`](src/erp_devops/service/spend/budget.py) | [`BudgetRepository`](src/erp_devops/storage/spend/budget.py) | `create`, `set_budget`, `status`, `evaluate` and `admit` |
+| Agent run and rights | [`DevOpsAgentService`](src/erp_devops/service/agent/devops_agent.py) | [`DevOpsAgentRepository`](src/erp_devops/storage/agent/devops_agent.py) | `create`, `get`, `list`, and `authorise` |
 | Copy | [`CopyService`](src/erp_devops/service/copy/copy.py) | [`CopyRepository`](src/erp_devops/storage/copy/copy.py) | `create`, `get`, and the read of a copy |
-| Cost and quality | [`CostService`](src/erp_devops/service/cost/cost.py), [`QualityService`](src/erp_devops/service/quality/quality.py) | the runs of the agents | `create`, `get`, `list` |
-| Audit | [`AuditService`](src/erp_devops/service/audit/audit.py) | [`AuditRepository`](src/erp_devops/storage/audit/audit.py) | `create`, `list` |
-| Health | [`HealthService`](src/erp_devops/service/health/health.py) | none | `create` |
-| Configuration | [`ConfigurationService`](src/erp_devops/service/configuration/configuration.py) | [`ConfigurationRepository`](src/erp_devops/storage/configuration/configuration.py) | `create` |
-| Log | [`LogService`](src/erp_devops/service/log/log.py) | none | `create` at start, then `get` |
+| Cost and quality | [`CostService`](src/erp_devops/service/spend/cost.py), [`QualityService`](src/erp_devops/service/agent/quality.py) | the runs of the agents | `create`, `get`, `list` |
+| Audit | [`AuditService`](src/erp_devops/service/platform/audit.py) | [`AuditRepository`](src/erp_devops/storage/platform/audit.py) | `create`, `list` |
+| Health | [`HealthService`](src/erp_devops/service/platform/health.py) | none | `create` |
+| Configuration | [`ConfigurationService`](src/erp_devops/service/platform/configuration.py) | [`ConfigurationRepository`](src/erp_devops/storage/platform/configuration.py) | `create` |
+| Log | [`LogService`](src/erp_devops/service/platform/log.py) | none | `create` at start, then `get` |
 
 The five operations of the bases are `create`, `get`, `update`, `delete` and `list` on a service, and `create`, `read`,
 `update`, `delete` and `list` on a repository. An entity that has no meaning for an operation does not implement it: the
 base answers it with `_unsupported()`, an `SEOperationNotSupportedError` that the
-[`OperationProblemHandler`](src/erp_devops/api/exception_handlers/operation_problem_handler.py) answers as a `405`
+[`OperationProblemHandler`](src/erp_devops/api/exception_handlers/operation_problem.py) answers as a `405`
 problem. A single resource has no key, so it is read with `get(None)`, as the health check, the configuration, the
 ticket draft and the logs do.
 
 The bases are devops's own, and are not the `erp_entities` library of [`backend/shared/`](../shared/README.md):
 
-- [`EntityOperations`](src/erp_devops/utils/entities/entity_operations.py) is their abstract parent: it declares `create`,
+- [`EntityOperations`](src/erp_devops/utils/entities/operations.py) is their abstract parent: it declares `create`,
   `update`, `delete` and `list` and the single `_unsupported()` helper that every unsupported operation raises, so that
   the classes of the layer that share a public name share a base class (D576);
 - [`BaseService`](src/erp_devops/service/bases/base.py) and [`BaseRepository`](src/erp_devops/storage/bases/base.py)
   subclass it and add the fifth operation, `get` and `read`;
+- [`PagedService`](src/erp_devops/service/bases/paged.py) subclasses `BaseService` and holds, once, the page size bounds
+  and the opaque cursor (`_check_limit`, `_encode`, `_offset_of`) of the user feature, user ticket, request, request status
+  and request vote services, and `PagedService._page` builds their page;
+- `PagedService` also holds the list helpers: `_view_of` picks the read view, `_facets` counts the facets of the rows and
+  `_filtered_page` builds the filtered page of a list;
+- [`UserIssueService`](src/erp_devops/service/bases/user_issue.py) is the base of the user feature and user ticket
+  services, and holds their GitHub reads once;
 - [`AuditingService`](src/erp_devops/service/bases/auditing.py) is the base of the services that audit what they do, with
   the one audit entry builder;
+- [`Clock`](src/erp_devops/utils/clock/clock.py) is the one source of the current time of the request services: the clock
+  they are given, or the system time in UTC;
 - the empty payload of an operation that takes none is `NoPayload` in `erp_models`, and the error of the 405 is
-  `SEOperationNotSupportedError`, with [`OperationProblemHandler`](src/erp_devops/api/exception_handlers/operation_problem_handler.py)
+  `SEOperationNotSupportedError`, with [`OperationProblemHandler`](src/erp_devops/api/exception_handlers/operation_problem.py)
   as its handler.
 
 They are copied, not linked, because the closed service may not link or copy AGPL code (D388). The boundary test checks
@@ -276,49 +344,58 @@ flowchart TD
     LOAD -- "no, or to resume" --> OPEN["_open(): mask the screenshot, choose the route, store the record"]
     OPEN --> ROUTE{"IntakeRoute"}
     ROUTE -- "person" --> PERSON["Filed, left to a person, no agent"]
-    ROUTE -- "private_advisory" --> ADV["VulnerabilityRepository.create()"]
-    ROUTE -- "public_issue" --> ISS["USER feature, USER ticket and their link, through UserTicketRepository"]
+    ROUTE -- "private-advisory" --> ADV["VulnerabilityRepository.create()"]
+    ROUTE -- "public-issue" --> ISS["USER feature, USER ticket and their link, through UserTicketRepository"]
     PERSON --> RCPT
     ADV --> RCPT
     ISS --> RCPT
 ```
 
-1. **Start.** uvicorn calls [`AppFactory.create()`](src/erp_devops/api/app_factory.py), a class method that takes no
+1. **Start.** uvicorn calls [`AppFactory.create()`](src/erp_devops/api/app.py), a class method that takes no
    argument. The factory is the only place that reads the working folder's `conf/` files: it configures the logs from
-   [`conf/logger.yaml`](conf/logger.yaml) with [`LogService`](src/erp_devops/service/log/log.py), and loads
-   [`conf/app.yaml`](conf/app.yaml) through the [`ConfigurationService`](src/erp_devops/service/configuration/configuration.py).
+   [`conf/logger.yaml`](conf/logger.yaml) with [`LogService`](src/erp_devops/service/platform/log.py), and loads
+   [`conf/app.yaml`](conf/app.yaml) through the [`ConfigurationService`](src/erp_devops/service/platform/configuration.py).
    An invalid file raises before any application exists, so uvicorn exits and never listens.
-2. **Application.** [`AppFactory.build()`](src/erp_devops/api/app_factory.py) creates the FastAPI application, titled
-   `SimpleERP devops`, with [`AppLifespan`](src/erp_devops/api/app_lifespan.py) as its lifespan. It builds the services
+2. **Application.** [`AppFactory.build()`](src/erp_devops/api/app.py) creates the FastAPI application, titled
+   `SimpleERP devops`, with [`AppLifespan`](src/erp_devops/api/lifespan.py) as its lifespan. It builds the services
    once, through the factories of [`service/factories/`](src/erp_devops/service/factories/), and stores them on `app.state`,
    where the `get_*` providers of [`api/dependencies.py`](src/erp_devops/api/dependencies.py) hand them to the endpoints
-   through `Depends`. It registers the problem handlers of [`api/exception_handlers/`](src/erp_devops/api/exception_handlers/)
-   and includes the routers of [`api/v1/`](src/erp_devops/api/v1/), one folder per resource, each with its own `/v1` prefix.
-3. **Async routers.** Every endpoint is an `async def` that makes one `await` on its service and holds no rule. The
-   routers are [`health`](src/erp_devops/api/v1/health.py), [`requests.py`](src/erp_devops/api/v1/request/requests.py),
-   [`user_features.py`](src/erp_devops/api/v1/user_feature/user_features.py),
-   [`user_tickets.py`](src/erp_devops/api/v1/user_ticket/user_tickets.py) and the agent, budget, copy, cost, quality and
-   audit routers. An `SE` error propagates out of the endpoint: the
-   [`ProblemHandler`](src/erp_devops/api/exception_handlers/problem_handler.py) and the
-   [`ReadProblemHandler`](src/erp_devops/api/exception_handlers/read_problem_handler.py), extended by the
+   through `Depends`. The same module holds `get_company`, which reads the `X-SimpleERP-Company` header for the request
+   status and request vote routers and refuses a missing or blank one with 403. It registers the problem handlers of [`api/exception_handlers/`](src/erp_devops/api/exception_handlers/)
+   and includes the routers of [`api/v1/`](src/erp_devops/api/v1/), one module-level `APIRouter` per resource, each at the
+   path of its service (D586).
+3. **Async routers.** Every endpoint is an `async def` that makes one `await` on its service and holds no rule. Each
+   router is a module-level `APIRouter` whose endpoints take their services from the `Depends` providers of
+   [`api/dependencies.py`](src/erp_devops/api/dependencies.py). The routers are [`audit`](src/erp_devops/api/v1/platform/audit.py)
+   and [`health`](src/erp_devops/api/v1/platform/health.py) of `platform/`, [`budget`](src/erp_devops/api/v1/spend/budget.py)
+   and [`cost`](src/erp_devops/api/v1/spend/cost.py) of `spend/`, [`devops_agent`](src/erp_devops/api/v1/agent/devops_agent.py)
+   and [`quality`](src/erp_devops/api/v1/agent/quality.py) of `agent/`, [`copy`](src/erp_devops/api/v1/copy/copy.py), the request
+   routers of [`api/v1/request/`](src/erp_devops/api/v1/request/) ([`request.py`](src/erp_devops/api/v1/request/request.py),
+   [`status.py`](src/erp_devops/api/v1/request/status.py) and [`vote.py`](src/erp_devops/api/v1/request/vote.py)),
+   [`feature.py`](src/erp_devops/api/v1/github/user/feature.py), [`ticket.py`](src/erp_devops/api/v1/github/user/ticket/ticket.py)
+   and [`vulnerability_case.py`](src/erp_devops/api/v1/github/vulnerability_case.py). Each router has one kebab-case tag
+   (D586), among `audit`, `agent-runs`, `agent-rights`, `quality`, `health`, `intake-requests`, `vulnerability-cases`,
+   `request-votes`, `user-features`, `user-tickets`, `request-statuses`, `costs`, `budgets` and `copies`. An `SE` error propagates out of the endpoint: the
+   [`ProblemHandler`](src/erp_devops/api/exception_handlers/problem.py) and the
+   [`ReadProblemHandler`](src/erp_devops/api/exception_handlers/read_problem.py), extended by the
    `OperationProblemHandler`, turn each one into its problem answer.
-4. **Health.** `GET /v1/health` calls [`HealthService.create()`](src/erp_devops/service/health/health.py) and answers a
-   `ServiceHealth` model from `erp_models`.
-5. **Request to receipt.** `POST /v1/intake/requests` ([`requests.py`](src/erp_devops/api/v1/request/requests.py)) takes an
+4. **Health.** `GET /v1/health` calls [`HealthService.create()`](src/erp_devops/service/platform/health.py) and answers a
+   `HealthStatus` model from `erp_models`, the one `platform` answers too.
+5. **Request to receipt.** `POST /v1/intake/requests` ([`request.py`](src/erp_devops/api/v1/request/request.py)) takes an
    `IntakeSubmission` and calls [`RequestService.create()`](src/erp_devops/service/request/request.py), which answers the
    `RequestItem` of the submission. The endpoint keeps only its `reference` and its `status`, and answers them as an
    `IntakeReceipt` with `201 Created`. `RequestService.create()`:
    1. loads the record of the submission from the [`RequestRepository`](src/erp_devops/storage/request/request.py) and
       returns its item at once when it is already filed;
    2. otherwise, in `_open()`, masks the screenshot with `_mask()`, chooses the route with the security terms of the
-      [`security_terms.yaml`](conf/catalogs/security_terms.yaml) catalogue (health first, then a security report) and
+      [`security-terms.yaml`](conf/catalogs/security-terms.yaml) catalogue (health first, then a security report) and
       saves the new `IntakeRecord`;
    3. for `person`, marks the record filed and leaves it to a person;
-   4. for `private_advisory`, `_file_advisory()` files a `GithubAdvisoryDraft` through the
-      [`VulnerabilityRepository`](src/erp_devops/storage/vulnerability/vulnerability.py);
-   5. for `public_issue`, `_file_issues()` runs `_file_feature()`, `_file_ticket()` and `_file_link()`: the USER feature,
+   4. for `private-advisory`, `_file_advisory()` files a `GithubAdvisoryDraft` through the
+      [`VulnerabilityRepository`](src/erp_devops/storage/github/vulnerability/vulnerability.py);
+   5. for `public-issue`, `_file_issues()` runs `_file_feature()`, `_file_ticket()` and `_file_link()`: the USER feature,
       then its one USER ticket, labelled with its `UserLabel`, with a `GithubIssueDraft` whose summary `_sanitise()` has
-      cleaned against [`sanitiser_patterns.yaml`](conf/catalogs/sanitiser_patterns.yaml), and then the link between them.
+      cleaned against [`sanitiser-patterns.yaml`](conf/catalogs/sanitiser-patterns.yaml), and then the link between them.
       Each step stores the record again, so a record left half filed resumes at the step it stopped;
    6. every call to GitHub goes through `_call()`, which `_retry()` wraps: a call that does not answer is retried with a
       growing wait, and a refusal is never retried.
@@ -329,8 +406,8 @@ flowchart TD
    triage is never changed in place. The target times come from the `triage_targets` section of
    [`conf/app.yaml`](conf/app.yaml). The triage has no route or repository yet.
 7. **Credentials.** The GitHub App key is read from the secret store by the
-   [`UserTicketRepository`](src/erp_devops/storage/user_ticket/user_ticket.py) and the
-   [`VulnerabilityRepository`](src/erp_devops/storage/vulnerability/vulnerability.py), and never from the configuration or
+   [`UserTicketRepository`](src/erp_devops/storage/github/user/ticket/ticket.py) and the
+   [`VulnerabilityRepository`](src/erp_devops/storage/github/vulnerability/vulnerability.py), and never from the configuration or
    the logs.
 8. **Read API.** The routers under `/v1/intake/` answer the lists and reads that the screens of the customer and the
    maintainers show:
@@ -351,7 +428,7 @@ flowchart TD
      that only this service decodes. A page also carries `total` and the `facets`, the counts of each value of the filter
      fields, so a screen can show them without a second call.
    - **Refusals.** A view the list does not name, a limit out of range and a cursor the service did not give are refused
-     with their `SE` errors, answered by the [`read_problem_handler`](src/erp_devops/api/exception_handlers/read_problem_handler.py).
+     with their `SE` errors, answered by the [`read_problem_handler`](src/erp_devops/api/exception_handlers/read_problem.py).
    - **Ticket labels.** The state and the triage of a USER ticket are read from its GitHub labels by the `UserTicketService`,
      never stored a second time.
    - **Not read back.** A security report is listed as private, with no text and no issue, and never gets a draft
@@ -359,7 +436,7 @@ flowchart TD
 
 ### Agent runs, rights and audit
 
-The agent layer keeps three append-only files, one JSON line per record: the runs, the rights and the audit trail. Its
+The agent layer keeps three append-only tables of the `devops` schema: the runs, the rights and the audit trail. Its
 services are the `DevOpsAgentService`, which records the runs and decides their reads and rights, and the
 `AuditService`. Both audit through the [`AuditingService`](src/erp_devops/service/bases/auditing.py) base, and their
 repositories are on `BaseRepository`. The application factory stores them on `app.state`, and their routers are mounted
@@ -375,20 +452,19 @@ flowchart LR
     AZ --> AU2["AuditingService: read, allowed or refused"]
     AU1 --> AUR["AuditRepository.create()"]
     AU2 --> AUR
-    AUR --> FILES[("runs, rights and audit .jsonl")]
-    RR --> FILES
+    AUR --> DB[("devops: agent_run, agent_right, audit_entry")]
+    RR --> DB
 ```
 
-1. **Building.** [`AppFactory.build()`](src/erp_devops/api/app_factory.py) builds the
-   [`AuditService`](src/erp_devops/service/audit/audit.py) and the `DevOpsAgentService`, each with the `store` section of the
-   configuration. Each service builds, by default, the repositories it needs on the store's paths, and takes them as
-   optional parameters named after the entity, so that `api` never imports `storage`.
-2. **Files.** Each repository ([`DevOpsAgentRepository`](src/erp_devops/storage/devops_agent/devops_agent.py) and
-   [`AuditRepository`](src/erp_devops/storage/audit/audit.py)) owns one file and subclasses
-   [`JsonLinesRepository`](src/erp_devops/storage/json_lines/json_lines.py), which holds the path and the single copy of the
-   private helpers that append one line and read every non-empty line back in the order written, in UTF-8, through
-   `asyncio.to_thread`. Nothing is rewritten or deleted. Their errors are the family of
-   [`json_lines_file_errors.py`](src/erp_devops/storage/json_lines/exceptions/json_lines_file_errors.py).
+1. **Building.** [`AppFactory.build()`](src/erp_devops/api/app.py) builds the
+   [`AuditService`](src/erp_devops/service/platform/audit.py) and the `DevOpsAgentService` on the database that the
+   [`DatabaseJob`](src/erp_devops/service/jobs/database_job.py) opened. Each service takes it as an optional parameter,
+   so that `api` never imports `storage`.
+2. **Tables.** Each repository ([`DevOpsAgentRepository`](src/erp_devops/storage/agent/devops_agent.py) and
+   [`AuditRepository`](src/erp_devops/storage/platform/audit.py)) reads and writes its tables through the pooled
+   connection of the service user, in one transaction per operation. The service user may add and read the runs and the
+   audit trail, and it has no right to change or delete a row of the audit trail, as [D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md) and the [Database](#database) section set out.
+   Their tables are described in the [Database](#database) section.
 3. **Record a run.** `POST /v1/agent-runs` takes an `AgentRun` and answers `201 Created`. `DevOpsAgentService.create()`
    refuses a second record of the same run identifier, stores the run, then writes one audit entry for the run, then one
    per read and per write, in that order, and counts the refused ones.
@@ -406,11 +482,11 @@ flowchart LR
 
 ### Masked copies
 
-A run gets its copy in six steps, then reads it through five tools. The copy is built from the company's source file,
-never written to, and the agent reaches it only through the MCP server of this service. The code of the copies is in
+A run gets its copy in six steps, then reads it through five tools. The copy is built from the company's source in the
+`source` schema, which the service only reads, and the agent reaches the copy only through the MCP server of this service. The code of the copies is in
 [`service/copy/`](src/erp_devops/service/copy/), [`service/jobs/`](src/erp_devops/service/jobs/),
-[`service/masker/`](src/erp_devops/service/masker/), [`service/health_data_guard/`](src/erp_devops/service/health_data_guard/),
-[`storage/copy/`](src/erp_devops/storage/copy/), [`storage/company_source/`](src/erp_devops/storage/company_source/) and
+[`service/copy/`](src/erp_devops/service/copy/), [`service/platform/utils/`](src/erp_devops/service/platform/utils/),
+[`storage/copy/`](src/erp_devops/storage/copy/) and
 [`api/copy_mcp_server/`](src/erp_devops/api/copy_mcp_server/).
 
 ```mermaid
@@ -421,9 +497,9 @@ flowchart LR
     Factory --> Job["CopyRefreshJob"]
     Job --> Source["CompanySourceRepository.read<br/>read only"]
     Job --> Guard{"HealthDataGuard"}
-    Guard -->|"health sector, not certified"| Held["Record held_for_person"]
+    Guard -->|"health sector, not certified"| Held["Record held-for-person"]
     Guard -->|"allowed"| Masker["Masker.mask"]
-    Masker --> Copies["CopyRepository.create<br/>one file per run"]
+    Masker --> Copies["CopyRepository.create<br/>one row per run"]
     Agent -->|"GET /v1/copies/{run_id}/mcp-config"| Config["McpConfig"]
     Agent -->|"MCP tools at /mcp"| Server["CopyMcpServer"]
     Server --> Read["CopyService: read"]
@@ -433,19 +509,19 @@ flowchart LR
 
 1. **The refresh request.** `POST /v1/copies` carries the run and the company. The router validates the body with its
    refresh model inside the endpoint, so an invalid body is a `422` and never a `500`. [`CopyService`](src/erp_devops/service/copy/copy.py)
-   then builds a [`CopyRefreshJobFactory`](src/erp_devops/service/factories/copy_refresh_job_factory.py) for it.
+   then builds a [`CopyRefreshJobFactory`](src/erp_devops/service/factories/copy_refresh_job.py) for it.
 2. **The profile and the health-data check.** The job reads the company's profile from the
-   [`CompanySourceRepository`](src/erp_devops/storage/company_source/company_source.py), which reads one JSON file per company
-   from `source_dir`. [`HealthDataGuard.allows`](src/erp_devops/service/health_data_guard/health_data_guard.py) refuses a company
+   [`CompanySourceRepository`](src/erp_devops/storage/copy/company_source.py), which reads one JSON document per company
+   from the `source.company_source` table, and never writes to it. [`HealthDataGuard.allows`](src/erp_devops/service/platform/utils/guard.py) refuses a company
    whose sectors are unknown, and a company with a health sector while the path is not certified (`hds_certified_path`). A
-   refused company gets a `held_for_person` record, and its snapshot is never read
+   refused company gets a `held-for-person` record, and its snapshot is never read
    ([`CopyRefreshJob`](src/erp_devops/service/jobs/copy_refresh_job.py)). Before any of this, the job reads the run's existing
    copy: **a run stays bound to the company of its first copy** (BR-F25-04, D442), so a refresh that names another company
    saves nothing, keeps the old copy and answers `409` with the field `company_id`. A refresh of the same run for the same
    company replaces the copy.
 3. **The source snapshot.** For an allowed company, the source repository reads its records, logs and events. Nothing is
    written back to the source.
-4. **The masking.** [`Masker.mask`](src/erp_devops/service/masker/masker.py) applies the rules of the company's country from
+4. **The masking.** [`Masker.mask`](src/erp_devops/service/copy/masker.py) applies the rules of the company's country from
    the `MaskingCatalog` of `erp_models`: the personal-data and secret fields, matched by lower-case name, and the text
    patterns (e-mail addresses, international phone numbers, IBANs and bearer tokens), each replaced by `[masked]`
    ([`conf/catalogs/masking.yaml`](conf/catalogs/masking.yaml)). A country without its own entry uses `default`, until the
@@ -455,7 +531,7 @@ flowchart LR
    that `claude --mcp-config` reads: one HTTP MCP server named `simpleerp-copy`, at the base address of the request followed
    by `mcp/`, with the header `X-SimpleERP-Run` set to the run.
 6. **The five MCP tools.** [`CopyMcpServer`](src/erp_devops/api/copy_mcp_server/copy_mcp_server.py) is mounted at `/mcp` by the
-   [application factory](src/erp_devops/api/app_factory.py). Its tools are `copy_status`, `copy_logs`, `copy_events`,
+   [application factory](src/erp_devops/api/app.py). Its tools are `copy_status`, `copy_logs`, `copy_events`,
    `copy_metrics` and `copy_browse`, each marked read-only. The run comes from the header, never from the arguments, and a
    tool that is not one of them is sent to the read service to be refused. Every read, served or refused, is appended by
    `CopyRepository.append_read` with no value read, and a served answer is masked again with the country's rules before it
@@ -463,31 +539,31 @@ flowchart LR
 
 The refresh is a job of the closed service's own lifecycle: [`CopyRefreshJob`](src/erp_devops/service/jobs/copy_refresh_job.py)
 is an `AsyncRunnable`, created by a `RunnableFactory`, and the application's lifespan runs the MCP session manager
-([`AppLifespan`](src/erp_devops/api/app_lifespan.py)). See [Lifecycle](#lifecycle).
+([`AppLifespan`](src/erp_devops/api/lifespan.py)). See [Lifecycle](#lifecycle).
 
 ### Costs, budgets and quality
 
-The costs, the budgets and the quality figures all read the run records of the runs file of the [`store`](conf/app.yaml).
-The budget versions and the notices are kept beside it, and every amount is a `Decimal`, never a float.
+The costs, the budgets and the quality figures all read the run records of the `devops.agent_run` table. The budget
+versions and the notices are kept in their own tables of the `devops` schema, and every amount is a `Decimal`, never a
+float.
 
 ```mermaid
 flowchart LR
-    RUNS[("agent_runs.jsonl")] --> CS["CostService: run cost, request costs, page"]
+    RUNS[("devops.agent_run")] --> CS["CostService: run cost, request costs, page"]
     CS --> BS["BudgetService.status(): spend, share, state"]
     POSTRUN["POST /v1/agent-runs"] --> EV["BudgetService.evaluate(): notices, once each"]
     BS --> EV
-    EV --> NOT[("budget_notices.jsonl")]
-    PUT["PUT /v1/requests/{id}/budget"] --> VER[("budgets.jsonl, a new version")]
+    EV --> NOT[("devops.budget_notice")]
+    PUT["PUT /v1/requests/{id}/budget"] --> VER[("devops.request_budget_history, a new version")]
     VER --> BS
     ADM["GET /v1/requests/{id}/run-admission"] --> AS["BudgetService.admit(): allowed or stopped"]
     AS --> BS
     RUNS --> QS["QualityService: evaluation cases, figures"]
 ```
 
-1. **Building.** The services are built, from the `store` and the `budgets` and `quality` sections, over the repositories on
-   the runs file's folder: the
-   [`CostService`](src/erp_devops/service/cost/cost.py), the [`BudgetService`](src/erp_devops/service/budget/budget.py) and
-   the [`QualityService`](src/erp_devops/service/quality/quality.py). The application factory stores them on `app.state`, so
+1. **Building.** The services are built, from the `budgets` and `quality` sections, over the database: the
+   [`CostService`](src/erp_devops/service/spend/cost.py), the [`BudgetService`](src/erp_devops/service/spend/budget.py) and
+   the [`QualityService`](src/erp_devops/service/agent/quality.py). The application factory stores them on `app.state`, so
    the `api` layer never imports storage.
 2. **Cost of a run.** `CostService` makes a `RunCost` of each run: its cost in US dollars, multiplied by `EUR_PER_USD` (one),
    and rounded to two decimals with `ROUND_HALF_UP`.
@@ -503,17 +579,273 @@ flowchart LR
    otherwise. A request with no budget is `within`.
 6. **Notices.** `POST /v1/agent-runs` calls `evaluate()` once the run is stored. `evaluate()` raises a `BudgetNotice` for each
    threshold crossed and one for the budget reached. Each notice is stored through the
-   [`BudgetRepository`](src/erp_devops/storage/budget/budget.py), which keeps a notice for a request, kind and threshold only
+   [`BudgetRepository`](src/erp_devops/storage/spend/budget.py), which keeps a notice for a request, kind and threshold only
    once, and logs each new one at `WARNING`. A failure of the evaluation is logged and never undoes the recorded run.
    `GET /v1/budget-notices` pages the notices, newest first.
 7. **Run admission.** `GET /v1/requests/{request_id}/run-admission?kind=` calls `BudgetService.admit()`, which answers
    `stopped` when the state is `reached` and `allowed` otherwise, in a `RunAdmission`. The turn limit of the kind is its own
    entry of `turn_limits`, else `default_turn_limit`, else none.
-8. **Quality.** `GET /v1/quality?from=&to=` ([`quality_router.py`](src/erp_devops/api/v1/quality/quality_router.py)) calls
+8. **Quality.** `GET /v1/quality?from=&to=` ([`quality.py`](src/erp_devops/api/v1/agent/quality.py)) calls
    `QualityService.create()`. It keeps the runs that started from `from`, included, to `to`, excluded, groups them by
    repository and request, and gives each request one evaluation case. The
-   [`KpiCalculator`](src/erp_devops/service/kpi_calculator/kpi_calculator.py) then computes one figure per KPI, overall and per
+   [`KpiCalculator`](src/erp_devops/service/agent/kpi_calculator.py) then computes one figure per KPI, overall and per
    kind of work, in a quality report.
+
+### Vulnerability cases
+
+A report that may be a vulnerability is handled as a case of the Cyber Resilience Act (CRA), from the private advisory
+on GitHub to the public disclosure ([UC-F25-22](../../docs/specs/02-functional/f25-devops-agents/use-cases/06-vulnerability-handling/uc-f25-22-handle-a-reported-vulnerability-under-the-cra.md),
+[FL-F25-06](../../docs/specs/02-functional/f25-devops-agents/flows/fl-f25-06-vulnerability-handling.md)). The service is
+[`VulnerabilityCaseService`](src/erp_devops/service/github/vulnerability_case.py), which keeps the case in its own
+versions and calls GitHub for the advisory before it changes the case. The maintainers take each step, in this order:
+
+```mermaid
+stateDiagram-v2
+  [*] --> Reported: report, private advisory filed
+  Reported --> Confirmed: confirmation
+  Reported --> Closed: closure, reporter told
+  Confirmed --> Fixed: fix released, reporter told
+  Fixed --> Disclosed: disclosure, advisory published
+  Closed --> [*]
+  Disclosed --> [*]
+```
+
+- **Report.** The maintainer records the advisory, the severity and whether the flaw is actively exploited. The case
+  starts as *reported*.
+- **Confirm or close.** A confirmed case is dated, and an exploited one has its exploitation dated too. A case that is
+  not a vulnerability is closed: its advisory is closed on GitHub, and the reporter is told. A closed case is never
+  changed again.
+- **Fix.** The fix is recorded with its release, its time and the failing test written first
+  ([BR-F25-08](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-08-fixes-test-first.md)). The
+  reporter is told.
+- **Disclose.** A case with no fix is refused, so that no flaw is published before its fix
+  ([BR-F25-12](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-12-security-reports-stay-private.md)).
+  A fixed case has its advisory published on GitHub, and the reporter is told.
+
+Every change appends one version with its time and its author, and a case is never deleted. The author is the role of
+the caller, read from the role header and never from the body.
+
+#### Reporting deadlines
+
+[BR-F25-15](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-15-vulnerabilities-handled-under-the-cra.md)
+sets four deadlines. The service computes each one from the dates of the case:
+
+| Deadline | Due | Met when |
+| --- | --- | --- |
+| Early warning | 24 hours after the exploitation is known | the report is recorded as sent |
+| Notification | 72 hours after the exploitation is known | the report is recorded as sent |
+| Final report | 14 days after the fix is released, for an exploited case | the report is recorded as sent |
+| Disclosure | 90 days after the confirmation (`disclosure_delay_days`) | the case is disclosed |
+
+The early warning, the notification and the final report are reports to the EU single reporting platform. **The EU
+platform is not called**: a report is recorded as sent, with its date, once a maintainer has sent it by hand, and it
+is refused when it is not due or was already sent. A case that is not exploited has no report to send.
+
+#### Routes and rights
+
+[`router`](src/erp_devops/api/v1/github/vulnerability_case.py) of the vulnerability cases serves the ten routes under
+`/v1/vulnerability-cases`. The role is read from the `X-SimpleERP-Role` header by the
+[role guard](src/erp_devops/api/role_guard.py).
+
+| Route | Who may call it | Does |
+| --- | --- | --- |
+| `POST /v1/vulnerability-cases` | maintainer | Reports one case, with 201 |
+| `GET /v1/vulnerability-cases` | maintainer, hosting engineer | Pages the cases, filtered by view, state, severity, exploitation or advisory |
+| `GET /v1/vulnerability-cases/{advisory}` | maintainer, hosting engineer | Gives one case |
+| `GET /v1/vulnerability-cases/{advisory}/history` | maintainer, hosting engineer | Gives every version of one case |
+| `PATCH /v1/vulnerability-cases/{advisory}` | maintainer | Changes the severity or the exploitation |
+| `POST /v1/vulnerability-cases/{advisory}/confirmation` | maintainer | Confirms a reported case |
+| `POST /v1/vulnerability-cases/{advisory}/closure` | maintainer | Closes a reported case that is not a vulnerability |
+| `POST /v1/vulnerability-cases/{advisory}/reports/{deadline}` | maintainer | Records one CRA report as sent |
+| `POST /v1/vulnerability-cases/{advisory}/fix` | maintainer | Records the fix of a confirmed case |
+| `POST /v1/vulnerability-cases/{advisory}/disclosure` | maintainer | Discloses a fixed case and publishes its advisory |
+
+A body that names its author (`changed_by`) is refused with 422. The hosting engineer reads the cases to deploy the
+fix, and changes none of them.
+
+#### Deadline alerts
+
+[`VulnerabilityDeadlineAlertJob`](src/erp_devops/service/jobs/vulnerability_deadline_alert_job.py) runs beside the
+application. [`AppLifespan`](src/erp_devops/api/lifespan.py) initialises it at the start and closes it at the stop, and
+[`api/app.py`](src/erp_devops/api/app.py) builds it with `VulnerabilityDeadlineAlertJobFactory`. Every
+`alert_interval_s` seconds it records, for each confirmed, fixed or disclosed case, a notice to the maintainers for each
+deadline not yet met whose alert window has started, that is `alert_before_h` hours before the due time. A deadline
+already alerted is not alerted again. A failed pass logs a warning, and the next pass runs.
+
+```mermaid
+sequenceDiagram
+  participant J as Deadline alert job
+  participant S as VulnerabilityCaseService
+  participant R as Case and notice tables
+  loop every alert_interval_s
+    J->>S: alert_deadlines()
+    S->>R: read the cases and the notices
+    S->>R: record one notice per new deadline alert
+    S-->>J: the new notices
+  end
+```
+
+The notices are rows of the `devops` schema, and nothing sends them yet.
+
+#### GitHub advisory
+
+The private advisory of a case is filed on GitHub when the case is reported, and moved by the service: it is **closed**
+when the case is closed, and **published** when the case is disclosed. Each GitHub call is tried twice when GitHub does
+not answer, and a refusal is never tried again. A call that still fails leaves the case unchanged, and the route
+answers with the advisory error.
+
+### Assistant tools and the A2A agent
+
+The in-app assistant and other agents reach the actions of this service through two doors on the same application: an
+MCP server at `/assistant/mcp` and an A2A agent at `/a2a`. Both answer from one catalogue, and both go through one
+[`ToolRunner`](src/erp_devops/api/tool_runner/tool_runner.py), so the rights of a call are decided in one place (BR-F3-34,
+[D411](../../docs/specs/06-decisions/technical/d411-mcp-server-and-client.md),
+[D412](../../docs/specs/06-decisions/technical/d412-a2a-agents.md)).
+
+```mermaid
+flowchart LR
+    MCP["MCP client at /assistant/mcp"] --> AMS["AssistantMcpServer, a McpServer"]
+    A2A["A2A client at /a2a"] --> AA["A2aAgent, a MountedApp"]
+    AMS --> RUN["ToolRunner.invoke()"]
+    AA --> RUN
+    CAT["conf/catalogs/assistant-tools.yaml"] --> RUN
+    OAS["OpenAPI document of the application"] --> RUN
+    RUN --> ROLE{"Role of the caller allowed?"}
+    ROLE -- "no" --> REF["refused"]
+    ROLE -- "yes, read tool" --> API["HTTP call in process, through the same endpoint"]
+    ROLE -- "yes, write tool, not confirmed" --> CONF["confirmation needed"]
+    ROLE -- "yes, write tool, confirmed" --> API
+    API --> OUT["AssistantToolOutcome"]
+```
+
+1. **One catalogue.** [`conf/catalogs/assistant-tools.yaml`](conf/catalogs/assistant-tools.yaml) lists each action of the
+   service as a tool: its name, its `method` and `path`, the `roles` that may call it and its `effect`. The operations
+   left out, such as the health check, are listed under `excluded`. The catalogue is read as an `AssistantToolCatalog`
+   from `erp_models`, so that the tools of a role are known before any call.
+2. **Generated from OpenAPI.** The description and the input schema of each tool are built from the OpenAPI document of
+   the application (`/openapi.json`), by [`ToolRunner`](src/erp_devops/api/tool_runner/tool_runner.py): the path and
+   query parameters, and the JSON body, with its component schemas copied under `$defs`. A tool therefore cannot drift
+   from the endpoint it calls.
+3. **Within the caller's roles.** [`AssistantMcpServer`](src/erp_devops/api/assistant_mcp_server/assistant_mcp_server.py)
+   lists to a caller only the tools its role may call. The role is read from the `X-SimpleERP-Role` header and the
+   company from `X-SimpleERP-Company`, never from a tool's arguments. The same two headers are sent on the in-process
+   call, so the endpoints' own role guards and company checks still apply.
+4. **Read tools run directly.** A tool whose `effect` is `read` is served at once.
+5. **Write tools are confirmed.** A `write` or `irreversible` tool answers `confirmation-needed`, with the text of what it
+   will do, until the caller confirms it, with `confirmed` set on the call or the `confirmed` argument. The MCP server
+   marks each tool with `readOnlyHint` and `destructiveHint` from its effect. Nothing is written before the confirmation.
+6. **Outcomes.** A call ends as `served`, `confirmation-needed`, `refused` (unknown tool or role, `401`, `403` or `404`),
+   `invalid` (`400`, `409` or `422`) or `failed`. The MCP server returns the first two as content and raises a tool error
+   for the others. The A2A agent maps them to task states: `completed`, `input-required`, `rejected` or `failed`.
+7. **MCP server.** [`AssistantMcpServer`](src/erp_devops/api/assistant_mcp_server/assistant_mcp_server.py) is a
+   stateless Streamable HTTP server, built on the `McpServer` base of
+   [`api/mcp_server/`](src/erp_devops/api/mcp_server/mcp_server.py). Its `call_tool` is the one method the base requires,
+   and its session manager runs in the application's lifespan.
+8. **A2A agent.** [`A2aAgent`](src/erp_devops/api/a2a_agent/a2a_agent.py) is a Starlette application on the `MountedApp`
+   base of [`api/mounted_app/`](src/erp_devops/api/mounted_app/). Its agent card is served at
+   `/a2a/.well-known/agent-card.json`, and its one JSON-RPC method, `message/send`, reads the skill and the arguments from
+   the first data part of the message. The task runs with the caller's role and company headers, and the same
+   confirmation applies: a write that is not confirmed answers `input-required`.
+9. **Mounting.** [`AppFactory.build()`](src/erp_devops/api/app.py) mounts the copy server at `/mcp`, the assistant server at
+   `/assistant/mcp` and the A2A agent at `/a2a`, and the [`AppLifespan`](src/erp_devops/api/lifespan.py) enters the
+   lifespan of each mounted application. A `MountedApp` returns its application from `asgi_app()` and may override
+   `lifespan()`. Its `McpServer` subclass answers each tool through `call_tool()`.
+
+The rule that every capability is reachable from the assistant is
+[BR-F3-34](../../docs/specs/02-functional/f03-assistant/business-rules/br-f03-34-every-capability-is-reachable-from-the-assistant.md),
+and the use case of a customer asking about their requests is
+[UC-F25-20](../../docs/specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-20-ask-the-assistant-about-my-requests.md).
+The design of both doors is in [MCP](../../docs/technical/interfaces/mcp.md) and [A2A](../../docs/technical/interfaces/a2a.md).
+
+### Request context and logs
+
+Each HTTP request is bound to a request context, and each line the service logs carries it. The context and the
+JSON formatter are written in this package, and not in the shared logging library, because the closed service links
+no AGPL library but `erp_models` (D388).
+
+```mermaid
+flowchart LR
+    caller[Caller or assistant tool] -->|X-Request-ID| MW[RequestContextMiddleware]
+    MW --> CTX[(LogContext: company, request, feature, endpoint)]
+    MW --> APP[Route, service and repository]
+    APP --> LOG[logger, INFO per case]
+    CTX --> F[LogContextFilter]
+    F --> FMT[JsonLinesFormatter]
+    FMT --> JL[(logs/devops.jsonl)]
+    F --> CON[console and logs/devops.log]
+```
+
+1. **Request identifier.** [`RequestContextMiddleware`](src/erp_devops/api/request_context/request_context.py)
+   keeps the `X-Request-ID` of the caller when it matches the accepted pattern, and otherwise makes a new one. A
+   refused header is never logged.
+2. **Company, feature and endpoint.** The same middleware reads the `X-SimpleERP-Company` header, and finds the
+   route of the request to name its feature (its first tag) and its endpoint.
+   [`LogContext`](src/erp_devops/utils/log_context/context.py) binds the four tags to the task that answers, in a
+   `ContextVar`, so two requests running at once never see each other's tags.
+3. **The answer.** The application receives a copy of the request whose only `X-Request-ID` is the bound
+   identifier, and the response carries the same header. The tool runner of the assistant
+   ([`tool_runner.py`](src/erp_devops/api/tool_runner/tool_runner.py)) sends the bound identifier in the
+   `X-Request-ID` header of each call it makes in-process, so the lines of a tool call share the request of the
+   chat turn that asked for it.
+4. **Every line.** [`LogContextFilter`](src/erp_devops/utils/log_context/filter.py) puts `service`,
+   `company`, `request`, `feature` and `endpoint` on each record, and
+   [`JsonLinesFormatter`](src/erp_devops/utils/json_lines_formatter/formatter.py) writes the time, the level,
+   the logger, the message, those five fields and any exception, as one JSON line.
+5. **The files.** [`conf/logger.yaml`](conf/logger.yaml) writes the JSON lines to `logs/devops.jsonl`, beside the
+   coloured console and `logs/devops.log`. Both files rotate at 5 MB and keep five backups.
+6. **Following one request.** Every entry point logs a `Start` line at `INFO` before it does its work, and every case
+   a service decides logs at `INFO` (D589). To follow a request, filter the file on its identifier:
+
+   ```bash
+   jq 'select(.request == "<request id>")' logs/devops.jsonl
+   ```
+
+   A line outside a request has `-` in its `company`, `request`, `feature` and `endpoint` fields.
+
+### Database
+
+Every record of the service is in one PostgreSQL database, `devops`, and nothing is kept in a file: the database gives
+the records their transactions, their constraints and their indexes ([D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md),
+on [D409](../../docs/specs/06-decisions/technical/d409-storage-choices.md)). The tables are described in
+[the DevOps database](../../docs/specs/03-technical/data-model/devops-database.md) page, which the code is checked against
+([D596](../../docs/specs/06-decisions/technical/d596-one-data-model-enforced-by-the-repositories.md)).
+
+The database has two schemas and three users:
+
+| Schema | Holds | Service user (`devops-service`) | Loader user (`devops-loader`) |
+| --- | --- | --- | --- |
+| `devops` | What the service writes: the requests, the tickets, the runs, the budgets, the copies and the audit trail | The rights given with each table, from read to delete | None |
+| `source` | The data of the hosted companies, from which the masked copies are made | Read | Read, add, change and delete |
+
+The owner (`devops-owner`) creates the schemas and the tables, runs the migrations and deletes what a retention ends, and
+no other code uses it. The history and audit tables give the service no right to change a row.
+
+```mermaid
+flowchart LR
+    Start["uvicorn starts AppFactory.create()"] --> Job["DatabaseJob.initialize()"]
+    Job -->|"owner connection"| Mig["Migrator: alembic revisions, one transaction"]
+    Mig --> Own[("devops and source schemas, 31 tables")]
+    Job -->|"then, once the owner's connection is closed"| Pool["Database: pooled connection of devops-service"]
+    Pool --> Services["services and repositories of the request"]
+    Services --> Own
+```
+
+1. **Configuration.** The `database` section of [`conf/app.yaml`](conf/app.yaml) holds the host, the port, the name, the
+   three user names, the names of the password entries of the secret store and the pool. The deployment overrides them
+   with the `ERP__DATABASE__<FIELD>` environment variables, as the Compose profile does (see [Configuration](#configuration)).
+2. **Migrations at startup.** [`DatabaseJob`](src/erp_devops/service/jobs/database_job.py) is the first job of the
+   [lifespan](src/erp_devops/api/lifespan.py). It connects as the owner, reads the owner's password from the secret store,
+   and runs the revisions of [`storage/migrations/`](src/erp_devops/storage/migrations/) through
+   [`Migrator`](src/erp_devops/storage/migrations/migrator.py), with Alembic run from the code: there is no `env.py` and
+   no command line. The revisions create the two schemas, the tables, their indexes and the rights of the two users.
+   An advisory lock lets one migration run at a time, and the migrations commit together, once they all apply.
+3. **The service pool.** Once the owner's connection is closed, the job opens the pool of the service user
+   ([`Database`](src/erp_devops/storage/bases/database.py)), which reads the service password without its line break and
+   keeps it in no field. The open transaction of each task is kept in a `ContextVar`, so two tasks never share a
+   connection. A connection that cannot be reached or does not answer raises
+   [`SEDatabaseNotAnsweringError`](src/erp_devops/storage/bases/exceptions/database_errors.py), and a refused statement
+   raises `SEDatabaseRefusedError`, both logged before they are raised.
+4. **Testing.** The tests start their own PostgreSQL, as described in [Testing](#testing).
 
 ### Lifecycle
 
@@ -523,11 +855,109 @@ The runnables of the closed service are in [`service/runnables/`](src/erp_devops
 - [`Runnable`](src/erp_devops/service/runnables/runnable.py), a synchronous job with `initialize`, `run` and `close`, and
   `execute` that calls the three and closes whatever happens, on the [`BaseRunnable`](src/erp_devops/service/runnables/base_runnable.py);
 - [`AsyncRunnable`](src/erp_devops/service/runnables/async_runnable.py), the same three steps as coroutines;
-- [`RunnableFactory`](src/erp_devops/service/factories/runnable_factory.py), the abstract factory whose `create()` builds a
+- [`RunnableFactory`](src/erp_devops/service/factories/runnable.py), the abstract factory whose `create()` builds a
   runnable, with its concrete factories in [`service/factories/`](src/erp_devops/service/factories/). The jobs are in
   [`service/jobs/`](src/erp_devops/service/jobs/).
 
 Their inputs go to the constructor and their results are read from attributes afterwards.
+
+### Request status, notice and vote flow
+
+The status of a request is computed from the events GitHub sends about it: an issue opened, a label, a milestone, a close and a release published.
+[`RequestStatusService.record`](src/erp_devops/service/request/status.py) reads each event, moves the request to the
+status it implies, and checks the move against the allowed transitions of the service (`TRANSITIONS`). Every change is
+written as a new status record, so the history of a request stays in the file.
+
+```mermaid
+flowchart LR
+    GH[GitHub event] --> REC[record_event, maintainers only]
+    REC --> SVC[RequestStatusService.record]
+    SVC --> ST[(request statuses)]
+    SVC --> NT[(notices: app and email, AI disclosed)]
+    SVC --> WH[(webhook outbox: status changed)]
+    ST --> READ[statuses and notices of the company]
+    VOTE[votes on declined requests] --> VS[RequestVoteService]
+    VS --> ST
+```
+
+1. **Statuses.** [`RequestStatusService.record`](src/erp_devops/service/request/status.py) maps each event to a status
+   (E-F25-09), and ignores the events it does not map:
+   - an issue opened gives `RECEIVED`;
+   - a label equal to the configured studied label gives `STUDIED`;
+   - a release milestone gives `PLANNED`, with the release it names;
+   - an issue closed as not planned, with a reason, gives `DECLINED`; without a reason, it is refused;
+   - a published release ships every request planned for that release, which gives `SHIPPED`.
+
+   A declined request stays public, and its votes are counted per company (BR-F25-17). Each change is checked against
+   the allowed transitions (`TRANSITIONS`), and is written as a new status record, so the history of a request stays in
+   the file.
+2. **Notices.** Each status change writes one notice per reporter and per channel, the in-app notice and the email, each
+   with the plain words of [`conf/catalogs/request-notices.yaml`](conf/catalogs/request-notices.yaml). The email is written
+   to the notices outbox file (`notices_path`) and nothing sends it yet. Every notice says
+   that an AI wrote it, as the catalogue's `ai_disclosure` text does (BR-F25-09, UC-F25-14, UC-F25-15).
+3. **Webhook outbox.** Each status change writes one "request status changed" webhook per reporting company, to the
+   file set by `webhooks_path`, so that another service can relay it through the outbox (integrations page, Webhooks).
+4. **Feature factory.** A need that is specific to one company is declined with a factory offer (BR-F25-10,
+   UC-F25-16). The offer writes a declined status change, then one offer notice per reporter and per channel. The
+   request is not built here.
+5. **Votes.** The declined requests are listed publicly, anonymised. A company votes on a request through
+   [`RequestVoteService`](src/erp_devops/service/request/vote.py). When the counted votes pass `vote_threshold` (25 by default),
+   a declined request, already public, is studied again: the vote that passes it calls
+   `RequestStatusService.study_again`, and its reporters and voters are told (BR-F25-17, E-F25-14, UC-F25-24).
+
+The rules that the routes apply to these records are in [Usage](#-usage).
+
+### Customer follow-up, ratings and the factory offer
+
+The customer's side of a request is served by the routes of the request statuses and of the votes. A company reads and
+acts on its own requests only: each service call first checks that the company reported the request
+(`_owned`), and a request of another company is answered as not found.
+
+```mermaid
+flowchart LR
+    APP[Customer app] -->|GET statuses, S-F25-L09| ST_LIST[statuses page]
+    APP -->|GET and POST comments| CMT[comments]
+    APP -->|PUT rating, owner| RAT[rating]
+    APP -->|GET factory offer| OFR[factory offer]
+    APP -->|POST factory offer choice, owner| CHO[offer choice]
+    APP -->|GET votes, S-F25-L14| VOTES[votes page]
+    AI[AI assistant tools] --> CMT
+    AI --> RAT
+    AI --> OFR
+    AI --> CHO
+    AI --> VOTES
+    ST_LIST & CMT & RAT & OFR & CHO & VOTES --> SVC[RequestStatusService and RequestVoteService]
+    SVC --> REPO[(status, comment, rating, offer choice and vote records)]
+```
+
+1. **Statuses page.** [`statuses`](src/erp_devops/api/v1/request/status.py) pages the requests of the company with their
+   status for owners and administrators. It takes a cursor, a limit, a saved view (`view`), a state and a status
+   (`status`), which are the views and the filters of the list of [S-F25-L09](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l09-request-status.md).
+   The facets of that screen are counted on the rows it shows.
+2. **Comments.** [`list_comments`](src/erp_devops/service/request/status.py) and
+   [`add_comment`](src/erp_devops/service/request/status.py) read and keep a company's comments on one of its requests,
+   oldest first. A posting is checked by [`CommentPosting`](../models/src/erp_models/schema/requests/request/request/comment_posting.py)
+   (UC-F25-14).
+3. **Rating.** [`rate`](src/erp_devops/service/request/status.py) keeps the owner's rating of a shipped request, from 1
+   to 5 (UC-F25-15). It reads the last status first and refuses a request that is not shipped. The route is
+   [`rate`](src/erp_devops/api/v1/request/status.py) with the owner's role only.
+4. **Factory offer.** [`get_factory_offer`](src/erp_devops/service/request/status.py) gives the newest offer notice of the
+   company with its choice, and [`choose_factory_offer`](src/erp_devops/service/request/status.py) records the owner's
+   choice once (UC-F25-16, BR-F25-10). The choice changes no status and writes no link to the feature factory, which
+   comes in P11.
+5. **Votes page.** [`RequestVoteService.list_company`](src/erp_devops/service/request/vote.py) pages the votes of the
+   company for [S-F25-L14](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l14-votes.md). Its views
+   are `all`, `open-counted` (the counted votes) and `recently-changed`, and its filters are the state, the request and
+   the company. The public list of declined requests stays in [`vote.py`](src/erp_devops/api/v1/request/vote.py).
+6. **Assistant tools.** Six tools of [`assistant-tools.yaml`](conf/catalogs/assistant-tools.yaml) reach these routes, so
+   the assistant can do what the screens do (BR-F3-34): `request-comment-list`, `request-comment-add`,
+   `request-rating-give`, `request-factory-offer-get`, `request-factory-offer-choose` and `request-vote-company-list`.
+   Each is limited to the roles of its route, and a write is confirmed by the person first.
+
+The records of this flow are shared with the other services: their models are in
+[`backend/models`](../models/README.md), with [`RequestComment`](../models/src/erp_models/records/request/comment.py),
+[`RequestRating`](../models/src/erp_models/records/request/rating.py) and
+[`RequestOfferChoice`](../models/src/erp_models/records/request/offer/choice.py).
 
 ## 🕸️ Code graph
 
@@ -547,67 +977,60 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/devops
 
 ```text
 devops/
-├── Dockerfile                  # Multi-stage image of the service, built from the repository root
-├── pyproject.toml              # The uv package, with the third-party dependencies and erp-models
-├── conf/                       # app.yaml (the intake, github, triage_targets, store, copies, budgets and quality sections), logger.yaml
-│   └── catalogs/               # error_codes, masking, sanitiser_patterns and security_terms
+├── Dockerfile                        # Multi-stage image of the service, built from the repository root
+├── pyproject.toml                    # The uv package, with the third-party dependencies and erp-models
+├── conf/                             # app.yaml (the database, intake, github, triage_targets, copies, budgets, quality, request_status and vulnerability_cases sections), logger.yaml
+│   └── catalogs/                     # assistant-tools, error-codes, masking, request-notices, sanitiser-patterns and security-terms
 ├── src/erp_devops/
-│   ├── api/                    # The FastAPI application: routers, dependencies and handlers, no business rule
-│   │   ├── app_factory.py      # AppFactory: create(), served by uvicorn, and build()
-│   │   ├── app_lifespan.py     # AppLifespan: starts and stops the runnables and the MCP session manager
-│   │   ├── dependencies.py     # The get_* providers, which read the services from app.state
-│   │   ├── role_guard.py       # The role check of the cost, budget and quality routes (X-SimpleERP-Role)
-│   │   ├── copy_mcp_server/    # CopyMcpServer, the five read-only tools of a copy
-│   │   ├── exception_handlers/ # ProblemHandler, ReadProblemHandler and OperationProblemHandler: SE errors as problem+json
-│   │   └── v1/                 # The routers of version 1, one folder per resource
-│   │       ├── health.py       # GET /v1/health
-│   │       ├── resource_router.py # The shared router of the resources
-│   │       ├── audit/          # audit_router.py: GET /v1/audit
-│   │       ├── budget/         # budgets_router.py: the budgets, run admission and the notices
-│   │       ├── copy/           # copy_router.py: POST /v1/copies, its summary and its mcp-config
-│   │       ├── cost/           # costs_router.py: GET /v1/costs/requests and /v1/costs/requests/{request_id}
-│   │       ├── devops_agent/   # devops_agent_router.py: the runs, the reads and the rights of the agents
-│   │       ├── quality/        # quality_router.py: GET /v1/quality
-│   │       ├── request/        # requests.py: the bug or feature requests and their triage
-│   │       ├── user_feature/   # user_features.py: the USER features
-│   │       └── user_ticket/    # user_tickets.py: the USER tickets and their draft
-│   ├── service/                # The business rules, one folder per entity, each with its SE errors in exceptions/
-│   │   ├── bases/              # BaseService and AuditingService: the bases of the services
-│   │   ├── audit/              # AuditService: records and queries the audit trail
-│   │   ├── budget/             # BudgetService: the budgets, their status, the notices and admit()
-│   │   ├── configuration/      # ConfigurationService, devops_config_errors.py
-│   │   ├── copy/               # CopyService: the masked copies and their reads
-│   │   ├── cost/               # CostService: the cost of a run, of a request and of its pages
-│   │   ├── devops_agent/       # DevOpsAgentService: records a run, decides its reads, grants and revokes the rights
-│   │   ├── evaluation_set_builder/ # EvaluationSetBuilder: groups the runs of a period into evaluation cases
-│   │   ├── factories/          # RunnableFactory (abstract) and CopyRefreshJobFactory (concrete)
-│   │   ├── health/             # HealthService
-│   │   ├── health_data_guard/  # HealthDataGuard: refuses the copy of a health-data company that is not certified
-│   │   ├── jobs/               # CopyRefreshJob: the company-bound refresh of a copy
-│   │   ├── kpi_calculator/     # KpiCalculator: computes the KPI figures of the evaluation cases
-│   │   ├── log/                # LogService, logging_errors.py
-│   │   ├── masker/             # Masker: masks a company's snapshot before an agent reads it
-│   │   ├── quality/            # QualityService: the quality figures of the runs
-│   │   ├── request/            # RequestService, with its triage (rank, check, acknowledge, resolve) and its intake errors
-│   │   ├── runnables/          # Runnable, AsyncRunnable and BaseRunnable: initialize, run, close
-│   │   ├── user_feature/       # UserFeatureService, the features and their reads
-│   │   └── user_ticket/        # UserTicketService, the tickets, their labels, their reads and their draft
-│   ├── storage/                # Reading and writing data, one folder per entity, each with its SE errors in exceptions/
-│   │   ├── bases/              # BaseRepository: the base of the repositories
-│   │   ├── audit/              # AuditRepository, the append-only trail
-│   │   ├── budget/             # BudgetRepository: the budget versions and the notices
-│   │   ├── company_source/     # CompanySourceRepository: the source of each company, read only
-│   │   ├── configuration/      # ConfigurationRepository, configuration_storage_errors.py
-│   │   ├── copy/               # CopyRepository: the masked copies, the record of reads
-│   │   ├── devops_agent/       # DevOpsAgentRepository: one record per run, and the rights
-│   │   ├── exceptions/         # The error families several entities share: GitHub and secrets
-│   │   ├── json_lines/         # JsonLinesRepository: the one base of the repositories that keep a JSON-lines file
-│   │   ├── request/            # RequestRepository, the intake records
-│   │   ├── user_ticket/        # UserTicketRepository, the calls to GitHub for the tickets and their features
-│   │   └── vulnerability/      # VulnerabilityRepository, the private advisories of GitHub
-│   └── utils/                  # Shared helpers of the layers, with no business rule
-│       └── entities/           # EntityOperations: create, update, delete, list and _unsupported()
-└── tests/                      # Mirrors src/erp_devops/, and boundary/ checks the open-core boundary
+│   ├── api/                          # The FastAPI application: routers, dependencies and handlers, no business rule
+│   │   ├── app.py                    # AppFactory: create(), served by uvicorn, and build()
+│   │   ├── lifespan.py               # AppLifespan: starts and stops the runnables and the MCP session manager
+│   │   ├── dependencies.py           # The get_* providers, which read the services from app.state, and get_company
+│   │   ├── role_guard.py             # The role check of the cost, budget and quality routes (X-SimpleERP-Role)
+│   │   ├── request_context/          # RequestContextMiddleware: the X-Request-ID, company, feature and endpoint of each request
+│   │   ├── a2a_agent/                # A2aAgent: the agent card and the message/send method at /a2a
+│   │   ├── assistant_mcp_server/     # AssistantMcpServer: every catalogued action as an MCP tool at /assistant/mcp
+│   │   ├── copy_mcp_server/          # CopyMcpServer, the five read-only tools of a copy
+│   │   ├── mcp_server/               # McpServer, the base of the MCP servers: call_tool
+│   │   ├── mounted_app/              # MountedApp, the base of the applications mounted on the service
+│   │   ├── tool_runner/              # ToolRunner: one call of a tool, within the caller's roles, through the application
+│   │   ├── exception_handlers/       # problem.py, read_problem.py, run_problem.py, operation_problem.py: SE errors as problem+json
+│   │   └── v1/                       # The routers of version 1, one folder per service path (D586), each module an APIRouter
+│   │       ├── agent/                # devops_agent.py: the runs, the reads and the rights of the agents; quality.py: GET /v1/quality
+│   │       ├── copy/                 # copy.py: POST /v1/copies, its summary and its mcp-config
+│   │       ├── github/               # vulnerability_case.py: the vulnerability cases; user/feature.py and user/ticket/ticket.py: the USER features and tickets
+│   │       ├── platform/             # audit.py: GET /v1/audit; health.py: GET /v1/health
+│   │       ├── request/              # request.py: the bug or feature requests and their triage; status.py: the statuses, the notices, the comments, the rating and the factory offer; vote.py: the public declined list and the votes of a company
+│   │       └── spend/                # budget.py: the budgets, run admission and the notices; cost.py: GET /v1/costs/requests and /v1/costs/requests/{request_id}
+│   ├── service/                      # The business rules, one folder per entity or domain, each with its SE errors in exceptions/
+│   │   ├── bases/                    # BaseService, PagedService (with its list helpers), UserIssueService and AuditingService: the bases of the services
+│   │   ├── agent/                    # DevOpsAgentService, EvaluationSetBuilder, KpiCalculator and Quality
+│   │   ├── copy/                     # CopyService and Masker: the masked copies and their reads
+│   │   ├── exceptions/               # read_errors.py: the read errors shared by the services
+│   │   ├── factories/                # RunnableFactory (abstract) and CopyRefreshJobFactory (concrete)
+│   │   ├── github/user/              # UserFeatureService and UserTicketService, with the ticket in ticket/
+│   │   ├── jobs/                     # CopyRefreshJob: the company-bound refresh of a copy; DatabaseJob: the migrations, then the pool; the deadline alert job
+│   │   ├── platform/                 # AuditService, ConfigurationService, HealthService and LogService, with their exceptions/; utils/guard.py: HealthDataGuard, which refuses the copy of a health-data company that is not certified
+│   │   ├── request/                  # RequestService, with its triage and its intake and screenshot errors, RequestStatusService and RequestVoteService
+│   │   ├── runnables/                # Runnable, AsyncRunnable and BaseRunnable: initialize, run, close
+│   │   └── spend/                    # BudgetService and CostService, with their exceptions/
+│   ├── storage/                      # Reading and writing data, one folder per domain, each with its SE errors in exceptions/
+│   │   ├── bases/                    # BaseRepository, SqlRepository and Database: the bases of the repositories and the pooled PostgreSQL connection
+│   │   ├── migrations/               # Migrator and versions/, the Alembic revisions that create the devops schema at startup
+│   │   ├── tables/                   # The SQLAlchemy tables of the devops and source schemas, one folder per domain
+│   │   ├── agent/                    # DevOpsAgentRepository: one record per run, and the rights
+│   │   ├── copy/                     # CopyRepository and CompanySourceRepository: the masked copies and the source of each company
+│   │   ├── exceptions/               # github_errors.py and secret_errors.py: the families several entities share
+│   │   ├── github/                   # VulnerabilityRepository, and the user ticket calls to GitHub in user/ticket/
+│   │   ├── platform/                 # AuditRepository and ConfigurationRepository, with their exceptions/
+│   │   ├── request/                  # RequestRepository, the intake records, RequestStatusRepository and RequestVoteRepository
+│   │   └── spend/                    # BudgetRepository, with its notice and request errors
+│   └── utils/                        # Shared helpers of the layers, with no business rule
+│       ├── clock/                    # clock.py: Clock, the given clock or the system time in UTC
+│       ├── json_lines_formatter/     # JsonLinesFormatter: one record as one JSON line of logs/devops.jsonl
+│       ├── log_context/              # LogContext and LogContextFilter: the tags of the request being answered
+│       └── entities/                 # operations.py: create, update, delete, list and _unsupported()
+└── tests/                            # Mirrors src/erp_devops/, and boundary/ checks the open-core boundary
 ```
 
 ## 🚀 Usage
@@ -616,9 +1039,18 @@ From the folder of the service, uvicorn serves its application factory:
 
 ```bash
 cd backend/devops
-uv run --package devops uvicorn --factory erp_devops.api.app_factory:AppFactory.create --port 8000
+uv run --package devops uvicorn --factory erp_devops.api.app:AppFactory.create --port 8000
 curl http://localhost:8000/v1/health
 ```
+
+Every endpoint returns a Pydantic model of [`erp_models`](../models/README.md), or a list of one, as
+[D587](../../docs/specs/06-decisions/technical/d587-endpoints-return-pydantic-models.md) requires: no endpoint returns a
+dictionary, a `JsonValue` or a `JSONResponse`. Each response schema is therefore typed in the OpenAPI document that the
+application serves at `/openapi.json`. A route that answers with no body, such as the withdrawal of a vote, returns
+`204 No Content` and nothing else. A route whose status depends on the outcome sets it on an injected response, and lists
+that other status with its model in its decorator's `responses=`: `POST /v1/agent-runs/reads` answers `200` with its
+audit entry when the read is allowed, and sets `403` on that same response when it is refused. The problem answers, such
+as `404` and `409`, come from the exception handlers, as `application/problem+json`.
 
 The agent routes answer under `/v1`:
 
@@ -627,10 +1059,29 @@ The agent routes answer under `/v1`:
 | `POST /v1/agent-runs` | Records one agent run, `201 Created` |
 | `GET /v1/agent-runs?request=` | Lists the runs of one request |
 | `GET /v1/agent-runs/{run_id}` | Gives one run |
-| `POST /v1/agent-runs/reads` | Asks for a read, decides it and audits it |
+| `POST /v1/agent-runs/reads` | Asks for a read, decides it and audits it: `200` when allowed, `403` when refused, with the audit entry |
 | `POST /v1/agent-rights` | Grants or revokes one right of the agents |
 | `GET /v1/agent-rights?repository=` | Lists the rights in force on one repository |
 | `GET /v1/audit` | Gives one page of the audit trail |
+
+The request statuses and the votes answer under `/v1/request-statuses` and `/v1/request-votes`. These routes read the
+company from the `X-SimpleERP-Company` header, which a missing or blank value refuses with `403`: the read routes of the
+statuses (`GET /v1/request-statuses`, `GET /v1/request-statuses/{request_id}` and `GET /v1/request-statuses/notices`)
+and the three vote routes. The two maintainer routes, `POST /v1/request-statuses/github-events` and
+`POST /v1/request-statuses/{request_id}/factory-offer`, take no company. The roles are named in
+the `X-SimpleERP-Role` header: the maintainer records the events and offers the factory, an owner or an administrator
+reads the statuses and the notices, and the votes are open to the owner and the administrator.
+
+| Route | Does |
+| --- | --- |
+| `POST /v1/request-statuses/github-events` | Records one GitHub event on a request (maintainer) |
+| `GET /v1/request-statuses/notices` | Pages the in-app notices of the company (owner, administrator) |
+| `GET /v1/request-statuses` | Pages the requests of the company with their status (owner, administrator) |
+| `GET /v1/request-statuses/{request_id}` | Gives the status of one request of the company (owner, administrator) |
+| `POST /v1/request-statuses/{request_id}/factory-offer` | Declines a need of one company and offers the feature factory, `201 Created` (maintainer) |
+| `GET /v1/request-votes/public` | Pages the declined requests that stay public as votes (owner, administrator) |
+| `POST /v1/request-votes` | Votes on a declined request, `201 Created` (owner, administrator) |
+| `DELETE /v1/request-votes/{request_id}` | Withdraws the vote of the company on a declined request, `204 No Content` with no body (owner, administrator) |
 
 The masked copies answer under `/v1/copies`, and the MCP server of the copies is mounted at `/mcp`:
 
@@ -668,27 +1119,51 @@ The image is built from the repository root, as every service's is:
 docker build -f backend/devops/Dockerfile -t simpleerp-devops .
 ```
 
+The service runs with its database in the one Compose file, [`infra/compose/compose.yaml`](../../infra/compose/compose.yaml),
+under the `devops` profile. The profile starts `devops-database`, a PostgreSQL 18 container with its three users created
+by [`create-users.sh`](../../infra/helm/charts/devops/files/create-users.sh), and then `devops`, which waits for the database
+to be healthy, runs the migrations and serves the API on the loopback address. The password files are created first, as
+[`infra/compose/README.md`](../../infra/compose/README.md) says:
+
+```bash
+ERP_IMAGE_TAG=<commit sha> docker compose -f infra/compose/compose.yaml --profile devops up -d --wait
+curl http://127.0.0.1:8002/v1/health
+```
+
 ## 🔧 Configuration
 
-[`conf/app.yaml`](conf/app.yaml) writes out the `intake` section (the settings of the intake), the `github` section (the
+[`conf/app.yaml`](conf/app.yaml) writes out the `database` section (the PostgreSQL connection), the `intake` section (the settings of the intake), the `github` section (the
 GitHub App's connection) and the `triage_targets` section (the target times of each severity), with every default written
 out. The host and the port are uvicorn's options, never the service's. The settings are modelled in `erp_models`: the
 intake's health sectors and the HDS certification of the model path, and the GitHub App's connection. Logging is set in
 [`conf/logger.yaml`](conf/logger.yaml): a coloured console and a coloured rotating file in `logs/`. Secrets, such as the
-GitHub App key, come from a secret store and never from this file.
+GitHub App key and the database passwords, come from a secret store and never from this file.
 
-**Logging.** The service logs to the coloured console and to `logs/devops.log`, which rotates at 5 MB and keeps five
-backups. The root level is `DEBUG`, so every level is written by default, and `asyncio` is kept at `WARNING`. The levels
+The `database` section holds `host` (`localhost`), `port` (`5432`), `name` (`devops`), the three user names `owner_user`
+(`devops-owner`), `service_user` (`devops-service`) and `loader_user` (`devops-loader`), the keys of the two password
+entries `owner_password_key` and `service_password_key` (`database/owner-password` and `database/service-password`), and
+the pool: `pool_size` (`10`), `pool_timeout_s` (`10`) and `connect_timeout_s` (`10`). Each field is overridden by an
+environment variable `ERP__DATABASE__<FIELD>`, in upper case, as `ERP__DATABASE__HOST` and `ERP__DATABASE__SERVICE_USER`
+set by the Compose profile. The password entries are never values: a key names a file of the secret store, read at the
+start.
+
+The `request_status` section sets the vote threshold (`vote_threshold`, 25 by default), the `studied_label` that marks a
+request studied, and `notice_catalog_path`, which points at [`conf/catalogs/request-notices.yaml`](conf/catalogs/request-notices.yaml), whose texts are the plain words of the
+notices and whose `ai_disclosure` is the sentence that says an AI wrote them. The statuses, the notices, the webhooks and the votes are rows of the `devops` schema, not files.
+
+**Logging.** The service logs to the coloured console, to `logs/devops.log` and, as one JSON line per record, to
+`logs/devops.jsonl`. The two files rotate at 5 MB and keep five backups each. The root level is `DEBUG`, so every level is written by default, and `asyncio` is kept at `WARNING`. The levels
 mean:
 
 | Level | What it holds |
 | --- | --- |
-| `DEBUG` | Decisions and small steps, such as a file read or a route chosen |
-| `INFO` | What was actually done: each endpoint leaves one line when it answers or records, and the start and the stop of the service |
+| `DEBUG` | Decisions and small steps, such as a query sent or a route chosen |
+| `INFO` | What was actually done: each entry point starts with a `Start` line, each case leaves one line, and the start and the stop of the service are logged |
 | `WARNING` | A degraded result the service recovers from, such as a budget notice stored and logged |
 | `ERROR` | A failure, written just before it is raised |
 
-Each request leaves one `INFO` line from its endpoint, and no secret is logged: where an error might quote one, the log
+Each request leaves its `Start` line from its endpoint, and every line carries the request identifier (see
+[Request context and logs](#request-context-and-logs)). No secret is logged: where an error might quote one, the log
 names only its type. The GitHub App key and the other secrets never reach a line of the log.
 
 The `triage_targets` section of [`conf/app.yaml`](conf/app.yaml) sets the target times of each severity (BR-F25-14). Each
@@ -715,15 +1190,16 @@ The `budgets` section of [`conf/app.yaml`](conf/app.yaml) sets how the budgets w
 The `quality` section of [`conf/app.yaml`](conf/app.yaml) sets `min_runs` (`10` by default), the number of runs below which
 a quality figure is not reliable. It is a whole number of at least 1.
 
-The `store` section of [`conf/app.yaml`](conf/app.yaml) gives the three files of the agent layer: `runs_path` (the agent
-runs, `data/agent_runs.jsonl`), `rights_path` (the rights of the agents, `data/agent_rights.jsonl`) and `audit_path` (the
-audit trail, `data/audit.jsonl`). Its paths must be non-empty and all distinct.
+The `vulnerability_cases` section of [`conf/app.yaml`](conf/app.yaml) holds the vulnerability case's settings. Each version
+of a case and each notice to the reporter is a row of the `devops` schema:
 
-The `copies` section of [`conf/app.yaml`](conf/app.yaml) gives the folders and the rules of the masked copies:
+- `disclosure_delay_days` (`90`), the days from the confirmation to the disclosure deadline;
+- `alert_before_h` (`12`), the hours before a due time at which its alert starts;
+- `alert_interval_s` (`300`), the seconds between two passes of the deadline alert job.
 
-- `source_dir` (`data/sources`), where each company's source is one JSON file, `<company_id>.json`, read and never written;
-- `copies_dir` (`data/copies`), where each run's copy is saved;
-- `audit_path` (`data/audit/copy_reads.jsonl`), where every read of a copy is appended;
+The `copies` section of [`conf/app.yaml`](conf/app.yaml) gives the rules of the masked copies. A company's source is read
+from the `source.company_source` table, and each run's copy and every read of it are rows of the `devops` schema:
+
 - `masking_catalog_path` (`conf/catalogs/masking.yaml`), the masking rules;
 - `health_data_sectors` (`SC09` by default), the sector codes that hold health data, and `hds_certified_path` (`false`),
   whether the path that makes the copy is certified for health data hosting. With `false`, a company in a health sector is
@@ -731,13 +1207,13 @@ The `copies` section of [`conf/app.yaml`](conf/app.yaml) gives the folders and t
 
 The three catalogues of [`conf/catalogs/`](conf/catalogs/) are data, not code:
 
-- [`sanitiser_patterns.yaml`](conf/catalogs/sanitiser_patterns.yaml): the regular expressions removed from a summary before
+- [`sanitiser-patterns.yaml`](conf/catalogs/sanitiser-patterns.yaml): the regular expressions removed from a summary before
   it leaves the service (BR-F25-13);
-- [`security_terms.yaml`](conf/catalogs/security_terms.yaml): the lower-case terms that make a report a possible
+- [`security-terms.yaml`](conf/catalogs/security-terms.yaml): the lower-case terms that make a report a possible
   vulnerability, kept private (BR-F25-12);
 - [`masking.yaml`](conf/catalogs/masking.yaml): the fields and the text patterns masked in a copy, by country; `default`
   until the country packs bring their own (BR-F25-01, BR-F25-04). Its country-specific lists come with T11;
-- [`error_codes.yaml`](conf/catalogs/error_codes.yaml): the codes of the errors the API answers with, read by the problem
+- [`error-codes.yaml`](conf/catalogs/error-codes.yaml): the codes of the errors the API answers with, read by the problem
   handlers (D122).
 
 ## ✅ Testing
@@ -755,6 +1231,14 @@ uv run mypy backend/devops/src
 The boundary test of [`tests/boundary/`](tests/boundary/) needs the open-source SimpleERP sources, given by
 `ERP_AGPL_SOURCES`, or run from inside the repository.
 
+**The tests start their own PostgreSQL.** The tests of the repositories need a real database, not a mock
+([`tests/support/postgres/`](tests/support/postgres/)). [`PostgresServer`](tests/support/postgres/postgres_server.py)
+starts a throw-away container of the PostgreSQL image that the Compose file pins, with Docker, on a published port of the
+loopback address, with its data in memory. It creates the three users with generated passwords and migrates one template
+database with the same [`Migrator`](src/erp_devops/storage/migrations/migrator.py) as the service. Each test then copies
+that template into a database of its own, so that tests do not share rows, and the container stops when the run ends.
+Docker must therefore be running on the machine that runs the tests.
+
 ## 📖 Related documentation
 
 - [DevOps](../../docs/technical/operations/devops.md) design page.
@@ -768,6 +1252,15 @@ The boundary test of [`tests/boundary/`](tests/boundary/) needs the open-source 
 - [F25 DevOps agents](../../docs/specs/02-functional/f25-devops-agents/README.md) and the
   [data pages](../../docs/specs/02-functional/f25-devops-agents/data/README.md).
 - [UC-F25-18](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md) and [UC-F25-19](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-19-measure-the-quality-of-the-agents-work.md), the costs, budgets and quality pages of [F25 DevOps agents](../../docs/specs/02-functional/f25-devops-agents/README.md).
+- [BR-F3-34 every capability is reachable from the assistant](../../docs/specs/02-functional/f03-assistant/business-rules/br-f03-34-every-capability-is-reachable-from-the-assistant.md)
+  and [UC-F25-20 ask the assistant about my requests](../../docs/specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-20-ask-the-assistant-about-my-requests.md).
+- [D411 MCP server and client](../../docs/specs/06-decisions/technical/d411-mcp-server-and-client.md) and
+  [D412 A2A agents](../../docs/specs/06-decisions/technical/d412-a2a-agents.md), with the [MCP](../../docs/technical/interfaces/mcp.md)
+  and [A2A](../../docs/technical/interfaces/a2a.md) interface pages.
+- [D589 Logs trace every entry and case](../../docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md),
+  [D591 Identifiers are typed, never plain text](../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)
+  and [D593 Data in PostgreSQL, never in files](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md).
+- [BR-F25-17 Declined requests stay public as votes](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-17-declined-requests-stay-public-as-votes.md).
 - [T1.40 ticket](../../docs/tickets/T1.40/TICKET.md), which moved the layers to one service and one repository per entity.
 
 <p align="center"><sub>Part of <a href="../../README.md">SimpleERP</a>, the open-source, self-hosted, AI-native ERP · closed hosted service, not AGPL-3.0</sub></p>

@@ -28,6 +28,8 @@ thresholds ([D522](../../../06-decisions/f03-assistant/d522-benchmark-gaps-f03-a
 
 ## Relations
 
+Its table is [`ai.agent_template`](../../../03-technical/data-model/tables/ai.md#aiagent_template).
+
 ```mermaid
 erDiagram
   AGENT_TEMPLATE ||--o{ AGENT : "is the model of"

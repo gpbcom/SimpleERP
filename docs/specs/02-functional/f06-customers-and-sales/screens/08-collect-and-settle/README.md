@@ -12,3 +12,4 @@ The screens of this flow.
 | | ID | Page | Status |
 |---|---|---|---|
 | 🖥️ | S-F6-20 | [Instalments and disputes](s-f06-20-instalments-and-disputes.md) | ✅ |
+| 🖥️ | S-F6-29 | [Direct debit mandates](s-f06-29-direct-debit-mandates.md) | ✅ |

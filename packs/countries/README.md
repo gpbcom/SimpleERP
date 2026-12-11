@@ -72,7 +72,7 @@ flowchart LR
    reads `<packs_dir>/<country in lower case>/rules.yaml`. `packs_dir` is `packs/countries` by default.
 2. **Shape.** A pack holds `country`, `version` and `rules`. Each rule holds versions with `valid_from`, an optional
    inclusive `valid_to` and a `value`
-   ([`CountryPack`](../../backend/models/src/erp_models/catalogs/country/country_pack.py)).
+   ([`CountryPack`](../../backend/models/src/erp_models/catalogs/country/pack.py)).
 3. **Answering.** [`CountryRules.value`](../../backend/shared/country-rules/src/erp_country_rules/service/country_rules/country_rules.py)
    returns the `Decimal` or `Money` in force on the date.
 4. **Still to come.** The signature check, the registry and the change flags are specified and not built

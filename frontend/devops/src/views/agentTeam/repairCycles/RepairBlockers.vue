@@ -8,9 +8,9 @@ defineEmits<{ (event: 'decide', decision: RepairDecision): void }>()
 const t = useRepairCyclesText()
 
 const DECISIONS: Array<[RepairDecision, string]> = [
-  ['change_contract', 'actions.changeTheContract'],
-  ['ask_changes', 'actions.askForChangesByHand'],
-  ['take_over', 'actions.takeOver'],
+  ['change-contract', 'actions.changeTheContract'],
+  ['ask-changes', 'actions.askForChangesByHand'],
+  ['take-over', 'actions.takeOver'],
   ['decline', 'actions.declineTheRun'],
 ]
 </script>

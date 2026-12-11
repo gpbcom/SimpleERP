@@ -30,6 +30,8 @@ no visitor.
 
 ## Relations
 
+Its table is [`websites.site_visit`](../../../03-technical/data-model/tables/websites.md#websitessite_visit).
+
 ```mermaid
 erDiagram
   VISIT }o--o| CONTACT : identified_as

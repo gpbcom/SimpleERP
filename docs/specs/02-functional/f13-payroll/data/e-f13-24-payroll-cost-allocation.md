@@ -21,6 +21,9 @@ The split of a pay run's cost by site, project and analytic axis, for analysis a
 
 ## Relations
 
+Its table is
+[`payroll.payroll_cost_allocation`](../../../03-technical/data-model/tables/payroll.md#payrollpayroll_cost_allocation).
+
 ```mermaid
 erDiagram
   PAY_RUN ||--o{ PAYROLL_COST_ALLOCATION : split_into

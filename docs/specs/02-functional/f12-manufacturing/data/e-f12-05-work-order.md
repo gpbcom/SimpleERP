@@ -21,7 +21,13 @@ One operation of a manufacturing order, as worked.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`manufacturing.work_order`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingwork_order).
+
+- **Refers to:** [E-F9-01 Employee record](../../f09-hr-and-projects/data/e-f09-01-employee-record.md),
+  [E-F12-03 Routing operation](e-f12-03-routing-operation.md)
+- **Referred to by:** [E-F12-18 Schedule slot](e-f12-18-schedule-slot.md),
+  [E-F12-28 Shop-floor terminal](e-f12-28-shop-floor-terminal.md)
 
 ## Lifecycle
 
@@ -32,6 +38,8 @@ stateDiagram-v2
   New --> Late : UC-F12-20
   Late --> Done : UC-F12-04
 ```
+
+No column holds this state: it is read from `started_at`, `ended_at` and the planned date of the order.
 
 ## Indexes and search
 

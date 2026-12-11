@@ -9,9 +9,24 @@ from erp_devops.service.request.exceptions.request_screenshot_errors import (
     SERequestScreenshotError,
     SERequestScreenshotUnreadableError,
 )
+from erp_devops.service.request.exceptions.request_status_errors import (
+    SERequestStatusError,
+    SERequestStatusFactoryOfferRefusedError,
+    SERequestStatusNotShippedError,
+    SERequestStatusOfferChoiceMadeError,
+    SERequestStatusReasonMissingError,
+    SERequestStatusTransitionError,
+    SERequestStatusUnknownRequestError,
+)
 from erp_devops.service.request.exceptions.request_triage_errors import (
     SERequestTriageError,
     SERequestTriageTransitionError,
+)
+from erp_devops.service.request.exceptions.request_vote_errors import (
+    SERequestVoteDuplicateError,
+    SERequestVoteError,
+    SERequestVoteNotFoundError,
+    SERequestVoteNotPublicError,
 )
 
 __all__ = [
@@ -20,6 +35,17 @@ __all__ = [
     "SERequestIntakeSendFailedError",
     "SERequestScreenshotError",
     "SERequestScreenshotUnreadableError",
+    "SERequestStatusError",
+    "SERequestStatusFactoryOfferRefusedError",
+    "SERequestStatusNotShippedError",
+    "SERequestStatusOfferChoiceMadeError",
+    "SERequestStatusReasonMissingError",
+    "SERequestStatusTransitionError",
+    "SERequestStatusUnknownRequestError",
     "SERequestTriageError",
     "SERequestTriageTransitionError",
+    "SERequestVoteDuplicateError",
+    "SERequestVoteError",
+    "SERequestVoteNotFoundError",
+    "SERequestVoteNotPublicError",
 ]

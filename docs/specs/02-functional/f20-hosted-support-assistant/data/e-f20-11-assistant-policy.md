@@ -17,7 +17,10 @@ Rights and masking rules.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`support_assistant.assistant_policy`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantassistant_policy).
+
+It refers to no other entity.
 
 ## Lifecycle
 
@@ -54,4 +57,4 @@ None.
 
 ---
 
-⬅️ [E-F20-10 Rating](e-f20-10-rating.md) · ⬆️ [Up](README.md) · ➡️ [E-F20-12 Support plan](e-f20-12-support-plan.md)
+⬅️ [E-F20-10 Rating](e-f20-10-rating.md) · ⬆️ [Up](README.md) · ➡️ [E-F20-12 Hosted offer](e-f20-12-support-plan.md)

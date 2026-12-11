@@ -21,19 +21,21 @@ An employee expense.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`accounting.expense_claim`](../../../03-technical/data-model/tables/accounting.md#accountingexpense_claim).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md), [E-F8-43 Trip](e-f08-43-trip.md)
+  (optional)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Draft : UC-F8-12
-  Draft --> Submitted : UC-F8-12
-  Submitted --> Approved : UC-F8-12
-  Approved --> Reimbursed : UC-F8-12
-  Draft --> Refused : UC-F8-12
-  Submitted --> Refused : UC-F8-12
-  Approved --> Refused : UC-F8-12
+  [*] --> Draft : the employee captures the receipt, UC-F8-12
+  Draft --> Submitted : the employee submits the claim, UC-F8-12
+  Submitted --> Approved : the manager approves, BR-F8-05
+  Submitted --> Refused : the manager refuses or the receipt is missing, BR-F8-05
+  Approved --> Reimbursed : accounting reimburses or posts the card spend, UC-F8-12
 ```
 
 ## Indexes and search

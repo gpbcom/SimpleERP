@@ -25,9 +25,9 @@ const problemText = computed(() => {
   const problem = draft.problem.value
   const values = Object.fromEntries(Object.entries(problem?.values ?? {}).map(([name, value]) => [name, String(value)]))
   switch (problem?.code) {
-    case 'draft_head_differs_from_verified_commit':
+    case 'draft-head-differs-from-verified-commit':
       return t('errors.headDiffers', values)
-    case 'draft_section_missing':
+    case 'draft-section-missing':
       return t('errors.sectionMissing', values)
     default:
       return t('errors.generic', { code: problem?.code ?? '' })

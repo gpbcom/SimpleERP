@@ -42,9 +42,9 @@ RUN echo "Refreshing the OS packages (${OS_PACKAGES_REFRESH})." \
 COPY --from=build /opt/venv /opt/venv
 WORKDIR /app
 COPY backend/devops/conf/ conf/
-RUN mkdir -p logs && chown devops /app/logs
+RUN mkdir -p logs && chown devops logs
 USER devops
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/health', timeout=3)"]
-CMD ["uvicorn", "--factory", "erp_devops.api.app_factory:AppFactory.create", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "--factory", "erp_devops.api.app:AppFactory.create", "--host", "0.0.0.0", "--port", "8000"]

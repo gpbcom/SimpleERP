@@ -19,7 +19,22 @@ A supplier in purchasing and stock.
 
 ## Relations
 
-As its use cases.
+Its table is [`purchasing.supplier`](../../../03-technical/data-model/tables/purchasing.md#purchasingsupplier).
+
+- **Refers to:** [E-F2-01 Custom field](../../f02-no-code-configuration/data/e-f02-01-custom-field.md) (optional),
+  [E-F7-06 Item](e-f07-06-item.md) (optional)
+- **Lists it holds:** price
+- **Referred to by:** [E-F8-03 Journal entry](../../f08-accounting/data/e-f08-03-journal-entry.md),
+  [E-F8-41 Lease](../../f08-accounting/data/e-f08-41-lease.md),
+  [E-F8-38 Payment order](../../f08-accounting/data/e-f08-38-payment-order.md),
+  [E-F9-39 Lunch order](../../f09-hr-and-projects/data/e-f09-39-lunch-order.md),
+  [E-F9-22 Training session](../../f09-hr-and-projects/data/e-f09-22-training-session.md),
+  [E-F9-27 Subcontractor assignment](../../f09-hr-and-projects/data/e-f09-27-subcontractor-assignment.md),
+  [E-F7-17 Approved catalogue](e-f07-17-approved-catalogue.md),
+  [E-F7-13 Call for tenders](e-f07-13-call-for-tenders.md), [E-F7-26 EDI message](e-f07-26-edi-message.md),
+  [E-F7-03 Purchase order](e-f07-03-purchase-order.md), [E-F7-02 Purchase request](e-f07-02-purchase-request.md),
+  [E-F7-15 Supplier contract](e-f07-15-supplier-contract.md) and 20 others, shown on the
+  [interactive page](../../../03-technical/data-model/data-model.html)
 
 ## Lifecycle
 

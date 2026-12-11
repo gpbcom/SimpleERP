@@ -49,7 +49,7 @@ See each use case.
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
 | [E-SC14-07 Sprint](../data/e-sc14-07-sprint.md) | Active | 1 [S-SC14-07](../screens/04-product-delivery/s-sc14-07-sprints.md) | Sprints |
-| [E-F9-18 Project and task](../../../02-functional/f09-hr-and-projects/data/e-f09-18-project-and-task.md) | Done | Shown elsewhere: [S-F9-17 Projects](../../../02-functional/f09-hr-and-projects/screens/06-plan-and-deliver-work/s-f09-17-projects.md) | Project and tasks |
+| [E-F9-18 Project](../../../02-functional/f09-hr-and-projects/data/e-f09-18-project-and-task.md) | Done | Shown elsewhere: [S-F9-17 Projects](../../../02-functional/f09-hr-and-projects/screens/06-plan-and-deliver-work/s-f09-17-projects.md) | Project and tasks |
 | [E-F9-17 Timesheet line](../../../02-functional/f09-hr-and-projects/data/e-f09-17-timesheet-line.md) | Draft | Shown elsewhere: [S-F9-16 Timesheets](../../../02-functional/f09-hr-and-projects/screens/03-time/s-f09-16-timesheets.md) | Timesheet lines |
 | [E-F8-08 Accounting budget](../../../02-functional/f08-accounting/data/e-f08-08-accounting-budget.md) | Active | Shown elsewhere: [S-F8-09 Analytics and budgets](../../../02-functional/f08-accounting/screens/04-tax-assets-and-analytics/s-f08-09-analytics-and-budgets.md) | Accounting budgets |
 | [E-SC14-08 Software release note](../data/e-sc14-08-software-release-note.md) | Recorded | 2 [S-SC14-08](../screens/04-product-delivery/s-sc14-08-release-notes.md); 3 [S-SC14-21](../screens/04-product-delivery/s-sc14-21-features.md) | Software release notes |

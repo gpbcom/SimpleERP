@@ -1,0 +1,12 @@
+# Request notices (BR-F25-09): the plain words the customer reads, one per status.
+# {release} and {reason} are replaced when the notice is written.
+texts:
+  received: We have received your request. We will look at it soon.
+  studied: We have studied your request. We are deciding what to do with it.
+  planned: Good news, your request is planned for release {release}.
+  shipped: Your request is now available in release {release}.
+  declined: We have decided not to build your request. The reason is this. {reason}
+  studied-again: We have looked at your request again. We will tell you what we decide.
+  factory-offer: This need is specific to your company. The SimpleERP feature factory can build it for you.
+  factory-offer-reason: This need is specific to your company, so we offer to build it for you in the feature factory.
+ai_disclosure: This notice is written by the DevOps agents of SimpleERP, an AI.

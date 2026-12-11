@@ -54,30 +54,6 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f10-22-safe-and-deposits-e-f10-17-cash-movement-matched-phone, light](s-f10-22-safe-and-deposits-e-f10-17-cash-movement-matched-phone-light.png) | ![s-f10-22-safe-and-deposits-e-f10-17-cash-movement-matched-phone, dark](s-f10-22-safe-and-deposits-e-f10-17-cash-movement-matched-phone-dark.png) |
 
-## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-sent-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-sent-desktop, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-sent-desktop-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-sent-desktop, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-sent-desktop-dark.png) |
-
-## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-sent-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-sent-phone, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-sent-phone-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-sent-phone, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-sent-phone-dark.png) |
-
-## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-received-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-received-desktop, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-received-desktop-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-received-desktop, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-received-desktop-dark.png) |
-
-## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-received-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-received-phone, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-received-phone-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-received-phone, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-received-phone-dark.png) |
-
 ## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-lost-desktop
 
 | Light | Dark |
@@ -89,30 +65,6 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-lost-phone, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-lost-phone-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-lost-phone, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-lost-phone-dark.png) |
-
-## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-reserved-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-reserved-desktop, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-reserved-desktop-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-reserved-desktop, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-reserved-desktop-dark.png) |
-
-## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-reserved-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-reserved-phone, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-reserved-phone-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-reserved-phone, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-reserved-phone-dark.png) |
-
-## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-flagged-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-flagged-desktop, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-flagged-desktop-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-flagged-desktop, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-flagged-desktop-dark.png) |
-
-## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-flagged-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-flagged-phone, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-flagged-phone-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-flagged-phone, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-flagged-phone-dark.png) |
 
 ## s-f10-25-store-stock-and-transfers-e-f10-03-point-of-sale-order-draft-desktop
 
@@ -486,35 +438,47 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f10-22-safe-and-deposits-e-f10-17-cash-movement-matched-tablet, light](s-f10-22-safe-and-deposits-e-f10-17-cash-movement-matched-tablet-light.png) | ![s-f10-22-safe-and-deposits-e-f10-17-cash-movement-matched-tablet, dark](s-f10-22-safe-and-deposits-e-f10-17-cash-movement-matched-tablet-dark.png) |
 
-## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-sent-tablet
+## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-done-desktop
 
 | Light | Dark |
 |---|---|
-| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-sent-tablet, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-sent-tablet-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-sent-tablet, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-sent-tablet-dark.png) |
+| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-done-desktop, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-done-desktop-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-done-desktop, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-done-desktop-dark.png) |
 
-## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-received-tablet
+## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-done-phone
 
 | Light | Dark |
 |---|---|
-| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-received-tablet, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-received-tablet-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-received-tablet, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-received-tablet-dark.png) |
+| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-done-phone, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-done-phone-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-done-phone, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-done-phone-dark.png) |
+
+## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-done-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-done-tablet, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-done-tablet-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-done-tablet, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-done-tablet-dark.png) |
+
+## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-in-transit-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-in-transit-desktop, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-in-transit-desktop-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-in-transit-desktop, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-in-transit-desktop-dark.png) |
+
+## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-in-transit-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-in-transit-phone, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-in-transit-phone-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-in-transit-phone, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-in-transit-phone-dark.png) |
+
+## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-in-transit-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-in-transit-tablet, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-in-transit-tablet-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-in-transit-tablet, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-in-transit-tablet-dark.png) |
 
 ## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-lost-tablet
 
 | Light | Dark |
 |---|---|
 | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-lost-tablet, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-lost-tablet-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-lost-tablet, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-lost-tablet-dark.png) |
-
-## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-reserved-tablet
-
-| Light | Dark |
-|---|---|
-| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-reserved-tablet, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-reserved-tablet-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-reserved-tablet, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-reserved-tablet-dark.png) |
-
-## s-f10-25-store-stock-and-transfers-e-f07-04-transfer-flagged-tablet
-
-| Light | Dark |
-|---|---|
-| ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-flagged-tablet, light](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-flagged-tablet-light.png) | ![s-f10-25-store-stock-and-transfers-e-f07-04-transfer-flagged-tablet, dark](s-f10-25-store-stock-and-transfers-e-f07-04-transfer-flagged-tablet-dark.png) |
 
 ## s-f10-25-store-stock-and-transfers-e-f10-03-point-of-sale-order-draft-tablet
 

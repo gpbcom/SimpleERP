@@ -31,6 +31,8 @@ made-to-order furniture needs.
 
 ## Relations
 
+Its table is [`sc02.furniture_order`](../../../03-technical/data-model/tables/sc02.md#sc02furniture_order).
+
 ```mermaid
 erDiagram
   FURNITURE_ORDER ||--|| SALES_ORDER : follows

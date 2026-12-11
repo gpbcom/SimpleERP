@@ -25,6 +25,8 @@ The cover plan of one key position: its successors, their readiness and the acti
 
 ## Relations
 
+Its table is [`hr.succession_plan`](../../../03-technical/data-model/tables/hr.md#hrsuccession_plan).
+
 ```mermaid
 erDiagram
   POSITION ||--o| SUCCESSION_PLAN : "is covered by"

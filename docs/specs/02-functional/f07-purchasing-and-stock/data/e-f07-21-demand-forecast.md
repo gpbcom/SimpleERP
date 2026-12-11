@@ -39,6 +39,8 @@ product and week ([UC-F12-03](../../f12-manufacturing/use-cases/02-plan-producti
 
 ## Relations
 
+Its table is [`stock.demand_forecast`](../../../03-technical/data-model/tables/stock.md#stockdemand_forecast).
+
 ```mermaid
 erDiagram
   DEMAND_FORECAST }o--|| ITEM : forecasts

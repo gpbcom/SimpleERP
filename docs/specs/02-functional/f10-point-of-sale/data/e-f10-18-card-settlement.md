@@ -20,6 +20,8 @@ An acquirer's settlement with gross, fees and net.
 
 ## Relations
 
+Its table is [`pos.card_settlement`](../../../03-technical/data-model/tables/pos.md#poscard_settlement).
+
 Matches Payments and a Bank line.
 
 ## Lifecycle

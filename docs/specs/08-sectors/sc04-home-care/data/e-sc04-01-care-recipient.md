@@ -20,7 +20,14 @@ A person receiving care at home.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc04.care_recipient`](../../../03-technical/data-model/tables/sc04.md#sc04care_recipient).
+
+- **Lists it holds:** contact
+- **Referred to by:** [E-SC04-18 Care act](e-sc04-18-care-act.md), [E-SC04-02 Care funding](e-sc04-02-care-funding.md),
+  [E-SC04-03 Care plan](e-sc04-03-care-plan.md), [E-SC04-17 Childcare contract](e-sc04-17-childcare-contract.md),
+  [E-SC04-13 Immediate advance claim](e-sc04-13-immediate-advance-claim.md),
+  [E-SC04-14 Resident](e-sc04-14-resident.md), [E-SC04-09 Tax-credit certificate](e-sc04-09-tax-credit-certificate.md),
+  [E-SC04-04 Visit](e-sc04-04-visit.md)
 
 ## Lifecycle
 

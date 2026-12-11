@@ -134,4 +134,4 @@ None.
 
 ⬅️ [UC-F20-17 Control and audit the AI assistant's rights](uc-f20-17-control-and-audit-the-assistant-s-rights.md) ·
 ⬆️ [Up](README.md) ·
-➡️ [UC-F20-19 Choose a support plan and see its times](uc-f20-19-choose-a-support-plan-and-see-its-times.md)
+➡️ [UC-F20-19 See the hosted offer and its times](uc-f20-19-choose-a-support-plan-and-see-its-times.md)

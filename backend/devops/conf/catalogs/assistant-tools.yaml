@@ -1,0 +1,241 @@
+# Assistant tools (BR-F3-34): every action of the devops service as an MCP tool and an A2A skill.
+# Each tool is one operation within the caller's roles; the operations left out are under excluded.
+tools:
+  - name: request-report
+    method: POST
+    path: /v1/intake/requests
+    roles: [owner, administrator]
+    effect: write
+  - name: request-list
+    method: GET
+    path: /v1/intake/requests
+    roles: [maintainer]
+    effect: read
+  - name: request-get
+    method: GET
+    path: /v1/intake/requests/{reference}
+    roles: [maintainer]
+    effect: read
+  - name: user-feature-list
+    method: GET
+    path: /v1/intake/user-features
+    roles: [maintainer]
+    effect: read
+  - name: user-ticket-list
+    method: GET
+    path: /v1/intake/user-tickets
+    roles: [maintainer]
+    effect: read
+  - name: user-ticket-draft
+    method: GET
+    path: /v1/intake/user-tickets/draft
+    roles: [maintainer]
+    effect: read
+  - name: user-ticket-get
+    method: GET
+    path: /v1/intake/user-tickets/{issue}
+    roles: [maintainer]
+    effect: read
+  - name: agent-run-record
+    method: POST
+    path: /v1/agent-runs
+    roles: [maintainer]
+    effect: write
+  - name: agent-run-list
+    method: GET
+    path: /v1/agent-runs
+    roles: [maintainer]
+    effect: read
+  - name: agent-run-read-authorise
+    method: POST
+    path: /v1/agent-runs/reads
+    roles: [maintainer]
+    effect: write
+  - name: agent-run-get
+    method: GET
+    path: /v1/agent-runs/{run_id}
+    roles: [maintainer]
+    effect: read
+  - name: agent-right-change
+    method: POST
+    path: /v1/agent-rights
+    roles: [maintainer]
+    effect: write
+  - name: agent-right-list
+    method: GET
+    path: /v1/agent-rights
+    roles: [maintainer]
+    effect: read
+  - name: audit-list
+    method: GET
+    path: /v1/audit
+    roles: [maintainer]
+    effect: read
+  - name: copy-refresh
+    method: POST
+    path: /v1/copies
+    roles: [maintainer]
+    effect: write
+  - name: copy-status
+    method: GET
+    path: /v1/copies/{run_id}
+    roles: [maintainer]
+    effect: read
+  - name: copy-mcp-config
+    method: GET
+    path: /v1/copies/{run_id}/mcp-config
+    roles: [maintainer]
+    effect: read
+  - name: cost-request-list
+    method: GET
+    path: /v1/costs/requests
+    roles: [maintainer, hosting-engineer, owner]
+    effect: read
+  - name: cost-request-get
+    method: GET
+    path: /v1/costs/requests/{request_id}
+    roles: [maintainer, hosting-engineer, owner]
+    effect: read
+  - name: budget-set
+    method: PUT
+    path: /v1/requests/{request_id}/budget
+    roles: [maintainer, hosting-engineer]
+    effect: write
+  - name: budget-get
+    method: GET
+    path: /v1/requests/{request_id}/budget
+    roles: [maintainer, hosting-engineer, owner]
+    effect: read
+  - name: run-admission-get
+    method: GET
+    path: /v1/requests/{request_id}/run-admission
+    roles: [maintainer, hosting-engineer, owner]
+    effect: read
+  - name: budget-notice-list
+    method: GET
+    path: /v1/budget-notices
+    roles: [maintainer, hosting-engineer, owner]
+    effect: read
+  - name: quality-get
+    method: GET
+    path: /v1/quality
+    roles: [maintainer]
+    effect: read
+  - name: request-notice-list
+    method: GET
+    path: /v1/request-statuses/notices
+    roles: [owner, administrator]
+    effect: read
+  - name: request-status-list
+    method: GET
+    path: /v1/request-statuses
+    roles: [owner, administrator]
+    effect: read
+  - name: request-status-get
+    method: GET
+    path: /v1/request-statuses/{request_id}
+    roles: [owner, administrator]
+    effect: read
+  - name: request-factory-offer
+    method: POST
+    path: /v1/request-statuses/{request_id}/factory-offer
+    roles: [maintainer]
+    effect: write
+  - name: request-vote-list
+    method: GET
+    path: /v1/request-votes/public
+    roles: [owner, administrator]
+    effect: read
+  - name: request-vote-cast
+    method: POST
+    path: /v1/request-votes
+    roles: [owner, administrator]
+    effect: write
+  - name: request-vote-withdraw
+    method: DELETE
+    path: /v1/request-votes/{request_id}
+    roles: [owner, administrator]
+    effect: irreversible
+  - name: vulnerability-case-report
+    method: POST
+    path: /v1/vulnerability-cases
+    roles: [maintainer]
+    effect: write
+  - name: vulnerability-case-list
+    method: GET
+    path: /v1/vulnerability-cases
+    roles: [maintainer, hosting-engineer]
+    effect: read
+  - name: vulnerability-case-get
+    method: GET
+    path: /v1/vulnerability-cases/{advisory}
+    roles: [maintainer, hosting-engineer]
+    effect: read
+  - name: vulnerability-case-change
+    method: PATCH
+    path: /v1/vulnerability-cases/{advisory}
+    roles: [maintainer]
+    effect: write
+  - name: vulnerability-case-history
+    method: GET
+    path: /v1/vulnerability-cases/{advisory}/history
+    roles: [maintainer, hosting-engineer]
+    effect: read
+  - name: vulnerability-case-confirm
+    method: POST
+    path: /v1/vulnerability-cases/{advisory}/confirmation
+    roles: [maintainer]
+    effect: write
+  - name: vulnerability-case-close
+    method: POST
+    path: /v1/vulnerability-cases/{advisory}/closure
+    roles: [maintainer]
+    effect: write
+  - name: vulnerability-case-report-send
+    method: POST
+    path: /v1/vulnerability-cases/{advisory}/reports/{deadline}
+    roles: [maintainer]
+    effect: write
+  - name: vulnerability-case-fix
+    method: POST
+    path: /v1/vulnerability-cases/{advisory}/fix
+    roles: [maintainer]
+    effect: write
+  - name: vulnerability-case-disclose
+    method: POST
+    path: /v1/vulnerability-cases/{advisory}/disclosure
+    roles: [maintainer]
+    effect: write
+  - name: request-comment-list
+    method: GET
+    path: /v1/request-statuses/{request_id}/comments
+    roles: [owner, administrator]
+    effect: read
+  - name: request-comment-add
+    method: POST
+    path: /v1/request-statuses/{request_id}/comments
+    roles: [owner, administrator]
+    effect: write
+  - name: request-rating-give
+    method: PUT
+    path: /v1/request-statuses/{request_id}/rating
+    roles: [owner]
+    effect: write
+  - name: request-factory-offer-get
+    method: GET
+    path: /v1/request-statuses/{request_id}/factory-offer
+    roles: [owner, administrator]
+    effect: read
+  - name: request-factory-offer-choose
+    method: POST
+    path: /v1/request-statuses/{request_id}/factory-offer/choice
+    roles: [owner]
+    effect: write
+  - name: request-vote-company-list
+    method: GET
+    path: /v1/request-votes
+    roles: [owner, administrator]
+    effect: read
+excluded:
+  - GET /v1/health
+  - POST /v1/request-statuses/github-events

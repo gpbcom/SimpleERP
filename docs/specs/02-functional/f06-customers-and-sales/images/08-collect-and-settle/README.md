@@ -11,5 +11,5 @@ The images of this flow, one folder per persona, in light and dark mode (D120).
 
 | | ID | Page | Status |
 |---|---|---|---|
-| 🖼️ |  | [FL-F6-08 Collect and settle: U05 Accounting](u05-accounting/README.md) | 8 images |
-| 🖼️ |  | [FL-F6-08 Collect and settle: U09 Customer](u09-customer/README.md) | 2 images |
+| 🖼️ |  | [FL-F6-08 Collect and settle: U05 Accounting](u05-accounting/README.md) | 10 images |
+| 🖼️ |  | [FL-F6-08 Collect and settle: U09 Customer](u09-customer/README.md) | 4 images |

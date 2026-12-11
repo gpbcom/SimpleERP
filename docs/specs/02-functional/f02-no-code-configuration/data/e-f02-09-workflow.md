@@ -21,6 +21,8 @@ A multi-step automation drawn in the designer (D129, D130).
 
 ## Relations
 
+Its table is [`config.workflow`](../../../03-technical/data-model/tables/config.md#configworkflow).
+
 A workflow has many instances, each with its log.
 
 ## Lifecycle

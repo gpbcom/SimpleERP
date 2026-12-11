@@ -30,6 +30,8 @@ A CESU voucher received as payment: its number, issuer, value, validity, invoice
 
 ## Relations
 
+Its table is [`sc04.cesu_voucher`](../../../03-technical/data-model/tables/sc04.md#sc04cesu_voucher).
+
 ```mermaid
 erDiagram
   CESU_VOUCHER }o--|| CARE_INVOICE : pays

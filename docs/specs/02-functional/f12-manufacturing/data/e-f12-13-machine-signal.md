@@ -20,7 +20,10 @@ A count, time or stop from a machine.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`manufacturing.machine_signal`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingmachine_signal).
+
+- **Refers to:** [E-F12-02 Work centre](e-f12-02-work-centre.md)
 
 ## Lifecycle
 

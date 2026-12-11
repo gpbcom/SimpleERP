@@ -17,7 +17,10 @@ A customer's health.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc14.health_score`](../../../03-technical/data-model/tables/sc14.md#sc14health_score).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md)
 
 ## Lifecycle
 

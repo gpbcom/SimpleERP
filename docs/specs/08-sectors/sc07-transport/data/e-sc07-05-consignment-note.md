@@ -19,7 +19,9 @@ The note of a shipment.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc07.consignment_note`](../../../03-technical/data-model/tables/sc07.md#sc07consignment_note).
+
+- **Refers to:** [E-SC07-01 Transport order](e-sc07-01-transport-order.md)
 
 ## Lifecycle
 

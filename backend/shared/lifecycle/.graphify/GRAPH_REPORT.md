@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- runnable_factory.py
+- factories/runnable.py
 - RunnableFactory
 - AsyncRunnable
 - Runnable
@@ -29,9 +29,9 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `RunnableFactory` --uses--> `AsyncRunnable`  [INFERRED]
-  src/erp_lifecycle/factories/runnable_factory.py → src/erp_lifecycle/runnables/async_runnable.py
+  src/erp_lifecycle/factories/runnable.py → src/erp_lifecycle/runnables/async_runnable.py
 - `RunnableFactory` --uses--> `Runnable`  [INFERRED]
-  src/erp_lifecycle/factories/runnable_factory.py → src/erp_lifecycle/runnables/runnable.py
+  src/erp_lifecycle/factories/runnable.py → src/erp_lifecycle/runnables/runnable.py
 - `AsyncRunnable` --inherits--> `BaseRunnable`  [EXTRACTED]
   src/erp_lifecycle/runnables/async_runnable.py → src/erp_lifecycle/runnables/base_runnable.py
 - `Runnable` --inherits--> `BaseRunnable`  [EXTRACTED]
@@ -48,11 +48,11 @@
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AsyncRunnable` connect `AsyncRunnable` to `runnable_factory.py`, `RunnableFactory`, `.__init__`?**
+- **Why does `AsyncRunnable` connect `AsyncRunnable` to `factories/runnable.py`, `RunnableFactory`, `.__init__`?**
   _High betweenness centrality (0.361) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `RunnableFactory` (e.g. with `AsyncRunnable` and `Runnable`) actually correct?**
   _`RunnableFactory` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **Why does `Runnable` connect `Runnable` to `runnable_factory.py`, `RunnableFactory`, `.__init__`?**
+- **Why does `Runnable` connect `Runnable` to `factories/runnable.py`, `RunnableFactory`, `.__init__`?**
   _High betweenness centrality (0.357) - this node is a cross-community bridge._
-- **Why does `RunnableFactory` connect `RunnableFactory` to `runnable_factory.py`, `AsyncRunnable`, `Runnable`?**
+- **Why does `RunnableFactory` connect `RunnableFactory` to `factories/runnable.py`, `AsyncRunnable`, `Runnable`?**
   _High betweenness centrality (0.289) - this node is a cross-community bridge._

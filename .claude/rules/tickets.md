@@ -13,7 +13,7 @@ change; `.claude/rules/enforcement.json` names each rule's enforcers (TKT-22).
   states what to deliver and how it is accepted, from the specifications and the roadmap only, each linked by its ID;
   `check_ticket.py` and `ticket_refs.py check` print nothing.
 - <a id="tkt-3"></a>[**TKT-3**](../../docs/harness/rules/tkt-3.md) **The plan and its approval.** `PLAN.md` is a task
-  graph in its json block (`id`, `title`, `agent`, `depends_on`, `files`, `brief`, `done_when`, `interface`), rendered
+  graph in its json block (`id`, `title`, `agent`, `depends_on`, `files`, `brief`, `done_when`, `interface`), written
   by `plan.py`; nothing is built until the person writes `**Plan:** 🟢 Approved`.
 - <a id="tkt-4"></a>[**TKT-4**](../../docs/harness/rules/tkt-4.md) **Parallel by design.** Tasks are small and
   independent, tests first in wave 1, a file owned by one task per wave, at most 8 agents at once, documentation beside
@@ -109,3 +109,6 @@ change; `.claude/rules/enforcement.json` names each rule's enforcers (TKT-22).
   harness's Python follows every rule of `AGENT.md`: classes in `erp_harness` and `erp_ci`, command files that only
   run a `HarnessCommand`, no module docstring and a docstring on every definition; `tests/conventions/` judges every
   file but the backlog of `pyproject.toml`, and the backlog too for the docstrings.
+- <a id="tkt-34"></a>[**TKT-34**](../../docs/harness/rules/tkt-34.md) **Everything runs locally with Docker Compose.**
+  What a ticket delivers also runs with the one Compose file, `infra/compose/compose.yaml`, whose profiles switch the
+  configuration (D595).

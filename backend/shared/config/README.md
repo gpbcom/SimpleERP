@@ -71,16 +71,20 @@ flowchart LR
     validate --> config[Frozen configuration]
 ```
 
-1. **Declare the sections.** Each section of a service subclasses [`ConfigSection`](../../models/src/erp_models/configuration/config_section/config_section.py) of
+1. **Declare the sections.** Each section of a service subclasses [`ConfigSection`](../../models/src/erp_models/configuration/section.py) of
    `erp_models`, the shared models of every public contract.
    It refuses unknown keys, validates its defaults and is frozen.
 2. **Read the file.** [`AppConfigLoader.read`](src/erp_config/loading/app_config_loader.py) loads the YAML. A file that
    cannot be read, or is not a mapping, raises `SEAppConfigUnreadableError`.
 3. **Check the defaults.** It walks the model and its nested sections, and refuses any field the file does not write
    (`SEAppConfigMissingDefaultError`).
-4. **Apply the overrides.** [`EnvironmentOverrides.apply`](src/erp_config/loading/environment_overrides.py) works on a
-   deep copy. It takes each variable that starts with the prefix and `__`, splits the rest into path segments in lower
-   case, and parses the value as YAML, so `8080` is a number. An absent path raises `SEAppConfigUnknownOverrideError`.
+4. **Apply the overrides.** [`EnvironmentOverrides.apply`](src/erp_config/loading/environment_overrides.py) takes a
+   `RawConfiguration` of [`erp_models`](../../models/src/erp_models/configuration/raw.py) and returns a new one. It
+   works on a deep copy of the data, so the model it is given stays unchanged. Each variable that starts with the prefix
+   and `__` is split into path segments in lower case, and its value is parsed as YAML, so `8080` is a number. An absent
+   path raises `SEAppConfigUnknownOverrideError`. The public signatures use `RawConfiguration` rather than a JSON
+   dictionary, as [D590](../../../docs/specs/06-decisions/technical/d590-no-json-dictionaries-in-public-signatures.md)
+   states.
 5. **Validate.** The merged data goes through the model. A mismatch raises `SEAppConfigInvalidError`, and a section
    that refuses a value raises its own exception unchanged.
 6. **Guard the `_key` fields.** A `model_validator` of `ConfigSection` accepts a `_key` value only if it is `None` or
@@ -116,7 +120,7 @@ backend/shared/config/
 └── tests/                               # Mirrors src/erp_config/
 ```
 
-The models moved to `erp_models`: `ConfigSection`, the base of every section, is in `erp_models.configuration.config_section.config_section`, its `SEConfigSection*` errors in `erp_models.configuration.config_section.exceptions`, and the `SEAppConfig*` loading errors in `erp_models.exceptions.errors.configuration`. Each section of the platform has its own folder beside it: `platform_config/`, `context_config/`, `country_rules_config/` and `budgets_config/`.
+The models moved to `erp_models`: `ConfigSection`, the base of every section, is in `erp_models.configuration.section`, its `SEConfigSection*` errors in `erp_models.configuration.exceptions`, and the `SEAppConfig*` loading errors in `erp_models.exceptions.errors.configuration`. The sections sit beside it, by domain: `platform/platform.py`, `context.py`, `country_rules.py` and `spend/budgets.py`.
 
 ## 🚀 Usage
 

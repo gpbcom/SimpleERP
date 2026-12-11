@@ -15,6 +15,7 @@ from erp_harness.reports.progress.models.report.live_run import LiveRun
 from erp_harness.reports.progress.models.report.run_agent import RunAgent
 from erp_harness.reports.progress.progress_format import ProgressFormat
 from erp_harness.reports.progress.progress_paths import ProgressPaths
+from erp_harness.reports.progress.transcripts.agent_file import AgentFile
 from erp_harness.reports.progress.transcripts.transcript_reader import TranscriptReader
 
 
@@ -24,17 +25,25 @@ class RunReader:
     Attributes:
         RUNNING_TYPES (Tuple[str, ...]): The journal events that say the workflow still runs.
         AGENT_FAILED (str): The journal event of one agent that failed, with that agent's ``key``: not the run's end.
-        FAILED_RESULT (str): The result shown for an agent that failed.
+        FAILED_RESULT (str): The result shown for an agent that failed below its turn limit.
+        CAPPED_RESULT (str): The result shown for an agent that failed at its turn limit, with its label.
         QUIET_END_S (int): The seconds a journal stays quiet, with every agent returned, before the run counts as ended.
         FAILED_WORDS (Tuple[str, ...]): The words of an end event that make the run failed or stopped.
         TICKET_ID (re.Pattern[str]): A ticket ID in an agent's label.
         BLOCKED_WIDTH (int): The characters of each reason a blocked agent gives, before it is cut.
+        TASK_ID (re.Pattern[str]): The task of the plan in an agent's label (``K42``, ``FIX-K12+K42``).
+        RETURNED_MARK (str): What the last row of an agent's transcript holds once it gave its structured result.
+        UNRECORDED_S (int): The seconds after that row before a result the journal lacks shows ⚠️ (L-88).
+        TAIL_BYTES (int): The bytes read at the end of a transcript to find that row.
         paths (ProgressPaths): Finds the run's workflow script.
         reader (TranscriptReader): Reads the journal and the transcripts.
         formatter (ProgressFormat): Writes the models and the results.
+        agents (AgentFile): Reads each kind of agent's turn limit.
         logger (Logger): Logger instance.
 
     Notes:
+        - **An agent that failed at its ``maxTurns`` limit shows 🧱 and ``🧱 capped at <turns> turns``**, apart from
+          one that ran out of context (L-62, L-81): its transcript counts its turns, its file sets the limit.
         - **An agent's ``failed`` event is not the end of its run.** The workflow retries a worker that ends without
           its result (L-62), so T1.46's run went on after one fixer failed, but the report listed it as stopped and
           showed no live run for an hour (2026-12-04, TKT-9). Only an event of another type, or one naming no agent,
@@ -42,6 +51,9 @@ class RunReader:
         - **A working agent's time runs from its first row to now.** An agent blocked in one long tool call writes no
           row until the call returns, so the time between its first and last row stayed at a second: T1.46's verifier
           showed 0m01s after 16 minutes of ``checks.py`` (2026-12-04, TKT-9).
+        - **An agent that returned but that its workflow has not recorded shows ⚠️** (L-88): on T1.53 (2026-12-10)
+          K42's transcript ended with its blocked result at 22:18, the journal still said it worked at 22:23, and the
+          report showed it 🔄 working until the person looked.
         - It reads only the run's own files (its journal, its agents' transcripts and meta files) and never a session's
         transcript, so the report shows what each agent did without reading what it said.
     """
@@ -49,16 +61,22 @@ class RunReader:
     RUNNING_TYPES: ClassVar[Tuple[str, ...]] = ("launched", "started", "result")
     AGENT_FAILED: ClassVar[str] = "failed"
     FAILED_RESULT: ClassVar[str] = "failed: the workflow retries it or stops"
+    CAPPED_RESULT: ClassVar[str] = "{ending}: the workflow retries it or stops"
     QUIET_END_S: ClassVar[int] = 90
     FAILED_WORDS: ClassVar[Tuple[str, ...]] = ("fail", "error", "abort", "kill", "stop", "cancel")
     TICKET_ID: ClassVar[re.Pattern[str]] = re.compile(r"T\d{1,2}\.\d{2}")
     BLOCKED_WIDTH: ClassVar[int] = 160
+    TASK_ID: ClassVar[re.Pattern[str]] = re.compile(r"(?<![\w-])(FIX-\S+|K\d+)(?![\w-])")
+    RETURNED_MARK: ClassVar[str] = "Structured output provided successfully"
+    UNRECORDED_S: ClassVar[int] = 3 * 60
+    TAIL_BYTES: ClassVar[int] = 4096
 
     def __init__(
         self,
         paths: Optional[ProgressPaths] = None,
         reader: Optional[TranscriptReader] = None,
         formatter: Optional[ProgressFormat] = None,
+        agents: Optional[AgentFile] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the reader.
@@ -67,12 +85,14 @@ class RunReader:
             paths (Optional[ProgressPaths]): Finds the run's workflow script. Defaults to a new one.
             reader (Optional[TranscriptReader]): Reads the journal and the transcripts. Defaults to a new one.
             formatter (Optional[ProgressFormat]): Writes the models and the results. Defaults to a new one.
+            agents (Optional[AgentFile]): Reads each kind of agent's turn limit. Defaults to a new one.
             logger (Optional[Logger]): Logger instance.
         """
         self.logger = logger if logger else getLogger(__name__)
         self.reader = reader if reader else TranscriptReader(self.logger)
         self.paths = paths if paths else ProgressPaths(self.reader, logger=self.logger)
         self.formatter = formatter if formatter else ProgressFormat(self.logger)
+        self.agents = agents if agents else AgentFile(logger=self.logger)
 
     ############################
     # Internal Helpers Methods #
@@ -159,6 +179,45 @@ class RunReader:
             reasons.append("blocked, no file named")
         return reasons
 
+    def _blocked_files(self, result: JsonTypes.Value) -> Tuple[str, ...]:
+        """Return the files another task must fix before an agent goes on (TKT-19).
+
+        Args:
+            result (JsonTypes.Value): The parsed result of an agent.
+
+        Returns:
+            Tuple[str, ...]: The files, none when the agent is not blocked.
+        """
+        if not isinstance(result, dict) or result.get("status") != "blocked":
+            return ()
+        blocked = result.get("blocked_by")
+        items = blocked if isinstance(blocked, list) else []
+        files = tuple(str(item.get("file")) for item in items if isinstance(item, dict) and item.get("file"))
+        self.logger.debug("An agent waits on %d files of other tasks.", len(files))
+        return files
+
+    def _unrecorded_s(self, run: Path, agent_id: str) -> Optional[float]:
+        """Return how long ago an agent gave its structured result, when its transcript says it did.
+
+        Args:
+            run (Path): The folder of the run.
+            agent_id (str): The agent's ID.
+
+        Returns:
+            Optional[float]: The seconds since its transcript last changed, ``None`` when it has not returned.
+        """
+        transcript = run / f"agent-{agent_id}.jsonl"
+        try:
+            with transcript.open("rb") as handle:
+                handle.seek(max(0, transcript.stat().st_size - self.TAIL_BYTES))
+                tail = handle.read().decode("utf-8", "replace")
+            age_s = time.time() - transcript.stat().st_mtime
+        except OSError:
+            self.logger.debug("No transcript of %s to read.", agent_id)
+            return None
+        lines = [line for line in tail.splitlines() if line.strip()]
+        return age_s if lines and self.RETURNED_MARK in lines[-1] else None
+
     ############################
     # Publicly Exposed Methods #
     ############################
@@ -207,13 +266,35 @@ class RunReader:
             icon = self.formatter.model_icon(stats.model)
             by_model[icon] = by_model.get(icon, 0) + stats.used
             blocked = self._blocked_reasons(agent.result) if agent.done else []
-            state = "❌" if agent.failed else ("⛔" if blocked else "✅") if agent.done else ("❌" if ended else "🔄")
+            capped = agent.failed and self.agents.is_capped(stats.agent_type, stats.turns)
+            state = ("🧱" if capped else "❌") if agent.failed else ("⛔" if blocked else "✅") if agent.done else "🔄"
+            state = "❌" if state == "🔄" and ended else state
             summary = self.formatter.summarise(agent.result) if agent.done else ""
             result = " · ".join([f"⛔ blocked by {reason}" for reason in blocked] + ([summary] if summary else []))
-            result = self.FAILED_RESULT if agent.failed else result
+            if agent.failed:
+                ending = self.agents.ending(stats.agent_type, stats.turns)
+                result = self.CAPPED_RESULT.format(ending=ending) if capped else self.FAILED_RESULT
             working = state == "🔄" and stats.started is not None
             duration = time.time() - float(stats.started or 0) if working else stats.duration
-            rows.append(RunAgent(state, str(agent.label), str(agent.phase), icon, duration, stats.used, result))
+            unrecorded = self._unrecorded_s(run, str(agent.agent_id)) if state == "🔄" else None
+            if unrecorded is not None and unrecorded > self.UNRECORDED_S:
+                state = "⚠️"
+                result = f"⚠️ returned {int(unrecorded // 60)} min ago, its result not recorded by the workflow"
+                duration = stats.duration
+            found = self.TASK_ID.search(str(agent.label))
+            rows.append(
+                RunAgent(
+                    state,
+                    str(agent.label),
+                    str(agent.phase),
+                    icon,
+                    duration,
+                    stats.used,
+                    result,
+                    found.group(1) if found else "",
+                    self._blocked_files(agent.result) if agent.done else (),
+                )
+            )
         tickets = sorted(set(self.TICKET_ID.findall(" ".join(str(agent.label) for agent in agents.values()))))
         self.logger.debug("Read the run %s: %d agents.", run.name, len(rows))
         return LiveRun(

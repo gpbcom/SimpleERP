@@ -33,6 +33,8 @@ cabin ([E-SC17-01 Cabin](e-sc17-01-cabin.md)); this record is the rental relatio
 
 ## Relations
 
+Its table is [`sc17.rental_contract`](../../../03-technical/data-model/tables/sc17.md#sc17rental_contract).
+
 ```mermaid
 erDiagram
   RENTAL_CONTRACT }o--|| CABIN : rents

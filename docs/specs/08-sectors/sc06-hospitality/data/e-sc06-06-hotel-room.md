@@ -18,7 +18,9 @@ A hotel room.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc06.hotel_room`](../../../03-technical/data-model/tables/sc06.md#sc06hotel_room).
+
+- **Referred to by:** [E-SC06-10 Housekeeping task](e-sc06-10-housekeeping-task.md)
 
 ## Lifecycle
 

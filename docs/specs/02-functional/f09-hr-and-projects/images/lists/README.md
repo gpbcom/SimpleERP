@@ -322,7 +322,7 @@ Each aggregated list view, for every persona that can open it, on a desktop and 
 | ![s-f09-l17-timesheet-lines-u02-manager-desktop, light](s-f09-l17-timesheet-lines-u02-manager-desktop-light.png) | ![s-f09-l17-timesheet-lines-u02-manager-desktop, dark](s-f09-l17-timesheet-lines-u02-manager-desktop-dark.png) |
 | ![s-f09-l17-timesheet-lines-u02-manager-phone, light](s-f09-l17-timesheet-lines-u02-manager-phone-light.png) | ![s-f09-l17-timesheet-lines-u02-manager-phone, dark](s-f09-l17-timesheet-lines-u02-manager-phone-dark.png) |
 
-## S-F9-L18 Project and tasks
+## S-F9-L18 Projects
 
 | Light | Dark |
 |---|---|
@@ -340,8 +340,6 @@ Each aggregated list view, for every persona that can open it, on a desktop and 
 | ![s-f09-l18-project-and-tasks-u13-owner-phone, light](s-f09-l18-project-and-tasks-u13-owner-phone-light.png) | ![s-f09-l18-project-and-tasks-u13-owner-phone, dark](s-f09-l18-project-and-tasks-u13-owner-phone-dark.png) |
 | ![s-f09-l18-project-and-tasks-u10-supplier-desktop, light](s-f09-l18-project-and-tasks-u10-supplier-desktop-light.png) | ![s-f09-l18-project-and-tasks-u10-supplier-desktop, dark](s-f09-l18-project-and-tasks-u10-supplier-desktop-dark.png) |
 | ![s-f09-l18-project-and-tasks-u10-supplier-phone, light](s-f09-l18-project-and-tasks-u10-supplier-phone-light.png) | ![s-f09-l18-project-and-tasks-u10-supplier-phone, dark](s-f09-l18-project-and-tasks-u10-supplier-phone-dark.png) |
-| ![s-f09-l18-project-and-tasks-u06-hr-desktop, light](s-f09-l18-project-and-tasks-u06-hr-desktop-light.png) | ![s-f09-l18-project-and-tasks-u06-hr-desktop, dark](s-f09-l18-project-and-tasks-u06-hr-desktop-dark.png) |
-| ![s-f09-l18-project-and-tasks-u06-hr-phone, light](s-f09-l18-project-and-tasks-u06-hr-phone-light.png) | ![s-f09-l18-project-and-tasks-u06-hr-phone, dark](s-f09-l18-project-and-tasks-u06-hr-phone-dark.png) |
 
 ## S-F9-L19 Contract templates
 
@@ -730,6 +728,27 @@ Each aggregated list view, for every persona that can open it, on a desktop and 
 | ![s-f09-l52-online-courses-u01-employee-phone, light](s-f09-l52-online-courses-u01-employee-phone-light.png) | ![s-f09-l52-online-courses-u01-employee-phone, dark](s-f09-l52-online-courses-u01-employee-phone-dark.png) |
 | ![s-f09-l52-online-courses-u09-customer-desktop, light](s-f09-l52-online-courses-u09-customer-desktop-light.png) | ![s-f09-l52-online-courses-u09-customer-desktop, dark](s-f09-l52-online-courses-u09-customer-desktop-dark.png) |
 | ![s-f09-l52-online-courses-u09-customer-phone, light](s-f09-l52-online-courses-u09-customer-phone-light.png) | ![s-f09-l52-online-courses-u09-customer-phone, dark](s-f09-l52-online-courses-u09-customer-phone-dark.png) |
+
+## S-F9-L53 Project tasks
+
+| Light | Dark |
+|---|---|
+| ![s-f09-l53-project-tasks-u02-manager-desktop, light](s-f09-l53-project-tasks-u02-manager-desktop-light.png) | ![s-f09-l53-project-tasks-u02-manager-desktop, dark](s-f09-l53-project-tasks-u02-manager-desktop-dark.png) |
+| ![s-f09-l53-project-tasks-u02-manager-phone, light](s-f09-l53-project-tasks-u02-manager-phone-light.png) | ![s-f09-l53-project-tasks-u02-manager-phone, dark](s-f09-l53-project-tasks-u02-manager-phone-dark.png) |
+| ![s-f09-l53-project-tasks-u24-engagement-manager-desktop, light](s-f09-l53-project-tasks-u24-engagement-manager-desktop-light.png) | ![s-f09-l53-project-tasks-u24-engagement-manager-desktop, dark](s-f09-l53-project-tasks-u24-engagement-manager-desktop-dark.png) |
+| ![s-f09-l53-project-tasks-u24-engagement-manager-phone, light](s-f09-l53-project-tasks-u24-engagement-manager-phone-light.png) | ![s-f09-l53-project-tasks-u24-engagement-manager-phone, dark](s-f09-l53-project-tasks-u24-engagement-manager-phone-dark.png) |
+| ![s-f09-l53-project-tasks-u09-customer-desktop, light](s-f09-l53-project-tasks-u09-customer-desktop-light.png) | ![s-f09-l53-project-tasks-u09-customer-desktop, dark](s-f09-l53-project-tasks-u09-customer-desktop-dark.png) |
+| ![s-f09-l53-project-tasks-u09-customer-phone, light](s-f09-l53-project-tasks-u09-customer-phone-light.png) | ![s-f09-l53-project-tasks-u09-customer-phone, dark](s-f09-l53-project-tasks-u09-customer-phone-dark.png) |
+| ![s-f09-l53-project-tasks-u03-sales-desktop, light](s-f09-l53-project-tasks-u03-sales-desktop-light.png) | ![s-f09-l53-project-tasks-u03-sales-desktop, dark](s-f09-l53-project-tasks-u03-sales-desktop-dark.png) |
+| ![s-f09-l53-project-tasks-u03-sales-phone, light](s-f09-l53-project-tasks-u03-sales-phone-light.png) | ![s-f09-l53-project-tasks-u03-sales-phone, dark](s-f09-l53-project-tasks-u03-sales-phone-dark.png) |
+| ![s-f09-l53-project-tasks-u14-field-worker-desktop, light](s-f09-l53-project-tasks-u14-field-worker-desktop-light.png) | ![s-f09-l53-project-tasks-u14-field-worker-desktop, dark](s-f09-l53-project-tasks-u14-field-worker-desktop-dark.png) |
+| ![s-f09-l53-project-tasks-u14-field-worker-phone, light](s-f09-l53-project-tasks-u14-field-worker-phone-light.png) | ![s-f09-l53-project-tasks-u14-field-worker-phone, dark](s-f09-l53-project-tasks-u14-field-worker-phone-dark.png) |
+| ![s-f09-l53-project-tasks-u13-owner-desktop, light](s-f09-l53-project-tasks-u13-owner-desktop-light.png) | ![s-f09-l53-project-tasks-u13-owner-desktop, dark](s-f09-l53-project-tasks-u13-owner-desktop-dark.png) |
+| ![s-f09-l53-project-tasks-u13-owner-phone, light](s-f09-l53-project-tasks-u13-owner-phone-light.png) | ![s-f09-l53-project-tasks-u13-owner-phone, dark](s-f09-l53-project-tasks-u13-owner-phone-dark.png) |
+| ![s-f09-l53-project-tasks-u10-supplier-desktop, light](s-f09-l53-project-tasks-u10-supplier-desktop-light.png) | ![s-f09-l53-project-tasks-u10-supplier-desktop, dark](s-f09-l53-project-tasks-u10-supplier-desktop-dark.png) |
+| ![s-f09-l53-project-tasks-u10-supplier-phone, light](s-f09-l53-project-tasks-u10-supplier-phone-light.png) | ![s-f09-l53-project-tasks-u10-supplier-phone, dark](s-f09-l53-project-tasks-u10-supplier-phone-dark.png) |
+| ![s-f09-l53-project-tasks-u06-hr-desktop, light](s-f09-l53-project-tasks-u06-hr-desktop-light.png) | ![s-f09-l53-project-tasks-u06-hr-desktop, dark](s-f09-l53-project-tasks-u06-hr-desktop-dark.png) |
+| ![s-f09-l53-project-tasks-u06-hr-phone, light](s-f09-l53-project-tasks-u06-hr-phone-light.png) | ![s-f09-l53-project-tasks-u06-hr-phone, dark](s-f09-l53-project-tasks-u06-hr-phone-dark.png) |
 
 ---
 

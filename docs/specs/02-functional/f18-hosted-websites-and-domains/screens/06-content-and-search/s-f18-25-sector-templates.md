@@ -17,7 +17,7 @@ Add the pages of the sector's template, filled from the ERP with the sector's ma
 
 ## Entry points
 
-Site builder, Pages, "From your sector".
+Website editor, Pages, "From your sector".
 
 ## Wireframe
 

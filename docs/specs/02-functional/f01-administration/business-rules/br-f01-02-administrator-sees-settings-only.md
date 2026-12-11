@@ -40,7 +40,12 @@ visible to the client ([D89](../../../06-decisions/f01-administration/d89-provid
 
 ## Configurable
 
-⬜ To be specified with UC-F1-06.
+No. The rule is the owner's decision
+([D57](../../../06-decisions/f01-administration/d57-administrator-sees-settings-only.md)): what an administrator sees of
+the business data is only what their business roles give, and roles are edited in
+[UC-F1-06](../use-cases/04-edit-a-role/uc-f01-06-edit-a-role-and-its-record-rules.md). The provider's exception is fixed
+too ([D90](../../../06-decisions/f01-administration/d90-provider-sees-everything.md)): a client cannot narrow it, and
+each session stays visible to the client.
 
 ## Open questions
 

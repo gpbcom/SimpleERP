@@ -20,7 +20,9 @@ A daily, monthly or yearly closure.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.pos_closure`](../../../03-technical/data-model/tables/pos.md#pospos_closure).
+
+- **Lists it holds:** tax
 
 ## Lifecycle
 

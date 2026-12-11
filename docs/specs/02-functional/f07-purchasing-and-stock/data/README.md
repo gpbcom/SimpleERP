@@ -38,6 +38,10 @@ One file per entity.
 | 🗃️ | E-F7-25 | [Packaging deposit](e-f07-25-packaging-deposit.md) | ✅ |
 | 🗃️ | E-F7-26 | [EDI message](e-f07-26-edi-message.md) | ✅ |
 | 🗃️ | E-F7-27 | [Slotting proposal](e-f07-27-slotting-proposal.md) | ✅ |
+| 🗃️ | E-F7-28 | [Warehouse](e-f07-28-warehouse.md) | ✅ |
+| 🗃️ | E-F7-29 | [Stock move](e-f07-29-stock-move.md) | ✅ |
+| 🗃️ | E-F7-30 | [Item category](e-f07-30-item-category.md) | ✅ |
+| 🗃️ | E-F7-31 | [Carrier](e-f07-31-carrier.md) | ✅ |
 
 ---
 

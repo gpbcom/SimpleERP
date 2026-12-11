@@ -32,6 +32,8 @@ class EntityLayerScanner:
             ``<operation>_<record>`` with one of the five operations and a snake-case record, as ``create_notice``.
         IGNORED_FILES (FrozenSet[str]): The files no rule reads.
         EXCEPTIONS_FOLDER (str): The folder of the exceptions, in an entity folder.
+        DOMAIN_PACKAGES (FrozenSet[str]): The service packages whose layers are a domain tree (D582): domain folders
+            that hold sub-domain folders and entity files named after their entity.
         MAX_DEPTH (int): How many base classes of the service's own package are followed.
         SNAKE_CASE (re.Pattern[str]): What an entity folder name looks like.
         root (Path): The repository tree read.
@@ -50,6 +52,7 @@ class EntityLayerScanner:
     )
     IGNORED_FILES: ClassVar[FrozenSet[str]] = frozenset({"__init__.py", "conftest.py"})
     EXCEPTIONS_FOLDER: ClassVar[str] = "exceptions"
+    DOMAIN_PACKAGES: ClassVar[FrozenSet[str]] = frozenset({"erp_devops"})
     MAX_DEPTH: ClassVar[int] = 3
     SNAKE_CASE: ClassVar[re.Pattern[str]] = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
 
@@ -108,14 +111,22 @@ class EntityLayerScanner:
         """Return the name of the class an entity file must hold."""
         return f"{self._pascal(path.parent.name)}{self._pascal(self._suffix(layer))}"
 
-    def _is_stray(self, relative: Tuple[str, ...], extras: FrozenSet[str]) -> bool:
-        """Tell whether a file, given by its path parts under its layer, is outside the shape of the layer."""
+    def _is_stray(self, relative: Tuple[str, ...], extras: FrozenSet[str], domain: bool = False) -> bool:
+        """Tell whether a file, given by its path parts under its layer, is outside the shape of the layer.
+
+        Notes:
+            - In a domain tree (D582), a file is accepted in any domain folder, at any depth, when every folder and
+              the file are snake-case, so ``platform/audit.py`` and ``github/user/ticket/ticket.py`` are not stray.
+            - Every other package keeps D580's one folder per entity.
+        """
         if len(relative) == 1:
             return True
         if relative[0] in extras:
             return False
         if not self.SNAKE_CASE.match(relative[0]):
             return True
+        if domain:
+            return not all(self.SNAKE_CASE.match(part.removesuffix(".py")) for part in relative)
         if len(relative) == 2:
             return relative[1] != f"{relative[0]}.py"
         return relative[1] != self.EXCEPTIONS_FOLDER
@@ -235,10 +246,11 @@ class EntityLayerScanner:
     def stray_layer_files(self) -> List[str]:
         """Return the files of a layer that are neither an entity file, nor in an extra folder, nor an exception."""
         offenders: List[str] = []
-        for layer_folder, layer, _ in self._layers():
+        for layer_folder, layer, package in self._layers():
             extras = self._extras(layer_folder, layer)
+            domain = package in self.DOMAIN_PACKAGES
             for path in self._files(layer_folder):
-                if self._is_stray(path.relative_to(layer_folder).parts, extras):
+                if self._is_stray(path.relative_to(layer_folder).parts, extras, domain):
                     offenders.append(self._where(path))
         return sorted(offenders)
 

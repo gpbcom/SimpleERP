@@ -46,6 +46,7 @@ class TestAgentWorkflow:
             "stable_prompt",
             "prompt",
             "model",
+            "effort",
             "max_turns",
             "max_budget_usd",
             "artifact_name",

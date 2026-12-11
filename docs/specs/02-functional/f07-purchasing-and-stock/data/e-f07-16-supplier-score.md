@@ -21,6 +21,9 @@ A supplier's performance over a period.
 
 ## Relations
 
+Its table is
+[`purchasing.supplier_score`](../../../03-technical/data-model/tables/purchasing.md#purchasingsupplier_score).
+
 Computed from Receipts, quality checks and Supplier invoices.
 
 ## Lifecycle

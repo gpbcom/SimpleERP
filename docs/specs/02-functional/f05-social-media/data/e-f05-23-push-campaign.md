@@ -28,6 +28,8 @@ A push campaign: the message, the segment, the send time and the counts
 
 ## Relations
 
+Its table is [`marketing.push_campaign`](../../../03-technical/data-model/tables/marketing.md#marketingpush_campaign).
+
 ```mermaid
 erDiagram
   PUSH_CAMPAIGN }o--|| CONTACT_SEGMENT : targets

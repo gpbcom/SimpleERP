@@ -27,6 +27,8 @@ A business trip: its purpose, legs, cost, policy check and approval
 
 ## Relations
 
+Its table is [`accounting.trip`](../../../03-technical/data-model/tables/accounting.md#accountingtrip).
+
 ```mermaid
 erDiagram
   TRIP }o--|| EMPLOYEE : taken_by
@@ -82,4 +84,5 @@ None.
 
 ---
 
-⬅️ [E-F8-42 Peppol participant](e-f08-42-peppol-participant.md) · ⬆️ [Up](README.md)
+⬅️ [E-F8-42 Peppol participant](e-f08-42-peppol-participant.md) · ⬆️ [Up](README.md) ·
+➡️ [E-F8-44 Bank account](e-f08-44-bank-account.md)

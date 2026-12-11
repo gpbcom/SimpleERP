@@ -30,6 +30,8 @@ and keeps the passenger list.
 
 ## Relations
 
+Its table is [`sc07.passenger_trip`](../../../03-technical/data-model/tables/sc07.md#sc07passenger_trip).
+
 ```mermaid
 erDiagram
   PASSENGER_TRIP }o--|| VEHICLE : uses

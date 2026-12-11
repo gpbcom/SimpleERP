@@ -16,6 +16,8 @@ package = false
 erp-config = { workspace = true }
 erp-lifecycle = { workspace = true }
 erp-logging = { workspace = true }
+devops = { workspace = true }
+erp-testing = { workspace = true }
 
 [tool.uv.workspace]
 members = ["backend/models", "backend/shared/*", "backend/*", "plugins/*", "sdk"]
@@ -23,6 +25,8 @@ exclude = ["backend/shared"]
 
 [dependency-groups]
 dev = [
+    "devops",
+    "erp-testing",
     "mypy>=1.18.0",
     "pydantic>=2.9",
     "pytest>=8.4.0",
@@ -87,4 +91,4 @@ testpaths = ["tests"]
 pythonpath = [".", ".claude/scripts", ".github/scripts"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "--strict-markers --timeout=300"
+addopts = "--strict-markers --timeout=300 --import-mode=importlib"

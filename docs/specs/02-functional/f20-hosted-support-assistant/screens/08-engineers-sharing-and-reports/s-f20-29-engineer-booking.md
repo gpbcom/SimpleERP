@@ -14,7 +14,7 @@
 
 ## Purpose
 
-Book a call with a hosting engineer inside the plan's hours, and follow its state.
+Book a call with a hosting engineer inside the offer's hours, and follow its state.
 
 ## Entry points
 
@@ -24,7 +24,7 @@ Hosted support assistant › Engineer calls; the AI assistant's offer of a call;
 
 ```text
 +---------------------------------------------------------------------------------------------+
-| Book an engineer     Plan: Business   Calls left this month: 1 of 2   Hours: Mon-Fri 8:00-19:00  |
+| Book an engineer     Offer: version 3  Calls left this month: 1 of 2   Hours: Mon-Fri 8:00-19:00  |
 |---------------------------------------------------------------------------------------------|
 | Request [4127 Invoices do not post v]   Urgency [Urgent v]   Language [Francais v]  Way [Video v] |
 | FIRST FREE SLOTS (within 1 hour): Today 14:00   14:30   15:00                                 |
@@ -60,13 +60,13 @@ Hosted support assistant › Engineer calls; the AI assistant's offer of a call;
 | Action | Where | Who may use it | Result |
 |---|---|---|---|
 | Book | header | administrator | saves the call as Requested and alerts the engineer |
-| Move or cancel | call | administrator | changes the slot, with the notice the plan asks for |
+| Move or cancel | call | administrator | changes the slot, with the notice the offer asks for |
 | Confirm | call | hosting engineer | the call becomes Confirmed and the invitation is sent |
 | Record the summary | call | hosting engineer | the summary goes on the request |
 
 ## States
 
-- Normal: the plan's hours, the calls left, the free slots and the company's calls.
+- Normal: the offer's hours, the calls left, the free slots and the company's calls.
 - Empty: No call yet, with Book.
 - Loading: the headings and the table as placeholders; the values follow.
 - Error: the error message pattern ([D122](../../../../06-decisions/ux/d122-error-message-standard.md)); a refused

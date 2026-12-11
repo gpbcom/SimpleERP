@@ -99,4 +99,4 @@ None.
 ---
 
 ⬅️ [S-F8-38 Business travel](s-f08-38-business-travel.md) · ⬆️ [Up](README.md) ·
-➡️ [S-F8-L01 Accounts](../00-lists/s-f08-l01-accounts.md)
+➡️ [S-F8-40 Sharing with the group](../05-close-report-and-consolidate/s-f08-40-sharing-with-the-group.md)

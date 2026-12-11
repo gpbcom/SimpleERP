@@ -17,7 +17,11 @@ The documentation of a breach.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`support_assistant.breach_record`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantbreach_record).
+
+- **Refers to:** [E-F20-07 Service incident](e-f20-07-service-incident.md)
+- **Lists it holds:** notification
 
 ## Lifecycle
 

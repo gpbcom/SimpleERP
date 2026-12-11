@@ -17,7 +17,7 @@ Show each month's targets, measures and credits.
 
 ## Entry points
 
-Support plan; the credit notification.
+Hosted offer; the credit notification.
 
 ## Wireframe
 
@@ -67,14 +67,14 @@ Credit 42.00 EUR on the December invoice     [Dispute]
 - Offline: Figures last loaded stay visible. Nothing else is queued: D38 keeps only today's schedule, time and
   intervention records offline; a banner says the connection is lost and the actions come back with it.
 
-Shown entities (VD-15): [E-F20-12 Support plan](../../data/e-f20-12-support-plan.md),
+Shown entities (VD-15): [E-F20-12 Hosted offer](../../data/e-f20-12-support-plan.md),
 [E-F20-16 Service credit](../../data/e-f20-16-service-credit.md).
 
 Entity states shown (VD-15):
 
 | Entity | State | What changes | Personas | Images |
 |---|---|---|---|---|
-| E-F20-12 Support plan | Active | Badge "Active"; a new record starts here; no other state; fields editable within the role | U05, U13 | `u05-accounting/s-f20-24-service-credits-e-f20-12-support-plan-active-desktop-{light,dark}.png`, `u13-owner/s-f20-24-service-credits-e-f20-12-support-plan-active-{desktop,phone}-{light,dark}.png` |
+| E-F20-12 Hosted offer | In force | Badge "In force"; the promises the month is compared with; read-only | U05, U13 | `u05-accounting/s-f20-24-service-credits-e-f20-12-support-plan-in-force-desktop-{light,dark}.png`, `u13-owner/s-f20-24-service-credits-e-f20-12-support-plan-in-force-{desktop,phone}-{light,dark}.png` |
 | E-F20-16 Service credit | Computed | Badge "Computed"; a new record starts here; next: Issued or Disputed (UC-F20-24); fields editable within the role | U05, U13 | `u05-accounting/s-f20-24-service-credits-e-f20-16-service-credit-computed-desktop-{light,dark}.png`, `u13-owner/s-f20-24-service-credits-e-f20-16-service-credit-computed-{desktop,phone}-{light,dark}.png` |
 | E-F20-16 Service credit | Disputed | Badge "Disputed"; next: Issued (UC-F20-24); fields editable within the role | U05, U13 | `u05-accounting/s-f20-24-service-credits-e-f20-16-service-credit-disputed-desktop-{light,dark}.png`, `u13-owner/s-f20-24-service-credits-e-f20-16-service-credit-disputed-{desktop,phone}-{light,dark}.png` |
 

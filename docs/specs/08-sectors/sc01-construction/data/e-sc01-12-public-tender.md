@@ -19,7 +19,9 @@ A public buyer's tender followed.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc01.public_tender`](../../../03-technical/data-model/tables/sc01.md#sc01public_tender).
+
+It refers to no other entity.
 
 ## Lifecycle
 

@@ -2,7 +2,7 @@
 export type RunState = 'queued' | 'active' | 'interrupted' | 'finished' | 'abandoned'
 
 /** The stages a run records, in order. */
-export type RunStage = 'started' | 'workers_done' | 'integrated' | 'verified' | 'pull_request_open'
+export type RunStage = 'started' | 'workers-done' | 'integrated' | 'verified' | 'pull-request-open'
 
 /** One run of the repository, shaped as E-F25-23 Run checkpoint in snake_case. */
 export interface RunRow {

@@ -17,7 +17,9 @@ A yearly report of sellers.
 
 ## Relations
 
-As its use cases.
+Its table is [`store.seller_report`](../../../03-technical/data-model/tables/store.md#storeseller_report).
+
+It refers to no other entity.
 
 ## Lifecycle
 

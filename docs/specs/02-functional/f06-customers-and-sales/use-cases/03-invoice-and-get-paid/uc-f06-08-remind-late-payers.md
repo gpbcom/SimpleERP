@@ -37,9 +37,10 @@ F6 set up for the company.
 
 ## Main flow
 
-1. Each customer profile has a reminder sequence: before the due date, then after 7, 15 and 30 days
-   ([BR-F6-05](../../business-rules/br-f06-05-reminders-run-on-their-own.md)), on the reminders screen
-   ([S-F6-08](../../screens/03-invoice-and-get-paid/s-f06-08-reminders.md)).
+1. Accounting keeps the reminder profiles ([E-F6-28](../../data/e-f06-28-reminder-profile.md)) on the reminders screen
+   ([S-F6-08](../../screens/03-invoice-and-get-paid/s-f06-08-reminders.md)): each one is a sequence of steps, for
+   example before the due date, then after 7, 15 and 30 days
+   ([BR-F6-05](../../business-rules/br-f06-05-reminders-run-on-their-own.md)). Each customer holds one profile.
 2. Each reminder goes out automatically, with the legal late penalties and the 40 EUR fixed recovery fee
    ([CR-FR-019](../../../../10-country-packs/france/invoicing/cr-fr-019-late-payment-penalties.md)).
 3. At the last step, the formal notice goes out.
@@ -48,6 +49,12 @@ F6 set up for the company.
 
 ## Alternative flows
 
+- 1a. A new profile is made for a kind of customer, and a customer is moved to it: the reminders already sent stay.
+- 1a. A new profile is made for a kind of customer, and a customer is moved to it: the reminders already sent stay.
+- 1a. A new profile is made for a kind of customer, and a customer is moved to it: the reminders already sent stay.
+- 1a. A new profile is made for a kind of customer, and a customer is moved to it: the reminders already sent stay.
+- 1a. A new profile is made for a kind of customer, and a customer is moved to it: the reminders already sent stay.
+- 1a. A new profile is made for a kind of customer, and a customer is moved to it: the reminders already sent stay.
 - 3a. Hand over to a collection agency or court procedure: a person's decision.
 
 ## Error flows
@@ -61,6 +68,7 @@ F6 set up for the company.
 ## Entities
 
 - [E-F6-05 Invoice](../../data/e-f06-05-invoice.md)
+- [E-F6-28 Reminder profile](../../data/e-f06-28-reminder-profile.md): created, changed, archived
 - [E-F6-21 Payment reminder](../../data/e-f06-21-payment-reminder.md)
 - [E-F6-22 Formal notice](../../data/e-f06-22-formal-notice.md)
 

@@ -15,3 +15,5 @@ The screens of this flow.
 | 🖥️ | S-F11-02 | [Catalogue](s-f11-02-catalogue.md) | ✅ |
 | 🖥️ | S-F11-03 | [Online prices](s-f11-03-online-prices.md) | ✅ |
 | 🖥️ | S-F11-16 | [SEO and languages](s-f11-16-seo-and-languages.md) | ✅ |
+| 🖥️ | S-F11-33 | [Themes](s-f11-33-themes.md) | ✅ |
+| 🖥️ | S-F11-34 | [Shop categories](s-f11-34-shop-categories.md) | ✅ |

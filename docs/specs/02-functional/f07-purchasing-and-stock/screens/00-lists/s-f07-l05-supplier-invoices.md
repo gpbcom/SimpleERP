@@ -55,7 +55,7 @@ find, filter, total and act on many supplier invoices at once
 | Label | Field | Format | Sortable |
 |---|---|---|---|
 | Source | source | link to the record | yes |
-| State | state | badge: Received, Matched, SentToAccounting, Held | yes |
+| State | state | badge: Received, Matched, Senttoaccounting, Held | yes |
 | Differences | differences | text | yes |
 
 Secrets are never a column (VR-4).
@@ -65,7 +65,7 @@ Secrets are never a column (VR-4).
 | Facet | Values | Counted on |
 |---|---|---|
 | Differences | each value | the visible rows (D488) |
-| State | Received, Matched, SentToAccounting, Held | the visible rows (D488) |
+| State | Received, Matched, Senttoaccounting, Held | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).
 

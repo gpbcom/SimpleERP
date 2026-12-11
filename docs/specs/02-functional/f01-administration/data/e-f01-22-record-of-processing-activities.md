@@ -40,6 +40,8 @@ categories, retention, processors and transfers),
 
 ## Relations
 
+Its table is [`admin.processing_activity`](../../../03-technical/data-model/tables/admin.md#adminprocessing_activity).
+
 One line of the company's register ([E-F1-01 Company](e-f01-01-company.md)); its retention comes from the
 [retention policies](e-f01-24-retention-policy.md), its recipients from the
 [agent connections](e-f01-08-agent-connection.md) and the [AI feature settings](e-f01-09-ai-feature-setting.md), the IT

@@ -3,54 +3,52 @@
 
 # 🗃️ E-F18-01 Hosted website
 
-**Status:** ✅ specified
+**Status:** ✅ merged into E-F11-01 Website (D599)
 
 ## Purpose
 
-A company's website and its versions.
+Merged into [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md)
+([D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+The company's website and its versions are the website of F11. Its preview address, its live version and its publication
+are now fields of E-F11-01; the hosting side stays in F18: the domain ([E-F18-07](e-f18-07-domain.md)), the publication
+check reports ([E-F18-10](e-f18-10-publication-check-report.md)), the uptime ([E-F18-12](e-f18-12-uptime-event.md)) and
+the backups ([E-F18-19](e-f18-19-site-backup.md)).
 
 ## Fields
 
-| Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
-|---|---|---|---|---|---|---|---|
-| company, preview address, live version | records | yes | BR-F18-03 | - | Acme, preview link, v12 | no | no |
-| status | enum | yes | BR-F18-05 | draft | draft, live | no | no |
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Relations
 
-As its use cases.
+Its table is [`shop.website`](../../../03-technical/data-model/tables/shop.md#shopwebsite).
+
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Lifecycle
 
-```mermaid
-stateDiagram-v2
-  [*] --> New : UC-F18-01
-  New --> Live : UC-F18-13
-```
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Indexes and search
 
-By number, date, partner.
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Retention
 
-Kept for the period of its kind of record in the country pack (D293), or else its kind's default in the
-[retention schedule](../../../05-non-functional/data-retention.md).
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Audit
 
-Every change.
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Import and export
 
-CSV, FEC where relevant.
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Used by
 
-- [UC-F18-01](../use-cases/01-build-the-site/uc-f18-01-build-the-site-with-the-guide.md)
-- [UC-F18-13](../use-cases/04-test-and-publish/uc-f18-13-review-the-private-preview.md)
-- [UC-F18-15](../use-cases/04-test-and-publish/uc-f18-15-approve-publish-and-roll-back.md)
-- [UC-F18-16](../use-cases/04-test-and-publish/uc-f18-16-edit-the-site-after-publication.md)
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Open questions
 

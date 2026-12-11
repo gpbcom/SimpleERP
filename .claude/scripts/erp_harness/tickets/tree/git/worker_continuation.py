@@ -2,6 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 import json
+import re
 import shutil
 from logging import Logger, getLogger
 from pathlib import Path
@@ -11,6 +12,7 @@ from typing import ClassVar, Dict, List, Optional, Set, Tuple
 from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
+from erp_harness.tickets.tree.scope.task_scope import TaskScope
 from erp_harness.tickets.tree.state.ticket_states import TicketStates
 
 
@@ -22,6 +24,10 @@ class WorkerContinuation:
         TICKET_FILE (str): The marker of the ticket the worker started for.
         TASK_FILE (str): The marker of the task the worker started for.
         PREVIOUS_PATCH_FILE (str): The copy, in the new worker's git directory, of a hand-off that did not apply.
+        MEMBER_PATCH_FILE (str): The copy of the hand-off of one member of a fix task, by member, that did not apply.
+        FIX_PREFIX (str): What starts the ID of a fix task the workflow made of several tasks (``FIX-K01+K02``).
+        FIX_JOIN (str): What joins their IDs.
+        PLAN_TASK (re.Pattern[str]): The ID of a task of the plan.
         APPLIED (str): The key of the continuation that tells whether the earlier work was applied.
         git (TicketGit): Runs git.
         trees (GitTrees): Writes the trees and patches.
@@ -47,6 +53,10 @@ class WorkerContinuation:
     TICKET_FILE: ClassVar[str] = "erp-ticket"
     TASK_FILE: ClassVar[str] = "erp-task"
     PREVIOUS_PATCH_FILE: ClassVar[str] = "erp-previous.patch"
+    MEMBER_PATCH_FILE: ClassVar[str] = "erp-previous-{member}.patch"
+    FIX_PREFIX: ClassVar[str] = TaskScope.FIX_PREFIX
+    FIX_JOIN: ClassVar[str] = TaskScope.FIX_JOIN
+    PLAN_TASK: ClassVar[re.Pattern[str]] = re.compile(r"K\d+")
     APPLIED: ClassVar[str] = "applied"
 
     def __init__(
@@ -209,6 +219,22 @@ class WorkerContinuation:
         self.logger.debug("%d worktrees hold unfinished tasks of %s.", len(latest), ticket)
         return {path for _, path in latest.values()}
 
+    def members(self, task: str) -> List[str]:
+        """Return the plan tasks a fix task is made of, in the order of its ID.
+
+        Args:
+            task (str): The task ID, such as ``FIX-K01+K02``.
+
+        Returns:
+            List[str]: Its members, none for a plan task or a fix task named after a file (``FIX-tests/a.py``).
+        """
+        if not task.startswith(self.FIX_PREFIX):
+            return []
+        parts = task[len(self.FIX_PREFIX) :].split(self.FIX_JOIN)
+        members = parts if len(parts) > 1 and all(self.PLAN_TASK.fullmatch(part) for part in parts) else []
+        self.logger.debug("%s is made of %s.", task, ", ".join(members) or "no task of the plan")
+        return members
+
     def has_changes(self, top: Path) -> bool:
         """Tell whether a worker worktree changed anything since it started.
 
@@ -223,13 +249,17 @@ class WorkerContinuation:
         self.logger.debug("The worker %s changed %s since it started.", top, "something" if changed else "nothing")
         return changed
 
-    def apply_pending(self, top: Path, ticket: str, task: str) -> Optional[JsonTypes.Object]:
+    def apply_pending(
+        self, top: Path, ticket: str, task: str, copy_name: Optional[str] = None
+    ) -> Optional[JsonTypes.Object]:
         """Apply the task's pending hand-off to the new worker worktree, after it recorded the tree it starts from.
 
         Args:
             top (Path): The new worker worktree.
             ticket (str): The ticket ID.
             task (str): The task ID.
+            copy_name (Optional[str]): The name of the copy of a hand-off that no longer applies. Defaults to
+                ``PREVIOUS_PATCH_FILE``.
 
         Returns:
             Optional[JsonTypes.Object]: ``None`` when the task has no pending hand-off with a change, else whether it
@@ -243,7 +273,7 @@ class WorkerContinuation:
         before = self.trees.snapshot(top)
         apply = ["apply", "--binary", "--whitespace=nowarn"]
         if self.git.command(top, *apply, "--check", str(patch), check=False)[0] != 0:
-            copy = self.git.git_dir(top) / self.PREVIOUS_PATCH_FILE
+            copy = self.git.git_dir(top) / (copy_name or self.PREVIOUS_PATCH_FILE)
             shutil.copyfile(patch, copy)
             self.logger.warning("The pending hand-off of %s no longer applies: copied to %s.", task, copy)
             return {

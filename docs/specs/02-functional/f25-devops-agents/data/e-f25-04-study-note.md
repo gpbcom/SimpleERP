@@ -17,7 +17,7 @@ What the agents read and found.
 
 ## Relations
 
-As its use cases.
+It has no table: written on the GitHub ticket.
 
 ## Lifecycle
 

@@ -7,13 +7,13 @@ import pytest
 import yaml
 from pydantic import JsonValue, ValidationError, create_model
 
-from erp_models.catalogs.yaml_catalog.exceptions import SEInvalidYamlCatalogException, SEYamlCatalogUnreadable
-from erp_models.catalogs.yaml_catalog.yaml_catalog import YamlCatalog
-from tests.catalogs.sample_catalog.exceptions.sample_catalog_exceptions import (
+from erp_models.catalogs.exceptions import SEInvalidYamlCatalogException, SEYamlCatalogUnreadable
+from erp_models.catalogs.yaml_catalog import YamlCatalog
+from tests.catalogs.yaml_catalog.sample_catalog.exceptions.sample_catalog_exceptions import (
     SESampleCatalogInvalidNames,
     SESampleCatalogUnreadable,
 )
-from tests.catalogs.sample_catalog.sample_catalog import SampleCatalog
+from tests.catalogs.yaml_catalog.sample_catalog.sample_catalog import SampleCatalog
 
 
 class TestYamlCatalog:

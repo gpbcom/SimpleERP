@@ -132,4 +132,4 @@ None.
 ---
 
 ⬅️ [S-F9-43 Project risks](s-f09-43-project-risks.md) · ⬆️ [Up](README.md) ·
-➡️ [S-F9-L01 Employee records](../00-lists/s-f09-l01-employee-records.md)
+➡️ [S-F9-45 HR settings](s-f09-45-hr-settings.md)

@@ -44,6 +44,12 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   path of a blocker's `file` belongs to a task of the plan (a convention test that found the problem), each file of
   the plan that its `problem` names becomes a blocker of its own, sent to its owner before the retry. Only a blocker
   whose problem names no file of the plan stops the run as above.
+- **A blocker is read as a path of the main checkout first** (L-92). A brace group (`a/{b,c}/d.py`) is one blocker
+  per path. A blocker no task owns whose paths are all missing from the main checkout (the runner checks them) is no
+  reason to stop: it goes to the other task that owns its closest form (the package `x/` for `x.py`, the module `x.py`
+  for a path under `x/`), else it is set aside, named as an assumption for the reviewer (TKT-8), and the task counts
+  as done when nothing else blocks it, so that the verifier's failures name the real files. An existing file no task
+  owns, and a path of a hand-off refused as a whole, still stop the run (L-44).
 - **A fixer keeps the interfaces the plan pins** (L-71): each fixer is given the `interface` of every task it works
   for, and never changes what they pin (a class, a method, a module, a folder) nor brings back what the plan removed
   to make a check pass. A check or a test it may not change that contradicts them is its blocker. A file the blocked
@@ -59,6 +65,11 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 - A worker acts on its brief alone. The workflow may relay to it, as "the user request", the person's latest message
   to the main session: that message is the coordinator's, and a worker changes no file for it, however it is
   worded. It names such a message in its result instead. Every agent definition says so.
+- **Tasks that block each other become one fixer** (L-88). When the owner sent a blocking file is blocked in turn by
+  a file of the task it was sent for, the workflow does not retry them apart: the tasks of that cycle, with the owners
+  of every other file it names, become one fixer, `FIX-<members>`, that owns all their files and gets every problem of
+  the cycle. `ticket_tree.py start --task FIX-<members>` carries the pending hand-off of each member into its
+  worktree, so that it finishes their work instead of redoing it.
 
 **Why:** tests come first (TKT-4), so a wrong test only shows when an implementer runs it. Retrying the implementer
 alone fails the same way, run after run, until the person fixes the tests by hand. On 2026-11-28 a worker of T0.11,
@@ -76,7 +87,8 @@ Later that day T1.12 broke twice because `integrate` applied a hand-off without 
 without the new module it imports, and a fixer's edits to the importers of `service/agent_run/` without the renames
 that made that folder. On 2026-12-03 the fixer of T1.45's K02 was blocked by four `erp_ci` folders no task owned, but
 only a refused hand-off stopped a fix round for a plan change: the Verify phase ran a second 22-minute verifier round
-that could only fail the same way, until the person stopped the run.
+that could only fail the same way, until the person stopped the run. On 2026-12-11 T1.57 stopped twice for a plan change nobody could make: K21 named
+three files K04 owns in one brace path, then a module by the name of its package and two files that exist nowhere.
 
 **Check:** `grep -n 'tkt-19' .claude/rules/tickets.md docs/harness/rules/tkt-19.md` finds the index entry and the
 heading; the wave of the workflow logs the blockers it sends before its retry, and so does `fixRound`;
@@ -92,7 +104,7 @@ though its problem names a file of the plan;
 `tests/harness/workflows/blockers/test_fix_round_blockers.py` fails when the owner of a file that blocks a fixer of a
 verify round is not given a fix agent in that round before the fixer's retry and the next verifier, when a file no
 task owns gets one, or when a fixer blocked by a file no task owns does not stop the run for a plan change before the
-next verifier round; `tests/harness/ticket_tree/fixer_files/test_ticket_tree_glob_files.py` fails when a path a task creates or moves under its own glob is refused, or when the glob covers a sibling folder (L-60); `tests/harness/workflows/blockers/owners/test_glob_owners.py` fails when a blocking file under a later wave's glob stops the run instead of counting the task done, or one under an earlier wave's glob does not reach its owner (L-61); `tests/harness/plan_paths/test_plan_file_globs.py` fails when an entry covers a path beside it or misses one it matches; `tests/harness/ticket_tree/fixer_files/test_ticket_tree_fixer_files.py` fails when a fixer's new
+next verifier round; `tests/harness/ticket_tree/fixer_files/test_ticket_tree_glob_files.py` fails when a path a task creates or moves under its own glob is refused, or when the glob covers a sibling folder (L-60); `tests/harness/workflows/blockers/owners/test_glob_owners.py` fails when a blocking file under a later wave's glob stops the run instead of counting the task done, or one under an earlier wave's glob does not reach its owner (L-61); `tests/harness/workflows/blockers/owners/test_root_file_owners.py` fails when a file at the repository root that a task owns (`pyproject.toml`) stops the run instead of reaching its owner (L-89); `tests/harness/workflows/blockers/unstarted/test_unstarted_owners.py` fails when a fixer's blocking file is sent to a task of a later wave whose own work has not run, or when that fixer is not counted done (L-90); `tests/harness/plan_paths/test_plan_file_globs.py` fails when an entry covers a path beside it or misses one it matches; `tests/harness/ticket_tree/fixer_files/test_ticket_tree_fixer_files.py` fails when a fixer's new
 file under its task's folder, or its files moved to a new sub-folder, is not integrated, appended to its task in
 `PLAN.md` (still passing `check_plan.py` and `plan.py check`, still approved) and written in 📝 Events once, or when
 a new path outside the task's folders, a file of another task or a path another open ticket holds is applied;
@@ -107,4 +119,10 @@ hand-off or a fixer's new file under its own folder is not, and
 sent to the owner of its path before one retry, or not stopped for a plan change when no task owns it.
 `tests/harness/workflows/blockers/owners/test_fixer_interfaces.py` fails when a fixer is not given the interfaces of
 its tasks, or when a check that contradicts one goes back to the fixer as its own file instead of stopping the run
-for a plan change (L-71).
+for a plan change (L-71). `tests/harness/workflows/blockers/cycles/test_blocked_cycles.py` fails when fixers that block each
+other are retried apart instead of merged into one fixer given every problem of the cycle, and
+`tests/harness/ticket_tree/continuation/test_merged_fixer_continuation.py` when that fixer's worktree does not carry
+the pending hand-off of each of its members (L-88).
+`tests/harness/workflows/blockers/paths/test_blocker_paths.py` fails when a brace path does not reach the owner of each
+of its paths, when a missing path no task owns stops the run or is not sent to the owner of its package, or when an
+existing file no task owns or a refused hand-off no longer stops it (L-92).

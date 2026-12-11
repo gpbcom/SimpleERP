@@ -26,6 +26,8 @@ The prices, currency, VAT, delivery and payment methods of the shop in one count
 
 ## Relations
 
+Its table is [`shop.country_price_list`](../../../03-technical/data-model/tables/shop.md#shopcountry_price_list).
+
 ```mermaid
 erDiagram
   WEBSITE ||--o{ COUNTRY_PRICE_LIST : "serves"
@@ -77,4 +79,5 @@ None.
 
 ---
 
-⬅️ [E-F11-26 Online gift card](e-f11-26-online-gift-card.md) · ⬆️ [Up](README.md)
+⬅️ [E-F11-26 Online gift card](e-f11-26-online-gift-card.md) · ⬆️ [Up](README.md) ·
+➡️ [E-F11-28 Theme](e-f11-28-theme.md)

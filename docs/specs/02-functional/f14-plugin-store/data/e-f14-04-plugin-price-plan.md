@@ -17,7 +17,11 @@ A price plan of a plugin.
 
 ## Relations
 
-As its use cases.
+Its table is [`store.plugin_price_plan`](../../../03-technical/data-model/tables/store.md#storeplugin_price_plan).
+
+- **Refers to:** [E-F14-01 Store listing](e-f14-01-store-listing.md)
+- **Referred to by:** [E-F14-05 Plugin licence](e-f14-05-plugin-licence.md), [E-F14-25 Theme](e-f14-25-theme.md),
+  [E-F14-23 Trial](e-f14-23-trial.md)
 
 ## Lifecycle
 

@@ -17,7 +17,10 @@ A comment on a scenario.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`simulation.scenario_comment`](../../../03-technical/data-model/tables/simulation.md#simulationscenario_comment).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md)
 
 ## Lifecycle
 

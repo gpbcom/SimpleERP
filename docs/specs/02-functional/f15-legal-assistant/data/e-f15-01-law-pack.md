@@ -27,7 +27,15 @@ schedule.
 
 ## Relations
 
-Used by UC-F15-01. Reads the sources of its T11 corpora, shown in F15 as
+Its table is [`legal.law_pack`](../../../03-technical/data-model/tables/legal.md#legallaw_pack).
+
+- **Refers to:** [E-T11-01 Country pack](../../../03-technical/t11-legal-corpora/data/e-t11-01-country-pack.md)
+  (optional)
+- **Lists it holds:** referral contact
+- **Referred to by:** [E-F15-05 Compliance duty](e-f15-05-compliance-duty.md),
+  [E-F15-03 Document check](e-f15-03-document-check.md), [E-F15-12 Legal source](e-f15-12-legal-source.md)
+
+Reads the sources of its T11 corpora, shown in F15 as
 [E-F15-12 Legal source](e-f15-12-legal-source.md).
 
 ## Lifecycle
@@ -38,6 +46,8 @@ stateDiagram-v2
 ```
 
 Installed, refreshed by each scheduled pull (BR-F15-09), removed.
+
+No column holds this state: it comes with the version of its pack.
 
 ## Indexes and search
 

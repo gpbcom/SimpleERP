@@ -42,17 +42,29 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f20-15-security-incident-e-f20-07-service-incident-active-phone, light](s-f20-15-security-incident-e-f20-07-service-incident-active-phone-light.png) | ![s-f20-15-security-incident-e-f20-07-service-incident-active-phone, dark](s-f20-15-security-incident-e-f20-07-service-incident-active-phone-dark.png) |
 
-## s-f20-19-support-plans-e-f20-12-support-plan-active-desktop
+## s-f20-19-support-plans-e-f20-12-support-plan-announced-desktop
 
 | Light | Dark |
 |---|---|
-| ![s-f20-19-support-plans-e-f20-12-support-plan-active-desktop, light](s-f20-19-support-plans-e-f20-12-support-plan-active-desktop-light.png) | ![s-f20-19-support-plans-e-f20-12-support-plan-active-desktop, dark](s-f20-19-support-plans-e-f20-12-support-plan-active-desktop-dark.png) |
+| ![s-f20-19-support-plans-e-f20-12-support-plan-announced-desktop, light](s-f20-19-support-plans-e-f20-12-support-plan-announced-desktop-light.png) | ![s-f20-19-support-plans-e-f20-12-support-plan-announced-desktop, dark](s-f20-19-support-plans-e-f20-12-support-plan-announced-desktop-dark.png) |
 
-## s-f20-19-support-plans-e-f20-12-support-plan-active-phone
+## s-f20-19-support-plans-e-f20-12-support-plan-announced-phone
 
 | Light | Dark |
 |---|---|
-| ![s-f20-19-support-plans-e-f20-12-support-plan-active-phone, light](s-f20-19-support-plans-e-f20-12-support-plan-active-phone-light.png) | ![s-f20-19-support-plans-e-f20-12-support-plan-active-phone, dark](s-f20-19-support-plans-e-f20-12-support-plan-active-phone-dark.png) |
+| ![s-f20-19-support-plans-e-f20-12-support-plan-announced-phone, light](s-f20-19-support-plans-e-f20-12-support-plan-announced-phone-light.png) | ![s-f20-19-support-plans-e-f20-12-support-plan-announced-phone, dark](s-f20-19-support-plans-e-f20-12-support-plan-announced-phone-dark.png) |
+
+## s-f20-19-support-plans-e-f20-12-support-plan-in-force-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f20-19-support-plans-e-f20-12-support-plan-in-force-desktop, light](s-f20-19-support-plans-e-f20-12-support-plan-in-force-desktop-light.png) | ![s-f20-19-support-plans-e-f20-12-support-plan-in-force-desktop, dark](s-f20-19-support-plans-e-f20-12-support-plan-in-force-desktop-dark.png) |
+
+## s-f20-19-support-plans-e-f20-12-support-plan-in-force-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f20-19-support-plans-e-f20-12-support-plan-in-force-phone, light](s-f20-19-support-plans-e-f20-12-support-plan-in-force-phone-light.png) | ![s-f20-19-support-plans-e-f20-12-support-plan-in-force-phone, dark](s-f20-19-support-plans-e-f20-12-support-plan-in-force-phone-dark.png) |
 
 ## s-f20-21-maintenance-notices-e-f20-13-maintenance-notice-planned-desktop
 
@@ -150,17 +162,17 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f20-23-incident-report-e-f20-15-incident-report-sent-phone, light](s-f20-23-incident-report-e-f20-15-incident-report-sent-phone-light.png) | ![s-f20-23-incident-report-e-f20-15-incident-report-sent-phone, dark](s-f20-23-incident-report-e-f20-15-incident-report-sent-phone-dark.png) |
 
-## s-f20-24-service-credits-e-f20-12-support-plan-active-desktop
+## s-f20-24-service-credits-e-f20-12-support-plan-in-force-desktop
 
 | Light | Dark |
 |---|---|
-| ![s-f20-24-service-credits-e-f20-12-support-plan-active-desktop, light](s-f20-24-service-credits-e-f20-12-support-plan-active-desktop-light.png) | ![s-f20-24-service-credits-e-f20-12-support-plan-active-desktop, dark](s-f20-24-service-credits-e-f20-12-support-plan-active-desktop-dark.png) |
+| ![s-f20-24-service-credits-e-f20-12-support-plan-in-force-desktop, light](s-f20-24-service-credits-e-f20-12-support-plan-in-force-desktop-light.png) | ![s-f20-24-service-credits-e-f20-12-support-plan-in-force-desktop, dark](s-f20-24-service-credits-e-f20-12-support-plan-in-force-desktop-dark.png) |
 
-## s-f20-24-service-credits-e-f20-12-support-plan-active-phone
+## s-f20-24-service-credits-e-f20-12-support-plan-in-force-phone
 
 | Light | Dark |
 |---|---|
-| ![s-f20-24-service-credits-e-f20-12-support-plan-active-phone, light](s-f20-24-service-credits-e-f20-12-support-plan-active-phone-light.png) | ![s-f20-24-service-credits-e-f20-12-support-plan-active-phone, dark](s-f20-24-service-credits-e-f20-12-support-plan-active-phone-dark.png) |
+| ![s-f20-24-service-credits-e-f20-12-support-plan-in-force-phone, light](s-f20-24-service-credits-e-f20-12-support-plan-in-force-phone-light.png) | ![s-f20-24-service-credits-e-f20-12-support-plan-in-force-phone, dark](s-f20-24-service-credits-e-f20-12-support-plan-in-force-phone-dark.png) |
 
 ## s-f20-24-service-credits-e-f20-16-service-credit-computed-desktop
 
@@ -257,6 +269,30 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f20-31-health-report-e-f20-21-health-report-read-desktop, light](s-f20-31-health-report-e-f20-21-health-report-read-desktop-light.png) | ![s-f20-31-health-report-e-f20-21-health-report-read-desktop, dark](s-f20-31-health-report-e-f20-21-health-report-read-desktop-dark.png) |
+
+## s-f20-33-offer-versions-e-f20-12-support-plan-announced-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f20-33-offer-versions-e-f20-12-support-plan-announced-desktop, light](s-f20-33-offer-versions-e-f20-12-support-plan-announced-desktop-light.png) | ![s-f20-33-offer-versions-e-f20-12-support-plan-announced-desktop, dark](s-f20-33-offer-versions-e-f20-12-support-plan-announced-desktop-dark.png) |
+
+## s-f20-33-offer-versions-e-f20-12-support-plan-announced-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f20-33-offer-versions-e-f20-12-support-plan-announced-phone, light](s-f20-33-offer-versions-e-f20-12-support-plan-announced-phone-light.png) | ![s-f20-33-offer-versions-e-f20-12-support-plan-announced-phone, dark](s-f20-33-offer-versions-e-f20-12-support-plan-announced-phone-dark.png) |
+
+## s-f20-33-offer-versions-e-f20-12-support-plan-in-force-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f20-33-offer-versions-e-f20-12-support-plan-in-force-desktop, light](s-f20-33-offer-versions-e-f20-12-support-plan-in-force-desktop-light.png) | ![s-f20-33-offer-versions-e-f20-12-support-plan-in-force-desktop, dark](s-f20-33-offer-versions-e-f20-12-support-plan-in-force-desktop-dark.png) |
+
+## s-f20-33-offer-versions-e-f20-12-support-plan-in-force-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f20-33-offer-versions-e-f20-12-support-plan-in-force-phone, light](s-f20-33-offer-versions-e-f20-12-support-plan-in-force-phone-light.png) | ![s-f20-33-offer-versions-e-f20-12-support-plan-in-force-phone, dark](s-f20-33-offer-versions-e-f20-12-support-plan-in-force-phone-dark.png) |
 
 ---
 

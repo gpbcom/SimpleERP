@@ -20,6 +20,9 @@ A list of people invited together, with each line's check and result.
 
 ## Relations
 
+Its table is
+[`identity.bulk_invitation_batch`](../../../03-technical/data-model/tables/identity.md#identitybulk_invitation_batch).
+
 Each sent line creates one Invitation (E-F1-04).
 
 ## Lifecycle

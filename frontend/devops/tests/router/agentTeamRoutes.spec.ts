@@ -13,9 +13,9 @@ interface Expected {
 }
 
 const MAINTAINER = ['maintainer']
-const WITH_ENGINEER = ['maintainer', 'hosting_engineer']
+const WITH_ENGINEER = ['maintainer', 'hosting-engineer']
 const WITH_OWNER = ['maintainer', 'owner']
-const EVERYONE = ['hosting_engineer', 'maintainer', 'owner']
+const EVERYONE = ['hosting-engineer', 'maintainer', 'owner']
 
 const EXPECTED: Expected[] = [
   { name: 'agentTeamWorkContract', path: '/agent-team/contracts/:contractId', url: '/agent-team/contracts/c1', view: 'WorkContractView', roles: MAINTAINER },

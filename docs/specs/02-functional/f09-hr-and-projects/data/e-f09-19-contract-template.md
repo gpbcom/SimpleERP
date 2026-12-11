@@ -21,7 +21,10 @@ A contract template made of articles.
 
 ## Relations
 
-As its use cases.
+Its table is [`hr.contract_template`](../../../03-technical/data-model/tables/hr.md#hrcontract_template).
+
+- **Refers to:** [E-F15-18 Clause](../../f15-legal-assistant/data/e-f15-18-clause.md) (optional)
+- **Lists it holds:** article
 
 ## Lifecycle
 
@@ -59,5 +62,5 @@ None.
 
 ---
 
-⬅️ [E-F9-18 Project and task](e-f09-18-project-and-task.md) · ⬆️ [Up](README.md) ·
+⬅️ [E-F9-18 Project](e-f09-18-project-and-task.md) · ⬆️ [Up](README.md) ·
 ➡️ [E-F9-20 Equality index](e-f09-20-equality-index.md)

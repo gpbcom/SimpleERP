@@ -90,8 +90,8 @@ A few projects a year, hours every week, one claim a year.
 - [E-SC14-19 R&D project](../../data/e-sc14-19-r-d-project.md): created, changed, claimed
 - [E-F9-17](../../../../02-functional/f09-hr-and-projects/data/e-f09-17-timesheet-line.md): read, the approved timesheet
   lines
-- [E-F9-18](../../../../02-functional/f09-hr-and-projects/data/e-f09-18-project-and-task.md): read, the project and its
-  tasks
+- [E-F9-18](../../../../02-functional/f09-hr-and-projects/data/e-f09-18-project-and-task.md): read, the project
+- [E-F9-58 Project task](../../../../02-functional/f09-hr-and-projects/data/e-f09-58-project-task.md): read, its tasks
 - [E-F8-21](../../../../02-functional/f08-accounting/data/e-f08-21-corporate-tax-computation.md): changed, the year's
   tax computation with the credit
 

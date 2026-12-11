@@ -21,7 +21,10 @@ An AI agent and its settings.
 
 ## Relations
 
-As its use cases.
+Its table is [`ai.agent`](../../../03-technical/data-model/tables/ai.md#aiagent).
+
+- **Refers to:** [E-F3-24 Agent template](e-f03-24-agent-template.md) (optional)
+- **Referred to by:** [E-F8-15 Company card](../../f08-accounting/data/e-f08-15-company-card.md)
 
 ## Lifecycle
 

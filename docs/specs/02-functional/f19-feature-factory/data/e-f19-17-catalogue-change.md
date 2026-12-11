@@ -29,6 +29,8 @@ quote, the order from a catalogue entry and a fixed price.
 
 ## Relations
 
+Its table is [`factory.catalogue_change`](../../../03-technical/data-model/tables/factory.md#factorycatalogue_change).
+
 ```mermaid
 erDiagram
   CATALOGUE_CHANGE ||--|| FEATURE_REQUEST : opens

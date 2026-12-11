@@ -17,19 +17,22 @@ An asset and its depreciation.
 | value | money | yes | - | - | 32,000 EUR excl. VAT | no | no |
 | method | straight line, declining, declining then straight | yes | - | straight line | straight line | no | no |
 | duration | months | yes | - | - | 60 | no | no |
-| state | running, disposed, sold | yes | - | running | running | no | no |
+| state | running, disposed, sold | yes | disposed and sold are final | running | running | no | no |
 
 ## Relations
 
-As its use cases.
+Its table is [`accounting.fixed_asset`](../../../03-technical/data-model/tables/accounting.md#accountingfixed_asset).
+
+- **Referred to by:** [E-F8-41 Lease](e-f08-41-lease.md),
+  [E-SC20-15 Public asset](../../../08-sectors/sc20-public-bodies/data/e-sc20-15-public-asset.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Running : UC-F8-08
-  Running --> Disposed : UC-F8-08
-  Disposed --> Sold : UC-F8-08
+  [*] --> Running : the asset is put in service, UC-F8-08
+  Running --> Disposed : the asset is scrapped, UC-F8-08
+  Running --> Sold : the asset is sold and the gain or loss computed, UC-F8-08
 ```
 
 ## Indexes and search

@@ -22,6 +22,8 @@ How a record type's form is arranged for a role, on desktop and phone (D108, D11
 
 ## Relations
 
+Its table is [`config.form_layout`](../../../03-technical/data-model/tables/config.md#configform_layout).
+
 One default layout per record type, plus one per role at most.
 
 ## Lifecycle
@@ -33,6 +35,8 @@ stateDiagram-v2
 ```
 
 Drafted and published with the configuration (D97).
+
+No column holds this state: it is the one of the configuration it belongs to.
 
 ## Indexes and search
 

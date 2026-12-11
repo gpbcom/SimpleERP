@@ -17,7 +17,9 @@ One agent run, metered and audited.
 
 ## Relations
 
-As its use cases.
+Its table is [`devops.agent_run`](../../../03-technical/data-model/devops-database.md#devopsagent_run).
+
+- **Referred to by:** [E-F25-10 Agent run](e-f25-10-agent-run.md), [E-F25-10 Agent run](e-f25-10-agent-run.md)
 
 ## Lifecycle
 

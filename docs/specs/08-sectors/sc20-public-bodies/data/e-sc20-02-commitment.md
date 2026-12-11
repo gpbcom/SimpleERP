@@ -28,6 +28,8 @@ follows its use, and the order carries its number.
 
 ## Relations
 
+Its table is [`sc20.commitment`](../../../03-technical/data-model/tables/sc20.md#sc20commitment).
+
 ```mermaid
 erDiagram
   COMMITMENT }o--|| BUDGET : "uses"

@@ -19,7 +19,12 @@ A visitor's or customer's cart.
 
 ## Relations
 
-As its use cases.
+Its table is [`shop.cart`](../../../03-technical/data-model/tables/shop.md#shopcart).
+
+- **Refers to:** [E-F11-09 Customer account](e-f11-09-customer-account.md) (optional),
+  [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md) (optional)
+- **Lists it holds:** line
+- **Referred to by:** [E-F11-12 Cart reminder](e-f11-12-cart-reminder.md)
 
 ## Lifecycle
 

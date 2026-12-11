@@ -20,6 +20,9 @@ A question or a missing-receipt request on entries.
 
 ## Relations
 
+Its table is
+[`accounting.accountant_request`](../../../03-technical/data-model/tables/accounting.md#accountingaccountant_request).
+
 On Journal entries; answers and files linked.
 
 ## Lifecycle

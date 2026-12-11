@@ -13,12 +13,12 @@ interface Expected {
 
 const EXPECTED: Expected[] = [
   { name: 'approvals-list', path: '/approvals', titleKey: 'approval.approvalsList.title', roles: ['maintainer'] },
-  { name: 'approvals', path: '/approvals/review', titleKey: 'approval.approvals.title', roles: ['maintainer', 'hosting_engineer'] },
+  { name: 'approvals', path: '/approvals/review', titleKey: 'approval.approvals.title', roles: ['maintainer', 'hosting-engineer'] },
   { name: 'revisions', path: '/revisions', titleKey: 'agentPullRequest.revisions.title', roles: ['maintainer', 'owner'] },
-  { name: 'agent-rights', path: '/agent-rights', titleKey: 'agentRun.agentRights.title', roles: ['hosting_engineer', 'maintainer'] },
-  { name: 'agent-costs', path: '/agent-costs', titleKey: 'agentRun.agentCosts.title', roles: ['hosting_engineer', 'maintainer', 'owner'] },
+  { name: 'agent-rights', path: '/agent-rights', titleKey: 'agentRun.agentRights.title', roles: ['hosting-engineer', 'maintainer'] },
+  { name: 'agent-costs', path: '/agent-costs', titleKey: 'agentRun.agentCosts.title', roles: ['hosting-engineer', 'maintainer', 'owner'] },
   { name: 'agent-quality', path: '/agent-quality', titleKey: 'approval.agentQuality.title', roles: ['maintainer'] },
-  { name: 'agent-runs-list', path: '/agent-runs', titleKey: 'agentRun.agentRuns.title', roles: ['maintainer', 'hosting_engineer'] },
+  { name: 'agent-runs-list', path: '/agent-runs', titleKey: 'agentRun.agentRuns.title', roles: ['maintainer', 'hosting-engineer'] },
 ]
 
 function aRouter(): Router {

@@ -1,11 +1,11 @@
 # Graph Report - config
 
 ## Corpus Check
-- 4 files · ~1,219 words
+- 4 files · ~1,231 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 48 nodes · 69 edges · 11 communities (0 shown, 11 thin omitted)
+- 50 nodes · 71 edges · 11 communities (0 shown, 11 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 3 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
@@ -41,6 +41,6 @@
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `EnvironmentOverrides` connect `EnvironmentOverrides` to `app_config_loader.py`, `._unknown`, `.__init__`, `.__init__`, `AppConfigLoader`?**
-  _High betweenness centrality (0.486) - this node is a cross-community bridge._
+  _High betweenness centrality (0.492) - this node is a cross-community bridge._
 - **Why does `AppConfigLoader` connect `AppConfigLoader` to `app_config_loader.py`, `EnvironmentOverrides`, `.read`, `.__init__`, `._check_defaults`, `._read_file`?**
-  _High betweenness centrality (0.288) - this node is a cross-community bridge._
+  _High betweenness centrality (0.281) - this node is a cross-community bridge._

@@ -21,14 +21,18 @@ What can be sold for an event: sessions, ticket types, prices, quotas per channe
 
 ## Relations
 
+Its table is [`marketing.ticket_type`](../../../03-technical/data-model/tables/marketing.md#marketingticket_type).
+
 Belongs to an Event (E-F5-07); Tickets are issued from it.
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
+  state "On sale" as OnSale
   [*] --> Draft : UC-F5-17
-  Draft --> Closed : UC-F5-17
+  Draft --> OnSale : UC-F5-17
+  OnSale --> Closed : UC-F5-17
 ```
 
 Draft, on sale, closed.

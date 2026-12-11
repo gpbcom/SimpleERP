@@ -18,7 +18,12 @@ Downloaded tachograph data.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc07.tachograph_file`](../../../03-technical/data-model/tables/sc07.md#sc07tachograph_file).
+
+- **Refers to:** [E-F9-13 Company vehicle](../../../02-functional/f09-hr-and-projects/data/e-f09-13-company-vehicle.md)
+  (optional), [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md)
+  (optional)
+- **Lists it holds:** infringement
 
 ## Lifecycle
 

@@ -19,7 +19,11 @@ A landed cost in purchasing and stock.
 
 ## Relations
 
-As its use cases.
+Its table is [`stock.landed_cost`](../../../03-technical/data-model/tables/stock.md#stocklanded_cost).
+
+- **Refers to:** [E-F7-05 Supplier invoice](e-f07-05-supplier-invoice.md), [E-F7-04 Transfer](e-f07-04-transfer.md)
+  (optional)
+- **Lists it holds:** receipt
 
 ## Lifecycle
 

@@ -17,7 +17,7 @@ A pull request opened by an agent.
 
 ## Relations
 
-As its use cases.
+It has no table: GitHub pull request.
 
 ## Lifecycle
 

@@ -38,6 +38,9 @@ explanation or a human review: given, logged),
 
 ## Relations
 
+Its table is
+[`meetings.human_review_request`](../../../03-technical/data-model/tables/meetings.md#meetingshuman_review_request).
+
 About one [scorecard](e-f04-06-scorecard.md) or one [evaluation grid](e-f04-07-evaluation-grid.md), and through it one
 [meeting](e-f04-01-meeting.md); asked by the scored seller or by the candidate, an
 [applicant](../../f09-hr-and-projects/data/e-f09-07-applicant.md); answered by a

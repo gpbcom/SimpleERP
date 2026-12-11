@@ -13,14 +13,20 @@ Days granted to an employee.
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
-| type | time-off type | yes | - | - | Paid leave | no | no |
+| type | link to [E-F9-53 Time-off type](e-f09-53-time-off-type.md) | yes | a visible type that needs an allocation | - | Paid leave | no | no |
 | kind | regular, accrual | yes | - | regular | accrual | no | no |
 | days | number | yes | - | - | 25 | no | no |
 | validity | dates | no | - | - | 2026-06-01 to 2027-05-31 | no | no |
 
 ## Relations
 
-As its use cases.
+Its table is [`hr.time_off_allocation`](../../../03-technical/data-model/tables/hr.md#hrtime_off_allocation).
+
+- **Refers to:** [E-F9-53 Time-off type](e-f09-53-time-off-type.md),
+  [E-F9-01 Employee record](e-f09-01-employee-record.md) (optional)
+
+- [E-F9-53 Time-off type](e-f09-53-time-off-type.md): the list value this record uses; a hidden value stays on the
+  records that already use it
 
 ## Lifecycle
 

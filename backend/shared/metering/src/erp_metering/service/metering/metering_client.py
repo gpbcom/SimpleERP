@@ -7,16 +7,17 @@ from typing import Awaitable, Callable, Optional, Tuple
 # First-party imports
 from erp_metering.storage.metering_server.metering_server import MeteringServerRepository
 from erp_metering.storage.usage_event.usage_event_writer import UsageEventWriter
-from erp_models.events.usage_event.usage_event import UsageEvent
+from erp_models.events.usage import UsageEvent
 from erp_models.exceptions.errors import (
     SEMeteringBudgetExhaustedError,
     SEMeteringReservationRefusedError,
     SEMeteringServerUnavailableError,
 )
-from erp_models.money.money.money import Money
-from erp_models.schema.paid_call.paid_call import PaidCall
-from erp_models.schema.settlement.settlement import Settlement
-from erp_models.times.utc_timestamp.utc_timestamp import UtcTimestamp
+from erp_models.ids.record_id import RecordId
+from erp_models.money.money import Money
+from erp_models.schema.metering.paid_call import PaidCall
+from erp_models.schema.metering.settlement import Settlement
+from erp_models.times.utc_timestamp import UtcTimestamp
 
 
 class MeteringClient:
@@ -78,15 +79,15 @@ class MeteringClient:
             "The call was not made."
         )
 
-    async def _admit(self, paid_call: PaidCall) -> Tuple[Optional[str], bool]:
+    async def _admit(self, paid_call: PaidCall) -> Tuple[Optional[RecordId], bool]:
         """Check the budget and reserve the estimated cost.
 
         Args:
             paid_call (PaidCall): The call to admit.
 
         Returns:
-            Tuple[Optional[str], bool]: The reservation id, ``None`` when there is none, and whether the call is over
-                budget.
+            Tuple[Optional[RecordId], bool]: The reservation id, ``None`` when there is none, and whether the call is
+                over budget.
 
         Raises:
             SEMeteringBudgetExhaustedError: When the budget is spent and the call has no legal duty.
@@ -113,11 +114,11 @@ class MeteringClient:
         self.logger.debug("Admitted a call of %s.", paid_call.module)
         return reservation.reservation_id, over_budget
 
-    async def _release(self, reservation_id: Optional[str]) -> None:
+    async def _release(self, reservation_id: Optional[RecordId]) -> None:
         """Release a reservation after a failed call, without ever raising.
 
         Args:
-            reservation_id (Optional[str]): The reservation to release, if any.
+            reservation_id (Optional[RecordId]): The reservation to release, if any.
         """
         if reservation_id is None:
             return
@@ -126,11 +127,11 @@ class MeteringClient:
         except SEMeteringServerUnavailableError:
             self.logger.warning("Reservation %s could not be released.", reservation_id)
 
-    async def _settle(self, reservation_id: Optional[str], actual_cost: Money) -> None:
+    async def _settle(self, reservation_id: Optional[RecordId], actual_cost: Money) -> None:
         """Settle a reservation with the real cost, without ever raising.
 
         Args:
-            reservation_id (Optional[str]): The reservation to settle, if any.
+            reservation_id (Optional[RecordId]): The reservation to settle, if any.
             actual_cost (Money): What the call really cost.
         """
         if reservation_id is None:

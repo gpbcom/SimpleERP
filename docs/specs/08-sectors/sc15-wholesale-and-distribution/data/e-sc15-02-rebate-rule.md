@@ -18,7 +18,10 @@ A conditional rebate.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc15.rebate_rule`](../../../03-technical/data-model/tables/sc15.md#sc15rebate_rule).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md)
 
 ## Lifecycle
 

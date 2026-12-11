@@ -19,6 +19,8 @@ The subject and body of one outgoing email, per language (D119).
 
 ## Relations
 
+Its table is [`config.email_template`](../../../03-technical/data-model/tables/config.md#configemail_template).
+
 The branding and sender address are company settings shared by every email.
 
 ## Lifecycle

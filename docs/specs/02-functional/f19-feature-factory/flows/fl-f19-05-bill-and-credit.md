@@ -60,7 +60,7 @@ sequenceDiagram
 | [E-F19-08 Promotion credit](../data/e-f19-08-promotion-credit.md) | Active | 1 [S-F19-15](../screens/05-bill-and-credit/s-f19-15-credits.md); 3 [S-F19-19](../screens/05-bill-and-credit/s-f19-19-feature-board.md) | Promotion credits |
 | [E-F19-12 Feature refund](../data/e-f19-12-feature-refund.md) | Proposed, Refused | 3 [S-F19-19](../screens/05-bill-and-credit/s-f19-19-feature-board.md) | Feature refunds |
 | [E-F19-15 Factory posting](../data/e-f19-15-factory-posting.md) | Prepared, Posted, Reconciled | 1 [S-F19-15](../screens/05-bill-and-credit/s-f19-15-credits.md); 2 [S-F19-16](../screens/05-bill-and-credit/s-f19-16-invoices.md); 4, 5 [S-F19-25](../screens/05-bill-and-credit/s-f19-25-factory-accounting.md) | Factory postings |
-| [E-F6-06 Customer payment](../../f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Refused | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
+| [E-F6-06 Customer payment](../../f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Failed | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
 
 ## Errors
 

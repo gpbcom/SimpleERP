@@ -126,6 +126,37 @@ class LockRebuilder:
     # Publicly Exposed Methods #
     ############################
 
+    def lock_names(self) -> List[str]:
+        """Return the lock files the harness rebuilds.
+
+        Returns:
+            List[str]: ``uv.lock`` and ``pnpm-lock.yaml``.
+        """
+        return [lock for lock, _, _ in self.LOCK_FILES]
+
+    def rebuild_in(self, tree: Path, lock: str) -> Tuple[Optional[bytes], List[str]]:
+        """Rebuild one lock file in a clean tree that already holds the files it is computed from.
+
+        Args:
+            tree (Path): The clean tree.
+            lock (str): The lock file, one of ``lock_names``.
+
+        Returns:
+            Tuple[Optional[bytes], List[str]]: The rebuilt lock, or ``None`` with a note when its tool is missing or
+            the file is no lock.
+
+        Raises:
+            SETicketTreeError: When the lock cannot be rebuilt: CI would refuse it too.
+        """
+        for name, _, command in self.LOCK_FILES:
+            if name == lock and shutil.which(command[0]):
+                return self._rebuild(tree, lock, command), []
+            if name == lock:
+                self.logger.warning("%s is not rebuilt: %s is missing.", lock, command[0])
+                return None, [f"{lock} is not rebuilt: {command[0]} is not installed."]
+        self.logger.warning("%s is no lock file the harness rebuilds.", lock)
+        return None, [f"{lock} is not rebuilt: it is no lock file."]
+
     def derives(self, home: Path, own: List[str]) -> bool:
         """Tell whether the ticket's own changes call for writing files again in a clean tree.
 

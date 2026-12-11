@@ -6,11 +6,11 @@ from typing import List, Optional
 
 # First-party imports
 from erp_context.service.policy.policy import Policy
-from erp_models.catalogs.refusal.refusal_catalog import RefusalCatalog
+from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.context.enums import PolicyEffect, RefusalReason
-from erp_models.context.record_ref.record_ref import RecordRef
-from erp_models.context.rights_decision.rights_decision import RightsDecision
-from erp_models.context.user_context.user_context import UserContext
+from erp_models.context.record_ref import RecordRef
+from erp_models.context.rights_decision import RightsDecision
+from erp_models.context.user import UserContext
 from erp_models.exceptions.errors import SEAccessDeniedError
 
 
@@ -64,11 +64,11 @@ class RightsService:
             self.catalog.code_for(reason).code,
             reason,
             user.user_id,
-            user.company_id.value,
+            user.company_id,
             action,
             record.record_type,
             record.record_id,
-            record.company_id.value,
+            record.company_id,
         )
         return RightsDecision(allowed=False, reason=reason)
 
@@ -87,6 +87,12 @@ class RightsService:
         Returns:
             RightsDecision: The decision, with its reason when refused.
         """
+        self.logger.info(
+            "Start deciding the action %s of user %s on a record of company %s.",
+            action,
+            user.user_id,
+            record.company_id,
+        )
         if record.company_id != user.company_id:
             return self._refuse(RefusalReason.OTHER_COMPANY, user, action, record)
         denied = False
@@ -94,11 +100,13 @@ class RightsService:
         for policy in self.policies:
             match policy.vote(user, action, record):
                 case PolicyEffect.DENY:
+                    self.logger.info("A policy voted deny on the action %s of user %s.", action, user.user_id)
                     denied = True
                 case PolicyEffect.ALLOW:
+                    self.logger.info("A policy voted allow on the action %s of user %s.", action, user.user_id)
                     granted = True
                 case PolicyEffect.ABSTAIN:
-                    pass
+                    self.logger.info("A policy voted abstain on the action %s of user %s.", action, user.user_id)
         if denied:
             return self._refuse(RefusalReason.POLICY_DENIED, user, action, record)
         if granted:
@@ -123,6 +131,7 @@ class RightsService:
         Returns:
             bool: ``True`` when permitted.
         """
+        self.logger.info("Start checking whether user %s is allowed the action %s.", user.user_id, action)
         return self.decide(user, action, record).allowed
 
     def enforce(self, user: UserContext, action: str, record: RecordRef) -> None:
@@ -136,6 +145,7 @@ class RightsService:
         Raises:
             SEAccessDeniedError: When the request is refused.
         """
+        self.logger.info("Start enforcing the action %s of user %s.", action, user.user_id)
         decision = self.decide(user, action, record)
         if decision.allowed or decision.reason is None:
             return

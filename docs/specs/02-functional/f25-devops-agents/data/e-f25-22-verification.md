@@ -29,6 +29,8 @@ spec pull request's statements, a verification checks a whole candidate commit a
 
 ## Relations
 
+It has no table: kept with the run on GitHub, as the harness does today.
+
 ```mermaid
 erDiagram
   VERIFICATION }o--|| AGENT_TICKET : checks

@@ -20,6 +20,8 @@ A public customer's Chorus Pro references.
 
 ## Relations
 
+Its table is [`sales.public_buyer_setting`](../../../03-technical/data-model/tables/sales.md#salespublic_buyer_setting).
+
 One per public Customer; Invoices carry the engagement number.
 
 ## Lifecycle

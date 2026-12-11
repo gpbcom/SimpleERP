@@ -10,9 +10,9 @@
 ## Summary
 
 The administrator buys prepaid packs of units (AI tokens, scraped pages, connector calls) for one kind of paid usage,
-and may let SimpleERP top a pack up automatically when it runs low. Usage draws a pack down after the plan's monthly
-quota and before units are billed one by one. The owner approves packs above a set amount. A pack never buys more than
-the budget of its level leaves.
+and may let SimpleERP top a pack up automatically when it runs low. Usage draws a pack down after the hosted offer's
+monthly quota and before units are billed one by one. The owner approves packs above a set amount. A pack never buys
+more than the budget of its level leaves.
 
 ## Personas
 

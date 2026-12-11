@@ -30,6 +30,8 @@ which only repeats an invoice: it adds the equipment, the legal check-ups and th
 
 ## Relations
 
+Its table is [`sc19.maintenance_contract`](../../../03-technical/data-model/tables/sc19.md#sc19maintenance_contract).
+
 ```mermaid
 erDiagram
   MAINTENANCE_CONTRACT }o--|| CUSTOMER : covers

@@ -22,6 +22,8 @@ A manager's approvals handed to a deputy for dated period.
 
 ## Relations
 
+Its table is [`admin.approval_delegation`](../../../03-technical/data-model/tables/admin.md#adminapproval_delegation).
+
 One delegator and one deputy, both Users; approvals routed during it record it.
 
 ## Lifecycle

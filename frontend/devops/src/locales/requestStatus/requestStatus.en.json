@@ -1,0 +1,102 @@
+{
+  "nav": {
+    "myRequests": "My requests",
+    "requestStatus": "Request status"
+  },
+  "requests": {
+    "status": {
+      "received": "Received",
+      "studied": "Studied",
+      "planned": "Planned with release {release}",
+      "shipped": "Shipped with release {release}",
+      "declined": "Declined: {reason}"
+    }
+  },
+  "myRequests": {
+    "title": "My requests",
+    "status": {
+      "received": "Received",
+      "studied": "Studied",
+      "planned": "Planned",
+      "shipped": "Shipped",
+      "declined": "Declined"
+    },
+    "active": "Active",
+    "release": "Release {release}",
+    "vote": "Vote",
+    "refresh": "Refresh",
+    "comment": {
+      "label": "Your comment",
+      "send": "Send comment",
+      "sent": "Comment sent: {text}"
+    },
+    "empty": {
+      "title": "No request yet",
+      "message": "Your requests will show here with their status."
+    },
+    "readOnly": "Read only: Own company only",
+    "loading": "Loading your requests",
+    "offline": {
+      "banner": "Statuses last loaded stay readable. Every action is disabled until the connection is back."
+    },
+    "error": {
+      "title": "Your requests cannot be loaded",
+      "why": "The service did not answer.",
+      "retry": "Try again",
+      "reference": "Reference"
+    },
+    "column": {
+      "request": "Request",
+      "status": "Status"
+    }
+  },
+  "shipped": {
+    "title": "Shipped request",
+    "release": "Shipped in release {release}",
+    "aiDisclosed": "This text was written with the help of AI.",
+    "status": {
+      "received": "Received",
+      "studied": "Studied",
+      "planned": "Planned",
+      "shipped": "Shipped",
+      "declined": "Declined"
+    },
+    "rating": {
+      "label": "Your rating from 1 to 5",
+      "save": "Save rating",
+      "saved": "Thank you, your rating is saved."
+    },
+    "notFound": "No shipped notice for this request.",
+    "readOnly": "Read only: Always read-only",
+    "loading": "Loading the notice",
+    "offline": "Every action is disabled until the connection is back.",
+    "error": {
+      "title": "The notice cannot be loaded",
+      "why": "The service did not answer.",
+      "retry": "Try again",
+      "reference": "Reference"
+    }
+  },
+  "requestStatus": {
+    "title": "Request status",
+    "kpi": {
+      "count": "requests"
+    },
+    "facet": {
+      "state": "State",
+      "status": "Status"
+    },
+    "column": {
+      "request": "Request",
+      "status": "Status"
+    },
+    "status": {
+      "received": "Received",
+      "studied": "Studied",
+      "planned": "Planned",
+      "shipped": "Shipped",
+      "declined": "Declined"
+    },
+    "empty": "No request status yet"
+  }
+}

@@ -164,7 +164,7 @@ test.describe('S-F25-L22 Verifications', () => {
 
   test('Error says the query failed and Retry asks again', async ({ page }) => {
     await asPersona(page, 'U47')
-    await refuse(page, 'verifications', 'query_failed', {}, { method: 'GET', status: 500 })
+    await refuse(page, 'verifications', 'query-failed', {}, { method: 'GET', status: 500 })
     await page.goto(ROUTE)
     await expect(page.getByRole('alert')).toBeVisible()
     await serve(page, 'verifications', pageOf(buildRows(3)))

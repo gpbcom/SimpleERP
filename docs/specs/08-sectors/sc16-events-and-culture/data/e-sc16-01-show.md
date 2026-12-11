@@ -20,19 +20,34 @@ An event as the venue plans it, with venue, capacity and budget; its sessions an
 
 ## Relations
 
-As its use cases.
+Its table is [`sc16.live_show`](../../../03-technical/data-model/tables/sc16.md#sc16live_show).
+
+- **Refers to:**
+  [E-F5-07 Registration event](../../../02-functional/f05-social-media/data/e-f05-07-registration-event.md) (optional)
+- **Referred to by:** [E-SC16-04 Artist contract](e-sc16-04-artist-contract.md),
+  [E-SC16-17 Attendee message](e-sc16-17-attendee-message.md),
+  [E-SC16-19 Cashless account](e-sc16-19-cashless-account.md), [E-SC16-02 Event budget](e-sc16-02-event-budget.md),
+  [E-SC16-06 Performer declaration](e-sc16-06-performer-declaration.md),
+  [E-SC16-14 Safety file](e-sc16-14-safety-file.md), [E-SC16-15 Show declaration](e-sc16-15-show-declaration.md),
+  [E-SC16-07 Ticket order](e-sc16-07-ticket-order.md), [E-SC16-18 Ticket refund](e-sc16-18-ticket-refund.md),
+  [E-SC16-21 Tour date](e-sc16-21-tour-date.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
   state "On sale" as OnSale
-  [*] --> OnSale : UC-SC16-01
-  OnSale --> Approved : UC-SC16-01
-  Approved --> Paid : BR-SC16-03
-  Approved --> Held : BR-SC16-03
-  Held --> Paid : BR-SC16-03
+  [*] --> Planned : the producer creates it with its budget, UC-SC16-01
+  Planned --> Approved : the owner approves the budget, UC-SC16-01
+  Approved --> OnSale : the tickets are sold, BR-SC16-03
+  Approved --> Held : it takes place without a sale, UC-SC16-01
+  OnSale --> Held : it takes place, BR-SC16-03
+  Planned --> Cancelled : UC-SC16-01
+  Approved --> Cancelled : UC-SC16-01
+  OnSale --> Cancelled : UC-SC16-01
 ```
+
+Paid and held seats are states of the tickets, not of the show (BR-SC16-03).
 
 ## Indexes and search
 

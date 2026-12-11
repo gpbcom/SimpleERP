@@ -17,7 +17,19 @@ A proposed purchase.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`purchasing.purchase_request`](../../../03-technical/data-model/tables/purchasing.md#purchasingpurchase_request).
+
+- **Refers to:** [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md),
+  [E-F2-01 Custom field](../../../02-functional/f02-no-code-configuration/data/e-f02-01-custom-field.md) (optional),
+  [E-F9-03 Department](../../../02-functional/f09-hr-and-projects/data/e-f09-03-department.md) (optional),
+  [E-F9-18 Project](../../../02-functional/f09-hr-and-projects/data/e-f09-18-project-and-task.md) (optional),
+  [E-F7-01 Supplier record](../../../02-functional/f07-purchasing-and-stock/data/e-f07-01-supplier-record.md)
+  (optional), [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md) (optional)
+- **Lists it holds:** line
+- **Referred to by:**
+  [E-F7-13 Call for tenders](../../../02-functional/f07-purchasing-and-stock/data/e-f07-13-call-for-tenders.md),
+  [E-F7-03 Purchase order](../../../02-functional/f07-purchasing-and-stock/data/e-f07-03-purchase-order.md)
 
 ## Lifecycle
 

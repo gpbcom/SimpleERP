@@ -21,6 +21,8 @@ The accounting entry of a factory invoice, credit note, refund or payment, sent 
 
 ## Relations
 
+Its table is [`factory.factory_posting`](../../../03-technical/data-model/tables/factory.md#factoryfactory_posting).
+
 ```mermaid
 erDiagram
   HOSTED_INVOICE ||--o{ FACTORY_POSTING : posted_as

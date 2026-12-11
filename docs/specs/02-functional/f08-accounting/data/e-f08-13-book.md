@@ -15,17 +15,27 @@ An accounting book of a company.
 |---|---|---|---|---|---|---|---|
 | framework | French GAAP, IFRS, management | yes | CR-FR-064 | French GAAP | IFRS | no | no |
 | adjustments | entries | no | BR-F8-10 | - | IFRS 16 | no | no |
+| state | Open, Closed | yes | the lifecycle below | Open | Open | no | no |
+| state | Open, Closed | yes | the lifecycle below | Open | Open | no | no |
+| state | Open, Closed | yes | the lifecycle below | Open | Open | no | no |
+| state | Open, Closed | yes | the lifecycle below | Open | Open | no | no |
+| state | Open, Closed | yes | the lifecycle below | Open | Open | no | no |
 
 ## Relations
 
-As its use cases.
+Its table is
+[`accounting.accounting_book`](../../../03-technical/data-model/tables/accounting.md#accountingaccounting_book).
+
+- **Refers to:** [E-F8-03 Journal entry](e-f08-03-journal-entry.md) (optional)
+- **Lists it holds:** adjustment
+- **Referred to by:** [E-F8-41 Lease](e-f08-41-lease.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Closed : UC-F8-15
-  Closed --> Refused : UC-F8-15
+  [*] --> Open : accounting adds the book, UC-F8-15
+  Open --> Closed : the book is closed and refuses entries, UC-F8-15
 ```
 
 ## Indexes and search

@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from erp_context.storage.request_context.request_context import RequestContextStore
-from erp_models.catalogs.refusal.refusal_catalog import RefusalCatalog
+from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from tests.api.company_context.helpers import build_app, load_catalog
 
 

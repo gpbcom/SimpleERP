@@ -38,8 +38,8 @@ flowchart TD
   RUN --> SC[AI assistant scores each profile with a reason]
   SC --> SL[HR shortlists]
   SL --> AP[HR approves the shortlist and the templates once]
-  AP --> D0[Day 0 invitation with a note, or a message if connected]
-  D0 --> MODE{Sending mode fixed when the sequence started}
+  AP --> DAY0[Day 0 invitation with a note, or a message if connected]
+  DAY0 --> MODE{Sending mode fixed when the sequence started}
   MODE -- prepared --> TSK[A task with Send in HR's task list]
   TSK -- HR clicks Send --> SND[Sent through Unipile within the limits]
   TSK -- not sent within 7 days --> EXP[Expired, as if not answered]
@@ -111,7 +111,7 @@ sequenceDiagram
 | [E-F9-45 Prospect](../data/e-f09-45-prospect.md) | Found, Shortlisted, Discarded, Invited, Connected, Waiting for HR, Applicant, Declined, No answer, Erased | 2, 3 [S-F9-37](../screens/02-recruit/s-f09-37-linkedin-sourcing-search.md); 5, 6 [S-F9-39](../screens/02-recruit/s-f09-39-prospect-conversations.md) | Prospects |
 | [E-F9-46 Outreach sequence](../data/e-f09-46-outreach-sequence.md) | Draft, Running, Paused, Ended | 4 [S-F9-38](../screens/02-recruit/s-f09-38-outreach-sequence.md) | Outreach sequences |
 | [E-F9-47 Outreach message](../data/e-f09-47-outreach-message.md) | Planned, Prepared, Sent, Failed, Cancelled, Expired, Received, Classified, Reviewed | 5, 6 [S-F9-39](../screens/02-recruit/s-f09-39-prospect-conversations.md) | Outreach messages |
-| [E-F9-18 Project and task](../data/e-f09-18-project-and-task.md) | Active, Done (the task of a prepared message) | 5, 6 [S-F9-17](../screens/06-plan-and-deliver-work/s-f09-17-projects.md) | Project and tasks |
+| [E-F9-58 Project task](../data/e-f09-58-project-task.md) | Active, Done (the task of a prepared message) | 5, 6 [S-F9-17](../screens/06-plan-and-deliver-work/s-f09-17-projects.md) | Project and tasks |
 | [E-F9-07 Applicant](../data/e-f09-07-applicant.md) | Active (created at the first stage) | 6 [S-F9-39](../screens/02-recruit/s-f09-39-prospect-conversations.md); 7 [S-F9-06](../screens/02-recruit/s-f09-06-applicant-pipeline.md) | Applicants |
 | [E-F9-06 Job position](../data/e-f09-06-job-position.md) | Active | 2, 3 [S-F9-37](../screens/02-recruit/s-f09-37-linkedin-sourcing-search.md); 5, 6 [S-F9-39](../screens/02-recruit/s-f09-39-prospect-conversations.md); 7 [S-F9-06](../screens/02-recruit/s-f09-06-applicant-pipeline.md) | Job positions |
 

@@ -27,6 +27,8 @@ accountant, who checks and pays.
 
 ## Relations
 
+Its table is [`sc20.treasury_exchange`](../../../03-technical/data-model/tables/sc20.md#sc20treasury_exchange).
+
 ```mermaid
 erDiagram
   TREASURY_EXCHANGE ||--o{ PAYMENT_ORDER : carries

@@ -30,6 +30,8 @@ balances at one date: a parallel run compares a whole period of activity.
 
 ## Relations
 
+Its table is [`onboarding.parallel_run`](../../../03-technical/data-model/tables/onboarding.md#onboardingparallel_run).
+
 ```mermaid
 erDiagram
   PARALLEL_RUN }o--|| MIGRATION_SOURCE : compares

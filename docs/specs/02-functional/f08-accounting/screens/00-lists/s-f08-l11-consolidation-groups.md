@@ -51,8 +51,10 @@ to find, filter, total and act on many consolidation groups at once
 
 | Label | Field | Format | Sortable |
 |---|---|---|---|
-| Companies | companies | text | yes |
-| State | state | badge: Active | yes |
+| Name | name | text | yes |
+| Parent company | parent company | text | yes |
+| Members | members | count | yes |
+| State | state | badge: Draft, Active, Closed | yes |
 
 Secrets are never a column (VR-4).
 
@@ -60,17 +62,19 @@ Secrets are never a column (VR-4).
 
 | Facet | Values | Counted on |
 |---|---|---|
-| State | Active | the visible rows (D488) |
+| State | Draft, Active, Closed | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).
 
 ## Related-record filters
 
-None: consolidation groups link to no other record type in their fields.
+- Groups that hold a chosen member company.
+- From the other side: the member companies that have stopped sharing.
 
 ## KPI strip
 
 - Count of the visible rows.
+- Needs attention: count in the state Draft.
 
 Recomputed on the filtered visible rows (D487, C-16).
 

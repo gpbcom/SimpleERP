@@ -7,9 +7,9 @@ from pathlib import Path
 from typing import ClassVar, Dict, Optional, Pattern
 
 # First-party imports
-from erp_models.catalogs.country.country_pack import CountryPack
 from erp_models.catalogs.country.exceptions import SECountryPackUnreadable
-from erp_models.configuration.country_rules_config.country_rules_config import CountryRulesConfig
+from erp_models.catalogs.country.pack import CountryPack
+from erp_models.configuration.country_rules import CountryRulesConfig
 from erp_models.exceptions.errors import SECountryPackNotFoundError
 
 
@@ -59,6 +59,7 @@ class CountryPackRepository:
             SECountryPackNotFoundError: If the country is not two ASCII letters, or has no pack file.
             SECountryPackUnreadable: If the pack file cannot be read or is invalid.
         """
+        self.logger.info("Start reading one country pack.")
         code = country.strip().upper()
         if not self.COUNTRY_PATTERN.fullmatch(code):
             self.logger.error("Refused a country that is not two ASCII letters.")

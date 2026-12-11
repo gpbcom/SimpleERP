@@ -93,4 +93,4 @@ None.
 ---
 
 ⬅️ [S-F20-17 Assistant rights](s-f20-17-assistant-rights.md) · ⬆️ [Up](README.md) ·
-➡️ [S-F20-19 Support plans](s-f20-19-support-plans.md)
+➡️ [S-F20-19 Hosted offers](s-f20-19-support-plans.md)

@@ -8,7 +8,10 @@
 
 ## Summary
 
-Legal notices, terms, privacy and cookie policies, mediator, versioned and linked at checkout.
+Legal notices, terms, privacy and cookie policies, mediator, versioned and linked at checkout, and the consent banner.
+The same pages serve every website, self-hosted or hosted
+([D599](../../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2), and absorb
+UC-F18-08.
 
 ## Personas
 
@@ -47,10 +50,12 @@ F11 set up for the company.
 ## Alternative flows
 
 - 4a. New version: customers told.
+- 1a. A law change: the pages are regenerated from the country pack and the administrator reviews them.
 
 ## Error flows
 
 - 2e. A mandatory notice missing: publishing refused.
+- 1e. A legal identifier missing, such as the company's registration number: the administrator is asked for it.
 
 ## Business rules
 

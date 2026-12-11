@@ -15,7 +15,11 @@ which writes, between the `<!-- timings -->` markers of `PROGRESS.md`, measured 
 - the **overall ticket time** (first start to last activity), the time with agents working, the time between runs
   (approvals, fixes) and the number of runs;
 - the **tokens consumed**: input, output, cache write and cache read, in total and **by model**;
-- per run: per phase and **per step**, the start, end, elapsed time and tokens.
+- per run: per phase and **per step**, the **effort level** (from the step's transcript, else its agent file), the
+  **turns** (its replies, each counted once), the start, end, elapsed time and tokens. A step that ended without its
+  result (its journal's `failed` event, L-62) shows 🧱 and `🧱 capped at N turns` when its turns reach its file's
+  `maxTurns`, else ❌ and `ended without its result`; a verifier whose checks failed, and a reviewer that asked for
+  changes, show 🔁 (L-81). TKT-7 compares effort levels on these figures (`efficiency.py effort`).
 
 The 📝 Events table above it holds what the timings cannot measure: approvals, decisions, merges, verdicts, stops,
 each with its time. **Its rows are written by a command, never by hand** (LV-P0-09: the scribe spent 136 steps and
@@ -52,6 +56,6 @@ What the timings measure, they measure once and in full:
 **Check:** `PROGRESS.md` of every ticket has the timings block, updated after its last run; the tests of
 `tests/harness/progress/` pass (event rows written once and in order, a table made when missing, each API call
 counted once, the first-call context, the code review events, the coordinator's work split by branch, the timings
-written into `--file`), and those of `tests/harness/workflows/events/` (the workflows write their rows with
+written into `--file`, each step's effort and turns and the capped label, `test_progress_turns.py`), and those of `tests/harness/workflows/events/` (the workflows write their rows with
 `progress.py event` and the scribe appends none, a row with quotes, `$` and backticks reaches the table unchanged, a
 checkout without the command gets its rows from the scribe).

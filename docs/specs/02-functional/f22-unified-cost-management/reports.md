@@ -7,7 +7,8 @@
 
 ## Dashboards
 
-Costs per module, feature, provider and team; budgets used; forecast; anomalies; the hosted quota.
+Costs per module, feature, provider and team; budgets used; forecast; anomalies; the hosted quota of each usage, storage
+included.
 
 ## KPIs
 

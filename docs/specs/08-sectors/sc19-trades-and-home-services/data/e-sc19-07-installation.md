@@ -28,6 +28,8 @@ hours: it adds the ordered steps of an installation kind and the grant check bef
 
 ## Relations
 
+Its table is [`sc19.installation`](../../../03-technical/data-model/tables/sc19.md#sc19installation).
+
 ```mermaid
 erDiagram
   INSTALLATION }o--|| QUOTE : "follows"

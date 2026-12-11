@@ -35,6 +35,8 @@ and monthly value are what [S-F13-17 Benefits](../screens/04-events/s-f13-17-ben
 
 ## Relations
 
+Its table is [`payroll.employee_benefit`](../../../03-technical/data-model/tables/payroll.md#payrollemployee_benefit).
+
 ```mermaid
 erDiagram
   EMPLOYEE_PAY_PROFILE ||--o{ EMPLOYEE_BENEFIT : receives

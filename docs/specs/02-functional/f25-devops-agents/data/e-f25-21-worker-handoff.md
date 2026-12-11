@@ -34,6 +34,8 @@ states the result.
 
 ## Relations
 
+It has no table: kept with the run on GitHub, as the harness does today.
+
 ```mermaid
 erDiagram
   WORKER_HANDOFF }o--|| WORK_CONTRACT : checked_against

@@ -31,6 +31,9 @@ shows, one row per value, from [E-F13-24 Payroll cost allocation](e-f13-24-payro
 
 ## Relations
 
+Its table is
+[`accounting.analytic_axis`](../../../03-technical/data-model/tables/accounting.md#accountinganalytic_axis).
+
 ```mermaid
 erDiagram
   ANALYTIC_PLAN ||--o{ ANALYTIC_AXIS : holds

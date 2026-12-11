@@ -21,6 +21,8 @@ Something someone must do after a meeting (D225).
 
 ## Relations
 
+Its table is [`meetings.action_item`](../../../03-technical/data-model/tables/meetings.md#meetingsaction_item).
+
 From one meeting; a task when for a colleague.
 
 ## Lifecycle

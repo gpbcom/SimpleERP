@@ -73,17 +73,17 @@
         "why": "Something in what you typed was refused.",
         "action": "Correct it"
       },
-      "devops_request_01": {
+      "devops-request-01": {
         "title": "It cannot be saved as it is.",
         "why": "Something in what you typed was refused. Check the text, then correct it.",
         "action": "Correct it"
       },
-      "devops_intake_01": {
+      "devops-intake-01": {
         "title": "We could not send it.",
         "why": "The service did not answer, even after trying again. What you typed is kept.",
         "action": "Try again"
       },
-      "devops_intake_02": {
+      "devops-intake-02": {
         "title": "We could not pass it on.",
         "why": "The place where reports are kept refused it for now. What you typed is kept.",
         "action": "Try again"

@@ -18,7 +18,14 @@ A dated delivery of a course.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc12.course_session`](../../../03-technical/data-model/tables/sc12.md#sc12course_session).
+
+- **Refers to:** [E-SC12-01 Course](e-sc12-01-course.md), [E-SC12-11 Trainer profile](e-sc12-11-trainer-profile.md),
+  [E-F2-17 Bookable resource setting](../../../02-functional/f02-no-code-configuration/data/e-f02-17-bookable-resource-setting.md)
+  (optional)
+- **Referred to by:** [E-SC12-06 Attendance sheet](e-sc12-06-attendance-sheet.md),
+  [E-SC12-03 Enrolment](e-sc12-03-enrolment.md), [E-SC12-12 Quality evidence](e-sc12-12-quality-evidence.md),
+  [E-SC12-04 Training agreement](e-sc12-04-training-agreement.md)
 
 ## Lifecycle
 

@@ -5,10 +5,10 @@ from typing import Dict, List, Optional
 import httpx
 from pydantic import JsonValue
 
-from erp_models.records.bug_or_feature_request.bug_or_feature_request import BugOrFeatureRequest
-from erp_models.records.intake_record.intake_record import IntakeRecord
-from erp_models.schema.requests.intake_submission.enums import IntakeRoute
-from erp_models.schema.requests.intake_submission.intake_submission import IntakeSubmission
+from erp_models.records.request.intake.bug_or_feature_request import BugOrFeatureRequest
+from erp_models.records.request.intake.record import IntakeRecord
+from erp_models.schema.requests.request.intake.enums import IntakeRoute
+from erp_models.schema.requests.request.intake.submission import IntakeSubmission
 from tests.support.stand_in.stand_in_answer import StandInAnswer
 from tests.support.stand_in.stand_in_server import StandInServer
 
@@ -81,7 +81,7 @@ def is_problem(response: httpx.Response, status: int) -> bool:
     return (
         response.status_code == status
         and response.headers["content-type"].startswith("application/problem+json")
-        and sorted(body) == PROBLEM_KEYS
+        and sorted(key for key in body if key != "fields") == PROBLEM_KEYS
         and body["status"] == status
         and str(body["code"]).startswith("DEVOPS-")
     )

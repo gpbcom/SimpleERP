@@ -38,6 +38,8 @@ One file per entity.
 | 🗃️ | E-F6-25 | [Frame contract](e-f06-25-frame-contract.md) | ✅ |
 | 🗃️ | E-F6-26 | [Solvency report](e-f06-26-solvency-report.md) | ✅ |
 | 🗃️ | E-F6-27 | [Warranty](e-f06-27-warranty.md) | ✅ |
+| 🗃️ | E-F6-28 | [Reminder profile](e-f06-28-reminder-profile.md) | ✅ |
+| 🗃️ | E-F6-29 | [Direct debit mandate](e-f06-29-direct-debit-mandate.md) | ✅ |
 
 ---
 

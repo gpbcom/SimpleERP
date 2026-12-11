@@ -120,6 +120,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f09-18-field-service-e-f09-37-field-worksheet-signed-phone, light](s-f09-18-field-service-e-f09-37-field-worksheet-signed-phone-light.png) | ![s-f09-18-field-service-e-f09-37-field-worksheet-signed-phone, dark](s-f09-18-field-service-e-f09-37-field-worksheet-signed-phone-dark.png) |
 
+## s-f09-18-field-service-e-f09-58-project-task-closed-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-18-field-service-e-f09-58-project-task-closed-phone, light](s-f09-18-field-service-e-f09-58-project-task-closed-phone-light.png) | ![s-f09-18-field-service-e-f09-58-project-task-closed-phone, dark](s-f09-18-field-service-e-f09-58-project-task-closed-phone-dark.png) |
+
+## s-f09-18-field-service-e-f09-58-project-task-open-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-18-field-service-e-f09-58-project-task-open-phone, light](s-f09-18-field-service-e-f09-58-project-task-open-phone-light.png) | ![s-f09-18-field-service-e-f09-58-project-task-open-phone, dark](s-f09-18-field-service-e-f09-58-project-task-open-phone-dark.png) |
+
 ## s-f09-18-field-service-e-f16-12-work-request-blocked-phone
 
 | Light | Dark |

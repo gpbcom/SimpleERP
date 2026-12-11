@@ -18,7 +18,12 @@ A prescription.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc09.prescription`](../../../03-technical/data-model/tables/sc09.md#sc09prescription).
+
+- **Refers to:** [E-SC09-02 Patient](e-sc09-02-patient.md),
+  [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md) (optional)
+- **Lists it holds:** item
+- **Referred to by:** [E-SC09-14 Dispensation](e-sc09-14-dispensation.md)
 
 ## Lifecycle
 

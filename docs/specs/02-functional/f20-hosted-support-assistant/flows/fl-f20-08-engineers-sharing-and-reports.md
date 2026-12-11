@@ -8,9 +8,9 @@
 
 ## Summary
 
-An administrator books a call with a hosting engineer inside the plan's hours, lets the engineer see the problem for a
+An administrator books a call with a hosting engineer inside the offer's hours, lets the engineer see the problem for a
 limited time with the customer's consent, reads a monthly health report that holds no personal data, and chooses support
-languages that all keep the plan's times
+languages that all keep the offer's times
 ([D539](../../../06-decisions/f20-hosted-support-assistant/d539-benchmark-gaps-f20-hosted-support-assistant.md)).
 
 ## Personas
@@ -31,7 +31,7 @@ flowchart LR
   UCF2029 -.-> UCF2030
   UCF2030 -.-> UCF2031
   UCF2031 -.-> UCF2032
-  UCF2029 --> HR{"Slot inside the plan's hours?"}
+  UCF2029 --> HR{"Slot inside the offer's hours?"}
   HR -- yes --> CF["Call confirmed"]
   HR -- no --> NS["No slot offered"]
   UCF2030 --> CS{"Administrator consents?"}
@@ -68,7 +68,7 @@ sequenceDiagram
 
 | Step | Persona | Screen | Use case | What happens |
 |---|---|---|---|---|
-| 1 | [U07](../../../01-users/personas/u07-administrator.md) | [S-F20-29](../screens/08-engineers-sharing-and-reports/s-f20-29-engineer-booking.md) | [UC-F20-29](../use-cases/08-engineers-sharing-and-reports/uc-f20-29-book-a-call-with-an-engineer.md) | The administrator books a call inside the plan's hours with the history attached |
+| 1 | [U07](../../../01-users/personas/u07-administrator.md) | [S-F20-29](../screens/08-engineers-sharing-and-reports/s-f20-29-engineer-booking.md) | [UC-F20-29](../use-cases/08-engineers-sharing-and-reports/uc-f20-29-book-a-call-with-an-engineer.md) | The administrator books a call inside the offer's hours with the history attached |
 | 2 | [U07](../../../01-users/personas/u07-administrator.md) | [S-F20-30](../screens/08-engineers-sharing-and-reports/s-f20-30-consented-access.md) | [UC-F20-30](../use-cases/08-engineers-sharing-and-reports/uc-f20-30-share-the-screen-or-a-time-limited-view.md) | The engineer asks to see the problem and the administrator grants a limited access |
 | 3 | [U07](../../../01-users/personas/u07-administrator.md) | [S-F20-31](../screens/08-engineers-sharing-and-reports/s-f20-31-health-report.md) | [UC-F20-31](../use-cases/08-engineers-sharing-and-reports/uc-f20-31-read-the-monthly-health-report.md) | The administrator and the owner read the monthly health report, which holds no personal data |
 | 4 | [U07](../../../01-users/personas/u07-administrator.md) | [S-F20-32](../screens/08-engineers-sharing-and-reports/s-f20-32-support-languages.md) | [UC-F20-32](../use-cases/08-engineers-sharing-and-reports/uc-f20-32-get-support-in-more-languages.md) | The administrator chooses the support languages and sees the same times for each |

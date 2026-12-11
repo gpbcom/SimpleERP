@@ -57,7 +57,9 @@ Entity states shown (VD-15):
 
 | Entity | State | What changes | Personas | Images |
 |---|---|---|---|---|
-| E-F8-04 Bank line | To reconcile | Badge "To reconcile"; a new record starts here; next: Reconciled (UC-F8-04); fields editable within the role | U05 | `u05-accounting/s-f08-05-customer-payments-e-f08-04-bank-line-to-reconcile-desktop-{light,dark}.png` |
+| E-F8-04 Bank line | To reconcile | Badge "To reconcile"; a new record starts here; next: Reconciled or In suspense (BR-F8-03); fields editable within the role | U05 | `u05-accounting/s-f08-05-customer-payments-e-f08-04-bank-line-to-reconcile-desktop-{light,dark}.png` |
+| E-F8-04 Bank line | Reconciled | Badge "Reconciled"; final: read-only, no next state; the history shows how it got here | U05 | `u05-accounting/s-f08-05-customer-payments-e-f08-04-bank-line-reconciled-desktop-{light,dark}.png` |
+| E-F8-04 Bank line | In suspense | Badge "In suspense"; next: Reconciled (BR-F8-03); fields editable within the role | U05 | `u05-accounting/s-f08-05-customer-payments-e-f08-04-bank-line-in-suspense-desktop-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces
 list; step S8 (36k) draws them, and a system state has none. Rows without a hand-written text are derived from each

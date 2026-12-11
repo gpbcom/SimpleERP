@@ -10,6 +10,7 @@ from erp_devops.service.exceptions import (
     SEReadInvalidLimitError,
     SEReadInvalidViewError,
     SEReadNotFoundError,
+    SEReadNoViewError,
     SEReadSourceNotAnsweringError,
     SEReadSourceRefusedError,
 )
@@ -25,6 +26,7 @@ class TestReadErrors:
             SEReadInvalidCursorError,
             SEReadInvalidLimitError,
             SEReadInvalidViewError,
+            SEReadNoViewError,
             SEReadNotFoundError,
             SEReadSourceNotAnsweringError,
             SEReadSourceRefusedError,

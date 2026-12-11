@@ -22,6 +22,8 @@ How the AI assistant writes for the company (D162); one per company.
 
 ## Relations
 
+Its table is [`ai.writing_style`](../../../03-technical/data-model/tables/ai.md#aiwriting_style).
+
 One per company (T1); each user's signature is on their profile (F1).
 
 ## Lifecycle

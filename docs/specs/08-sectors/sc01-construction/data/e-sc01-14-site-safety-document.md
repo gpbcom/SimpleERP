@@ -31,6 +31,8 @@ are the columns of [S-SC01-L14 Site safety documents](../screens/00-lists/s-sc01
 
 ## Relations
 
+Its table is [`sc01.site_safety_document`](../../../03-technical/data-model/tables/sc01.md#sc01site_safety_document).
+
 ```mermaid
 erDiagram
   SITE_SAFETY_DOCUMENT }o--|| CONSTRUCTION_SITE : kept for

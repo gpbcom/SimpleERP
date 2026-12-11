@@ -21,6 +21,14 @@ and the coordinator publishes and sells online courses with certificates that fo
 owner chose each in the 2026-11-14 interview
 ([D528](../../../06-decisions/f09-hr-and-projects/d528-benchmark-gaps-f09-hr-and-projects.md)).
 
+
+Two points of the owner's interview of 2026-12-10
+([D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md)) complete the flow: HR
+manages the time-off types, approval types, appraisal templates and recruitment stages on one HR settings screen
+([UC-F9-48](../use-cases/15-work-location-headcount-and-learning/uc-f09-48-manage-the-hr-lists.md)), and a project's
+manager sets the steps of its tasks
+([UC-F9-49](../use-cases/15-work-location-headcount-and-learning/uc-f09-49-set-the-steps-of-a-projects-tasks.md)).
+
 ## Personas
 
 - [U01 Employee](../../../01-users/personas/u01-employee.md)
@@ -47,6 +55,12 @@ flowchart TD
   M --> N{Approved by the customer or the owner?}
   N -- no --> O[Project unchanged]
   N -- yes --> P[Scope, cost and dates applied]
+  V[HR opens HR settings: UC-F9-48] --> W{Value already used?}
+  W -- yes --> X[Hidden, kept on its records]
+  W -- no --> Y[Added, changed or deleted]
+  Z[Project manager opens the steps: UC-F9-49] --> AA{Step holds tasks?}
+  AA -- yes --> AB[Asks where to move them]
+  AA -- no --> AC[Step saved as open or done]
   Q[Coordinator publishes a course: UC-F9-47] --> R[Learner takes it, staff or customer]
   R --> S{Pass mark reached?}
   S -- no --> T[Statement of attendance, try again]
@@ -80,6 +94,8 @@ sequenceDiagram
 | 3 | [U06](../../../01-users/personas/u06-hr.md), [U02](../../../01-users/personas/u02-manager.md) | [S-F9-42](../screens/15-work-location-headcount-and-learning/s-f09-42-careers-and-succession.md) | [UC-F9-45](../use-cases/15-work-location-headcount-and-learning/uc-f09-45-plan-careers-and-successors.md) | HR and the line name successors for a key position and the gaps to close |
 | 4 | [U24](../../../01-users/personas/u24-engagement-manager.md), [U09](../../../01-users/personas/u09-customer.md) | [S-F9-43](../screens/15-work-location-headcount-and-learning/s-f09-43-project-risks.md) | [UC-F9-46](../use-cases/15-work-location-headcount-and-learning/uc-f09-46-log-project-risks-and-change-requests.md) | The engagement manager logs risks and a change request, and the customer decides it on a phone |
 | 5 | [U38](../../../01-users/personas/u38-training-coordinator.md), [U01](../../../01-users/personas/u01-employee.md), [U09](../../../01-users/personas/u09-customer.md) | [S-F9-44](../screens/15-work-location-headcount-and-learning/s-f09-44-online-courses.md) | [UC-F9-47](../use-cases/15-work-location-headcount-and-learning/uc-f09-47-publish-and-sell-online-courses.md) | The coordinator publishes a course, and an employee and a customer take it on a phone |
+| 6 | [U06](../../../01-users/personas/u06-hr.md) | [S-F9-45](../screens/15-work-location-headcount-and-learning/s-f09-45-hr-settings.md) | [UC-F9-48](../use-cases/15-work-location-headcount-and-learning/uc-f09-48-manage-the-hr-lists.md) | HR adds, changes, hides or deletes the values of the four lists, from the country pack's values |
+| 7 | [U02](../../../01-users/personas/u02-manager.md), [U24](../../../01-users/personas/u24-engagement-manager.md) | [S-F9-46](../screens/15-work-location-headcount-and-learning/s-f09-46-project-steps.md) | [UC-F9-49](../use-cases/15-work-location-headcount-and-learning/uc-f09-49-set-the-steps-of-a-projects-tasks.md) | The project's manager renames, adds and orders the steps and sets each as open or done |
 
 ### Entities and screens
 
@@ -90,6 +106,12 @@ sequenceDiagram
 | [E-F9-50 Succession plan](../data/e-f09-50-succession-plan.md) | Draft, Active, Under review, Closed | 3 [S-F9-42](../screens/15-work-location-headcount-and-learning/s-f09-42-careers-and-succession.md) | Succession plans |
 | [E-F9-51 Change request](../data/e-f09-51-change-request.md) | Draft, Submitted, Approved, Rejected, Applied, Withdrawn | 4 [S-F9-43](../screens/15-work-location-headcount-and-learning/s-f09-43-project-risks.md) | Change requests |
 | [E-F9-52 Online course](../data/e-f09-52-online-course.md) | Draft, Published, Unpublished, Archived | 5 [S-F9-44](../screens/15-work-location-headcount-and-learning/s-f09-44-online-courses.md) | Online courses |
+| [E-F9-53 Time-off type](../data/e-f09-53-time-off-type.md) | Active, Hidden | 6 [S-F9-45](../screens/15-work-location-headcount-and-learning/s-f09-45-hr-settings.md) | HR settings |
+| [E-F9-54 Approval type](../data/e-f09-54-approval-type.md) | Active, Hidden | 6 [S-F9-45](../screens/15-work-location-headcount-and-learning/s-f09-45-hr-settings.md) | HR settings |
+| [E-F9-55 Appraisal template](../data/e-f09-55-appraisal-template.md) | Active, Hidden | 6 [S-F9-45](../screens/15-work-location-headcount-and-learning/s-f09-45-hr-settings.md) | HR settings |
+| [E-F9-56 Recruitment stage](../data/e-f09-56-recruitment-stage.md) | Active, Hidden | 6 [S-F9-45](../screens/15-work-location-headcount-and-learning/s-f09-45-hr-settings.md) | HR settings |
+| [E-F9-57 Project step](../data/e-f09-57-project-step.md) | Active | 7 [S-F9-46](../screens/15-work-location-headcount-and-learning/s-f09-46-project-steps.md) | Project steps |
+| [E-F9-58 Project task](../data/e-f09-58-project-task.md) | Open, Closed | 7 [S-F9-46](../screens/15-work-location-headcount-and-learning/s-f09-46-project-steps.md) | [S-F9-L53 Project tasks](../screens/00-lists/s-f09-l53-project-tasks.md) |
 
 ## Errors
 
@@ -103,6 +125,10 @@ sequenceDiagram
   ([BR-F9-45](../business-rules/br-f09-45-a-change-request-applies-only-once-approved.md)), step 4.
 - **E5 A certificate without a passed assessment.** Not issued
   ([BR-F9-46](../business-rules/br-f09-46-certificates-follow-a-passed-assessment.md)), step 5.
+- **E6 A used value deleted.** Refused, and Hide offered
+  ([BR-F9-47](../business-rules/br-f09-47-hr-lists-start-with-the-country-pack-and-hide-used-values.md)), step 6.
+- **E7 A step removed with its tasks.** The manager is asked where to move them
+  ([BR-F9-48](../business-rules/br-f09-48-a-project-has-its-own-steps-each-open-or-done.md)), step 7.
 
 ## Images
 

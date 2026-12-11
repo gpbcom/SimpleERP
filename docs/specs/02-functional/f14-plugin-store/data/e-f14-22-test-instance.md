@@ -27,6 +27,8 @@ A test instance: a short-lived SimpleERP company with demo data on which a publi
 
 ## Relations
 
+Its table is [`store.test_instance`](../../../03-technical/data-model/tables/store.md#storetest_instance).
+
 ```mermaid
 erDiagram
   TEST_INSTANCE }o--|| STORE_LISTING : tests

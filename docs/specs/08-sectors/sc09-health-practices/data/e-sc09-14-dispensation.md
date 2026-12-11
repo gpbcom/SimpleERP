@@ -30,6 +30,8 @@ order ([E-SC09-04 Prescription](e-sc09-04-prescription.md)); this record is what
 
 ## Relations
 
+Its table is [`sc09.dispensation`](../../../03-technical/data-model/tables/sc09.md#sc09dispensation).
+
 ```mermaid
 erDiagram
   DISPENSATION }o--|| PRESCRIPTION : "fills"

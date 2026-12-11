@@ -21,6 +21,9 @@ A measuring instrument's calibration interval, results and certificates.
 
 ## Relations
 
+Its table is
+[`manufacturing.calibration`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingcalibration).
+
 On Equipment (E-F12-09); checks refer to it.
 
 ## Lifecycle

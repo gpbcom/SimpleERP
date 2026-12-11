@@ -20,7 +20,11 @@ A repair of a product.
 
 ## Relations
 
-As its use cases.
+Its table is [`stock.repair_order`](../../../03-technical/data-model/tables/stock.md#stockrepair_order).
+
+- **Refers to:** [E-F7-06 Item](e-f07-06-item.md), [E-F7-10 Lot or serial](e-f07-10-lot-or-serial.md) (optional)
+- **Lists it holds:** labour, part
+- **Referred to by:** [E-F6-27 Warranty](../../f06-customers-and-sales/data/e-f06-27-warranty.md)
 
 ## Lifecycle
 

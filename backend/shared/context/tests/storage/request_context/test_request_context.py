@@ -4,15 +4,17 @@ import asyncio
 from typing import Optional
 
 from erp_context.storage.request_context.request_context import RequestContextStore
-from erp_models.context.request_context.request_context import RequestContext
-from erp_models.context.user_context.user_context import UserContext
-from erp_models.ids.company_id.company_id import CompanyId
+from erp_models.context.request import RequestContext
+from erp_models.context.user import UserContext
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.request_id import RequestId
+from erp_models.ids.user_id import UserId
 
 
 class TestRequestContextStore:
     def a_context(self, company: str = "C-1") -> RequestContext:
-        user = UserContext(user_id="U-1", company_id=CompanyId(value=company))
-        return RequestContext(user=user, request_id="R-1")
+        user = UserContext(user_id=UserId(value="U-1"), company_id=CompanyId(value=company))
+        return RequestContext(user=user, request_id=RequestId(value="R-1"))
 
     def test_nothing_is_bound_by_default(self) -> None:
         assert RequestContextStore().get() is None

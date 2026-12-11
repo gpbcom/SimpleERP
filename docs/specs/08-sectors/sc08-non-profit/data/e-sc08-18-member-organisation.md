@@ -29,6 +29,8 @@ One club or association that is a member of the federation, with its headcount, 
 
 ## Relations
 
+Its table is [`sc08.member_organisation`](../../../03-technical/data-model/tables/sc08.md#sc08member_organisation).
+
 ```mermaid
 erDiagram
   MEMBER_ORGANISATION ||--o{ DUES_PAYMENT : pays

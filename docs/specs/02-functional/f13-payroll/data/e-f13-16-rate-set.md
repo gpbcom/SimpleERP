@@ -17,7 +17,10 @@ Rates and ceilings for a period.
 
 ## Relations
 
-As its use cases.
+Its table is [`payroll.payroll_rate_set`](../../../03-technical/data-model/tables/payroll.md#payrollpayroll_rate_set).
+
+- **Refers to:** [E-T11-01 Country pack](../../../03-technical/t11-legal-corpora/data/e-t11-01-country-pack.md)
+- **Referred to by:** [E-F13-27 Pay simulation](e-f13-27-pay-simulation.md)
 
 ## Lifecycle
 

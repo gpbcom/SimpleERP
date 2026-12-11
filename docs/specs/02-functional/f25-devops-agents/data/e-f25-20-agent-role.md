@@ -42,6 +42,8 @@ The tools of each role:
 
 ## Relations
 
+It has no table: .claude/roles.json of the repository.
+
 ```mermaid
 erDiagram
   AGENT_ROLE ||--o{ AGENT_RUN : runs_as

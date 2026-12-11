@@ -17,6 +17,7 @@
 
 ## Purpose
 
+The documents in the Bin are not in this list: they are on [S-F2-36 Bin](../07-benchmark-additions/s-f02-36-bin.md).
 The aggregated list of every [E-F2-13 Document](../../data/e-f02-13-document.md) the user may see: to find, filter,
 total and act on many documents at once
 ([D484](../../../../06-decisions/ux/d484-aggregated-list-view-per-record-type-and-persona-workspaces.md),
@@ -39,7 +40,7 @@ total and act on many documents at once
 | [count]   [chart: count by state]                                                                            |
 | [View: All v] [* Describe what you want to see...] [Filter] [Chart] [Export] [Ask about this list]           |
 | FACETS            | (chips)                                                  n of N results                  |
-| folder            | [ ] FOLDER   STATE   LINKED RECORD   TAGS                                                |
+| folder            | [ ] NAME   FOLDER   STATE   SCAN   OWNER   LINKED RECORD   TAGS                          |
 | tags              | [ ] ...                                                  Open >                          |
 | linked record     | [ ] ...                                                  Open >                          |
 | state             | [ ] ...                                                  Open >                          |
@@ -52,8 +53,12 @@ total and act on many documents at once
 
 | Label | Field | Format | Sortable |
 |---|---|---|---|
+| Name | name | text | yes |
 | Folder | folder | text | yes |
 | State | state | badge: ToSort, ToValidate, Done | yes |
+| Scan | scan result | badge: none, queued, scanning, clean, infected, failed, skipped | yes |
+| Size | size | bytes shown as KB, MB or GB | yes |
+| Owner | owner | user | yes |
 | Linked record | linked record | link to the record | yes |
 | Tags | tags | text | yes |
 
@@ -65,6 +70,8 @@ Secrets are never a column (VR-4).
 |---|---|---|
 | Folder | each value | the visible rows (D488) |
 | Tags | each value | the visible rows (D488) |
+| Scan | queued, scanning, clean, infected, failed, skipped | the visible rows (D488) |
+| Owner | each value | the visible rows (D488) |
 | Linked record | each linked linked record | the visible rows (D488) |
 | State | ToSort, ToValidate, Done | the visible rows (D488) |
 
@@ -93,6 +100,7 @@ Count by state (VR-8); the Chart button turns the filtered list into a chart the
 - All.
 - Open: ToSort, ToValidate.
 - Recently changed.
+- Infected or failed scan.
 
 Each persona's default saved view is set in its workspace (see Shown in).
 
@@ -107,7 +115,8 @@ None: no place.
 | New document | header | the personas whose roles may create it | the record's own page (Row opens) |
 | Change state | bulk bar | the personas whose roles may change it | allowed transitions only; audited (T3) |
 | Tag | bulk bar | every persona of the list | tags the selected rows; audited |
-| Delete | bulk bar | when the record's rules and the role allow | deleted; audited |
+| Delete | bulk bar | the owner and the administrator | to the Bin for 30 days, refused for a document kept by law; audited |
+| Bin | toolbar | every persona of the list | opens [S-F2-36 Bin](../07-benchmark-additions/s-f02-36-bin.md) |
 | Export | toolbar, bulk bar | every persona of the list | CSV or XLSX of the visible rows and columns; audited (T3) |
 | Ask about this list | toolbar | every persona of the list | an answer from the visible rows only, with its sources (D489) |
 | Chart | toolbar | every persona of the list | a C-09 chart of the filtered rows, pinnable |

@@ -45,7 +45,7 @@ See each use case.
 |---|---|---|---|
 | [E-SC15-04 Sales order](../../../08-sectors/sc15-wholesale-and-distribution/data/e-sc15-04-sales-order.md) | Confirmed, Partly shipped, Held, Shipped | Shown elsewhere: [S-SC15-04 EDI orders](../../../08-sectors/sc15-wholesale-and-distribution/screens/02-orders/s-sc15-04-edi-orders.md) | Sales orders |
 | [E-F6-04 Order](../../f06-customers-and-sales/data/e-f06-04-order.md) | Open, In progress, Cancelled, Done | Shown elsewhere: [S-F6-05 Order](../../f06-customers-and-sales/screens/02-quote-to-order/s-f06-05-order.md) | Orders |
-| [E-F7-04 Transfer](../data/e-f07-04-transfer.md) | Sent, Received, Lost, Reserved, Flagged | 1 [S-F7-06](../screens/04-pick-pack-and-ship/s-f07-06-pick-pack-and-ship.md); 2 [S-F7-10](../screens/04-pick-pack-and-ship/s-f07-10-returns-and-scrap.md) | Transfers |
+| [E-F7-04 Transfer](../data/e-f07-04-transfer.md) | Planned, In progress, Done, In transit, Lost, Cancelled | 1 [S-F7-06](../screens/04-pick-pack-and-ship/s-f07-06-pick-pack-and-ship.md); 2 [S-F7-10](../screens/04-pick-pack-and-ship/s-f07-10-returns-and-scrap.md) | Transfers |
 
 ## Errors
 

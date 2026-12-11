@@ -17,7 +17,10 @@ Reviews grouped by theme.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`competition.review_digest`](../../../03-technical/data-model/tables/competition.md#competitionreview_digest).
+
+- **Refers to:** [E-F17-01 Competitor](e-f17-01-competitor.md)
 
 ## Lifecycle
 

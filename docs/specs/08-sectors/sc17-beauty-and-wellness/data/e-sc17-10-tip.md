@@ -28,6 +28,8 @@ this record keeps the tip apart from the takings and applies the sharing key.
 
 ## Relations
 
+Its table is [`sc17.tip`](../../../03-technical/data-model/tables/sc17.md#sc17tip).
+
 ```mermaid
 erDiagram
   TIP }o--|| SALE : left on

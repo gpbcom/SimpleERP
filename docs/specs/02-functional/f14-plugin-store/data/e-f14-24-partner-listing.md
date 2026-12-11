@@ -28,6 +28,8 @@ A partner's listing in the directory: coverage, services, evidence and rank
 
 ## Relations
 
+Its table is [`store.partner_listing`](../../../03-technical/data-model/tables/store.md#storepartner_listing).
+
 ```mermaid
 erDiagram
   PARTNER_LISTING }o--|| PARTNER : describes

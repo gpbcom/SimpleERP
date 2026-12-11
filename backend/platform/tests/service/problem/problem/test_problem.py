@@ -8,9 +8,9 @@ from typing import Dict
 import pytest
 from pydantic import JsonValue
 
-from erp_models.errors.error_catalog.error_catalog import ErrorCatalog
-from erp_models.errors.error_code_entry.error_code_entry import ErrorCodeEntry
-from erp_models.schema.problem.problem_details import ProblemDetails
+from erp_models.errors.catalog import ErrorCatalog
+from erp_models.errors.code_entry import ErrorCodeEntry
+from erp_models.schema.problem.details import ProblemDetails
 from erp_platform.service.problem.exceptions import SEProblemError, SEProblemUnknownCodeError
 from erp_platform.service.problem.problem import ProblemService
 from erp_platform.storage.problem.exceptions import SEProblemCatalogUnreadableError
@@ -26,7 +26,7 @@ class TestProblemService:
     ]
 
     def real_path(self) -> Path:
-        return Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "error_codes.yaml"
+        return Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "error-codes.yaml"
 
     def test_the_constructor_reads_no_file(self, tmp_path: Path) -> None:
         service = ProblemService(tmp_path / "missing.yaml")

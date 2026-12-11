@@ -13,27 +13,50 @@ A purchase request in purchasing and stock.
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
-| items | list | yes | - | - | 200 m cable | no | yes |
+| requester | user | yes | a user of the company | the creator | Claire P. | yes | no |
+| supplier | supplier (E-F7-01) | no | a supplier of the company; the buyer may choose it later | - | Rexel | no | no |
+| lines | list of lines | yes | at least one; the line fields below | - | 200 m cable | no | yes |
 | project or department | record | no | - | - | Villeurbanne site | no | no |
-| amount | money | yes | - | - | 164 EUR excl. VAT | no | no |
-| state | draft, to approve, approved, refused, ordered | yes | BR-F7-01 | draft | approved | no | no |
+| amount | money | yes | the total of the lines | computed | 164 EUR excl. VAT | no | no |
+| state | Draft, To approve, Approved, Refused, Ordered | yes | BR-F7-01, the lifecycle below | Draft | Approved | no | no |
+
+### Line fields
+
+| Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
+|---|---|---|---|---|---|---|---|
+| item | item (E-F7-06) | yes | an item of the company | - | Cable 3G2.5 | no | no |
+| quantity | number | yes | more than 0, in the item unit | 1 | 200 | no | no |
+| estimated price | money | no | 0 or more | the supplier's price list | 0.82 EUR | no | no |
 
 ## Relations
 
-As its use cases.
+Its table is
+[`purchasing.purchase_request`](../../../03-technical/data-model/tables/purchasing.md#purchasingpurchase_request).
+
+```mermaid
+erDiagram
+  PURCHASE_REQUEST }o--o| SUPPLIER_RECORD : suggests
+  PURCHASE_REQUEST ||--|{ REQUEST_LINE : holds
+  REQUEST_LINE }o--|| ITEM : asks
+  PURCHASE_ORDER }o--o| PURCHASE_REQUEST : answers
+```
+
+- [E-F7-01 Supplier record](e-f07-01-supplier-record.md)
+- [E-F7-06 Item](e-f07-06-item.md)
+- [E-F7-03 Purchase order](e-f07-03-purchase-order.md): the order made from an approved request.
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
   state "To approve" as ToApprove
-  [*] --> Draft : UC-F7-01
-  Draft --> ToApprove : UC-F7-20
-  ToApprove --> Approved : UC-F7-01
-  Approved --> Ordered : UC-F7-01
-  Draft --> Refused : UC-F7-01
-  ToApprove --> Refused : UC-F7-01
-  Approved --> Refused : UC-F7-01
+  [*] --> Draft : the requester creates the request, UC-F7-01
+  Draft --> ToApprove : the requester submits it, UC-F7-20
+  ToApprove --> Approved : the approver approves, UC-F7-01
+  ToApprove --> Refused : the approver refuses, UC-F7-01
+  Approved --> Ordered : the buyer orders it, UC-F7-01
+  Refused --> [*] : the requester is told, UC-F7-01
+  Ordered --> [*] : a purchase order exists, UC-F7-01
 ```
 
 ## Indexes and search

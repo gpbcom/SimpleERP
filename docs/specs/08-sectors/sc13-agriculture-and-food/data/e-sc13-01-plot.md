@@ -18,7 +18,12 @@ A farm plot.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc13.plot`](../../../03-technical/data-model/tables/sc13.md#sc13plot).
+
+- **Referred to by:** [E-SC13-16 CAP aid declaration](e-sc13-16-cap-aid-declaration.md),
+  [E-SC13-02 Crop plan](e-sc13-02-crop-plan.md), [E-SC13-03 Field operation](e-sc13-03-field-operation.md),
+  [E-SC13-11 Organic record](e-sc13-11-organic-record.md), [E-SC13-21 Timber lot](e-sc13-21-timber-lot.md),
+  [E-SC13-17 Vine plot](e-sc13-17-vine-plot.md)
 
 ## Lifecycle
 

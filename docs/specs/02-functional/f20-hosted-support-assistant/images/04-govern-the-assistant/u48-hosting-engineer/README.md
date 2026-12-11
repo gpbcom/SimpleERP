@@ -45,6 +45,18 @@ light and dark mode (D120, D121). Errors follow the
 |---|---|
 | ![Mask personal data and secrets, light](3-masking-phone-light.png) | ![Mask personal data and secrets, dark](3-masking-phone-dark.png) |
 
+## 6 Offer versions (desktop)
+
+| Light | Dark |
+|---|---|
+| ![Offer versions, light](6-offer-versions-desktop-light.png) | ![Offer versions, dark](6-offer-versions-desktop-dark.png) |
+
+## 6 Offer versions (phone)
+
+| Light | Dark |
+|---|---|
+| ![Offer versions, light](6-offer-versions-phone-light.png) | ![Offer versions, dark](6-offer-versions-phone-dark.png) |
+
 ## E1 Error: an unmasked value (desktop)
 
 | Light | Dark |
@@ -56,6 +68,13 @@ light and dark mode (D120, D121). Errors follow the
 | Light | Dark |
 |---|---|
 | ![Error: an unmasked value, light](e1-unmasked-phone-light.png) | ![Error: an unmasked value, dark](e1-unmasked-phone-dark.png) |
+
+## E2 Error: a start date too soon (desktop)
+
+| Light | Dark |
+|---|---|
+| ![Error: a start date too soon, light](e2-offer-versions-too-soon-desktop-light.png) | ![Error: a start date too soon, dark](e2-offer-versions-too-soon-desktop-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

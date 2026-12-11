@@ -77,9 +77,11 @@ Entity states shown (VD-15):
 |---|---|---|---|---|
 | E-F7-17 Approved catalogue | Active | Badge "Active"; a new record starts here; next: Closed (UC-F7-20); fields editable within the role | U01 | `u01-employee/s-f07-20-buy-e-f07-17-approved-catalogue-active-{desktop,phone}-{light,dark}.png` |
 | E-F7-17 Approved catalogue | Closed | Badge "Closed"; final: read-only, no next state; the history shows how it got here | U01 | `u01-employee/s-f07-20-buy-e-f07-17-approved-catalogue-closed-{desktop,phone}-{light,dark}.png` |
-| E-F7-02 Purchase request | Draft | Badge "Draft"; a new record starts here; next: To approve or Refused (UC-F7-20, UC-F7-01); fields editable within the role | U01 | `u01-employee/s-f07-20-buy-e-f07-02-purchase-request-draft-{desktop,phone}-{light,dark}.png` |
+| E-F7-02 Purchase request | Draft | Badge "Draft"; a new record starts here; next: To approve (UC-F7-20); fields editable within the role | U01 | `u01-employee/s-f07-20-buy-e-f07-02-purchase-request-draft-{desktop,phone}-{light,dark}.png` |
 | E-F7-02 Purchase request | To approve | Badge "To approve"; next: Approved or Refused (UC-F7-01); fields editable within the role | U01 | `u01-employee/s-f07-20-buy-e-f07-02-purchase-request-to-approve-{desktop,phone}-{light,dark}.png` |
-| E-F7-02 Purchase request | Approved | Badge "Approved"; next: Ordered or Refused (UC-F7-01); fields editable within the role | U01 | `u01-employee/s-f07-20-buy-e-f07-02-purchase-request-approved-{desktop,phone}-{light,dark}.png` |
+| E-F7-02 Purchase request | Approved | Badge "Approved"; next: Ordered (UC-F7-01); fields editable within the role | U01 | `u01-employee/s-f07-20-buy-e-f07-02-purchase-request-approved-{desktop,phone}-{light,dark}.png` |
+| E-F7-02 Purchase request | Refused | Badge "Refused"; final: read-only, no next state; the history shows how it got here | U01 | `u01-employee/s-f07-20-buy-e-f07-02-purchase-request-refused-{desktop,phone}-{light,dark}.png` |
+| E-F7-02 Purchase request | Ordered | Badge "Ordered"; final: read-only, no next state; the history shows how it got here | U01 | `u01-employee/s-f07-20-buy-e-f07-02-purchase-request-ordered-{desktop,phone}-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces
 list; step S8 (36k) draws them, and a system state has none. Rows without a hand-written text are derived from each

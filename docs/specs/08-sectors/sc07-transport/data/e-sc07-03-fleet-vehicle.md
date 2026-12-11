@@ -19,7 +19,15 @@ A truck, van or trailer.
 
 ## Relations
 
-As its use cases.
+Its table is [`hr.company_vehicle`](../../../03-technical/data-model/tables/hr.md#hrcompany_vehicle).
+
+- **Refers to:** [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md)
+  (optional)
+- **Lists it holds:** cost
+- **Referred to by:** [E-SC07-10 Fuel and toll line](e-sc07-10-fuel-and-toll-line.md),
+  [E-SC07-18 Passenger trip](e-sc07-18-passenger-trip.md), [E-SC07-08 Tachograph file](e-sc07-08-tachograph-file.md),
+  [E-SC07-02 Trip](e-sc07-02-trip.md), [E-SC07-11 Vehicle repair](e-sc07-11-vehicle-repair.md),
+  [E-SC12-21 Driving lesson](../../sc12-education-and-training/data/e-sc12-21-driving-lesson.md)
 
 ## Lifecycle
 

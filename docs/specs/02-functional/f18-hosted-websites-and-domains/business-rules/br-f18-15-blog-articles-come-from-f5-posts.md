@@ -4,36 +4,37 @@
 
 # 📏 BR-F18-15 Blog articles come from F5 posts
 
-**Status:** ✅ specified
+**Status:** ✅ merged into BR-F11-34 Blog articles come from F5 posts (D599)
 
 ## Statement
 
-A blog article is created from a post published in F5 with its text, images and date; posts written with AI help keep
-their label, and an article removed in F5 is unpublished from the blog at the next publication.
+Merged into [BR-F11-34 Blog articles come from F5
+posts](../../f11-online-shop/business-rules/br-f11-34-blog-articles-come-from-f5-posts.md)
+([D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+A blog article is created from an F5 post with its text, images, date and AI label.
 
 ## Why
 
-Marketing writes once (D475); readers are told when content was written with AI help (CR-FR-056).
+As [BR-F11-34](../../f11-online-shop/business-rules/br-f11-34-blog-articles-come-from-f5-posts.md).
 
 ## Examples
 
-| Case | Result |
-|---|---|
-| F5 post "Winter menu" published | passes: blog article on the preview |
-| Post written with AI help | passes: article shows "written with AI help" |
-| Post deleted in F5 | passes: article removed at the next publication |
+As [BR-F11-34](../../f11-online-shop/business-rules/br-f11-34-blog-articles-come-from-f5-posts.md).
 
 ## Applies to
 
-- [UC-F18-21 Publish a blog fed by F5 posts](../use-cases/06-content-and-search/uc-f18-21-publish-a-blog-fed-by-f5-posts.md)
+- [BR-F11-34 Blog articles come from F5
+  posts](../../f11-online-shop/business-rules/br-f11-34-blog-articles-come-from-f5-posts.md)
 
 ## Exceptions
 
-Marketing may write an article directly in the blog; it then follows the same checks.
+As [BR-F11-34](../../f11-online-shop/business-rules/br-f11-34-blog-articles-come-from-f5-posts.md).
 
 ## Configurable
 
-Which F5 channels feed the blog.
+As [BR-F11-34](../../f11-online-shop/business-rules/br-f11-34-blog-articles-come-from-f5-posts.md).
 
 ## Open questions
 

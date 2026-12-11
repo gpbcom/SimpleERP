@@ -20,6 +20,9 @@ An operation placed on a work centre at a time.
 
 ## Relations
 
+Its table is
+[`manufacturing.schedule_slot`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingschedule_slot).
+
 One per scheduled operation.
 
 ## Lifecycle

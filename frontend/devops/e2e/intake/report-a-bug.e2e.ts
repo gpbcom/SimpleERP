@@ -148,7 +148,7 @@ test.describe('S-F25-01 Report a bug', () => {
     await expect(dialog.getByRole('heading')).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'Try again' })).toBeVisible()
     await expect(dialog).toContainText('DEVOPS-INTAKE-01')
-    await expect(dialog).not.toContainText('errors.devops_intake_01')
+    await expect(dialog).not.toContainText('errors.devops-intake-01')
     expect(intake.attempts).toBeGreaterThanOrEqual(2)
     await expect(description(page)).toHaveValue(BUG_TEXT)
   })
@@ -159,7 +159,7 @@ test.describe('S-F25-01 Report a bug', () => {
     await send(page).click()
     const dialog = page.getByRole('alertdialog')
     await expect(dialog).toContainText('DEVOPS-INTAKE-02', { timeout: 15000 })
-    await expect(dialog).not.toContainText('errors.devops_intake_02')
+    await expect(dialog).not.toContainText('errors.devops-intake-02')
     await expect(description(page)).toHaveValue(BUG_TEXT)
   })
 

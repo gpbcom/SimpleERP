@@ -17,7 +17,9 @@ A computed line.
 
 ## Relations
 
-As its use cases.
+Its table is [`payroll.payslip_line`](../../../03-technical/data-model/tables/payroll.md#payrollpayslip_line).
+
+It refers to no other entity.
 
 ## Lifecycle
 

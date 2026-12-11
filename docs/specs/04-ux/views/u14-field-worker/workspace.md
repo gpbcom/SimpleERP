@@ -56,7 +56,7 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F9-L12 Certifications](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l12-certifications.md) | HR and projects | Mine: employee | UC-F9-33 |
 | [S-F9-L16 Shifts](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l16-shifts.md) | HR and projects | Mine: role | UC-F9-15 |
 | [S-F9-L17 Timesheet lines](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l17-timesheet-lines.md) | HR and projects | Mine: employee | UC-F9-16 |
-| [S-F9-L18 Project and tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l18-project-and-tasks.md) | HR and projects | Open: New, Planned, Active | UC-F9-18 |
+| [S-F9-L18 Projects](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l18-project-and-tasks.md) | HR and projects | Open: New, Planned, Active | UC-F9-18 |
 | [S-F9-L23 Work accidents](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l23-work-accidents.md) | HR and projects | Mine: employee | UC-F9-26 |
 | [S-F9-L26 Rounds](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l26-rounds.md) | HR and projects | Mine: person | UC-F9-33 |
 | [S-F9-L28 Assignment proposals](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l28-assignment-proposals.md) | HR and projects | Mine: chosen | UC-F9-33 |
@@ -65,6 +65,7 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F9-L34 Attendance kiosks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l34-attendance-kiosks.md) | HR and projects | All | UC-F9-10 |
 | [S-F9-L35 Employee badges](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l35-employee-badges.md) | HR and projects | All | UC-F9-10 |
 | [S-F9-L37 Field worksheets](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l37-field-worksheets.md) | HR and projects | All | UC-F9-18 |
+| [S-F9-L53 Project tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l53-project-tasks.md) | HR and projects | Open | UC-F9-18 |
 | [S-F10-L02 Till sessions](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l02-till-sessions.md) | Point of sale (plugin) | Open: Open, Closing, Posted | UC-F10-14 |
 | [S-F10-L03 Point of sale orders](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l03-point-of-sale-orders.md) | Point of sale (plugin) | Mine: customer | UC-F10-14 |
 | [S-F10-L04 Till payments](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l04-till-payments.md) | Point of sale (plugin) | All | UC-F10-14 |

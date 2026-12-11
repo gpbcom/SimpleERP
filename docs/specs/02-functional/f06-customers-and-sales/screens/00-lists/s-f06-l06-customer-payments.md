@@ -57,7 +57,7 @@ find, filter, total and act on many customer payments at once
 | Label | Field | Format | Sortable |
 |---|---|---|---|
 | Amount | amount | amount, right-aligned | yes |
-| State | state | badge: Matched, Refused | yes |
+| State | state | badge: Unmatched, Matched, Failed, Reversed | yes |
 
 Secrets are never a column (VR-4).
 
@@ -65,7 +65,7 @@ Secrets are never a column (VR-4).
 
 | Facet | Values | Counted on |
 |---|---|---|
-| State | Matched, Refused | the visible rows (D488) |
+| State | Unmatched, Matched, Failed, Reversed | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).
 

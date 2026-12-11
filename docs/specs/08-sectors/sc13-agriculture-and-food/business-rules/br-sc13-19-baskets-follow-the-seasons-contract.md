@@ -8,8 +8,11 @@
 ## Statement
 
 A week's baskets are the baskets of the contracts that are Active and not in absence for that week, and the instalments
-of a contract add up exactly to the price of the season. A member declares an absence or a swap before the cut-off of
-the pick-up, and not after.
+of its subscription contract
+([E-F6-07](../../../02-functional/f06-customers-and-sales/data/e-f06-07-subscription-contract.md),
+[BR-F6-24](../../../02-functional/f06-customers-and-sales/business-rules/br-f06-24-a-sector-contract-that-bills-over-time-is-a-subscription-contract.md))
+add up exactly to the price of the season. A member declares an absence or a swap before the cut-off of the pick-up, and
+not after.
 
 ## Why
 

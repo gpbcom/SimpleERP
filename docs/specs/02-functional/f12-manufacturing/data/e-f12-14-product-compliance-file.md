@@ -21,7 +21,12 @@ The compliance documents of a product.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`manufacturing.product_compliance_file`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingproduct_compliance_file).
+
+- **Refers to:** [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md)
+- **Lists it holds:** document
+- **Referred to by:** [E-F12-24 Product passport](e-f12-24-product-passport.md)
 
 ## Lifecycle
 

@@ -1,0 +1,17 @@
+{{- if and .Values.enabled (not .Values.database.host) }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "devops.databaseName" . }}
+  labels:
+    {{- include "devops.databaseLabels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: postgres
+      port: {{ .Values.database.port }}
+      targetPort: postgres
+      protocol: TCP
+  selector:
+    {{- include "devops.databaseSelectorLabels" . | nindent 4 }}
+{{- end }}

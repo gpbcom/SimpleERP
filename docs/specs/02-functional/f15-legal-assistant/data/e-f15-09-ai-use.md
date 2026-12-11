@@ -23,6 +23,8 @@ One AI use of the company in the inventory: feature, purpose, provider, data, ri
 
 ## Relations
 
+Its table is [`legal.ai_use`](../../../03-technical/data-model/tables/legal.md#legalai_use).
+
 ```mermaid
 erDiagram
   AI_USE }o--|| AI_FEATURE_SETTING : describes

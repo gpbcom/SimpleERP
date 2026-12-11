@@ -18,7 +18,7 @@ One payment to a supplier prepared in SimpleERP: the bill, the amount, the IBAN,
 | bills | list of supplier invoice (E-F7-05) | yes | approved and open | - | FA-2026-881 | no | no |
 | amount | amount with currency | yes | more than 0 | sum of the bills | 18,000 EUR | no | no |
 | IBAN | text | yes | a checked IBAN of the supplier | the supplier's | FR76 ... 1234 | no | no |
-| bank account | bank account | yes | an account of the company | - | BNP-1 | no | no |
+| bank account | bank account (E-F8-44) | yes | an account of the company that is not Closed | - | BNP-1 | no | no |
 | execution date | date | yes | a working day, not in the past | next working day | 2026-11-16 | no | no |
 | approvals | list of user and time | no | two different people above the limit | none | Claire P., Marc T. | no | no |
 | bank reference | text | no | set by the bank | - | PI-5530918 | no | no |
@@ -26,6 +26,9 @@ One payment to a supplier prepared in SimpleERP: the bill, the amount, the IBAN,
 | owner | user | yes | a user of the company | the creator | Claire P. | yes | no |
 
 ## Relations
+
+Its table is
+[`accounting.payment_order`](../../../03-technical/data-model/tables/accounting.md#accountingpayment_order).
 
 ```mermaid
 erDiagram

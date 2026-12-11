@@ -26,6 +26,8 @@ The yearly days package of an employee and its follow-up: days worked, days of r
 
 ## Relations
 
+Its table is [`payroll.days_package`](../../../03-technical/data-model/tables/payroll.md#payrolldays_package).
+
 ```mermaid
 erDiagram
   DAYS_PACKAGE }o--|| EMPLOYEE_PAY_PROFILE : pays

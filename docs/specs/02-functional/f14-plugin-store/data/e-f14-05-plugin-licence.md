@@ -17,7 +17,10 @@ A licence of a paid plugin.
 
 ## Relations
 
-As its use cases.
+Its table is [`store.plugin_licence`](../../../03-technical/data-model/tables/store.md#storeplugin_licence).
+
+- **Refers to:** [E-F14-04 Plugin price plan](e-f14-04-plugin-price-plan.md)
+- **Referred to by:** [E-F14-12 Refund](e-f14-12-refund.md)
 
 ## Lifecycle
 

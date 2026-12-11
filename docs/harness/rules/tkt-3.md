@@ -8,7 +8,10 @@ page, is the only source of the task graph and the one the workflow reads. `pyth
 --ticket <ID>` writes from it, for the person, the waves table, a Mermaid dependency graph and one section per task
 with every field; that view is never edited by hand, and `plan.py check` prints nothing when it is up to date. Each task has: `id` (`K01`, `K02`... in plan order, the only ids the planner's schema accepts), `title`, `agent` (an agent of
 `.claude/agents/`), `depends_on`, `files` (the files it alone may change), `brief`, `done_when`, and `interface`. The waves are computed
-from `depends_on`. **The person approves by changing the line to `**Plan:** 🟢 Approved`**; `/ticket-run` refuses any
+from `depends_on`. **`PLAN.md` is written by a command, never by an agent:** `/ticket-plan` runs
+`python3 .claude/scripts/tickets/plan.py write --ticket <ID>`, which reads the planner's answer from the run's journal,
+computes the waves, copies each pinned interface into its brief, then writes and renders the page. The planner's schema
+refuses an empty `title`, `brief` or `done_when` and a task without a file, as `check_plan.py` does. **The person approves by changing the line to `**Plan:** 🟢 Approved`**; `/ticket-run` refuses any
 other status.
 
 - **The planner starts from facts, not from a search.** Before the planner runs, `/ticket-plan` writes
@@ -20,7 +23,7 @@ other status.
   (modules, classes, fields, signatures) of each prerequisite of the ticket graph. The planner uses them as they are.
 - **The tests and the code meet on a pinned interface.** Each `test-writer` task, and each `implementer` or
   `frontend-implementer` task that creates a Python or TypeScript module, holds in `interface` the module paths,
-  classes, signatures and exceptions the tests are written against, the same text for both, and `/ticket-plan` copies
+  classes, signatures and exceptions the tests are written against, the same text for both, and `plan.py write` copies
   it into their briefs, which the workers read. **Each task writes its interface in full**: a worker reads only its
   own brief, so `check_plan.py` refuses an interface that points to another task's text (`Same text as K03`). A plan
   written before `interface` existed (no task carries it) keeps
@@ -39,7 +42,10 @@ rounds sent 49 test files back because the tests and the code had each guessed t
 twice mid-run on paths its plan, approved before T1.06 and T1.37 merged, read as there (K25's "T1.06's
 `.../api/http/app_builder.py`", K26's README of the removed `backend/services/`), and eight more approved plans were as
 stale. On 2026-12-03 the planners of T1.33 and T1.46 numbered their tasks `T01`... and wrote `Same text as K03` in
-24 interfaces, whose workers would never have read the pinned text: both plans were fixed by hand.
+24 interfaces, whose workers would never have read the pinned text: both plans were fixed by hand. On 2026-12-08 the
+haiku scribe, given T1.29's graph of 286,000 characters to copy into `PLAN.md`, wrote one task of 26, and dropped a
+`done_when` of T1.30's; on 2026-12-02 it had shortened 19 of T1.28's 33 briefs. Each plan was rebuilt by hand from the
+run's journal (L-76).
 
 **Check:** `/ticket-run` reads the status first and stops when it is not approved. `python3 .claude/skills/ticket/scripts/check_plan.py <ID>`
 prints nothing (graph, waves, file ownership, tests first, and the pinned interfaces): `/ticket-plan` runs it after
@@ -48,8 +54,10 @@ writing `PLAN.md`, and `/ticket-run` runs it at the gate. The tests of `tests/ha
 task's text, a plan from before is not), `tests/harness/wiring/test_ticket_workflows.py` (the plan schema accepts
 only `K<nn>` ids and the prompt asks for interfaces written in full),
 `tests/harness/planner_facts/test_planner_facts.py` (each fact is read from a fixture repository) and
-`tests/harness/workflows/test_plan_facts_and_interfaces.py` (the planner is given the facts and the interface reaches
-both briefs) pass. `/ticket-run` runs `python3 .claude/skills/ticket/scripts/check_plan_paths.py <ID>` at the gate and
+`tests/harness/workflows/test_plan_facts_and_interfaces.py` (the planner is given the facts, no agent is given the
+task graph, and the planner's schema refuses what `check_plan.py` refuses), `tests/harness/plan/test_plan_write.py` (a
+graph of 286,000 characters is written whole from the journal, the interface reaches both briefs once, nothing is
+written without an answer or with a cycle) and `tests/harness/plan/test_plan_waves.py` (the waves) pass. `/ticket-run` runs `python3 .claude/skills/ticket/scripts/check_plan_paths.py <ID>` at the gate and
 stops before `prepare` when it prints anything: `tests/harness/plan_paths/` fails when the T1.12 K25 or K26 plan
 passes, a plan whose paths are all real is refused, or a path a task creates under a glob it owns (T1.46's
 `records/**`) is refused, and `tests/harness/workflows/stale_paths/` when a stale path

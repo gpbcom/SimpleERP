@@ -28,6 +28,8 @@ record, not the human patient's ([E-SC09-02 Patient](e-sc09-02-patient.md)), whi
 
 ## Relations
 
+Its table is [`sc09.animal`](../../../03-technical/data-model/tables/sc09.md#sc09animal).
+
 ```mermaid
 erDiagram
   ANIMAL }o--|| CUSTOMER : owned by

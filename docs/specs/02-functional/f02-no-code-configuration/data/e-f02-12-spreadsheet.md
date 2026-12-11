@@ -19,7 +19,12 @@ A spreadsheet or dashboard fed live by ERP data.
 
 ## Relations
 
-As its use cases.
+Its table is [`config.spreadsheet`](../../../03-technical/data-model/tables/config.md#configspreadsheet).
+
+- **Refers to:** [E-F2-05 Record type](e-f02-05-record-type.md) (optional),
+  [E-F1-06 Role](../../f01-administration/data/e-f01-06-role.md) (optional),
+  [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md) (optional)
+- **Lists it holds:** shared role, shared with, source
 
 ## Lifecycle
 

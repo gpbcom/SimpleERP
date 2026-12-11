@@ -30,6 +30,8 @@ the kitchen needs and links to the quote.
 
 ## Relations
 
+Its table is [`sc06.catering_order`](../../../03-technical/data-model/tables/sc06.md#sc06catering_order).
+
 ```mermaid
 erDiagram
   CATERING_ORDER }o--|| CUSTOMER : is for

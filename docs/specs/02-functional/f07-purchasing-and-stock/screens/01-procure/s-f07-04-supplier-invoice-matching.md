@@ -58,15 +58,17 @@ Entity states shown (VD-15):
 
 | Entity | State | What changes | Personas | Images |
 |---|---|---|---|---|
-| E-F7-03 Purchase order | Draft | Badge "Draft"; a new record starts here; next: Sent (UC-F7-02); fields editable within the role | U05 | `u05-accounting/s-f07-04-supplier-invoice-matching-e-f07-03-purchase-order-draft-desktop-{light,dark}.png` |
-| E-F7-03 Purchase order | Sent | Badge "Sent"; next: Confirmed (UC-F7-02); fields editable within the role | U05 | `u05-accounting/s-f07-04-supplier-invoice-matching-e-f07-03-purchase-order-sent-desktop-{light,dark}.png` |
-| E-F7-03 Purchase order | Confirmed | Badge "Confirmed"; next: Received (UC-F7-04); fields editable within the role | U05 | `u05-accounting/s-f07-04-supplier-invoice-matching-e-f07-03-purchase-order-confirmed-desktop-{light,dark}.png` |
+| E-F7-03 Purchase order | Draft | Badge "Draft"; a new record starts here; next: Sent or Cancelled (UC-F7-02); fields editable within the role | U05 | `u05-accounting/s-f07-04-supplier-invoice-matching-e-f07-03-purchase-order-draft-desktop-{light,dark}.png` |
+| E-F7-03 Purchase order | Sent | Badge "Sent"; next: Confirmed or Cancelled (UC-F7-02); fields editable within the role | U05 | `u05-accounting/s-f07-04-supplier-invoice-matching-e-f07-03-purchase-order-sent-desktop-{light,dark}.png` |
+| E-F7-03 Purchase order | Confirmed | Badge "Confirmed"; next: Partly received or Received or Cancelled (UC-F7-04, UC-F7-02); fields editable within the role | U05 | `u05-accounting/s-f07-04-supplier-invoice-matching-e-f07-03-purchase-order-confirmed-desktop-{light,dark}.png` |
+| E-F7-03 Purchase order | Partly received | Badge "Partly received"; next: Received (UC-F7-04); fields editable within the role | U05 | `u05-accounting/s-f07-04-supplier-invoice-matching-e-f07-03-purchase-order-partly-received-desktop-{light,dark}.png` |
 | E-F7-03 Purchase order | Received | Badge "Received"; next: Billed (UC-F7-01); fields editable within the role | U05 | `u05-accounting/s-f07-04-supplier-invoice-matching-e-f07-03-purchase-order-received-desktop-{light,dark}.png` |
 | E-F7-03 Purchase order | Billed | Badge "Billed"; final: read-only, no next state; the history shows how it got here | U05 | `u05-accounting/s-f07-04-supplier-invoice-matching-e-f07-03-purchase-order-billed-desktop-{light,dark}.png` |
+| E-F7-03 Purchase order | Cancelled | Badge "Cancelled"; final: read-only, no next state; the history shows how it got here | U05 | `u05-accounting/s-f07-04-supplier-invoice-matching-e-f07-03-purchase-order-cancelled-desktop-{light,dark}.png` |
 | E-F7-05 Supplier invoice | Received | Badge "Received"; a new record starts here; next: Matched (UC-F7-04); fields editable within the role | U05 | `u05-accounting/s-f07-04-supplier-invoice-matching-e-f07-05-supplier-invoice-received-desktop-{light,dark}.png` |
 | E-F7-05 Supplier invoice | Matched | Badge "Matched"; next: Sent to accounting or Held (BR-F7-03, UC-F7-04); fields editable within the role | U05 | `u05-accounting/s-f07-04-supplier-invoice-matching-e-f07-05-supplier-invoice-matched-desktop-{light,dark}.png` |
-| E-F7-05 Supplier invoice | Held | Badge "Held"; next: Sent to accounting (BR-F7-03); fields editable within the role | U05 | `u05-accounting/s-f07-04-supplier-invoice-matching-e-f07-05-supplier-invoice-held-desktop-{light,dark}.png` |
 | E-F7-05 Supplier invoice | Sent to accounting | Badge "Sent to accounting"; final: read-only, no next state; the history shows how it got here | U05 | `u05-accounting/s-f07-04-supplier-invoice-matching-e-f07-05-supplier-invoice-sent-to-accounting-desktop-{light,dark}.png` |
+| E-F7-05 Supplier invoice | Held | Badge "Held"; next: Sent to accounting (BR-F7-03); fields editable within the role | U05 | `u05-accounting/s-f07-04-supplier-invoice-matching-e-f07-05-supplier-invoice-held-desktop-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces
 list; step S8 (36k) draws them, and a system state has none. Rows without a hand-written text are derived from each

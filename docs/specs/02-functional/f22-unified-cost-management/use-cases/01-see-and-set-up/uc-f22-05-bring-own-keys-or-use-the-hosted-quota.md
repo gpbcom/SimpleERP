@@ -45,7 +45,8 @@ Rare.
 
 ## Alternative flows
 
-- 2a. Quota.
+- 2a. Quota: the quotas of the hosted offer in force count (AI tokens, connector calls, scraped pages); storage has no
+  own-key mode.
 
 ## Error flows
 
@@ -104,7 +105,7 @@ sequenceDiagram
 ## Acceptance criteria
 
 1. **Given** own key **when** used **then** provider bills directly.
-2. **Given** quota **when** used **then** counted.
+2. **Given** the hosted quota of 2 000 000 AI tokens **when** 1 840 are used **then** they are counted in the quota.
 3. **Given** refused key **when** tested **then** error.
 
 ## Non-functional notes

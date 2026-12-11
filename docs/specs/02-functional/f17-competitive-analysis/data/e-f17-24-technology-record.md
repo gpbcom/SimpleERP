@@ -30,6 +30,9 @@ technology record from the site's own public pages.
 
 ## Relations
 
+Its table is
+[`competition.technology_record`](../../../03-technical/data-model/tables/competition.md#competitiontechnology_record).
+
 ```mermaid
 erDiagram
   TECHNOLOGY_RECORD }o--|| COMPETITOR : found_on

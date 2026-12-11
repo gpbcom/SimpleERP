@@ -34,6 +34,8 @@ BR-F19-08 to BR-F19-12; country rules CR-FR-200 to 205.
 
 Revised by D443 on 2026-11-12: the 300 EUR a month pays the feature's hosting, support and updates, not a licence: the
 generated plugin is AGPL and runs with no licence check; a lawyer confirms the model before launch.
+Completed by D605 on 2026-12-10: once the open product takes up the same feature, it replaces the plugin, the
+subscriptions end and the promoter's credit stops.
 
 ## Related
 

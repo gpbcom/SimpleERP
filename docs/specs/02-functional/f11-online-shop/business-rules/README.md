@@ -39,6 +39,12 @@ One file per rule.
 | 📏 | BR-F11-26 | [Wishlists are private unless shared](br-f11-26-wishlists-are-private-unless-shared.md) | ✅ |
 | 📏 | BR-F11-27 | [One gift-card balance across shop and tills](br-f11-27-one-gift-card-balance-across-shop-and-tills.md) | ✅ |
 | 📏 | BR-F11-28 | [VAT follows the customer's country under OSS](br-f11-28-vat-follows-the-customers-country-under-oss.md) | ✅ |
+| 📏 | BR-F11-29 | [Pages are built from the company's data](br-f11-29-pages-are-built-from-the-companys-data.md) | ✅ |
+| 📏 | BR-F11-30 | [A page uses only the blocks of its theme](br-f11-30-a-page-uses-only-the-blocks-of-its-theme.md) | ✅ |
+| 📏 | BR-F11-31 | [A category holding products is not deleted before they move](br-f11-31-a-category-holding-products-is-not-deleted-before-they-move.md) | ✅ |
+| 📏 | BR-F11-32 | [Every address that existed redirects](br-f11-32-every-address-that-existed-redirects.md) | ✅ |
+| 📏 | BR-F11-33 | [Search basics come from public data only](br-f11-33-search-basics-come-from-public-data-only.md) | ✅ |
+| 📏 | BR-F11-34 | [Blog articles come from F5 posts](br-f11-34-blog-articles-come-from-f5-posts.md) | ✅ |
 
 ---
 

@@ -26,6 +26,8 @@ The delegation hours of one staff representative for one month: credit, hours us
 
 ## Relations
 
+Its table is [`payroll.delegation_hours`](../../../03-technical/data-model/tables/payroll.md#payrolldelegation_hours).
+
 ```mermaid
 erDiagram
   DELEGATION_HOURS }o--|| EMPLOYEE_RECORD : belongs_to
@@ -76,4 +78,5 @@ None.
 
 ---
 
-⬅️ [E-F13-30 Payroll handover](e-f13-30-payroll-handover.md) · ⬆️ [Up](README.md)
+⬅️ [E-F13-30 Payroll handover](e-f13-30-payroll-handover.md) · ⬆️ [Up](README.md) ·
+➡️ [E-F13-32 Health or provident scheme](e-f13-32-health-or-provident-scheme.md)

@@ -19,7 +19,10 @@ A day of a site's diary.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc01.site_diary_entry`](../../../03-technical/data-model/tables/sc01.md#sc01site_diary_entry).
+
+- **Refers to:** [E-F9-18 Project](../../../02-functional/f09-hr-and-projects/data/e-f09-18-project-and-task.md)
+- **Lists it holds:** photo
 
 ## Lifecycle
 

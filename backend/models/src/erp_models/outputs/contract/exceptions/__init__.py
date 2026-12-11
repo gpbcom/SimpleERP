@@ -10,6 +10,10 @@ from erp_models.outputs.contract.exceptions.contract_report_exceptions import (
     SEContractReportInvalidStale,
     SEInvalidContractReportException,
 )
+from erp_models.outputs.contract.exceptions.open_api_document_exceptions import (
+    SEInvalidOpenApiDocumentException,
+    SEOpenApiDocumentInvalidRoot,
+)
 
 __all__ = [
     "SEContractChangeInvalidKind",
@@ -18,4 +22,6 @@ __all__ = [
     "SEContractReportInvalidStale",
     "SEInvalidContractChangeException",
     "SEInvalidContractReportException",
+    "SEInvalidOpenApiDocumentException",
+    "SEOpenApiDocumentInvalidRoot",
 ]

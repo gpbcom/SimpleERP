@@ -21,6 +21,9 @@ A year's corporate tax, adjustments, instalments and local business taxes.
 
 ## Relations
 
+Its table is
+[`accounting.corporate_tax_computation`](../../../03-technical/data-model/tables/accounting.md#accountingcorporate_tax_computation).
+
 Linked to the Tax return (E-F8-06).
 
 ## Lifecycle

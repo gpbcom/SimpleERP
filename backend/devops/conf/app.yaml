@@ -1,14 +1,13 @@
 # The host and the port are uvicorn's options, never the service's.
-# app_id and installation_id are null here: the deployment sets them through the ERP_ environment overrides.
+# app_id and installation_id are null here: the deployment sets them through the ERP__ environment overrides.
 intake:
-  records_dir: data/intake
   secrets_dir: /run/secrets
   retry_base_wait_ms: 1000
   health_sectors:
     - SC09
   hds_certified_model_path: false
-  sanitiser_catalog_path: conf/catalogs/sanitiser_patterns.yaml
-  security_terms_path: conf/catalogs/security_terms.yaml
+  sanitiser_catalog_path: conf/catalogs/sanitiser-patterns.yaml
+  security_terms_path: conf/catalogs/security-terms.yaml
 github:
   api_url: https://api.github.com
   owner: gpbcom
@@ -34,14 +33,19 @@ triage_targets:
     acknowledge_within_h: null
     resolve_within_h: null
     resolve_at_next_release: true
-store:
-  runs_path: data/agent_runs.jsonl
-  rights_path: data/agent_rights.jsonl
-  audit_path: data/audit.jsonl
+database:
+  host: localhost
+  port: 5432
+  name: devops
+  owner_user: devops-owner
+  service_user: devops-service
+  loader_user: devops-loader
+  owner_password_key: database/owner-password
+  service_password_key: database/service-password
+  pool_size: 10
+  pool_timeout_s: 10
+  connect_timeout_s: 10
 copies:
-  source_dir: data/sources
-  copies_dir: data/copies
-  audit_path: data/audit/copy_reads.jsonl
   masking_catalog_path: conf/catalogs/masking.yaml
   health_data_sectors:
     - SC09
@@ -53,3 +57,11 @@ budgets:
   default_turn_limit: null
 quality:
   min_runs: 10
+request_status:
+  vote_threshold: 25
+  studied_label: studied
+  notice_catalog_path: conf/catalogs/request-notices.yaml
+vulnerability_cases:
+  disclosure_delay_days: 90
+  alert_before_h: 12
+  alert_interval_s: 300

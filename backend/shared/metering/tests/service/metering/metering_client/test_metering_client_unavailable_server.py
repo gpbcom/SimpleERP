@@ -11,11 +11,11 @@ from backend.shared.metering.tests.stand_in.stand_in_metering_server import Stan
 from erp_metering.service.metering.metering_client import MeteringClient
 from erp_metering.storage.metering_server.metering_server import MeteringServerRepository
 from erp_metering.storage.usage_event.usage_event_writer import UsageEventWriter
-from erp_models.events.event_envelope.event_envelope import EventEnvelope
-from erp_models.events.usage_event.usage_event import UsageEvent
+from erp_models.events.envelope import EventEnvelope
+from erp_models.events.usage import UsageEvent
 from erp_models.exceptions.errors import SEMeteringServerUnavailableError
-from erp_models.money.money.money import Money
-from erp_models.schema.paid_call.paid_call import PaidCall
+from erp_models.money.money import Money
+from erp_models.schema.metering.paid_call import PaidCall
 from erp_outbox.storage.outbox import OutboxStore
 
 

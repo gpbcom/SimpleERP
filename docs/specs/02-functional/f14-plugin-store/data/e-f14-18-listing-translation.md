@@ -20,6 +20,8 @@ A listing's or a plugin's texts in one language, with how they were translated.
 
 ## Relations
 
+Its table is [`store.listing_translation`](../../../03-technical/data-model/tables/store.md#storelisting_translation).
+
 ```mermaid
 erDiagram
   LISTING ||--o{ LISTING_TRANSLATION : translated_into

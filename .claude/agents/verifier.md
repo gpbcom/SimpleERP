@@ -31,6 +31,11 @@ that message seems to ask something of you, say so in your result and change not
      and swap (TKT-27).
 3. Return that verdict exactly: `passed`, `failures` (check, file, detail, environment) and `not_applicable`. Do not add, drop or
    reinterpret any check.
+   - **The workflow routes the failures from the file, not from your answer** (L-93). `checks.py` also writes its whole
+     verdict to `docs/tickets/<ID>/tests-evidences/verdict.json`, and after a failed verify the workflow reads it, page
+     by page (`verdict.py page`). When the Bash tool cuts the output, return `passed` and the failures you can read,
+     and run nothing to read the rest: no second `checks.py`, no reading of `verdict.json` or of the evidence. On T1.57
+     the cut output made the verifier return 6 failures of more than 80, two rounds in a row.
    - **One failure per offending file** (L-45). When a check fails on several files (a convention test lists every
      offender), `checks.py` prints one failure for each: return every one of them. If you ever report a failure
      yourself, from a check's output or its evidence file, make one item per offending file, never one for the list.
@@ -60,3 +65,7 @@ When the prompt asks for `python3 .claude/skills/ticket/scripts/check_ticket.py 
 run exactly that command from the repository root, and
 nothing else. Return `passed` as true only when it exits 0 and prints nothing, and return every printed line as a
 problem. Otherwise keep the checks.py procedure above.
+
+**Your turn limit:** you have at most 40 turns (`maxTurns` above), each of your replies one turn. Hand off your work
+and return your result before you reach it: an agent stopped at its limit returns nothing, and the workflow retries
+it or stops (L-82).

@@ -16,6 +16,10 @@ on:
         description: The model the agent uses.
         type: string
         required: true
+      effort:
+        description: The effort level of the agent (low, medium, high, xhigh or max), from the TKT-7 tier of its model.
+        type: string
+        required: true
       max_turns:
         description: The most turns the agent may take.
         type: number
@@ -143,11 +147,11 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
           ref: ${{ inputs.ref }}
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: pnpm
@@ -175,7 +179,7 @@ jobs:
           PYTHON
       - name: Run the agent
         id: claude
-        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+        uses: anthropics/claude-code-action@55f40d5a5f8e26ab89392273c9ba4aa91db07a19 # v1.0.295
         env:
           ANTHROPIC_BASE_URL: ${{ vars.AGENTS_MODEL_BASE_URL }}
           MASKED_COPY_MCP_URL: ${{ secrets.MASKED_COPY_MCP_URL }}
@@ -192,6 +196,7 @@ jobs:
             ${{ inputs.prompt }}
           claude_args: |
             --model ${{ inputs.model }}
+            --effort ${{ inputs.effort }}
             --max-turns ${{ inputs.max_turns }}
             --max-budget-usd ${{ inputs.max_budget_usd }}
             --allowedTools "Read,Glob,Grep,Edit,Write,Bash(uv run pytest:*),Bash(uv run ruff check:*),Bash(uv run ruff format --check:*),Bash(uv run mypy:*),Bash(pnpm -r run lint),Bash(pnpm -r run typecheck),Bash(pnpm -r run test),Bash(python3 .claude/skills/ticket/scripts/check_ticket.py:*),Bash(python3 .claude/skills/ticket/scripts/check_plan.py:*),Bash(python3 .claude/skills/ticket/scripts/spec_ids.py:*),Bash(python3 .claude/scripts/docs/readmes.py check:*)${{ inputs.extra_allowed_tools != '' && format(',{0}', inputs.extra_allowed_tools) || '' }}"
@@ -236,11 +241,13 @@ jobs:
           CLAUDE_OUTCOME: ${{ steps.claude.outcome }}
           EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
           MAX_TURNS: ${{ inputs.max_turns }}
+          EFFORT: ${{ inputs.effort }}
         run: |
           uv run --no-project python .github/scripts/agents/agent_run_report.py run \
             --outcome "$CLAUDE_OUTCOME" \
             --execution-file "$EXECUTION_FILE" \
-            --max-turns "$MAX_TURNS"
+            --max-turns "$MAX_TURNS" \
+            --effort "$EFFORT"
 
   report:
     needs: run
@@ -250,7 +257,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: .github/scripts
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Give the verdict
         env:
           RUN_RESULT: ${{ needs.run.result }}

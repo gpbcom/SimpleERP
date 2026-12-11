@@ -20,7 +20,15 @@ A reviewed change to a product, BoM or routing.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`manufacturing.engineering_change`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingengineering_change).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md) (optional),
+  [E-F12-01 Bill of materials](e-f12-01-bill-of-materials.md) (optional),
+  [E-F12-03 Routing operation](e-f12-03-routing-operation.md) (optional),
+  [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md) (optional)
+- **Lists it holds:** approval
+- **Referred to by:** [E-F12-30 CAD document](e-f12-30-cad-document.md)
 
 ## Lifecycle
 

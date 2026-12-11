@@ -5,18 +5,16 @@ import asyncio
 import json
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Dict, List, Optional
-
-# Third-party imports
-from pydantic import JsonValue
+from typing import List, Optional
 
 # First-party imports
 from erp_entities.storage.base import BaseRepository
 from erp_models.base.no_payload import NoPayload
 from erp_models.exceptions.errors import SEOpenApiDocumentUnreadableError
+from erp_models.outputs.contract.document import OpenApiDocument
 
 
-class ContractRepository(BaseRepository[Dict[str, JsonValue], Path, NoPayload, NoPayload, NoPayload]):
+class ContractRepository(BaseRepository[OpenApiDocument, Path, NoPayload, NoPayload, NoPayload]):
     """Read an OpenAPI document from a JSON file.
 
     Attributes:
@@ -41,14 +39,14 @@ class ContractRepository(BaseRepository[Dict[str, JsonValue], Path, NoPayload, N
     # Internal Helpers Methods #
     ############################
 
-    def _read_file(self, path: Path) -> Dict[str, JsonValue]:
+    def _read_file(self, path: Path) -> OpenApiDocument:
         """Read one OpenAPI document, blocking.
 
         Args:
             path (Path): The JSON file to read.
 
         Returns:
-            Dict[str, JsonValue]: The document, with the key order of the file.
+            OpenApiDocument: The document, with the key order of the file.
 
         Raises:
             SEOpenApiDocumentUnreadableError: When the file is missing, is not UTF-8 JSON or is not an object.
@@ -69,41 +67,43 @@ class ContractRepository(BaseRepository[Dict[str, JsonValue], Path, NoPayload, N
                 "Its top level must be a JSON object."
             )
         self.logger.info("Read the OpenAPI document %s.", path)
-        return document
+        return OpenApiDocument(document)
 
     ############################
     # Publicly Exposed Methods #
     ############################
 
-    async def read(self, key: Path) -> Optional[Dict[str, JsonValue]]:
+    async def read(self, key: Path) -> Optional[OpenApiDocument]:
         """Read one OpenAPI document.
 
         Args:
             key (Path): The JSON file to read.
 
         Returns:
-            Optional[Dict[str, JsonValue]]: The document, never None.
+            Optional[OpenApiDocument]: The document, never None.
 
         Raises:
             SEOpenApiDocumentUnreadableError: When the file is missing, is not UTF-8 JSON or is not an object.
         """
+        self.logger.info("Start read of the OpenAPI document %s.", key)
         return await asyncio.to_thread(self._read_file, key)
 
-    async def create(self, payload: NoPayload) -> Dict[str, JsonValue]:
+    async def create(self, payload: NoPayload) -> OpenApiDocument:
         """Create one record.
 
         Args:
             payload (NoPayload): Nothing.
 
         Returns:
-            Dict[str, JsonValue]: Never returned.
+            OpenApiDocument: Never returned.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the OpenAPI document.", "create")
         raise self._unsupported("create")
 
-    async def update(self, key: Path, change: NoPayload) -> Dict[str, JsonValue]:
+    async def update(self, key: Path, change: NoPayload) -> OpenApiDocument:
         """Update one record.
 
         Args:
@@ -111,11 +111,12 @@ class ContractRepository(BaseRepository[Dict[str, JsonValue], Path, NoPayload, N
             change (NoPayload): Nothing.
 
         Returns:
-            Dict[str, JsonValue]: Never returned.
+            OpenApiDocument: Never returned.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the OpenAPI document.", "update")
         raise self._unsupported("update")
 
     async def delete(self, key: Path) -> None:
@@ -127,18 +128,20 @@ class ContractRepository(BaseRepository[Dict[str, JsonValue], Path, NoPayload, N
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the OpenAPI document.", "delete")
         raise self._unsupported("delete")
 
-    async def list(self, query: NoPayload) -> List[Dict[str, JsonValue]]:
+    async def list(self, query: NoPayload) -> List[OpenApiDocument]:
         """List the records.
 
         Args:
             query (NoPayload): Nothing.
 
         Returns:
-            List[Dict[str, JsonValue]]: Never returned.
+            List[OpenApiDocument]: Never returned.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the OpenAPI document.", "list")
         raise self._unsupported("list")

@@ -1,26 +1,23 @@
 from __future__ import annotations
 
-import shutil
+from contextlib import asynccontextmanager
+from functools import partial
 from pathlib import Path
-from typing import Dict, List
+from typing import AsyncIterator, Iterator, List
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from erp_devops.api.exception_handlers.run_problem_handler import RunProblemHandler
-from erp_devops.api.v1.copy.copy_router import CopiesRouter
+from erp_devops.api.exception_handlers.run_problem import RunProblemHandler
+from erp_devops.api.v1.copy.copy import router
 from erp_devops.service.copy.copy import CopyService
-from erp_models.configuration.copies_config.copies_config import CopiesConfig
+from erp_devops.storage.bases.database import Database
+from erp_models.configuration.copy.copies import CopiesConfig
+from erp_models.configuration.platform.database import DatabaseConfig
 
-FIXTURES = Path(__file__).resolve().parents[3] / "fixtures" / "companies"
 MASKING_CATALOG = Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "masking.yaml"
-ERROR_CODES = MASKING_CATALOG.parent / "error_codes.yaml"
-SOURCES: Dict[str, str] = {
-    "C-laptop-seeded": "seeded_company.json",
-    "C-laptop-health": "health_practice.json",
-    "C-laptop-unknown": "unknown_sectors.json",
-}
+ERROR_CODES = MASKING_CATALOG.parent / "error-codes.yaml"
 PERSONAL_VALUES: List[str] = [
     "Jeanne Martin",
     "jeanne.martin@example.fr",
@@ -36,33 +33,64 @@ PERSONAL_VALUES: List[str] = [
 ]
 
 
+@asynccontextmanager
+async def copy_lifespan(
+    database_config: DatabaseConfig, secrets_dir: Path, copies_config: CopiesConfig, app: FastAPI
+) -> AsyncIterator[None]:
+    """Open the database of the test, build the service on it, and close it at the end.
+
+    Args:
+        database_config (DatabaseConfig): The database of the test.
+        secrets_dir (Path): The folder of the password files.
+        copies_config (CopiesConfig): The settings of the copies.
+        app (FastAPI): The application, whose state receives the service.
+
+    Yields:
+        None: While the application serves.
+    """
+    own = Database(database_config, secrets_dir)
+    await own.open()
+    app.state.copy_service = CopyService(copies_config, own)
+    try:
+        yield
+    finally:
+        await own.close()
+
+
 @pytest.fixture
 def personal_values() -> List[str]:
+    """Return the personal values that no copy may leak.
+
+    Returns:
+        List[str]: A fresh copy of the personal values.
+    """
     return list(PERSONAL_VALUES)
 
 
 @pytest.fixture
-def copies_config(tmp_path: Path) -> CopiesConfig:
-    source_dir = tmp_path / "sources"
-    source_dir.mkdir()
-    for company_id, file_name in SOURCES.items():
-        shutil.copy(FIXTURES / file_name, source_dir / f"{company_id}.json")
-    return CopiesConfig(
-        source_dir=source_dir,
-        copies_dir=tmp_path / "copies",
-        audit_path=tmp_path / "audit" / "copy_reads.jsonl",
-        masking_catalog_path=MASKING_CATALOG,
-    )
+def copies_config() -> CopiesConfig:
+    """Build the copies configuration that uses the masking catalogue of the service.
+
+    Returns:
+        CopiesConfig: The configuration of the copies.
+    """
+    return CopiesConfig(masking_catalog_path=MASKING_CATALOG)
 
 
 @pytest.fixture
-def copy_service(copies_config: CopiesConfig) -> CopyService:
-    return CopyService(copies_config)
+def client(database_config: DatabaseConfig, secrets_dir: Path, copies_config: CopiesConfig) -> Iterator[TestClient]:
+    """Serve a small application holding only the copy router, with the copy service on the test database.
 
+    Args:
+        database_config (DatabaseConfig): The database of the test.
+        secrets_dir (Path): The folder of the password files.
+        copies_config (CopiesConfig): The settings of the copies.
 
-@pytest.fixture
-def client(copy_service: CopyService) -> TestClient:
-    app = FastAPI()
+    Yields:
+        TestClient: The client of the running application.
+    """
+    app = FastAPI(lifespan=partial(copy_lifespan, database_config, secrets_dir, copies_config))
     RunProblemHandler(ERROR_CODES).register(app)
-    app.include_router(CopiesRouter(copy_service).router)
-    return TestClient(app)
+    app.include_router(router)
+    with TestClient(app) as test_client:
+        yield test_client

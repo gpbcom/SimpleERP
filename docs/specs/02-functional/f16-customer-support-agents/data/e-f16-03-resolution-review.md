@@ -20,7 +20,9 @@ A person's check of a resolution.
 
 ## Relations
 
-As its use cases.
+Its table is [`support.resolution_review`](../../../03-technical/data-model/tables/support.md#supportresolution_review).
+
+It refers to no other entity.
 
 ## Lifecycle
 

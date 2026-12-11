@@ -21,6 +21,8 @@ How one document type looks, in one language (D117, D118).
 
 ## Relations
 
+Its table is [`config.document_template`](../../../03-technical/data-model/tables/config.md#configdocument_template).
+
 Each issued document keeps the template version it was issued with.
 
 ## Lifecycle

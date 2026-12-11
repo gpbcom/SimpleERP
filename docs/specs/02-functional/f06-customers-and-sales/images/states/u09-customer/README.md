@@ -12,6 +12,12 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f06-04-customer-portal-e-f06-01-customer-record-active-phone, light](s-f06-04-customer-portal-e-f06-01-customer-record-active-phone-light.png) | ![s-f06-04-customer-portal-e-f06-01-customer-record-active-phone, dark](s-f06-04-customer-portal-e-f06-01-customer-record-active-phone-dark.png) |
 
+## s-f06-04-customer-portal-e-f06-01-customer-record-archived-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-04-customer-portal-e-f06-01-customer-record-archived-phone, light](s-f06-04-customer-portal-e-f06-01-customer-record-archived-phone-light.png) | ![s-f06-04-customer-portal-e-f06-01-customer-record-archived-phone, dark](s-f06-04-customer-portal-e-f06-01-customer-record-archived-phone-dark.png) |
+
 ## s-f06-04-customer-portal-e-f06-03-quote-draft-phone
 
 | Light | Dark |
@@ -36,23 +42,29 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f06-04-customer-portal-e-f06-03-quote-accepted-phone, light](s-f06-04-customer-portal-e-f06-03-quote-accepted-phone-light.png) | ![s-f06-04-customer-portal-e-f06-03-quote-accepted-phone, dark](s-f06-04-customer-portal-e-f06-03-quote-accepted-phone-dark.png) |
 
+## s-f06-04-customer-portal-e-f06-03-quote-expired-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-04-customer-portal-e-f06-03-quote-expired-phone, light](s-f06-04-customer-portal-e-f06-03-quote-expired-phone-light.png) | ![s-f06-04-customer-portal-e-f06-03-quote-expired-phone, dark](s-f06-04-customer-portal-e-f06-03-quote-expired-phone-dark.png) |
+
+## s-f06-04-customer-portal-e-f06-03-quote-refused-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-04-customer-portal-e-f06-03-quote-refused-phone, light](s-f06-04-customer-portal-e-f06-03-quote-refused-phone-light.png) | ![s-f06-04-customer-portal-e-f06-03-quote-refused-phone, dark](s-f06-04-customer-portal-e-f06-03-quote-refused-phone-dark.png) |
+
+## s-f06-04-customer-portal-e-f06-03-quote-superseded-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-04-customer-portal-e-f06-03-quote-superseded-phone, light](s-f06-04-customer-portal-e-f06-03-quote-superseded-phone-light.png) | ![s-f06-04-customer-portal-e-f06-03-quote-superseded-phone, dark](s-f06-04-customer-portal-e-f06-03-quote-superseded-phone-dark.png) |
+
 ## s-f06-04-customer-portal-e-f06-07-subscription-contract-active-phone
 
 | Light | Dark |
 |---|---|
 | ![s-f06-04-customer-portal-e-f06-07-subscription-contract-active-phone, light](s-f06-04-customer-portal-e-f06-07-subscription-contract-active-phone-light.png) | ![s-f06-04-customer-portal-e-f06-07-subscription-contract-active-phone, dark](s-f06-04-customer-portal-e-f06-07-subscription-contract-active-phone-dark.png) |
-
-## s-f06-04-customer-portal-e-f06-05-invoice-sent-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f06-04-customer-portal-e-f06-05-invoice-sent-phone, light](s-f06-04-customer-portal-e-f06-05-invoice-sent-phone-light.png) | ![s-f06-04-customer-portal-e-f06-05-invoice-sent-phone, dark](s-f06-04-customer-portal-e-f06-05-invoice-sent-phone-dark.png) |
-
-## s-f06-04-customer-portal-e-f06-05-invoice-received-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f06-04-customer-portal-e-f06-05-invoice-received-phone, light](s-f06-04-customer-portal-e-f06-05-invoice-received-phone-light.png) | ![s-f06-04-customer-portal-e-f06-05-invoice-received-phone, dark](s-f06-04-customer-portal-e-f06-05-invoice-received-phone-dark.png) |
 
 ## s-f06-04-customer-portal-e-f06-05-invoice-paid-phone
 
@@ -65,6 +77,42 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f06-04-customer-portal-e-f06-05-invoice-draft-phone, light](s-f06-04-customer-portal-e-f06-05-invoice-draft-phone-light.png) | ![s-f06-04-customer-portal-e-f06-05-invoice-draft-phone, dark](s-f06-04-customer-portal-e-f06-05-invoice-draft-phone-dark.png) |
+
+## s-f06-04-customer-portal-e-f06-05-invoice-issued-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-04-customer-portal-e-f06-05-invoice-issued-phone, light](s-f06-04-customer-portal-e-f06-05-invoice-issued-phone-light.png) | ![s-f06-04-customer-portal-e-f06-05-invoice-issued-phone, dark](s-f06-04-customer-portal-e-f06-05-invoice-issued-phone-dark.png) |
+
+## s-f06-04-customer-portal-e-f06-05-invoice-overdue-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-04-customer-portal-e-f06-05-invoice-overdue-phone, light](s-f06-04-customer-portal-e-f06-05-invoice-overdue-phone-light.png) | ![s-f06-04-customer-portal-e-f06-05-invoice-overdue-phone, dark](s-f06-04-customer-portal-e-f06-05-invoice-overdue-phone-dark.png) |
+
+## s-f06-04-customer-portal-e-f06-05-invoice-partly-paid-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-04-customer-portal-e-f06-05-invoice-partly-paid-phone, light](s-f06-04-customer-portal-e-f06-05-invoice-partly-paid-phone-light.png) | ![s-f06-04-customer-portal-e-f06-05-invoice-partly-paid-phone, dark](s-f06-04-customer-portal-e-f06-05-invoice-partly-paid-phone-dark.png) |
+
+## s-f06-04-customer-portal-e-f06-07-subscription-contract-draft-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-04-customer-portal-e-f06-07-subscription-contract-draft-phone, light](s-f06-04-customer-portal-e-f06-07-subscription-contract-draft-phone-light.png) | ![s-f06-04-customer-portal-e-f06-07-subscription-contract-draft-phone, dark](s-f06-04-customer-portal-e-f06-07-subscription-contract-draft-phone-dark.png) |
+
+## s-f06-04-customer-portal-e-f06-07-subscription-contract-ended-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-04-customer-portal-e-f06-07-subscription-contract-ended-phone, light](s-f06-04-customer-portal-e-f06-07-subscription-contract-ended-phone-light.png) | ![s-f06-04-customer-portal-e-f06-07-subscription-contract-ended-phone, dark](s-f06-04-customer-portal-e-f06-07-subscription-contract-ended-phone-dark.png) |
+
+## s-f06-04-customer-portal-e-f06-07-subscription-contract-paused-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-04-customer-portal-e-f06-07-subscription-contract-paused-phone, light](s-f06-04-customer-portal-e-f06-07-subscription-contract-paused-phone-light.png) | ![s-f06-04-customer-portal-e-f06-07-subscription-contract-paused-phone, dark](s-f06-04-customer-portal-e-f06-07-subscription-contract-paused-phone-dark.png) |
 
 ## s-f06-04-customer-portal-e-f06-21-payment-reminder-active-phone
 
@@ -90,11 +138,11 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f06-04-customer-portal-e-f06-17-invoice-dispute-open-phone, light](s-f06-04-customer-portal-e-f06-17-invoice-dispute-open-phone-light.png) | ![s-f06-04-customer-portal-e-f06-17-invoice-dispute-open-phone, dark](s-f06-04-customer-portal-e-f06-17-invoice-dispute-open-phone-dark.png) |
 
-## s-f06-04-customer-portal-e-f06-01-customer-record-accepted-phone
+## s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-failed-phone
 
 | Light | Dark |
 |---|---|
-| ![s-f06-04-customer-portal-e-f06-01-customer-record-accepted-phone, light](s-f06-04-customer-portal-e-f06-01-customer-record-accepted-phone-light.png) | ![s-f06-04-customer-portal-e-f06-01-customer-record-accepted-phone, dark](s-f06-04-customer-portal-e-f06-01-customer-record-accepted-phone-dark.png) |
+| ![s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-failed-phone, light](s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-failed-phone-light.png) | ![s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-failed-phone, dark](s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-failed-phone-dark.png) |
 
 ## s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-matched-phone
 
@@ -102,17 +150,29 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-matched-phone, light](s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-matched-phone-light.png) | ![s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-matched-phone, dark](s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-matched-phone-dark.png) |
 
-## s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-refused-phone
+## s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-reversed-phone
 
 | Light | Dark |
 |---|---|
-| ![s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-refused-phone, light](s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-refused-phone-light.png) | ![s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-refused-phone, dark](s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-refused-phone-dark.png) |
+| ![s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-reversed-phone, light](s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-reversed-phone-light.png) | ![s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-reversed-phone, dark](s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-reversed-phone-dark.png) |
+
+## s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-unmatched-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-unmatched-phone, light](s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-unmatched-phone-light.png) | ![s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-unmatched-phone, dark](s-f06-07-payments-and-reconciliation-e-f06-06-customer-payment-unmatched-phone-dark.png) |
 
 ## s-f06-13-rentals-e-f06-09-rental-booked-phone
 
 | Light | Dark |
 |---|---|
 | ![s-f06-13-rentals-e-f06-09-rental-booked-phone, light](s-f06-13-rentals-e-f06-09-rental-booked-phone-light.png) | ![s-f06-13-rentals-e-f06-09-rental-booked-phone, dark](s-f06-13-rentals-e-f06-09-rental-booked-phone-dark.png) |
+
+## s-f06-13-rentals-e-f06-09-rental-cancelled-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-13-rentals-e-f06-09-rental-cancelled-phone, light](s-f06-13-rentals-e-f06-09-rental-cancelled-phone-light.png) | ![s-f06-13-rentals-e-f06-09-rental-cancelled-phone, dark](s-f06-13-rentals-e-f06-09-rental-cancelled-phone-dark.png) |
 
 ## s-f06-13-rentals-e-f06-09-rental-picked-up-phone
 
@@ -197,6 +257,36 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f06-28-warranty-claims-e-f06-27-warranty-expired-phone, light](s-f06-28-warranty-claims-e-f06-27-warranty-expired-phone-light.png) | ![s-f06-28-warranty-claims-e-f06-27-warranty-expired-phone, dark](s-f06-28-warranty-claims-e-f06-27-warranty-expired-phone-dark.png) |
+
+## s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-active-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-active-phone, light](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-active-phone-light.png) | ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-active-phone, dark](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-active-phone-dark.png) |
+
+## s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-expired-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-expired-phone, light](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-expired-phone-light.png) | ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-expired-phone, dark](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-expired-phone-dark.png) |
+
+## s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-pending-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-pending-phone, light](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-pending-phone-light.png) | ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-pending-phone, dark](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-pending-phone-dark.png) |
+
+## s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-revoked-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-revoked-phone, light](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-revoked-phone-light.png) | ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-revoked-phone, dark](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-revoked-phone-dark.png) |
+
+## s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-suspended-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-suspended-phone, light](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-suspended-phone-light.png) | ![s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-suspended-phone, dark](s-f06-29-direct-debit-mandates-e-f06-29-direct-debit-mandate-suspended-phone-dark.png) |
 
 ---
 

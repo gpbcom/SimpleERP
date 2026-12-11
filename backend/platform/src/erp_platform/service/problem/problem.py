@@ -8,10 +8,10 @@ from typing import Optional
 # First-party imports
 from erp_entities.service.base import BaseService
 from erp_models.base.no_payload import NoPayload
-from erp_models.errors.error_catalog.error_catalog import ErrorCatalog
-from erp_models.errors.error_catalog.exceptions import SEErrorCatalogUnknownCode
-from erp_models.paging.cursor_page.cursor_page import CursorPage
-from erp_models.schema.problem.problem_details import ProblemDetails
+from erp_models.errors.catalog import ErrorCatalog
+from erp_models.errors.exceptions import SEErrorCatalogUnknownCode
+from erp_models.paging.cursor_page import CursorPage
+from erp_models.schema.problem.details import ProblemDetails
 from erp_platform.service.problem.exceptions import SEProblemUnknownCodeError
 from erp_platform.storage.problem.problem import ProblemRepository
 
@@ -67,6 +67,7 @@ class ProblemService(BaseService[ProblemDetails, str, NoPayload, NoPayload, NoPa
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the problem.", "create")
         raise self._unsupported("create")
 
     async def get(self, key: str) -> Optional[ProblemDetails]:
@@ -81,6 +82,7 @@ class ProblemService(BaseService[ProblemDetails, str, NoPayload, NoPayload, NoPa
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the problem.", "get")
         raise self._unsupported("get")
 
     async def update(self, key: str, change: NoPayload) -> ProblemDetails:
@@ -96,6 +98,7 @@ class ProblemService(BaseService[ProblemDetails, str, NoPayload, NoPayload, NoPa
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the problem.", "update")
         raise self._unsupported("update")
 
     async def delete(self, key: str) -> None:
@@ -107,6 +110,7 @@ class ProblemService(BaseService[ProblemDetails, str, NoPayload, NoPayload, NoPa
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the problem.", "delete")
         raise self._unsupported("delete")
 
     async def list(self, query: NoPayload) -> CursorPage[ProblemDetails]:
@@ -121,6 +125,7 @@ class ProblemService(BaseService[ProblemDetails, str, NoPayload, NoPayload, NoPa
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the problem.", "list")
         raise self._unsupported("list")
 
     async def problem(self, code: str, status: int) -> ProblemDetails:
@@ -137,6 +142,7 @@ class ProblemService(BaseService[ProblemDetails, str, NoPayload, NoPayload, NoPa
             SEProblemUnknownCodeError: When the code is not in the catalogue.
             SEProblemCatalogUnreadableError: When the catalogue cannot be read.
         """
+        self.logger.info("Start problem of the code %s with status %d.", code, status)
         self.logger.debug("Building the problem of %s with status %d.", code, status)
         if self.catalog is None:
             self.catalog = await self.problems.read(None)

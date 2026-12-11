@@ -1,41 +1,32 @@
-"""A runnable that records its calls, for the tests of the factories."""
+"""A concrete factory, for the tests of the abstract one."""
 
 from __future__ import annotations
 
 # Standard library imports
 from logging import Logger
-from typing import List, Optional
+from typing import Optional
 
 # First-party imports
-from erp_lifecycle.runnables.runnable import Runnable
+from backend.shared.lifecycle.tests.runnables.stand_in_runnable import StandInRunnable
+from erp_lifecycle.factories.runnable import RunnableFactory
 
 
-class StandInRunnable(Runnable):
-    """Runnable that only records which lifecycle methods were called.
+class StandInRunnableFactory(RunnableFactory[StandInRunnable]):
+    """Factory of ``StandInRunnable``, which gets its inputs at its constructor.
 
     Attributes:
-        name (str): The name given by the factory that built it.
-        calls (List[str]): The lifecycle methods called, in order.
+        name (str): The name given to every runnable it builds.
     """
 
     def __init__(self, name: str, logger: Optional[Logger] = None) -> None:
-        """Create the stand-in with its name."""
+        """Create the factory with the name of its runnables."""
         super().__init__(logger)
         self.name = name
-        self.calls: List[str] = []
 
     ############################
     # Publicly Exposed Methods #
     ############################
 
-    def initialize(self) -> None:
-        """Record the call."""
-        self.calls.append("initialize")
-
-    def run(self) -> None:
-        """Record the call."""
-        self.calls.append("run")
-
-    def close(self) -> None:
-        """Record the call."""
-        self.calls.append("close")
+    def create(self) -> StandInRunnable:
+        """Build one new ``StandInRunnable``."""
+        return StandInRunnable(self.name, self.logger)

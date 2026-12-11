@@ -20,6 +20,8 @@ A kanban, calendar, map, Gantt or timeline view of a record type.
 
 ## Relations
 
+Its table is [`config.visual_view`](../../../03-technical/data-model/tables/config.md#configvisual_view).
+
 Belongs to one Record type; beside its List views (E-F2-04).
 
 ## Lifecycle

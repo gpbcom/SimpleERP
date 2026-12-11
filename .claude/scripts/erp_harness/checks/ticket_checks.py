@@ -137,10 +137,12 @@ class TicketChecks:
             bool: True when it passed.
 
         Notes:
-            A failure goes to the ticket's files its output names (``failing_files``), else to ``file``; with ``route``
-            off, always to ``file``. A failed image test also goes to its package's ``Dockerfile``. A failure of the
-            environment (a missing tool or module, or tests that ran out of time on an overloaded machine) goes to no
-            file's owner: it is flagged ``environment`` for the person (TKT-6).
+            A failure goes to each of the ticket's files its output names, however many, and each failed test of a
+            pytest output to the files its own report names, else to its test file (``offences``, L-93). An output
+            that names none goes to ``file``, and so does every failure with ``route`` off. A failed image test also
+            goes to its package's ``Dockerfile``. A failure of the environment (a missing tool or module, or tests that
+            ran out of time on an overloaded machine) goes to no file's owner: it is flagged ``environment`` for the
+            person (TKT-6).
         """
         if code == 0:
             self.logger.debug("The check %s passed.", name)
@@ -153,8 +155,8 @@ class TicketChecks:
                 {"check": name, "file": file, "detail": detail[: self.DETAIL_MAX], "environment": True}
             )
             return False
-        named = self.routing.failing_files(out, self.changed) if route else []
-        found = [(path, f"{lines}\n...\n{detail}") for path, lines in named] or [(file, detail)]
+        named = self.routing.offences(out, self.changed, detail, self.root) if route else []
+        found = named or [(file, detail)]
         for dockerfile in self.routing.image_test_dockerfiles(out, [path for path, _ in found], self.root):
             if dockerfile not in (path for path, _ in found):
                 found.append((dockerfile, f"An image test built from this Dockerfile failed.\n{detail}"))

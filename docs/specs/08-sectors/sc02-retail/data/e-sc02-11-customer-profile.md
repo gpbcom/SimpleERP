@@ -19,7 +19,12 @@ What the store knows of a customer.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.clienteling_profile`](../../../03-technical/data-model/tables/pos.md#posclienteling_profile).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md),
+  [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md) (optional)
+- **Lists it holds:** wish list
 
 ## Lifecycle
 

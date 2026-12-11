@@ -20,6 +20,9 @@ The comparison of the opening balances with the previous year's FEC.
 
 ## Relations
 
+Its table is
+[`onboarding.opening_balance_check`](../../../03-technical/data-model/tables/onboarding.md#onboardingopening_balance_check).
+
 ```mermaid
 erDiagram
   OPENING_BALANCE_CHECK ||--o| JOURNAL_ENTRY : allows

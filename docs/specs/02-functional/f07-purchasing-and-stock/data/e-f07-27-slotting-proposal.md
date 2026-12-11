@@ -26,6 +26,8 @@ A proposal to move an item to a better storage location, with its reason and exp
 
 ## Relations
 
+Its table is [`stock.slotting_proposal`](../../../03-technical/data-model/tables/stock.md#stockslotting_proposal).
+
 ```mermaid
 erDiagram
   SLOTTING_PROPOSAL }o--|| ITEM : "moves"
@@ -77,4 +79,4 @@ None.
 
 ---
 
-⬅️ [E-F7-26 EDI message](e-f07-26-edi-message.md) · ⬆️ [Up](README.md)
+⬅️ [E-F7-26 EDI message](e-f07-26-edi-message.md) · ⬆️ [Up](README.md) · ➡️ [E-F7-28 Warehouse](e-f07-28-warehouse.md)

@@ -25,6 +25,9 @@ A card for one container of an item at a point of use, which triggers its replen
 
 ## Relations
 
+Its table is
+[`manufacturing.kanban_card`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingkanban_card).
+
 ```mermaid
 erDiagram
   KANBAN_CARD }o--|| ITEM : "stands for"

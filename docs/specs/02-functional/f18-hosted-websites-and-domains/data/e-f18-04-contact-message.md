@@ -18,7 +18,9 @@ A message from the contact form.
 
 ## Relations
 
-As its use cases.
+Its table is [`websites.contact_message`](../../../03-technical/data-model/tables/websites.md#websitescontact_message).
+
+- **Refers to:** [E-F2-01 Custom field](../../f02-no-code-configuration/data/e-f02-01-custom-field.md) (optional)
 
 ## Lifecycle
 

@@ -5,9 +5,9 @@ from http.server import ThreadingHTTPServer
 from threading import Thread
 from typing import List, Optional
 
-from tests.support.stand_in.stand_in import StandInRequest
+from tests.support.stand_in.stand_in import StandInHandler
 from tests.support.stand_in.stand_in_answer import StandInAnswer
-from tests.support.stand_in.stand_in_handler import StandInHandler
+from tests.support.stand_in.stand_in_call import StandInCall
 from tests.support.stand_in.stand_in_state import StandInState
 
 
@@ -36,7 +36,7 @@ class StandInServer:
         return f"http://127.0.0.1:{self.httpd.server_address[1]}"
 
     @property
-    def requests(self) -> List[StandInRequest]:
+    def requests(self) -> List[StandInCall]:
         """Every request received so far, in order."""
         return self.state.requests
 

@@ -30,6 +30,8 @@ printed for the visitor when they check in and the host is notified
 
 ## Relations
 
+Its table is [`hr.visitor_badge`](../../../03-technical/data-model/tables/hr.md#hrvisitor_badge).
+
 ```mermaid
 erDiagram
   VISITOR ||--o{ VISITOR_BADGE : "wears"

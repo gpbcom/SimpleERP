@@ -29,6 +29,8 @@ was taken.
 
 ## Relations
 
+Its table is [`factory.maintenance_plan`](../../../03-technical/data-model/tables/factory.md#factorymaintenance_plan).
+
 ```mermaid
 erDiagram
   MAINTENANCE_PLAN }o--|| GENERATED_PLUGIN_VERSION : keeps_working

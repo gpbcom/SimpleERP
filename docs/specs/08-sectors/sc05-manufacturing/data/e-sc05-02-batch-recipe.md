@@ -21,7 +21,12 @@ and the yield recorded per batch.
 
 ## Relations
 
-As its use cases.
+Its table is [`manufacturing.recipe`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingrecipe).
+
+- **Refers to:** [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md)
+- **Lists it holds:** ingredient, step
+- **Referred to by:** [E-SC06-02 Menu dish](../../sc06-hospitality/data/e-sc06-02-menu-dish.md),
+  [E-SC13-14 Product label](../../sc13-agriculture-and-food/data/e-sc13-14-product-label.md)
 
 ## Lifecycle
 

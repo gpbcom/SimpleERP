@@ -17,7 +17,12 @@ A recall of lots.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc13.recall`](../../../03-technical/data-model/tables/sc13.md#sc13recall).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md) (optional),
+  [E-F7-10 Lot or serial](../../../02-functional/f07-purchasing-and-stock/data/e-f07-10-lot-or-serial.md) (optional)
+- **Lists it holds:** customer, lot
 
 ## Lifecycle
 

@@ -8,7 +8,7 @@ import yaml
 
 from erp_config.loading.app_config_loader import AppConfigLoader
 from erp_config.loading.environment_overrides import EnvironmentOverrides
-from erp_models.configuration.platform_config.platform_config import PlatformConfig
+from erp_models.configuration.platform.platform import PlatformConfig
 
 
 class TestAppYaml:

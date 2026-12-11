@@ -48,8 +48,8 @@ flowchart TD
 |---|---|---|---|
 | [E-F6-04 Order](../data/e-f06-04-order.md) | Open, In progress, Cancelled, Done | 1, 2 [S-F6-18](../screens/09-sell-on-the-road-and-steer-sales/s-f06-18-phone-order.md) | Orders |
 | [E-F6-18 Commission plan and target](../data/e-f06-18-commission-plan-and-target.md) | Draft, Active, Closed | 3 [S-F6-21](../screens/09-sell-on-the-road-and-steer-sales/s-f06-21-targets-and-commissions.md); 4 [S-F6-22](../screens/09-sell-on-the-road-and-steer-sales/s-f06-22-sales-reports.md) | Commission plan and targets |
-| [E-F6-19 Commission line](../data/e-f06-19-commission-line.md) | Approved, Paid | 3 [S-F6-21](../screens/09-sell-on-the-road-and-steer-sales/s-f06-21-targets-and-commissions.md) | Commission lines |
-| [E-F6-05 Invoice](../data/e-f06-05-invoice.md) | Sent, Received, Paid | 4 [S-F6-22](../screens/09-sell-on-the-road-and-steer-sales/s-f06-22-sales-reports.md) | Invoices |
+| [E-F6-19 Commission line](../data/e-f06-19-commission-line.md) | Computed, Approved, Paid | 3 [S-F6-21](../screens/09-sell-on-the-road-and-steer-sales/s-f06-21-targets-and-commissions.md) | Commission lines |
+| [E-F6-05 Invoice](../data/e-f06-05-invoice.md) | Draft, Issued, Partly paid, Paid, Overdue | 4 [S-F6-22](../screens/09-sell-on-the-road-and-steer-sales/s-f06-22-sales-reports.md) | Invoices |
 | [E-F13-03 Pay input](../../f13-payroll/data/e-f13-03-pay-input.md) | Open, Complete, Late, Closed | Shown elsewhere: [S-F13-03 Pay inputs](../../f13-payroll/screens/02-monthly-pay-run/s-f13-03-pay-inputs.md) | Pay inputs |
 | [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md) | Active | Shown elsewhere: [S-F7-21 Stock levels](../../f07-purchasing-and-stock/screens/03-replenish/s-f07-21-stock-levels.md) | Items |
 

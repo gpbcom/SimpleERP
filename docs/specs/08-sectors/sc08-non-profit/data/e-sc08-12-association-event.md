@@ -20,7 +20,14 @@ An association event; its sessions, ticket types and tickets are the shared tick
 
 ## Relations
 
-As its use cases.
+Its table is
+[`marketing.registration_event`](../../../03-technical/data-model/tables/marketing.md#marketingregistration_event).
+
+- **Refers to:** [E-F5-18 Contact](../../../02-functional/f05-social-media/data/e-f05-18-contact.md) (optional)
+- **Lists it holds:** attendee, ticket
+- **Referred to by:** [E-F5-20 Waiting list](../../../02-functional/f05-social-media/data/e-f05-20-waiting-list.md),
+  [E-SC08-13 Temporary bar](e-sc08-13-temporary-bar.md),
+  [E-SC16-01 Show](../../sc16-events-and-culture/data/e-sc16-01-show.md)
 
 ## Lifecycle
 

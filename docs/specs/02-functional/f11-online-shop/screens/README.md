@@ -11,8 +11,8 @@ One file per screen, with its text wireframe.
 
 | | ID | Page | Status |
 |---|---|---|---|
-| 🗂️ |  | [Views: Online shop (plugin) menu](00-lists/README.md) | 27 pages |
-| 🖥️ |  | [Screens: FL-F11-01 Build the shop](01-build-the-shop/README.md) | 4 pages |
+| 🗂️ |  | [Views: Online shop (plugin) menu](00-lists/README.md) | 32 pages |
+| 🖥️ |  | [Screens: FL-F11-01 Build the shop](01-build-the-shop/README.md) | 6 pages |
 | 🖥️ |  | [Screens: FL-F11-02 Shop and check out](02-shop-and-check-out/README.md) | 5 pages |
 | 🖥️ |  | [Screens: FL-F11-03 After the order](03-after-the-order/README.md) | 2 pages |
 | 🖥️ |  | [Screens: FL-F11-04 B2B, subscriptions, rentals and digital](04-special-sales/README.md) | 3 pages |

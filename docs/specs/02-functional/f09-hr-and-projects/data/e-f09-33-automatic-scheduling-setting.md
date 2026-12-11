@@ -30,6 +30,8 @@ the cost limit, an overlap. Each may be switched off except the legal conflict.
 
 ## Relations
 
+Its table is [`hr.scheduling_automation`](../../../03-technical/data-model/tables/hr.md#hrscheduling_automation).
+
 ```mermaid
 erDiagram
   TEAM ||--o| AUTOMATIC_SCHEDULING_SETTING : has

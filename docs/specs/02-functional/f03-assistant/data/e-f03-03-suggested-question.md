@@ -22,6 +22,8 @@ A ready-made question shown in the panel for a record type (D154).
 
 ## Relations
 
+Its table is [`ai.suggested_question`](../../../03-technical/data-model/tables/ai.md#aisuggested_question).
+
 Part of a configuration pack (E-F2-11) when exported.
 
 ## Lifecycle

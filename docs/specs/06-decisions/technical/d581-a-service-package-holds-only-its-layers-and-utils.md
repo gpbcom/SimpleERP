@@ -98,7 +98,7 @@ service layer. The rules:
   | `models/` | `erp_models`, by kind | The owner's choice: one models library for every component |
   | `entities/services/` | `service/` | `BaseService` and `AuditingService` are the bases of the services: no service outside the service layer. The copy itself stays (D578) |
   | `entities/repositories/` | `storage/` | `BaseRepository` is the base of the repositories, used by `storage/` only |
-  | `entities/entity_operations.py` | `utils/entities/` | `EntityOperations`, the abstract base of `BaseService` and `BaseRepository`: two layers use it, and `storage/` may not import `service/` |
+  | `entities/entity_operations.py` | `utils/entities/` | `EntityOperations`, the abstract base of `BaseService` and `BaseRepository`: two layers use it, and `storage/` may not import `service/`. The file is `utils/entities/operations.py` since 10 December 2026 ([D582](d582-folders-grouped-by-domain.md)) |
   | `wiring/` | Dissolved into `service/` | Its two classes build services: `CopyService` and `BudgetService` build their repositories, and the services they need, from their configuration, and `api/` builds the services, as in `backend/platform` |
   | `quality/` | `service/` | Only `service/quality/` imports it |
   | `lifecycle/` | `service/` | Its copy-refresh job and factories are runnables, which D576 puts in `service/factories/` and `service/jobs/`, with the `Runnable` bases they use. `api/` reaches the job's factory through `CopyService` |
@@ -155,6 +155,10 @@ class (`service/health_data_guard/health_data_guard.py` moves to `service/health
 folders of each layer are grouped by domain. Applied by
 [T1.47](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-47).
 
+Revised by [D602](d602-repositories-have-five-operations-only.md) on 10 December 2026: a repository has no named method
+beside the five operations. Its other records are typed options of these operations. Applied by
+[T1.76](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-76). The services keep their named methods.
+
 ## Consequences
 
 - **Revises [D388](../vision/d388-hosted-edition-open-core.md) for the models.** The closed edition's models live in
@@ -168,7 +172,8 @@ folders of each layer are grouped by domain. Applied by
   of the services in `service/`, the base of the repositories in `storage/`, and their common abstract base in
   `utils/entities/`.
 - **The AGPL boundary test** of `backend/devops/tests/boundary/` lets `devops` import `erp_models` and still refuses
-  every other AGPL package and every copied source. `devops`'s `pyproject.toml` depends on `erp-models`.
+  every other AGPL package and every copied source. `devops`'s `pyproject.toml` depends on `erp-models`. Since
+  [D601](d601-common-storage-lib-and-no-json-in-postgresql.md), it may also import `common-storage-lib`.
 - **A test of `tests/conventions/`** fails on any folder of a service package other than `api`, `service`, `storage`
   and `utils` (`__pycache__` left out), and passes on the repository. It finds the services by their `Dockerfile`, so
   a new service needs no change to it (`AGENT.md`, "Mono-repo").

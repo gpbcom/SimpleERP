@@ -23,6 +23,7 @@ class EntityWiringScanner:
         FORBIDDEN_ATTRIBUTE (str): The attribute name a service never gives to a repository.
         REPOSITORY_SUFFIX (str): What the name of a repository class ends with.
         UNSUPPORTED_TESTS (str): The name of the file that tests the unsupported operations.
+        UNSUPPORTED_FOLDER (str): The folder whose ``test_operations.py`` also tests the unsupported operations.
         SERVICE_SUFFIX (str): What the name of an entity service class ends with.
         SERVICE_LAYER (str): The folder of the business rules.
         STORAGE_LAYER (str): The folder of the repositories.
@@ -41,6 +42,7 @@ class EntityWiringScanner:
     FORBIDDEN_ATTRIBUTE: ClassVar[str] = "repository"
     REPOSITORY_SUFFIX: ClassVar[str] = "Repository"
     UNSUPPORTED_TESTS: ClassVar[str] = "test_unsupported_operations.py"
+    UNSUPPORTED_FOLDER: ClassVar[str] = "unsupported"
     SERVICE_SUFFIX: ClassVar[str] = "Service"
     SERVICE_LAYER: ClassVar[str] = "service"
     STORAGE_LAYER: ClassVar[str] = "storage"
@@ -232,10 +234,19 @@ class EntityWiringScanner:
         return service / "tests" / path.parent.relative_to(package)
 
     def _has_refusal_tests(self, folder: Path) -> bool:
-        """Tell whether a tests folder, or a sub-folder, holds a complete unsupported-operations test file."""
+        """Tell whether a tests folder, or a sub-folder, holds a complete unsupported-operations test file.
+
+        Notes:
+            - A domain tree (D582) puts an entity's tests in a folder of its name below the domain folders, so the
+              search goes down, and ``unsupported/test_operations.py`` counts like ``test_unsupported_operations.py``.
+        """
         if not folder.is_dir():
             return False
-        for candidate in folder.rglob(self.UNSUPPORTED_TESTS):
+        candidates = [
+            *folder.rglob(self.UNSUPPORTED_TESTS),
+            *folder.rglob(f"{self.UNSUPPORTED_FOLDER}/test_operations.py"),
+        ]
+        for candidate in candidates:
             text = candidate.read_text(encoding="utf-8")
             if self.PARAMETRIZE in text and self.REFUSAL_ERROR in text:
                 return True

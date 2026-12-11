@@ -19,7 +19,15 @@ A load to move.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc07.transport_order`](../../../03-technical/data-model/tables/sc07.md#sc07transport_order).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md),
+  [`sc07.lane`](../../../03-technical/data-model/tables/sc07.md#sc07lane)
+- **Referred to by:** [E-SC07-13 Transport invoice line](e-sc07-13-transport-invoice-line.md),
+  [E-SC07-12 Charter](e-sc07-12-charter.md), [E-SC07-05 Consignment note](e-sc07-05-consignment-note.md),
+  [E-SC07-09 Dangerous goods declaration](e-sc07-09-dangerous-goods-declaration.md),
+  [E-SC07-16 Proof of delivery](e-sc07-16-proof-of-delivery.md)
 
 ## Lifecycle
 

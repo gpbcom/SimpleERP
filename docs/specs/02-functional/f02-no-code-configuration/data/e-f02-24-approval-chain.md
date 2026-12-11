@@ -20,6 +20,8 @@ The levels, approvers, conditions and time limits of a record type's approvals.
 
 ## Relations
 
+Its table is [`config.approval_chain`](../../../03-technical/data-model/tables/config.md#configapproval_chain).
+
 One per record type that needs approval; decisions are kept on the record.
 
 ## Lifecycle

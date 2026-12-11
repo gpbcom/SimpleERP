@@ -4,127 +4,110 @@
 
 # 📝 UC-F18-26 Set the search-engine basics
 
-**Status:** ✅ specified
+**Status:** ✅ merged into UC-F11-16 Manage SEO, languages and several websites (D599)
 
 ## Summary
 
-Marketing reviews the sitemap, page titles and descriptions and the structured data SimpleERP generates from the ERP's
-public data, and they are regenerated at each publication.
+Merged into [UC-F11-16 Manage SEO, languages and several
+websites](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md)
+([D599](../../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+The generated titles, descriptions, sitemap and structured data, and the pages not indexed, are steps 2 and 7 of
+UC-F11-16 (BR-F11-33).
 
 ## Personas
 
-- [U12 Marketing and communication](../../../../01-users/personas/u12-marketing.md)
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Goal
 
-The site found by search engines with correct, current information.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Trigger
 
-Each publication; a page added.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Frequency
 
-At each publication; a review a quarter.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Preconditions
 
-- The site has pages.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Postconditions
 
-- Success: sitemap and structured data valid and live.
-- Failure: the check fails and publication waits.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Main flow
 
-1. Marketing opens Search basics (S-F18-26).
-2. SimpleERP shows the generated titles, descriptions and structured data per page (BR-F18-20).
-3. Marketing edits titles and descriptions, and marks pages "not indexed".
-4. The checks validate the sitemap and structured data.
-5. At publication they are regenerated and submitted.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Alternative flows
 
-- 3a. The AI assistant proposes titles from the page content.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Error flows
 
-- 4e. Structured data invalid: the check fails with the field.
-- 3e. A title above the length: warned.
-- Any step: a service does not answer; the call is retried first (BR-F3-32), then the message follows the error pattern
-  (D122) and what was typed stays on the screen.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Business rules
 
-- [BR-F18-20 Search basics from public data only](../../business-rules/br-f18-20-search-basics-from-public-data-only.md)
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Entities
 
-- [E-F18-18 Search settings](../../data/e-f18-18-search-settings.md)
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Permissions
 
-Marketing.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Notifications
 
-- None.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Audit events
 
-Edits.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## AI involvement
 
-The AI assistant proposes titles and descriptions.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## API, MCP and A2A exposure
 
-Through the API (T5) and as AI assistant tools (T6), with the caller's rights (BR-F3-34).
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Screens
 
-- [S-F18-26 Search basics](../../screens/06-content-and-search/s-f18-26-search-basics.md)
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Flowchart
 
-See [FL-F18-06 Content and search](../../flows/fl-f18-06-content-and-search.md#flowchart).
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Sequence diagram
 
-```mermaid
-sequenceDiagram
-  actor M as Marketing
-  participant S as Search basics
-  participant CK as Checks
-  M->>S: Open
-  S-->>M: 12 pages, titles, hours, products
-  M->>S: Edit 2 titles, hide /thank-you
-  S->>CK: Validate
-  CK-->>M: Passed
-```
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Acceptance criteria
 
-1. **Given** the restaurant's opening hours in F1 **when** generated **then** they are in the structured data.
-2. **Given** /thank-you marked "not indexed" **when** the sitemap is built **then** it is left out.
-3. **Given** invalid structured data **when** checked **then** publication waits.
-4. **Given** a cost price in the ERP **when** generated **then** it never appears.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Non-functional notes
 
-D408's targets ([Performance](../../../../05-non-functional/performance.md)): 95 % of screens within 1 second; lists
-paged on the server, the first page within 1 second; reports within 5 seconds or in the background.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Regulatory references
 
-None.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Related use cases
 
-- [UC-F18-18 Measure audience and search ranking](../05-run-the-site/uc-f18-18-measure-audience-and-search-ranking.md)
-- [UC-F18-21 Publish a blog fed by F5 posts](uc-f18-21-publish-a-blog-fed-by-f5-posts.md)
+- [UC-F11-16 Manage SEO, languages and several
+  websites](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md)
 
 ## Open questions
 

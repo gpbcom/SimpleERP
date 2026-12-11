@@ -19,7 +19,9 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`platform.company_copy`](../../data-model/tables/platform.md#platformcompany_copy).
+
+It refers to no other entity.
 
 ## Lifecycle
 

@@ -6,13 +6,13 @@ from pathlib import Path
 import pytest
 
 import erp_models.exceptions as exceptions
-from erp_models.errors.error_catalog.error_catalog import ErrorCatalog
+from erp_models.errors.catalog import ErrorCatalog
 from erp_models.exceptions import SEError
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 
 
 class TestSEOperationNotSupportedError:
-    PATH = Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "error_codes.yaml"
+    PATH = Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "error-codes.yaml"
 
     def test_it_is_a_layer_error(self) -> None:
         assert issubclass(SEOperationNotSupportedError, SEError)

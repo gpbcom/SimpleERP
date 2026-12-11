@@ -17,7 +17,12 @@ A group of picks.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc15.pick_wave`](../../../03-technical/data-model/tables/sc15.md#sc15pick_wave).
+
+- **Refers to:** [E-F6-04 Order](../../../02-functional/f06-customers-and-sales/data/e-f06-04-order.md) (optional),
+  [E-F7-07 Location](../../../02-functional/f07-purchasing-and-stock/data/e-f07-07-location.md) (optional)
+- **Lists it holds:** order
+- **Referred to by:** [E-SC15-14 Pallet](e-sc15-14-pallet.md)
 
 ## Lifecycle
 

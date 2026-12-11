@@ -19,13 +19,18 @@ An electronic care sheet.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc09.care_sheet`](../../../03-technical/data-model/tables/sc09.md#sc09care_sheet).
+
+- **Refers to:** [E-SC09-02 Patient](e-sc09-02-patient.md)
+- **Lists it holds:** act
+- **Referred to by:** [E-SC09-06 Insurer return](e-sc09-06-insurer-return.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Signed : BR-SC09-05
+  [*] --> Draft : BR-SC09-05
+  Draft --> Signed : signed with the patient's card, BR-SC09-05
   Signed --> Sent : UC-SC09-06
   Sent --> Paid : UC-SC09-06
   Signed --> Rejected : UC-SC09-07

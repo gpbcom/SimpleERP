@@ -19,7 +19,11 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`legal.country_pack`](../../data-model/tables/legal.md#legalcountry_pack).
+
+- **Referred to by:** [E-T11-02 Country rule](e-t11-02-country-rule.md),
+  [E-F15-01 Law pack](../../../02-functional/f15-legal-assistant/data/e-f15-01-law-pack.md),
+  [E-F13-16 Rate set](../../../02-functional/f13-payroll/data/e-f13-16-rate-set.md)
 
 ## Lifecycle
 

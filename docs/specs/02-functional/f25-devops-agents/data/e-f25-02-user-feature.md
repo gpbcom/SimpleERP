@@ -17,7 +17,7 @@ The GitHub feature of a request.
 
 ## Relations
 
-As its use cases.
+It has no table: GitHub issue; only its number is kept, on the request.
 
 ## Lifecycle
 

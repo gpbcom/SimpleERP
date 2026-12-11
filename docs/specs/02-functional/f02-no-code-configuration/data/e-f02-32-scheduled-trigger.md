@@ -27,6 +27,8 @@ The time part of a rule: an offset from a date field or a recurring schedule, wi
 
 ## Relations
 
+Its table is [`config.scheduled_trigger`](../../../03-technical/data-model/tables/config.md#configscheduled_trigger).
+
 ```mermaid
 erDiagram
   RULE ||--o| SCHEDULED_TRIGGER : "fires on"

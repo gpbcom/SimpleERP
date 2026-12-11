@@ -22,6 +22,8 @@ The list of a plugin version's dependencies with their versions, licences and kn
 
 ## Relations
 
+Its table is [`store.software_bom`](../../../03-technical/data-model/tables/store.md#storesoftware_bom).
+
 ```mermaid
 erDiagram
   PLUGIN_VERSION ||--|| SOFTWARE_BILL_OF_MATERIALS : has

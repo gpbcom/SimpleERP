@@ -39,6 +39,9 @@ and the current operation are what
 
 ## Relations
 
+Its table is
+[`manufacturing.shop_floor_terminal`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingshop_floor_terminal).
+
 ```mermaid
 erDiagram
   SHOP_FLOOR_TERMINAL }o--|| WORK_CENTRE : "stands at"

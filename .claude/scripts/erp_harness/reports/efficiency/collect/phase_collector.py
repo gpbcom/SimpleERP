@@ -9,6 +9,7 @@ from typing import Dict, List, Optional, Set, Tuple
 
 # First-party imports
 from erp_harness.models.json_types import JsonTypes
+from erp_harness.reports.efficiency.collect.agent_runs import AgentRuns
 from erp_harness.reports.efficiency.collect.phase_measures import PhaseMeasures
 from erp_harness.reports.efficiency.parsing.coordinator_reader import CoordinatorReader
 from erp_harness.reports.efficiency.parsing.document_reader import DocumentReader
@@ -34,6 +35,7 @@ class PhaseCollector:
         history (HistoryReader): Reads the history of ``develop``.
         github (GithubReader): Reads the pull requests.
         measures (PhaseMeasures): The sums and chains of the phase.
+        agent_runs (AgentRuns): The turns and endings of the agents, by kind, by ticket and by effort level.
         numbers (PhaseNumbers): The phases of the tickets.
         graph_file (TicketGraphFile): The ticket graph.
         done (DoneTickets): The definition of done, which also finds ``develop``.
@@ -42,6 +44,8 @@ class PhaseCollector:
     Notes:
         - **Nothing is invented** (TKT-8): a fact the repository or GitHub does not hold is ``not known``.
         - Times read from ``PROGRESS.md`` are the local times of the machine that wrote them.
+        - **Each kind of agent and each ticket has its turns (median, largest) and its agents capped at their
+          ``maxTurns``**, and ``efforts`` sums the runs by role and effort level, from the timings (TKT-7, L-81, L-83).
     """
 
     def __init__(self, logger: Optional[Logger] = None) -> None:
@@ -59,6 +63,7 @@ class PhaseCollector:
         self.history = HistoryReader(progress=self.progress)
         self.github = GithubReader(self.progress)
         self.measures = PhaseMeasures()
+        self.agent_runs = AgentRuns()
         self.numbers = PhaseNumbers()
         self.graph_file = TicketGraphFile()
         self.done = DoneTickets()
@@ -100,6 +105,7 @@ class PhaseCollector:
         github_known = bool(repo) and self.github.gh(root, "auth", "status") is not None
         rows: List[JsonTypes.Object] = []
         kinds: Dict[str, JsonTypes.Object] = {}
+        kind_runs: Dict[str, JsonTypes.Object] = {}
         phases_time: Dict[str, int] = {}
         workflows: Dict[str, int] = {}
         model_tokens: Dict[str, Dict[str, int]] = {}
@@ -115,6 +121,7 @@ class PhaseCollector:
             ticket_events = self.event_reader.event_facts(self.event_reader.events(progress_text))
             follow, harness_follow = self.event_reader.follow_ups(progress_text)
             retries = 0
+            ticket_runs: Dict[str, JsonTypes.Object] = {}
             for run in timing["run_list"]:  # type: ignore
                 workflows[str(run["workflow"])] = workflows.get(str(run["workflow"]), 0) + 1  # type: ignore
                 run_start = self.progress.moment(str(run["start"]))  # type: ignore
@@ -137,6 +144,8 @@ class PhaseCollector:
                     bucket["steps"] += 1  # type: ignore
                     bucket["failed"] += 1 if step["icon"] == "❌" else 0  # type: ignore
                     bucket["fixes"] += 1 if fix else 0  # type: ignore
+                    self.agent_runs.add(kind_runs, kind, step, {})  # type: ignore
+                    self.agent_runs.add(ticket_runs, "all", step, {})  # type: ignore
                     bucket["agent_s"] += step["elapsed_s"] or 0  # type: ignore
                     self.measures.add(bucket["tokens"], step["tokens"])  # type: ignore
                     smallest = int(step["tokens"].get("total", 0))  # type: ignore
@@ -169,6 +178,7 @@ class PhaseCollector:
                     "timings": {key: value for key, value in timing.items() if key != "run_list"},
                     "events": ticket_events,
                     "retries": retries,
+                    "agents": self.agent_runs.summary(ticket_runs).get("all"),
                     "follow_ups": follow,
                     "harness_follow_ups": harness_follow,
                     "review": self.documents.review(
@@ -252,6 +262,10 @@ class PhaseCollector:
                     "tickets_waiting": waited,  # type: ignore
                 }
             )
+        for kind, figures in self.agent_runs.summary(kind_runs).items():
+            kinds[kind].update(
+                {name: figures[name] for name in ("median_turns", "max_turns", "capped", "unfinished", "rounds_failed")}
+            )
         work_file = root / "docs" / "tickets" / CoordinatorReader.WORK_FILE.format(number=number)
         contexts = [r["timings"]["context_first_call"] for r in rows if r["timings"].get("context_first_call")]  # type: ignore
         medians = sorted(int(c["median"]) for c in contexts)  # type: ignore
@@ -273,6 +287,8 @@ class PhaseCollector:
             },
             "critical_path": {"tickets": chain, "agent_s": chain_s},  # type: ignore
             "kinds": kinds,  # type: ignore
+            "capped": sum(int(bucket.get("capped", 0)) for bucket in kinds.values()),  # type: ignore
+            "efforts": self.efforts(root, [number])["rows"],
             "workflow_phases_s": phases_time,  # type: ignore
             "workflows": workflows,  # type: ignore
             "tokens_by_model": model_tokens,  # type: ignore
@@ -292,3 +308,38 @@ class PhaseCollector:
             ),
             "develop": ref,
         }
+
+    def efforts(self, root: Path, numbers: List[int]) -> JsonTypes.Object:
+        """Return the runs of every role at every effort level, over the tickets of the phases given (TKT-7).
+
+        Args:
+            root (Path): The checkout.
+            numbers (List[int]): The phases, by number.
+
+        Returns:
+            JsonTypes.Object: The ``phases``, the ``tickets`` read and one row per role and effort level: its runs,
+                median tokens, median and largest turns, agents capped, agents that ended without their result and
+                check or review rounds that failed.
+
+        Notes:
+            - **A role's level is changed only after comparing its rows here** (TKT-7): the level before and the level
+              under test, each on its own row.
+            - A step written before the timings recorded the effort counts under ``not recorded``.
+        """
+        self.logger.debug("Returning the runs of every role at every effort level, over the phases %s.", numbers)
+        phases = self.numbers.phases_of(self.graph_file.graph(root).keys())
+        buckets: Dict[str, JsonTypes.Object] = {}
+        read: List[str] = []
+        for number in numbers:
+            for ticket in phases.get(number, []):
+                path = root / "docs" / "tickets" / ticket / "PROGRESS.md"
+                if not path.is_file():
+                    continue
+                read.append(ticket)
+                for run in self.timings_reader.timings(path.read_text(encoding="utf-8"))["run_list"]:  # type: ignore
+                    for step in run["steps"]:  # type: ignore
+                        role, _ = self.documents.step_kind(str(step["label"]))  # type: ignore
+                        effort = str(step.get("effort") or AgentRuns.NOT_RECORDED)  # type: ignore
+                        self.agent_runs.add(buckets, f"{role} · {effort}", step, {"role": role, "effort": effort})  # type: ignore
+        rows = sorted(self.agent_runs.summary(buckets).values(), key=lambda row: (str(row["role"]), str(row["effort"])))  # type: ignore
+        return {"phases": [f"P{number}" for number in numbers], "tickets": read, "rows": rows}  # type: ignore

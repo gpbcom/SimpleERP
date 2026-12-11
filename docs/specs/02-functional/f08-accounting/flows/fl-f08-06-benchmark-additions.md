@@ -54,7 +54,7 @@ See each use case.
 
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
-| [E-F8-13 Book](../data/e-f08-13-book.md) | Closed, Refused | 1 [S-F8-15](../screens/06-benchmark-additions/s-f08-15-books.md) | Books |
+| [E-F8-13 Book](../data/e-f08-13-book.md) | Open, Closed | 1 [S-F8-15](../screens/06-benchmark-additions/s-f08-15-books.md) | Books |
 | [E-F8-14 Revenue schedule](../data/e-f08-14-revenue-schedule.md) | Active | 2 [S-F8-16](../screens/06-benchmark-additions/s-f08-16-revenue-schedules.md) | Revenue schedules |
 | [E-F3-15 Agent](../../f03-assistant/data/e-f03-15-agent.md) | Paid, Paused | Shown elsewhere: [S-F3-14 Agents](../../f03-assistant/screens/10-benchmark-additions/s-f03-14-agents.md) | Agents |
 | [E-F8-15 Company card](../data/e-f08-15-company-card.md) | Active | 4 [S-F8-18](../screens/06-benchmark-additions/s-f08-18-cards-and-spend.md) | Company cards |

@@ -30,6 +30,8 @@ aftercare. It holds health-related data of the client
 
 ## Relations
 
+Its table is [`sc17.care_record`](../../../03-technical/data-model/tables/sc17.md#sc17care_record).
+
 ```mermaid
 erDiagram
   CARE_RECORD }o--|| CLIENT_FILE : kept in

@@ -27,6 +27,8 @@ member and the coach only; the programme it follows is [E-SC18-11 Training progr
 
 ## Relations
 
+Its table is [`sc18.progress_record`](../../../03-technical/data-model/tables/sc18.md#sc18progress_record).
+
 ```mermaid
 erDiagram
   PROGRESS_RECORD }o--|| TRAINING_PROGRAMME : follows

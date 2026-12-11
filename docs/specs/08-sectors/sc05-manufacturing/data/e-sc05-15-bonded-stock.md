@@ -36,6 +36,8 @@ spirits only ([D573](../../../06-decisions/foundations/d573-precedence-between-s
 
 ## Relations
 
+Its table is [`sc05.bonded_stock`](../../../03-technical/data-model/tables/sc05.md#sc05bonded_stock).
+
 ```mermaid
 erDiagram
   BONDED_STOCK }o--|| LOT : holds

@@ -8,7 +8,7 @@
     "/v1/health": {
       "get": {
         "tags": [
-          "Health"
+          "health"
         ],
         "summary": "Get Health",
         "description": "Answer ``GET /v1/health``: the health check.",
@@ -55,7 +55,7 @@
   },
   "tags": [
     {
-      "name": "Health",
+      "name": "health",
       "description": "Whether the service is alive."
     }
   ]

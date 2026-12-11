@@ -26,6 +26,9 @@ One revaluation run of a period: the items revalued, the rates and the unrealise
 
 ## Relations
 
+Its table is
+[`accounting.revaluation_run`](../../../03-technical/data-model/tables/accounting.md#accountingrevaluation_run).
+
 ```mermaid
 erDiagram
   REVALUATION_RUN }o--|| FISCAL_PERIOD : for

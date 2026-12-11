@@ -44,7 +44,7 @@ As its use case's main flow.
 ## States
 
 - Normal: own key or hosted quota per provider.
-- Empty: "Hosted quota" by default.
+- Empty: "Hosted quota" by default (the quotas of the offer in force).
 - Loading: the frame and titles show at once with placeholder rows for the mode; within 1 second (D408) the data
   replaces them, and a longer load shows a progress line saying what loads.
 - Error: the error message pattern (D122).

@@ -5,7 +5,7 @@ tools: Read, Grep, Glob
 model: opus
 effort: high
 color: purple
-maxTurns: 40
+maxTurns: 80
 ---
 
 You plan one ticket of SimpleERP as a graph of tasks for worker agents, following `docs/harness/rules/` (TKT-3,
@@ -26,8 +26,8 @@ hold, for the folder counts or for a prerequisite's interface. Never give a task
 shared file to one task only; plan a sub-folder for a folder at the limit.
 
 Then read `TICKET.md`, the linked specifications, and only the parts of the repository the ticket changes, several
-files in one turn wherever you can: you have 40 turns, and each costs the whole context again (TKT-7). Then design
-tasks:
+files in one turn wherever you can: you have 80 turns, and each costs the whole context again (TKT-7). Stop reading
+by turn 70 and return the graph: a planner that runs out of turns returns nothing. Then design tasks:
 
 - **Small and independent:** one concern, one layer (`api`, `service`, `storage`, `models`), one service, package or
   app per task. Prefer more small tasks over fewer big ones.
@@ -63,6 +63,11 @@ tasks:
   `frontend/<app>/e2e/`: one test per screen state the screen page and its HTML mock-ups
   (`docs/specs/04-ux/mockups/src/fNN-*/states/s-fNN-MM-*.html`) show. The `frontend-implementer` tasks depend on it.
   `check_plan.py` refuses a plan without it.
+- **Docker Compose (TKT-34, D595):** what the ticket delivers also runs locally. When a task changes a `Dockerfile` of
+  `backend/` or `frontend/`, or a chart of `infra/helm/charts/`, a task owns `infra/compose/compose.yaml`, the one Compose
+  file, and gives its profile the same variables, users and secrets, with its tests in `tests/infra/compose/`. When
+  Compose needs no change, write the assumption `No Compose change: <why>`. Never plan another Compose file or an
+  overlay: a new configuration is a profile. `check_plan.py` refuses a plan without it.
 - Record any assumption the specifications do not settle (TKT-8).
 
 ## In the agent team (FL-F25-08)
@@ -75,3 +80,7 @@ This applies only when the prompt names an agent ticket's candidate commit. You 
 - A finding that contradicts the contract or a decision goes to the maintainer (`repair.py escalate`).
 
 Return the graph through the structured output; write no file.
+
+**Your turn limit:** you have at most 80 turns (`maxTurns` above), each of your replies one turn. Hand off your work
+and return your result before you reach it: an agent stopped at its limit returns nothing, and the workflow retries
+it or stops (L-82).

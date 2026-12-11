@@ -20,6 +20,8 @@ The previous version and the data snapshot of a plugin kept before an update, fo
 
 ## Relations
 
+Its table is [`plugins.rollback_point`](../../../03-technical/data-model/tables/plugins.md#pluginsrollback_point).
+
 ```mermaid
 erDiagram
   INSTALLATION ||--o{ ROLLBACK_POINT : keeps
@@ -35,6 +37,8 @@ stateDiagram-v2
   Restored --> [*] : UC-F14-03
   Expired --> [*] : UC-F14-03
 ```
+
+No column holds this state: it is read from `restored_at` and `expires_on`.
 
 ## Indexes and search
 

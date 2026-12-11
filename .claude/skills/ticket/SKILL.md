@@ -19,7 +19,7 @@ A ticket refers to the specifications of `docs/specs/` by their IDs, as the page
 
 | Step | Command | What runs | Result |
 | --- | --- | --- | --- |
-| 1. Plan | `/ticket-plan <ID>` | ticket-writer writes `TICKET.md`, `check_ticket.py` checks it, planner writes `PLAN.md`, scribe writes the files, `check_plan.py` checks the graph | `PLAN.md` with `**Plan:** 🟡 Awaiting approval`. The run stops there. |
+| 1. Plan | `/ticket-plan <ID>` | ticket-writer writes `TICKET.md`, `check_ticket.py` checks it, the planner designs the graph, `plan.py write` writes `PLAN.md` from it, `check_plan.py` checks the graph | `PLAN.md` with `**Plan:** 🟡 Awaiting approval`. The run stops there. |
 | 2. Approve | Edit the status line | Nothing runs | `**Plan:** 🟢 Approved`. The person does this, and only the person. |
 | 3. Run | `/ticket-run <ID>` | `check_plan.py` as a gate, then the waves in worktrees, the integrator, the verifier, the reviewer, the explainer | `EXPLAIN.md`, `IMPLEMENTATION.md` and `REVIEW.md` written, the work still uncommitted, `**Push:** 🟡 Awaiting code review` in `PLAN.md`. The run stops there. |
 | 4. Code review | Edit the push line | Nothing runs | `**Push:** 🟢 Approved`, once the person has reviewed the code (TKT-18). The person does this, and only the person. |
@@ -107,10 +107,11 @@ approved brief or check is approved again and recorded in 📝 Events before the
 | Script | Usage | What it checks |
 | --- | --- | --- |
 | `scripts/check_ticket.py` | `python3 .claude/skills/ticket/scripts/check_ticket.py <ID>` | `TICKET.md` against the template and `docs/specs/`: IDs, links, sections, screens (TKT-21) |
-| `scripts/check_plan.py` | `python3 .claude/skills/ticket/scripts/check_plan.py <ID> [--min-parallel N]` | The task graph of `PLAN.md`: ids, agents, dependencies, files, waves, the Playwright task of the screens (TKT-21) |
+| `scripts/check_plan.py` | `python3 .claude/skills/ticket/scripts/check_plan.py <ID> [--min-parallel N]` | The task graph of `PLAN.md`: ids, agents, dependencies, files, waves, the Playwright task of the screens (TKT-21), the Compose side of images and charts (TKT-34) |
 | `scripts/check_plan_paths.py` | `python3 .claude/skills/ticket/scripts/check_plan_paths.py <ID>` | At the run gate only: every path the approved plan reads as existing is in the tree or made by one of its tasks (TKT-3) |
 | `scripts/spec_ids.py` | `python3 .claude/skills/ticket/scripts/spec_ids.py <ID>...` | Prints the page of each specification ID, or `unknown` |
-| `.claude/scripts/tickets/checks.py` | `python3 .claude/scripts/tickets/checks.py --ticket <ID> [--base develop]` | Every applicable check of the code and the specifications, with the verdict in JSON |
+| `.claude/scripts/tickets/checks.py` | `python3 .claude/scripts/tickets/checks.py --ticket <ID> [--base develop]` | Every applicable check of the code and the specifications, with the verdict in JSON, also written whole to `tests-evidences/verdict.json` |
+| `.claude/scripts/tickets/verify/verdict.py` | `python3 .claude/scripts/tickets/verify/verdict.py page --ticket <ID> --page <N>` | One page of the last verdict's failures, which `ticket-run.js` routes from (L-93) |
 | `.claude/scripts/tickets/ticket_tree.py` | `python3 .claude/scripts/tickets/ticket_tree.py <command> --ticket <ID>` | The uncommitted work: `prepare`, `status`, `start`, `handoff`, `integrate`, `track` (a coordinator's fix outside the plan), `diff`, `changes` (the files and lines table of `EXPLAIN.md`), `docs` (every file and line of `EXPLAIN.md` and `IMPLEMENTATION.md` is a working clickable link), `finish` (the single commit, refused while `docs` finds a problem) |
 | `.claude/scripts/reports/progress.py` | `python3 .claude/scripts/reports/progress.py watch --every 120 --run <run id>` | The progress report of a run and its milestone, every 2 minutes, in the one format of [the progress report](../../../docs/harness/progress-report.md) (TKT-9): armed in the Monitor tool when the workflow starts, re-armed at each 30-minute expiry, relayed whole |
 | `.claude/scripts/reports/progress.py` | `python3 .claude/scripts/reports/progress.py timings --ticket <ID> --write` | Elapsed time and tokens in `PROGRESS.md` (TKT-10) |
@@ -119,7 +120,8 @@ approved brief or check is approved again and recorded in 📝 Events before the
 | `.claude/scripts/team/worker_checks.py` | `python3 .claude/scripts/team/worker_checks.py run --ticket <ID> --command "<string>"` | Records a team worker's check run with its command, exit code and commit (TKT-32) |
 | `.claude/scripts/team/worker_handoff.py` | `python3 .claude/scripts/team/worker_handoff.py check --ticket <ID> --role <role>` | Accepts, refuses or blocks a worker's handoff against its branch, runs and ownership; `accepted` lists those to integrate (TKT-32) |
 
-The scripts print nothing when all is well, except `checks.py`, `progress.py` and `ticket_tree.py`, which print their report.
+The scripts print nothing when all is well, except `checks.py`, `verdict.py`, `progress.py` and `ticket_tree.py`, which print
+their report.
 
 ## Hooks
 

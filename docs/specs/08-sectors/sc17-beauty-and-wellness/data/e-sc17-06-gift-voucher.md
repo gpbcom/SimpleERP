@@ -30,6 +30,8 @@ differs from it by being able to be for a service and by carrying the legal vali
 
 ## Relations
 
+Its table is [`sc17.gift_voucher`](../../../03-technical/data-model/tables/sc17.md#sc17gift_voucher).
+
 ```mermaid
 erDiagram
   GIFT_VOUCHER ||--|| GIFT_CARD : built on

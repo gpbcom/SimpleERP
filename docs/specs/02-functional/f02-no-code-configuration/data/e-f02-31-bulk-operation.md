@@ -26,6 +26,8 @@ One change or mass action applied to many records, with its preview, its result 
 
 ## Relations
 
+Its table is [`config.bulk_operation`](../../../03-technical/data-model/tables/config.md#configbulk_operation).
+
 ```mermaid
 erDiagram
   RECORD_TYPE ||--o{ BULK_OPERATION : "is changed by"

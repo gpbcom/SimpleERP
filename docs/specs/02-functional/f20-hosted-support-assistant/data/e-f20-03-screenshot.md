@@ -17,7 +17,10 @@ A masked screenshot.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`support_assistant.screenshot`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantscreenshot).
+
+It refers to no other entity.
 
 ## Lifecycle
 
