@@ -92,6 +92,7 @@ happened, so that each problem is closed once and never met twice
 | [L-90](#l-90) | 2026-12-10 | A fix of a task whose own work had not run marked it integrated, and its wave never ran | 🟢 Closed |
 | [L-91](#l-91) | 2026-12-11 | A re-run of the failed image jobs left e2e without the images that had passed | 🟢 Closed |
 | [L-92](#l-92) | 2026-12-11 | A blocker's brace path or missing path stopped a ticket run for a plan change | 🟢 Closed |
+| [L-93](#l-93) | 2026-12-11 | The verifier routed 6 failures of a cut verdict, and checks.py kept 10 files per check | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -1084,3 +1085,28 @@ happened, so that each problem is closed once and never met twice
   hand-off refused as a whole, still stop the run (L-44).
 - **Test:** `tests/harness/workflows/blockers/paths/test_blocker_paths.py`
 - **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
+
+### <a id="l-93"></a>L-93: The verifier routed 6 failures of a cut verdict, and checks.py kept 10 files per check
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.57
+- **What happened:** On 2026-12-11, in run wf_c2071621-51d of T1.57, checks.py found 51 ruff errors, 26 failed tests in
+  tests/, 8 failed and 1 error in backend/devops and 5 mypy errors, but two Verify rounds in a row the verifier returned
+  6 failures, each saying the tool output was truncated. Only those 6 reached their owners: the tasks already
+  integrated, which only re-run through routed failures, never got theirs, and the run could not converge within
+  MAX_FIX_ROUNDS = 2.
+- **Cause:** The verdict is the last line checks.py prints, one JSON line of every failure, and the verifier returned
+  what its Bash tool showed of it: a long output is cut, and ticket-run.js routed from the verifier's reading. checks.py
+  itself kept the first 10 files of each check (FAILING_FILES_MAX), and routed a pytest output as a whole, so a failed
+  test whose report named none of the ticket's files went to no file as soon as another test named one
+  (test_database_packages.py, test_service_entities.py, test_environment.py).
+- **Fix:** checks.py also writes its whole verdict to docs/tickets/<ID>/tests-evidences/verdict.json, removing the last
+  one when it starts, and verdict.py page prints it in pages of at most 9,000 bytes, a header with the count, then one
+  JSON line per failure. After a failed verify, ticket-run.js reads every page, each in its own runner call, refuses a
+  page relayed short and reads it once more, and routes from the file; without a file, or with a page it cannot read,
+  the verifier's own failures are kept. Fixers read each failure's whole detail in verdict.json. FailingFiles keeps
+  every file a check names, and reads a pytest output one failed test at a time: the files its report names, else its
+  test file (a test file before the cause of a chained traceback). On T1.57's evidence that gives 51 ruff, 2 mypy and
+  110 pytest failures, every failed test reaching a file.
+- **Test:** `tests/harness/workflows/offenders/test_whole_verdict.py`
+- **Rule:** [TKT-6](../../.claude/rules/tickets.md#tkt-6)

@@ -18,6 +18,7 @@ const FORCE = /(^|\s)--force(\s|$)/.test(RAW) || Boolean(args && typeof args ===
 if (!/^T\d{1,2}\.\d{2}$/.test(ID)) throw new Error('Usage: /ticket-run T1.07 [--force] (a ticket ID of the roadmap)')
 const MAX_PARALLEL = 8
 const MAX_FIX_ROUNDS = 2
+const OPEN_SHOWN = 10
 
 // TKT-18: the person reviews the code before anything is committed or pushed. The run that finishes the work stops with
 // this line in PLAN.md, under the plan's status line; the person changes it to PUSH_APPROVED and runs /ticket-run again.
@@ -249,7 +250,72 @@ function verifyPrompt() {
   return inHome(`Verify ticket ${ID}: python3 .claude/scripts/tickets/checks.py --ticket ${ID} checks only its own files. ` +
     'Run it once, in the foreground, in one Bash call with timeout 7200000, as your definition says; it may first wait for a heavy-work slot. ' +
     'Never run it again, in the background or otherwise: if the call times out, report it as one environment failure. ' +
-    'Return every failure of its verdict as it printed it, one per offending file, each file its exact path: never merge, drop or shorten one (L-45).')
+    'Return every failure of its verdict as it printed it, one per offending file, each file its exact path: never merge, drop or shorten one (L-45). ' +
+    `checks.py also writes that verdict whole to ${VERDICT_FILE}, which the workflow reads: when its output is cut, return passed and the failures you can read, and run nothing to read the rest (L-93).`)
+}
+// L-93: on T1.57 (2026-12-11, run wf_c2071621-51d) checks.py found 51 ruff errors, 26 + 9 failed tests and 5 mypy
+// errors, more than 80 failures, but the verdict is one JSON line that the verifier's Bash tool cut: two rounds in a
+// row it returned 6 failures, "The tool output was truncated", only those 6 went to their owners, the tasks already
+// integrated never got theirs, and the run could not converge in MAX_FIX_ROUNDS. checks.py also writes its whole
+// verdict to docs/tickets/<ID>/tests-evidences/verdict.json, removing the last one when it starts, and after a failed
+// verify the workflow reads it, page by page, each page in its own runner call small enough to relay whole (TKT-7, as
+// the outline's parts): the failures are routed from the file, never from the verifier's reading. Each page's header
+// says how many failures follow it; a page relayed short is read once more. A page that cannot be read adds the
+// verifier's own failures; no file (checks.py killed or never run) or one that disagrees with the verifier keeps the
+// verifier's verdict, as before. The fixers read each failure's whole detail in the file.
+const VERDICT_FILE = `docs/tickets/${ID}/tests-evidences/verdict.json`
+const VERDICT_READERS = 4
+function verdictPageOf(lines) {
+  let header = null
+  const failures = []
+  for (const raw of lines || []) {
+    const text = String(raw).trim()
+    if (!text.startsWith('{')) continue
+    let item = null
+    try { item = JSON.parse(text) } catch (error) { continue }
+    if (!header && Number.isInteger(item.page) && Number.isInteger(item.count) && Number.isInteger(item.pages)) header = item
+    else if (header && typeof item.check === 'string' && typeof item.file === 'string') failures.push(item)
+  }
+  return header && failures.length === header.count ? { header, failures } : null
+}
+async function verdictPage(n, phaseName, label) {
+  const command = `python3 .claude/scripts/tickets/verify/verdict.py page --ticket ${ID} --page ${n}`
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const ran = await runExactly(HOME, command, { exit: 0, quiet: false }, { phase: phaseName, label: `verdict page ${n} ${label}` })
+    if (!ran || !ran.passed) return null
+    const page = verdictPageOf(ran.problems)
+    if (page) return page
+    log(`${label}: verdict page ${n} came back incomplete (attempt ${attempt} of 2) (L-93)`)
+  }
+  return null
+}
+function verdictFailureOf(item) {
+  const where = HOME ? `${HOME}/${VERDICT_FILE}` : VERDICT_FILE
+  return {
+    check: item.check, file: item.file, environment: Boolean(item.environment),
+    detail: `${item.detail || ''} (whole detail: failures[${item.n}] of ${where})`,
+  }
+}
+async function wholeVerdict(reported, phaseName, label) {
+  if (!reported || reported.passed) return reported
+  const reportedFailures = Array.isArray(reported.failures) ? reported.failures : []
+  const first = await verdictPage(1, phaseName, label)
+  if (!first || first.header.passed !== false || !first.header.total) {
+    log(`${label}: no verdict of checks.py to read in ${VERDICT_FILE}; the ${reportedFailures.length} failure(s) the verifier returned are kept (L-93)`)
+    return reported
+  }
+  const numbers = Array.from({ length: Math.max(0, first.header.pages - 1) }, (_, i) => i + 2)
+  const pages = [first, ...await limited(numbers, VERDICT_READERS, n => verdictPage(n, phaseName, label))]
+  const failures = pages.filter(Boolean).flatMap(p => p.failures.map(verdictFailureOf))
+  const unread = pages.map((p, i) => (p ? 0 : i + 1)).filter(Boolean)
+  if (unread.length) {
+    const key = f => `${f.check}\n${f.file}`
+    const read = new Set(failures.map(key))
+    failures.push(...reportedFailures.filter(f => !read.has(key(f))))
+    log(`${label}: verdict page(s) ${unread.join(', ')} of ${first.header.pages} unread; the verifier's own failures are added (L-93)`)
+  }
+  log(`${label}: ${failures.length} failure(s) routed from ${VERDICT_FILE} (${first.header.total} in the verdict); the verifier returned ${reportedFailures.length} (L-93)`)
+  return { ...reported, failures }
 }
 // The tree of the integrated, uncommitted work after the last integration (TKT-5): the confirm-fixes review diffs from it.
 let currentTree = ''
@@ -1125,7 +1191,7 @@ phase('Verify')
 tasks.forEach(t => startedTasks.add(t.id))
 let verdict = null
 for (let round = 0; round <= MAX_FIX_ROUNDS; round++) {
-  verdict = await agent(verifyPrompt(), { agentType: 'verifier', schema: VERDICT, phase: 'Verify', label: `verifier round ${round + 1}` })
+  verdict = await wholeVerdict(await agent(verifyPrompt(), { agentType: 'verifier', schema: VERDICT, phase: 'Verify', label: `verifier round ${round + 1}` }), 'Verify', `Verify ${round + 1}`)
   note(`Verify ${round + 1}${verdict && verdict.not_applicable && verdict.not_applicable.length ? ` (${verdict.not_applicable.length} not applicable)` : ''}`, 'verifier', verdict && verdict.passed ? '✅ passed' : `❌ ${verdict ? verdict.failures.length : '?'} failures`)
   if (!verdict || verdict.passed || round === MAX_FIX_ROUNDS) break
   // TKT-6: a missing tool or module is the environment's fault; fixers cannot repair it, so stop at once. So are
@@ -1200,7 +1266,7 @@ if (verdict && verdict.passed && !pushOnly && !planChanges.length && !stalled.le
     reviewedTree = currentTree
     await fixRound(blocking.map(f => ({ file: f.file, check: f.rule, detail: f.change })), 'Review')
     if (planChanges.length || stalled.length) break
-    verdict = await agent(verifyPrompt(), { agentType: 'verifier', schema: VERDICT, phase: 'Review', label: `verifier after review ${round + 1}` })
+    verdict = await wholeVerdict(await agent(verifyPrompt(), { agentType: 'verifier', schema: VERDICT, phase: 'Review', label: `verifier after review ${round + 1}` }), 'Review', `Verify after review ${round + 1}`)
     if (!verdict || !verdict.passed) break
   }
 }
@@ -1226,7 +1292,10 @@ if (!done) {
   const open = verdict && !verdict.passed
     ? verdict.failures.map(f => `${f.check} ${f.file}: ${f.detail}`)
     : blocking.map(f => `${f.file}: ${f.change}`)
-  note(`Stopped: ${reason}${open.length ? `. Open: ${open.map(o => o.slice(0, 300)).join('; ')}` : ''}`, 'workflow', '❌')
+  // L-93: the whole list of failures may be long; the Events row names the first ones and where the others are.
+  const shown = open.slice(0, OPEN_SHOWN).map(o => o.slice(0, 300)).join('; ')
+  const more = open.length > OPEN_SHOWN ? ` and ${open.length - OPEN_SHOWN} more${verdict && !verdict.passed ? `, in ${VERDICT_FILE}` : ''}` : ''
+  note(`Stopped: ${reason}${open.length ? `. Open: ${shown}${more}` : ''}`, 'workflow', '❌')
   note(`Work left uncommitted in ${HOME} on feature/tickets; /ticket-run ${ID} continues it`, 'workflow', '⚠️')
 }
 await recordEvents(progress, done ? [] : [{ name: 'timings', command: TIMINGS }], { phase: 'Finish', label: `events ${ID}` })
