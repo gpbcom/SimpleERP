@@ -14,6 +14,9 @@ into `AGENT.md`, where the rule's section is.
 - `@staticmethod`. Use an instance method or a `@classmethod`.
 - `Any` or `object` in a type annotation, in any Python file of the repository, the harness's included. See
   [Typing](../../../AGENT.md#typing).
+- An import package of a `src/` folder without its `py.typed` marker (`tests/conventions/type_markers/`). Without it,
+  CI's mypy, run on one package at a time, reads the package as untyped and its classes as `Any`. See
+  [Typing](../../../AGENT.md#typing).
 - A command line, in the packages of `backend/`, `plugins/` and `sdk/`: a `cli` module or package, a `__main__.py`, a
   console script in a `pyproject.toml`, and, in `src/`, an argument parser or a read of `sys.argv`. See
   [Layout](../../../AGENT.md#layout).
