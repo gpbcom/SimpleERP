@@ -257,6 +257,24 @@ class TestGroups:
         assert ("· stopped, waits for you ·" in report) is not live
         assert ("🔄 running 1" in report) is live
 
+    @pytest.mark.parametrize("live", [True, False], ids=["T1.57, a new run of it is live", "no run of it is live"])
+    def test_a_ticket_awaiting_its_code_review_is_running_while_a_new_run_of_it_is_live(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, live: bool
+    ) -> None:
+        """Check that a live run wins over the push line an earlier run left awaiting the code review (L-96)."""
+        main = make_repo(tmp_path)
+        write_plan(main, NEXT, f"{APPROVED}\n\n**Push:** 🟡 Awaiting code review")
+        open_ticket(main, NEXT)
+        monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "config"))
+        if live:
+            plan_run(tmp_path / "config", main, NEXT, returned=False, age_s=0, workflow="ticket-run")
+        report = run(main, "watch", PHASE, "--once").stdout
+        assert (f"🔄 {NEXT}" in report) is live
+        assert ("🔄 running 1" in report) is live
+        assert ("🔍 awaits your code review 1" in report) is not live
+        assert (f"{NEXT} (awaits your code review)" in report) is not live
+        assert ("Waiting for the person" in report) is not live
+
     @pytest.mark.parametrize("by_path", [False, True], ids=["started by name", "L-74, started by its script path"])
     def test_a_ticket_whose_run_is_at_its_gate_is_running_and_holds_its_area(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, by_path: bool
