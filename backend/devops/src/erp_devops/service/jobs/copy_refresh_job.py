@@ -19,6 +19,7 @@ from erp_devops.storage.copy.exceptions import (
     SECompanySourceNotFoundError,
     SECompanySourceUnreadableError,
 )
+from erp_devops.storage.copy.internals.enums import CopyRecord
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.company.exceptions import (
@@ -183,7 +184,9 @@ class CopyRefreshJob(AsyncRunnable):
             SECopyRunBoundToAnotherCompanyError: When the run already has a copy of another company.
             SECopyRefreshFailedError: When the company's data cannot be found or read.
         """
-        existing = await self.copies.read_part(self.run_id, CopyTool.COPY_STATUS, None)
+        existing = await self.copies.read(
+            record=CopyRecord.PART, run_id=self.run_id, tool=CopyTool.COPY_STATUS, page=None
+        )
         if existing is not None and existing.company_id != self.company_id:
             self.state = CopyState.FAILED
             self.logger.error(

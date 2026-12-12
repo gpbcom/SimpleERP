@@ -12,6 +12,7 @@ from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
 from erp_devops.storage.agent.exceptions import (
     SEDevOpsAgentRunAlreadyStoredError,
 )
+from erp_devops.storage.agent.internals.enums import AgentRecord
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.platform.audit import AuditRepository
 from erp_models.base.no_payload import NoPayload
@@ -191,7 +192,7 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, RecordId, DevOpsAgentRu
         Returns:
             Set[AgentPermission]: The permissions whose last right is granted.
         """
-        rights = await self.devops_agent_repository.list_rights(repository)
+        rights = await self.devops_agent_repository.list(record=AgentRecord.RIGHT, repository=repository)
         granted = {right.permission for right in rights if right.granted}
         self.logger.debug("%d permissions are in force on a repository.", len(granted))
         return granted
@@ -243,7 +244,7 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, RecordId, DevOpsAgentRu
                     subject=write.reference,
                 )
             )
-        await self.audit.create_entries(entries)
+        await self.audit.create(entries)
         self.logger.info("Audited run %s, %d refused.", run.run_id, refused)
         return refused
 
@@ -424,7 +425,7 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, RecordId, DevOpsAgentRu
             List[DevOpsAgentRight]: The last saved right of each permission.
         """
         self.logger.info("Start listing the rights of %s.", repository)
-        found = await self.devops_agent_repository.list_rights(repository)
+        found = await self.devops_agent_repository.list(record=AgentRecord.RIGHT, repository=repository)
         self.logger.debug("Listed %d rights for %s.", len(found), repository)
         return found
 
@@ -438,7 +439,7 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, RecordId, DevOpsAgentRu
             Optional[DevOpsAgentRight]: The last right saved, or ``None`` when none was.
         """
         self.logger.info("Start reading the right of a permission of %s.", key[0])
-        return await self.devops_agent_repository.read_right(key)
+        return await self.devops_agent_repository.read(record=AgentRecord.RIGHT, repository=key[0], permission=key[1])
 
     async def change_right(self, change: RightChange) -> DevOpsAgentRight:
         """Grant or revoke one permission, save it and audit it.
@@ -475,7 +476,7 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, RecordId, DevOpsAgentRu
             changed_at=datetime.now(UTC),
         )
         async with self.database.transaction():
-            await self.devops_agent_repository.create_right(right)
+            await self.devops_agent_repository.create(right)
             await self._record(
                 AuditKind.RIGHT_CHANGED,
                 AuditDecision.ALLOWED,

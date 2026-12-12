@@ -26,6 +26,7 @@ from erp_devops.storage.bases.database import Database
 from erp_devops.storage.exceptions import SEGithubNotAnsweringError, SEGithubRefusedError
 from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
 from erp_devops.storage.github.vulnerability.vulnerability import VulnerabilityRepository
+from erp_devops.storage.request.internals.enums import RequestRecord
 from erp_devops.storage.request.request import RequestRepository
 from erp_devops.utils.clock.clock import Clock
 from erp_models.base.no_payload import NoPayload
@@ -888,7 +889,7 @@ class RequestService(PagedService[RequestItem, RecordId, IntakeSubmission, NoPay
         offset = self._offset_of(query.cursor)
         asked = ListingQuery(view=chosen, filters=query.filters, offset=offset, limit=query.limit)
         records = await self.requests.list(asked)
-        counts = await self.requests.read_counts(asked)
+        counts = await self.requests.read(record=RequestRecord.COUNTS, listing=asked)
         rows: List[Dict[str, JsonValue]] = [self._item(record).model_dump(mode="json") for record in records]
         self.logger.debug("Listing %d requests in the view %s.", len(rows), chosen.value)
         return self._page(rows, counts.total, offset, query.limit, counts.facets)

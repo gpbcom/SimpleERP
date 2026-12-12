@@ -48,7 +48,7 @@ class TestRequestStatuses:
         await repository.create(a_status(status=RequestState.STUDIED, minute=1))
 
         async with repository.database.transaction():
-            locked = await repository.read_for_update(7)
+            locked = await repository.read(7, for_update=True)
 
         assert locked == await repository.read(7)
 

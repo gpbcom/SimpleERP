@@ -350,3 +350,92 @@ class TestEntityFolderScanner:
     def test_no_area_is_stale_when_none_is_given(self, tmp_path: Path) -> None:
         root = self.build(tmp_path, [])
         assert EntityFolderScanner(root, areas={}).stale_domain_areas() == []
+
+    INTERNALS: ClassVar[List[str]] = [
+        f"{SALES_SRC}/storage/internals/enums.py",
+        f"{SALES_SRC}/storage/internals/options.py",
+        f"{SALES_SRC}/storage/customer/internals/enums.py",
+        f"{SALES_SRC}/storage/customer/internals/read.py",
+        f"{SALES_SRC}/storage/customer/internals/list.py",
+        f"{SALES_SRC}/storage/metering_server/internals/metering_server/read.py",
+        f"{SALES_SRC}/storage/bases/internals/options.py",
+        f"{SALES_TESTS}/storage/internals/test_options.py",
+        f"{SALES_TESTS}/storage/internals/test_enums.py",
+        f"{SALES_TESTS}/storage/customer/internals/test_read.py",
+        f"{SALES_TESTS}/storage/metering_server/internals/metering_server/test_read.py",
+        f"{SALES_TESTS}/storage/bases/internals/test_options.py",
+        "backend/shared/entities/src/erp_entities/storage/internals/options.py",
+        "backend/shared/entities/tests/storage/internals/test_options.py",
+    ]
+    NOT_INTERNALS: ClassVar[List[Tuple[str, str]]] = [
+        (f"{SALES_SRC}/service/customer/internals/read.py", "customer"),
+        (f"{SALES_SRC}/service/internals/options.py", "internals"),
+        (f"{SALES_SRC}/api/v1/internals/options.py", "internals"),
+    ]
+
+    @pytest.mark.parametrize("path", INTERNALS)
+    def test_an_internals_folder_of_a_storage_layer_is_about_no_entity(self, tmp_path: Path, path: str) -> None:
+        """Check that the files of an ``internals`` folder inside a storage layer are not judged.
+
+        Args:
+            tmp_path (Path): The temporary tree.
+            path (str): A file of the D602 layout.
+        """
+        root = self.build(tmp_path, [path])
+        scanner = EntityFolderScanner(root)
+        assert scanner.mixed_entity_folders() == []
+        assert scanner.plural_entity_folders() == []
+
+    def test_the_whole_internals_layout_passes_every_rule_together(self, tmp_path: Path) -> None:
+        """Check that the D602 layout, built whole, is reported by no rule.
+
+        Args:
+            tmp_path (Path): The temporary tree.
+        """
+        root = self.build(tmp_path, self.INTERNALS)
+        scanner = EntityFolderScanner(root)
+        assert scanner.mixed_entity_folders() == []
+        assert scanner.plural_entity_folders() == []
+
+    @pytest.mark.parametrize(("path", "entity"), NOT_INTERNALS)
+    def test_an_internals_folder_outside_a_storage_layer_is_still_judged(
+        self, tmp_path: Path, path: str, entity: str
+    ) -> None:
+        """Check that only a storage layer has the ``internals`` exemption.
+
+        Args:
+            tmp_path (Path): The temporary tree.
+            path (str): A file of an ``internals`` folder outside ``storage/``.
+            entity (str): The entity its folder names.
+        """
+        root = self.build(tmp_path, [path])
+        assert EntityFolderScanner(root).mixed_entity_folders() == [f"{path}: not of {entity}"]
+
+    def test_internals_below_a_domain_area_are_not_flat_rows_nor_repeated_prefixes(self, tmp_path: Path) -> None:
+        """Check that an ``internals`` folder in a domain area is no domain row and repeats no prefix.
+
+        Args:
+            tmp_path (Path): The temporary tree.
+        """
+        area = f"{SALES_SRC}/storage"
+        files = [
+            f"{area}/internals/enums.py",
+            f"{area}/internals/options.py",
+            f"{area}/github/internals/read.py",
+            f"{area}/github/ticket/internals/ticket/read.py",
+            f"{area}/bases/internals/options.py",
+        ]
+        root = self.build(tmp_path, files)
+        scanner = EntityFolderScanner(root, areas={area: self.DOMAINS | {"bases"}})
+        assert scanner.flat_domain_rows() == []
+        assert scanner.repeated_prefixes() == []
+
+    def test_an_internals_folder_of_the_service_layer_is_a_flat_row_of_its_area(self, tmp_path: Path) -> None:
+        """Check that the exemption does not reach the ``service`` area.
+
+        Args:
+            tmp_path (Path): The temporary tree.
+        """
+        root = self.build(tmp_path, [f"{self.AREA}/internals/options.py"])
+        found = EntityFolderScanner(root, areas=self.areas()).flat_domain_rows()
+        assert found == [f"{self.AREA}/internals: not a domain of {self.AREA}"]

@@ -8,6 +8,7 @@ import pytest
 
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.spend.budget import BudgetRepository
+from erp_devops.storage.spend.internals.enums import BudgetRecord
 from erp_models.base.no_payload import NoPayload
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_models.records.spend.budget.enums import BudgetNoticeKind
@@ -48,12 +49,18 @@ class TestBudgetRepositoryStartLines:
             lambda repository: repository.create(a_budget()),
             lambda repository: repository.read(7),
             lambda repository: repository.list(7),
-            lambda repository: repository.read_notice((7, BudgetNoticeKind.WARNING, 80, Decimal("250.00"))),
-            lambda repository: repository.list_notices((0, 10)),
-            lambda repository: repository.read_notice_count(),
-            lambda repository: repository.list_request_notices(8),
-            lambda repository: repository.create_notice(a_notice(request=8)),
-            lambda repository: repository.create_notices([a_notice(request=8)]),
+            lambda repository: repository.read(
+                record=BudgetRecord.NOTICE,
+                request=7,
+                kind=BudgetNoticeKind.WARNING,
+                threshold_pct=80,
+                amount_eur=Decimal("250.00"),
+            ),
+            lambda repository: repository.list(record=BudgetRecord.NOTICE, offset=0, limit=10),
+            lambda repository: repository.read(record=BudgetRecord.NOTICE_COUNT),
+            lambda repository: repository.list(record=BudgetRecord.REQUEST_NOTICE, request=8),
+            lambda repository: repository.create(a_notice(request=8)),
+            lambda repository: repository.create([a_notice(request=8)]),
         ],
         ids=[
             "create",

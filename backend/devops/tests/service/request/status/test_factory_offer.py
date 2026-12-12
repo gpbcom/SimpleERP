@@ -11,6 +11,7 @@ from erp_devops.service.request.exceptions import (
     SERequestStatusUnknownRequestError,
 )
 from erp_devops.service.request.status import RequestStatusService
+from erp_devops.storage.request.internals.enums import RequestStatusRecord
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.catalogs.request.notice import RequestNoticeCatalog
 from erp_models.ids.company_id import CompanyId
@@ -79,7 +80,13 @@ class TestFactoryOffer:
             assert notice.factory_link is None
             assert notice.ai_disclosed is True
             assert notice.created_at == now
-        stored = await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP, 0, 50)
+        stored = await statuses.list(
+            record=RequestStatusRecord.NOTICE,
+            company=CompanyId(value="Acme SARL"),
+            channel=NoticeChannel.APP,
+            offset=0,
+            limit=50,
+        )
         assert [item for item in stored if item.kind is NoticeKind.FACTORY_OFFER] == [
             item for item in notices if item.channel is NoticeChannel.APP
         ]
@@ -118,8 +125,17 @@ class TestFactoryOffer:
             await service.offer_factory(101)
 
         assert await statuses.list(101) == []
-        assert await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP, 0, 50) == []
-        assert await statuses.list_webhooks(101) == []
+        assert (
+            await statuses.list(
+                record=RequestStatusRecord.NOTICE,
+                company=CompanyId(value="Acme SARL"),
+                channel=NoticeChannel.APP,
+                offset=0,
+                limit=50,
+            )
+            == []
+        )
+        assert await statuses.list(record=RequestStatusRecord.WEBHOOK, request=101) == []
 
     async def test_a_request_with_a_voting_company_other_than_its_reporter_is_refused(
         self, service: RequestStatusService, statuses: RequestStatusRepository, seed: Callable, vote: Callable
@@ -203,5 +219,11 @@ class TestFactoryOffer:
         assert len(first) == 2
         assert second == []
         assert len(await statuses.list(101)) == 1
-        stored = await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP, 0, 50)
+        stored = await statuses.list(
+            record=RequestStatusRecord.NOTICE,
+            company=CompanyId(value="Acme SARL"),
+            channel=NoticeChannel.APP,
+            offset=0,
+            limit=50,
+        )
         assert len([item for item in stored if item.kind is NoticeKind.FACTORY_OFFER]) == 1

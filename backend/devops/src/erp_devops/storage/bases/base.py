@@ -3,9 +3,10 @@ from __future__ import annotations
 # Standard library imports
 from abc import abstractmethod
 from collections.abc import Hashable
-from typing import List, Optional
+from typing import List, Optional, Unpack
 
 # First-party imports
+from erp_devops.storage.bases.internals.options import RepositoryOptions
 from erp_devops.utils.entities.operations import EntityOperations
 
 
@@ -27,12 +28,59 @@ class BaseRepository[RecordT, KeyT: Hashable, CreateT, ChangeT, QueryT](
     ############################
 
     @abstractmethod
-    async def read(self, key: KeyT) -> Optional[RecordT]:
+    async def create(self, payload: CreateT, **kwargs: Unpack[RepositoryOptions]) -> RecordT:
+        """Create one entity.
+
+        Args:
+            payload (CreateT): What to create.
+            **kwargs (Unpack[RepositoryOptions]): The options of the operation.
+
+        Returns:
+            RecordT: The entity created.
+        """
+
+    @abstractmethod
+    async def read(self, key: Optional[KeyT] = None, **kwargs: Unpack[RepositoryOptions]) -> Optional[RecordT]:
         """Read one entity.
 
         Args:
-            key (KeyT): The key of the entity.
+            key (Optional[KeyT]): The key of the entity, where ``None`` reads nothing.
+            **kwargs (Unpack[RepositoryOptions]): The options of the operation.
 
         Returns:
             Optional[RecordT]: The entity, or ``None`` when there is none.
+        """
+
+    @abstractmethod
+    async def update(self, key: KeyT, change: ChangeT, **kwargs: Unpack[RepositoryOptions]) -> RecordT:
+        """Change one entity.
+
+        Args:
+            key (KeyT): The key of the entity.
+            change (ChangeT): What to change.
+            **kwargs (Unpack[RepositoryOptions]): The options of the operation.
+
+        Returns:
+            RecordT: The entity changed.
+        """
+
+    @abstractmethod
+    async def delete(self, key: KeyT, **kwargs: Unpack[RepositoryOptions]) -> None:
+        """Delete one entity.
+
+        Args:
+            key (KeyT): The key of the entity.
+            **kwargs (Unpack[RepositoryOptions]): The options of the operation.
+        """
+
+    @abstractmethod
+    async def list(self, query: Optional[QueryT] = None, **kwargs: Unpack[RepositoryOptions]) -> List[RecordT]:
+        """List the entities a query matches.
+
+        Args:
+            query (Optional[QueryT]): What to match, where ``None`` lists nothing.
+            **kwargs (Unpack[RepositoryOptions]): The options of the operation.
+
+        Returns:
+            List[RecordT]: The entities found.
         """

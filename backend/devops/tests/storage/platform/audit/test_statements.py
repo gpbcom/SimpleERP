@@ -4,6 +4,7 @@ from typing import Dict, List
 
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.platform.audit import AuditRepository
+from erp_devops.storage.platform.internals.enums import AuditRecord
 from erp_models.ids.record_id import RecordId
 from erp_models.records.platform.audit.entry import AuditEntry
 from erp_models.records.platform.audit.enums import AuditKind
@@ -50,7 +51,7 @@ class TestAuditRepositoryStatements:
             await repository.list(query)
             counts[name] = statements.count
             statements.reset()
-            await repository.read_count(query)
+            await repository.read(record=AuditRecord.COUNT, query=query)
             counts[f"count_{name}"] = statements.count
         statements.reset()
         await repository.read(RecordId(value=f"{3:032x}"))
@@ -68,11 +69,11 @@ class TestAuditRepositoryStatements:
         """
         repository = AuditRepository(database)
         statements.reset()
-        await repository.create_entries(self.entries(1, 1))
+        await repository.create(self.entries(1, 1))
         few = statements.count
         statements.reset()
 
-        await repository.create_entries(self.entries(2, 101))
+        await repository.create(self.entries(2, 101))
 
         assert few == 1
         assert statements.count == few
@@ -87,9 +88,9 @@ class TestAuditRepositoryStatements:
             statements (StatementCount): The counter of the statements the database receives.
         """
         repository = AuditRepository(database)
-        await repository.create_entries(self.entries(1, 10))
+        await repository.create(self.entries(1, 10))
         on_ten = await self.measure(repository, statements)
-        await repository.create_entries(self.entries(11, 1000))
+        await repository.create(self.entries(11, 1000))
 
         on_a_thousand = await self.measure(repository, statements)
 

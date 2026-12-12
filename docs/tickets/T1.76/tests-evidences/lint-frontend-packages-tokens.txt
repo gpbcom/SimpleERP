@@ -1,0 +1,4 @@
+$ pnpm --filter ./frontend/packages/tokens run --if-present lint
+(cwd ., on the ticket's own files only)
+
+

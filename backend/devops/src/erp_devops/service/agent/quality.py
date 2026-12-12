@@ -10,6 +10,7 @@ from erp_devops.service.agent.exceptions import SEQualityInvalidPeriodError
 from erp_devops.service.agent.kpi_calculator import KpiCalculator
 from erp_devops.service.bases.base import BaseService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
+from erp_devops.storage.agent.internals.enums import AgentRecord
 from erp_devops.storage.bases.database import Database
 from erp_models.base.no_payload import NoPayload
 from erp_models.configuration.agent.quality import QualityConfig
@@ -108,7 +109,9 @@ class QualityService(BaseService[QualityReport, None, NoPayload, NoPayload, NoPa
             raise SEQualityInvalidPeriodError(
                 f"The period from {period_from.isoformat()} to {period_to.isoformat()} ends before it starts."
             )
-        totals = await self.devops_agent_repository.list_quality_totals(period_from, period_to)
+        totals = await self.devops_agent_repository.list(
+            record=AgentRecord.QUALITY_TOTALS, period_from=period_from, period_to=period_to
+        )
         overall = totals[0] if totals else QualityTotals()
         per_kind = [self._kind_quality(kind_totals) for kind_totals in totals[1:]]
         enough = overall.run_count >= self.config.min_runs

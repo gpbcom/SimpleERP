@@ -8,6 +8,7 @@ import pytest
 
 from erp_devops.service.request.exceptions import SERequestStatusReasonMissingError
 from erp_devops.service.request.status import RequestStatusService
+from erp_devops.storage.request.internals.enums import RequestStatusRecord
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.enums import RequestState
@@ -254,13 +255,28 @@ class TestGithubEvents:
         event = self.event(changed_at, GithubEventAction.MILESTONED, milestone="1.2.0")
         await service.record(event)
         written = await statuses.list(101)
-        notices = await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP, 0, 50)
+        notices = await statuses.list(
+            record=RequestStatusRecord.NOTICE,
+            company=CompanyId(value="Acme SARL"),
+            channel=NoticeChannel.APP,
+            offset=0,
+            limit=50,
+        )
 
         await service.record(event)
 
         assert await statuses.list(101) == written
-        assert await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP, 0, 50) == notices
-        assert len(await statuses.list_webhooks(101)) == 1
+        assert (
+            await statuses.list(
+                record=RequestStatusRecord.NOTICE,
+                company=CompanyId(value="Acme SARL"),
+                channel=NoticeChannel.APP,
+                offset=0,
+                limit=50,
+            )
+            == notices
+        )
+        assert len(await statuses.list(record=RequestStatusRecord.WEBHOOK, request=101)) == 1
 
     async def test_an_issue_that_no_reporter_filed_is_skipped_with_a_debug_log(
         self, service: RequestStatusService, changed_at: datetime, caplog: pytest.LogCaptureFixture

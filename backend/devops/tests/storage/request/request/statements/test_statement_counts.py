@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Dict
 
 from erp_devops.storage.bases.database import Database
+from erp_devops.storage.request.internals.enums import RequestRecord
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
@@ -70,23 +71,23 @@ class TestStatementCounts:
         counted["list-filtered"] = statements.count
 
         statements.reset()
-        await requests.read_counts(ListingQuery())
+        await requests.read(record=RequestRecord.COUNTS, listing=ListingQuery())
         counted["read-counts"] = statements.count
 
         statements.reset()
-        await requests.read_counts(ListingQuery(filters={"company": "Company 3"}))
+        await requests.read(record=RequestRecord.COUNTS, listing=ListingQuery(filters={"company": "Company 3"}))
         counted["read-counts-filtered"] = statements.count
 
         statements.reset()
-        await requests.list_reporters(3)
+        await requests.list(record=RequestRecord.REPORTER, request=3)
         counted["list-reporters"] = statements.count
 
         statements.reset()
-        await requests.list_ticket_filings(asked)
+        await requests.list(record=RequestRecord.TICKET_FILING, tickets=asked)
         counted["list-ticket-filings"] = statements.count
 
         statements.reset()
-        await requests.list_feature_filings([number + 5000 for number in asked])
+        await requests.list(record=RequestRecord.FEATURE_FILING, features=[number + 5000 for number in asked])
         counted["list-feature-filings"] = statements.count
 
         return counted

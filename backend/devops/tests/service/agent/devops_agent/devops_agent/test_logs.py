@@ -154,7 +154,7 @@ class TestDevOpsAgentServiceLogs:
         run_service: DevOpsAgentService,
         devops_agent_repository: DevOpsAgentRepository,
     ) -> None:
-        await devops_agent_repository.create_right(a_right(AgentPermission.MASKED_COPY_READ))
+        await devops_agent_repository.create(a_right(AgentPermission.MASKED_COPY_READ))
         reads = [
             *file_reads(1),
             DevOpsAgentRead(target=ReadTarget.MASKED_COPY, reference="copy-b", customer_ref=OTHER_CUSTOMER),

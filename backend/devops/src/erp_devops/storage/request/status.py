@@ -3,7 +3,7 @@ from __future__ import annotations
 # Standard library imports
 from datetime import datetime
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional, Tuple, Union
+from typing import ClassVar, Dict, List, Literal, Optional, Tuple, Union, Unpack, overload, override
 
 # Third-party imports
 import sqlalchemy
@@ -32,6 +32,9 @@ from erp_devops.storage.request.exceptions import (
     SERequestOfferChoiceAlreadyStoredError,
     SERequestStatusTicketMissingError,
 )
+from erp_devops.storage.request.internals.enums import RequestStatusRecord
+from erp_devops.storage.request.internals.status.list import RequestStatusListOptions
+from erp_devops.storage.request.internals.status.read import RequestStatusReadOptions
 from erp_models.base.no_payload import NoPayload
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
@@ -149,11 +152,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
                 conditions.append(self._status_expression() == query.filters[name])
         return conditions
 
-    ############################
-    # Publicly Exposed Methods #
-    ############################
-
-    async def create(self, payload: RequestStatus) -> RequestStatus:
+    async def _create(self, payload: RequestStatus) -> RequestStatus:
         """Store one status change: the current status of the ticket and its history row.
 
         Args:
@@ -165,7 +164,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Raises:
             SERequestStatusTicketMissingError: If the ticket has no row.
         """
-        self.logger.info("Start creating a status change for request %d.", payload.request)
+        self.logger.debug("Start creating a status change for request %d.", payload.request)
         async with self.database.transaction():
             locked = await self._one(
                 sqlalchemy.select(UserTicketTable.number)
@@ -199,7 +198,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         self.logger.info("Created a status change for request %d.", payload.request)
         return payload
 
-    async def read(self, key: int) -> Optional[RequestStatus]:
+    async def _read(self, key: int) -> Optional[RequestStatus]:
         """Find the current status of a request.
 
         Args:
@@ -208,11 +207,11 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             Optional[RequestStatus]: The current status, or ``None`` until the first change.
         """
-        self.logger.info("Start reading the status of request %d.", key)
+        self.logger.debug("Start reading the status of request %d.", key)
         rows = await self._records(UserTicketTable, self._current().where(UserTicketTable.number == key))
         return self._status_of(rows[0]) if rows else None
 
-    async def read_for_update(self, key: int) -> Optional[RequestStatus]:
+    async def _read_for_update(self, key: int) -> Optional[RequestStatus]:
         """Find the current status of a request and lock its row until the transaction ends.
 
         Args:
@@ -221,41 +220,13 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             Optional[RequestStatus]: The current status, or ``None`` until the first change.
         """
-        self.logger.info("Start reading the status of request %d for update.", key)
+        self.logger.debug("Start reading the status of request %d for update.", key)
         rows = await self._records(
             UserTicketTable, self._current().where(UserTicketTable.number == key).with_for_update()
         )
         return self._status_of(rows[0]) if rows else None
 
-    async def update(self, key: int, change: NoPayload) -> RequestStatus:
-        """Refuse the change of a status: a new change is created instead.
-
-        Args:
-            key (int): The request number.
-            change (NoPayload): Nothing.
-
-        Returns:
-            RequestStatus: Never returned, the call always raises.
-
-        Raises:
-            SEOperationNotSupportedError: Always.
-        """
-        self.logger.info("Start updating the status of request %d.", key)
-        raise self._unsupported("update")
-
-    async def delete(self, key: int) -> None:
-        """Refuse the deletion of a status: the changes stay for the audit.
-
-        Args:
-            key (int): The request number.
-
-        Raises:
-            SEOperationNotSupportedError: Always.
-        """
-        self.logger.info("Start deleting the status of request %d.", key)
-        raise self._unsupported("delete")
-
-    async def list(self, query: int) -> List[RequestStatus]:
+    async def _list(self, query: int) -> List[RequestStatus]:
         """List the status changes of one request, oldest first.
 
         Args:
@@ -267,7 +238,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Notes:
             - Rows of one parent: the changes of one request, which grow by one for each status it takes.
         """
-        self.logger.info("Start listing the status changes of request %d.", query)
+        self.logger.debug("Start listing the status changes of request %d.", query)
         rows = await self._records(
             UserTicketHistoryTable,
             self._history()
@@ -277,7 +248,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         self.logger.debug("Found %d status changes for request %d.", len(rows), query)
         return [UserTicketHistoryAdapter().to_model([row]) for row in rows]
 
-    async def list_planned(self, release: str, after: int, limit: int) -> List[RequestStatus]:
+    async def _list_planned(self, release: str, after: int, limit: int) -> List[RequestStatus]:
         """List the requests planned for a release, by number.
 
         Args:
@@ -288,7 +259,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             List[RequestStatus]: The current status of the requests, empty when there are none.
         """
-        self.logger.info("Start listing the requests planned for a release above request %d.", after)
+        self.logger.debug("Start listing the requests planned for a release above request %d.", after)
         rows = await self._records(
             UserTicketTable,
             self._current()
@@ -303,7 +274,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         self.logger.debug("Found %d planned requests.", len(rows))
         return [self._status_of(row) for row in rows]
 
-    async def list_declined(self, offset: int, limit: int) -> List[RequestStatus]:
+    async def _list_declined(self, offset: int, limit: int) -> List[RequestStatus]:
         """List the declined requests, the last declined first.
 
         Args:
@@ -313,7 +284,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             List[RequestStatus]: The current status of the requests, empty when there are none.
         """
-        self.logger.info("Start listing the declined requests from %d.", offset)
+        self.logger.debug("Start listing the declined requests from %d.", offset)
         rows = await self._records(
             UserTicketTable,
             self._current()
@@ -325,19 +296,19 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         self.logger.debug("Found %d declined requests.", len(rows))
         return [self._status_of(row) for row in rows]
 
-    async def read_declined_count(self) -> int:
+    async def _read_declined_count(self) -> int:
         """Count the declined requests.
 
         Returns:
             int: How many requests are declined.
         """
-        self.logger.info("Start counting the declined requests.")
+        self.logger.debug("Start counting the declined requests.")
         row = await self._one(
             sqlalchemy.select(func.count().label("total")).where(UserTicketTable.status == RequestState.DECLINED.value)
         )
         return int(row["total"]) if row is not None else 0
 
-    async def list_company_items(self, query: ListingQuery) -> List[RequestStatusItem]:
+    async def _list_company_items(self, query: ListingQuery) -> List[RequestStatusItem]:
         """List the public submissions of a company, last changed first.
 
         Args:
@@ -351,7 +322,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             - Every other view sorts by the change of the submission.
             - A filter that is not ``state`` or ``status`` selects nothing and is left out.
         """
-        self.logger.info("Start listing the items of one company from %d.", query.offset)
+        self.logger.debug("Start listing the items of one company from %d.", query.offset)
         order: List[Union[ColumnElement[datetime], ColumnElement[Optional[datetime]], ColumnElement[str]]] = [
             RequestTable.changed_at.desc(),
             RequestTable.submission_id.desc(),
@@ -388,7 +359,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             for row in rows
         ]
 
-    async def read_company_counts(self, query: ListingQuery) -> ListingCounts:
+    async def _read_company_counts(self, query: ListingQuery) -> ListingCounts:
         """Count the public submissions of a company that match the filters, with the facets, in one statement.
 
         Args:
@@ -397,7 +368,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             ListingCounts: The total and, for ``state`` and ``status``, the count of each status.
         """
-        self.logger.info("Start counting the items of one company.")
+        self.logger.debug("Start counting the items of one company.")
         status = self._status_expression()
         rows = await self._all(
             sqlalchemy.select(status.label("status"), func.count().label("total"))
@@ -411,7 +382,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             total=sum(by_status.values()), facets={name: dict(by_status) for name in self.STATUS_FILTERS}
         )
 
-    async def create_notice(self, payload: RequestNotice) -> RequestNotice:
+    async def _create_notice(self, payload: RequestNotice) -> RequestNotice:
         """Store one notice.
 
         Args:
@@ -420,12 +391,12 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             RequestNotice: The notice kept.
         """
-        self.logger.info("Start creating a notice for request %d.", payload.request)
+        self.logger.debug("Start creating a notice for request %d.", payload.request)
         await self._add(RequestNoticeAdapter().to_rows(payload))
         self.logger.info("Created a %s notice for request %d.", payload.kind.value, payload.request)
         return payload
 
-    async def create_notices(self, notices: List[RequestNotice]) -> List[RequestNotice]:
+    async def _create_notices(self, notices: List[RequestNotice]) -> List[RequestNotice]:
         """Store several notices in one statement.
 
         Args:
@@ -434,14 +405,14 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             List[RequestNotice]: The notices kept.
         """
-        self.logger.info("Start creating %d notices.", len(notices))
+        self.logger.debug("Start creating %d notices.", len(notices))
         if notices:
             adapter = RequestNoticeAdapter()
             await self._add([row for notice in notices for row in adapter.to_rows(notice)])
         self.logger.info("Created %d notices.", len(notices))
         return notices
 
-    async def list_notices(
+    async def _list_notices(
         self, company: CompanyId, channel: NoticeChannel, offset: int, limit: int
     ) -> List[RequestNotice]:
         """List the notices of one company on one channel, newest first.
@@ -455,7 +426,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             List[RequestNotice]: The notices of the page, empty when there are none.
         """
-        self.logger.info("Start listing the notices of one company on the %s channel from %d.", channel.value, offset)
+        self.logger.debug("Start listing the notices of one company on the %s channel from %d.", channel.value, offset)
         rows = await self._records(
             RequestNoticeTable,
             sqlalchemy.select(RequestNoticeTable)
@@ -467,7 +438,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         self.logger.debug("Found %d notices on the %s channel.", len(rows), channel.value)
         return [RequestNoticeAdapter().to_model([row]) for row in rows]
 
-    async def read_notice_count(self, company: CompanyId, channel: NoticeChannel) -> int:
+    async def _read_notice_count(self, company: CompanyId, channel: NoticeChannel) -> int:
         """Count the notices of one company on one channel.
 
         Args:
@@ -477,7 +448,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             int: How many notices there are.
         """
-        self.logger.info("Start counting the notices of one company on the %s channel.", channel.value)
+        self.logger.debug("Start counting the notices of one company on the %s channel.", channel.value)
         row = await self._one(
             sqlalchemy.select(func.count().label("total")).where(
                 RequestNoticeTable.company_id == company.value, RequestNoticeTable.channel == channel.value
@@ -485,7 +456,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         )
         return int(row["total"]) if row is not None else 0
 
-    async def read_offer_notice(self, request: int, company: CompanyId) -> Optional[RequestNotice]:
+    async def _read_offer_notice(self, request: int, company: CompanyId) -> Optional[RequestNotice]:
         """Find the newest offer that the app told one company about one request.
 
         Args:
@@ -495,7 +466,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             Optional[RequestNotice]: The newest app notice of the offer kind, or ``None`` when there is none.
         """
-        self.logger.info("Start reading the offer notice of request %d.", request)
+        self.logger.debug("Start reading the offer notice of request %d.", request)
         rows = await self._records(
             RequestNoticeTable,
             sqlalchemy.select(RequestNoticeTable)
@@ -510,7 +481,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         )
         return RequestNoticeAdapter().to_model([rows[0]]) if rows else None
 
-    async def create_webhook(self, payload: RequestWebhook) -> RequestWebhook:
+    async def _create_webhook(self, payload: RequestWebhook) -> RequestWebhook:
         """Store one webhook.
 
         Args:
@@ -519,12 +490,12 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             RequestWebhook: The webhook kept.
         """
-        self.logger.info("Start creating a webhook for request %d.", payload.request)
+        self.logger.debug("Start creating a webhook for request %d.", payload.request)
         await self._add(RequestWebhookAdapter().to_rows(payload))
         self.logger.info("Created a webhook for request %d.", payload.request)
         return payload
 
-    async def create_webhooks(self, webhooks: List[RequestWebhook]) -> List[RequestWebhook]:
+    async def _create_webhooks(self, webhooks: List[RequestWebhook]) -> List[RequestWebhook]:
         """Store several webhooks in one statement.
 
         Args:
@@ -533,14 +504,14 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             List[RequestWebhook]: The webhooks kept.
         """
-        self.logger.info("Start creating %d webhooks.", len(webhooks))
+        self.logger.debug("Start creating %d webhooks.", len(webhooks))
         if webhooks:
             adapter = RequestWebhookAdapter()
             await self._add([row for webhook in webhooks for row in adapter.to_rows(webhook)])
         self.logger.info("Created %d webhooks.", len(webhooks))
         return webhooks
 
-    async def list_webhooks(self, request: int) -> List[RequestWebhook]:
+    async def _list_webhooks(self, request: int) -> List[RequestWebhook]:
         """List the webhooks of one request, oldest first.
 
         Args:
@@ -552,7 +523,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Notes:
             - Rows of one parent: the webhooks of one request, which grow by one for each status it takes.
         """
-        self.logger.info("Start listing the webhooks of request %d.", request)
+        self.logger.debug("Start listing the webhooks of request %d.", request)
         rows = await self._records(
             RequestWebhookTable,
             sqlalchemy.select(RequestWebhookTable)
@@ -562,7 +533,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         self.logger.debug("Found %d webhooks for request %d.", len(rows), request)
         return [RequestWebhookAdapter().to_model([row]) for row in rows]
 
-    async def create_comment(self, payload: RequestComment) -> RequestComment:
+    async def _create_comment(self, payload: RequestComment) -> RequestComment:
         """Store one comment.
 
         Args:
@@ -571,12 +542,12 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             RequestComment: The record kept.
         """
-        self.logger.info("Start creating a comment for request %d.", payload.request)
+        self.logger.debug("Start creating a comment for request %d.", payload.request)
         await self._add(RequestCommentAdapter().to_rows(payload))
         self.logger.info("Created a comment for request %d.", payload.request)
         return payload
 
-    async def list_comments(self, request: int, company: CompanyId) -> List[RequestComment]:
+    async def _list_comments(self, request: int, company: CompanyId) -> List[RequestComment]:
         """List the comments of one company on one request, oldest first.
 
         Args:
@@ -589,7 +560,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Notes:
             - Rows of one parent: the comments of one company on one request, which only people write.
         """
-        self.logger.info("Start listing the comments of request %d.", request)
+        self.logger.debug("Start listing the comments of request %d.", request)
         rows = await self._records(
             RequestCommentTable,
             sqlalchemy.select(RequestCommentTable)
@@ -599,7 +570,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         self.logger.debug("Found %d comments for request %d.", len(rows), request)
         return [RequestCommentAdapter().to_model([row]) for row in rows]
 
-    async def create_rating(self, payload: RequestRating) -> RequestRating:
+    async def _create_rating(self, payload: RequestRating) -> RequestRating:
         """Store one rating, which replaces the one the company gave before.
 
         Args:
@@ -608,7 +579,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             RequestRating: The record kept.
         """
-        self.logger.info("Start creating a rating for request %d.", payload.request)
+        self.logger.debug("Start creating a rating for request %d.", payload.request)
         statement = pg_insert(RequestRatingTable).values(self._values_of(RequestRatingAdapter().to_rows(payload)[0]))
         await self._run(
             statement.on_conflict_do_update(
@@ -619,7 +590,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         self.logger.info("Created a rating for request %d.", payload.request)
         return payload
 
-    async def read_rating(self, request: int, company: CompanyId) -> Optional[RequestRating]:
+    async def _read_rating(self, request: int, company: CompanyId) -> Optional[RequestRating]:
         """Find the rating of one company on one request.
 
         Args:
@@ -629,7 +600,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             Optional[RequestRating]: The rating, or ``None`` when there is none.
         """
-        self.logger.info("Start reading the rating of request %d.", request)
+        self.logger.debug("Start reading the rating of request %d.", request)
         rows = await self._records(
             RequestRatingTable,
             sqlalchemy.select(RequestRatingTable).where(
@@ -638,7 +609,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         )
         return RequestRatingAdapter().to_model([rows[0]]) if rows else None
 
-    async def create_offer_choice(self, payload: RequestOfferChoice) -> RequestOfferChoice:
+    async def _create_offer_choice(self, payload: RequestOfferChoice) -> RequestOfferChoice:
         """Store the offer choice of a company, once.
 
         Args:
@@ -650,7 +621,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Raises:
             SERequestOfferChoiceAlreadyStoredError: If the company already chose on that request.
         """
-        self.logger.info("Start creating an offer choice for request %d.", payload.request)
+        self.logger.debug("Start creating an offer choice for request %d.", payload.request)
         stored = await self._one(
             pg_insert(RequestOfferChoiceTable)
             .values(self._values_of(RequestOfferChoiceAdapter().to_rows(payload)[0]))
@@ -663,7 +634,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         self.logger.info("Created an offer choice for request %d.", payload.request)
         return payload
 
-    async def read_offer_choice(self, request: int, company: CompanyId) -> Optional[RequestOfferChoice]:
+    async def _read_offer_choice(self, request: int, company: CompanyId) -> Optional[RequestOfferChoice]:
         """Find the offer choice of one company on one request.
 
         Args:
@@ -673,7 +644,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         Returns:
             Optional[RequestOfferChoice]: The choice, or ``None`` when there is none.
         """
-        self.logger.info("Start reading the offer choice of request %d.", request)
+        self.logger.debug("Start reading the offer choice of request %d.", request)
         rows = await self._records(
             RequestOfferChoiceTable,
             sqlalchemy.select(RequestOfferChoiceTable).where(
@@ -681,3 +652,538 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             ),
         )
         return RequestOfferChoiceAdapter().to_model([rows[0]]) if rows else None
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    @overload
+    async def create(self, payload: RequestStatus) -> RequestStatus:
+        """Store one status of a request.
+
+        Args:
+            payload (RequestStatus): The status to keep.
+
+        Returns:
+            RequestStatus: The status kept.
+        """
+
+    @overload
+    async def create(self, payload: RequestNotice) -> RequestNotice:
+        """Store one notice.
+
+        Args:
+            payload (RequestNotice): The notice to keep.
+
+        Returns:
+            RequestNotice: The notice kept.
+        """
+
+    @overload
+    async def create(self, payload: List[RequestNotice]) -> List[RequestNotice]:
+        """Store several notices in one statement.
+
+        Args:
+            payload (List[RequestNotice]): The notices to keep.
+
+        Returns:
+            List[RequestNotice]: The notices kept.
+        """
+
+    @overload
+    async def create(self, payload: RequestWebhook) -> RequestWebhook:
+        """Store one webhook.
+
+        Args:
+            payload (RequestWebhook): The webhook to keep.
+
+        Returns:
+            RequestWebhook: The webhook kept.
+        """
+
+    @overload
+    async def create(self, payload: List[RequestWebhook]) -> List[RequestWebhook]:
+        """Store several webhooks in one statement.
+
+        Args:
+            payload (List[RequestWebhook]): The webhooks to keep.
+
+        Returns:
+            List[RequestWebhook]: The webhooks kept.
+        """
+
+    @overload
+    async def create(self, payload: RequestComment) -> RequestComment:
+        """Store one comment.
+
+        Args:
+            payload (RequestComment): The comment to keep.
+
+        Returns:
+            RequestComment: The comment kept.
+        """
+
+    @overload
+    async def create(self, payload: RequestRating) -> RequestRating:
+        """Store one rating.
+
+        Args:
+            payload (RequestRating): The rating to keep.
+
+        Returns:
+            RequestRating: The rating kept.
+        """
+
+    @overload
+    async def create(self, payload: RequestOfferChoice) -> RequestOfferChoice:
+        """Store the offer choice of a company on a request.
+
+        Args:
+            payload (RequestOfferChoice): The offer choice to keep.
+
+        Returns:
+            RequestOfferChoice: The offer choice kept.
+        """
+
+    @override
+    async def create(
+        self,
+        payload: Union[
+            RequestStatus,
+            RequestNotice,
+            List[RequestNotice],
+            RequestWebhook,
+            List[RequestWebhook],
+            RequestComment,
+            RequestRating,
+            RequestOfferChoice,
+        ],
+    ) -> Union[
+        RequestStatus,
+        RequestNotice,
+        List[RequestNotice],
+        RequestWebhook,
+        List[RequestWebhook],
+        RequestComment,
+        RequestRating,
+        RequestOfferChoice,
+    ]:
+        """Store one record, or several notices or webhooks, whichever the payload is.
+
+        Args:
+            payload (Union[RequestStatus, RequestNotice, List[RequestNotice], RequestWebhook, List[RequestWebhook], RequestComment, RequestRating, RequestOfferChoice]): The record to keep.
+
+        Returns:
+            Union[RequestStatus, RequestNotice, List[RequestNotice], RequestWebhook, List[RequestWebhook], RequestComment, RequestRating, RequestOfferChoice]: The record kept.
+
+        Raises:
+            SERequestOfferChoiceAlreadyStoredError: If the company already chose on that request.
+            SERequestStatusTicketMissingError: If the ticket of a status change has no row.
+
+        Notes:
+            - The type of the payload says what to create, and a list creates several notices or webhooks in one
+              statement.
+            - An empty list returns an empty list and runs no statement.
+        """  # noqa: E501
+        self.logger.info("Start creating a %s.", type(payload).__name__)
+        match payload:
+            case RequestStatus():
+                self.logger.info("Creating a status change.")
+                return await self._create(payload)
+            case RequestNotice():
+                self.logger.info("Creating a notice.")
+                return await self._create_notice(payload)
+            case RequestWebhook():
+                self.logger.info("Creating a webhook.")
+                return await self._create_webhook(payload)
+            case RequestComment():
+                self.logger.info("Creating a comment.")
+                return await self._create_comment(payload)
+            case RequestRating():
+                self.logger.info("Creating a rating.")
+                return await self._create_rating(payload)
+            case RequestOfferChoice():
+                self.logger.info("Creating an offer choice.")
+                return await self._create_offer_choice(payload)
+            case [RequestNotice(), *_]:
+                self.logger.info("Creating several notices.")
+                return await self._create_notices([item for item in payload if isinstance(item, RequestNotice)])
+            case [RequestWebhook(), *_]:
+                self.logger.info("Creating several webhooks.")
+                return await self._create_webhooks([item for item in payload if isinstance(item, RequestWebhook)])
+            case _:
+                self.logger.info("Creating nothing, the list is empty.")
+                return []
+
+    @overload
+    async def read(self, key: Optional[int] = None, *, for_update: bool = False) -> Optional[RequestStatus]:
+        """Find the current status of a request.
+
+        Args:
+            key (Optional[int]): The request number of the current status, where ``None`` reads nothing.
+            for_update (bool): Whether to lock the row until the transaction ends.
+
+        Returns:
+            Optional[RequestStatus]: The current status, or ``None`` when there is none.
+        """
+
+    @overload
+    async def read(self, key: None = None, *, record: Literal[RequestStatusRecord.DECLINED_COUNT]) -> int:
+        """Count the declined requests.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[RequestStatusRecord.DECLINED_COUNT]): The kind of record, here
+                ``RequestStatusRecord.DECLINED_COUNT``.
+
+        Returns:
+            int: How many requests are declined.
+        """
+
+    @overload
+    async def read(
+        self, key: None = None, *, record: Literal[RequestStatusRecord.COMPANY_COUNTS], listing: ListingQuery
+    ) -> ListingCounts:
+        """Count the public submissions of a company that match the filters, with the facets.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[RequestStatusRecord.COMPANY_COUNTS]): The kind of record, here
+                ``RequestStatusRecord.COMPANY_COUNTS``.
+            listing (ListingQuery): The company and the filters, whose page is left out.
+
+        Returns:
+            ListingCounts: The total and the facets.
+        """
+
+    @overload
+    async def read(
+        self,
+        key: None = None,
+        *,
+        record: Literal[RequestStatusRecord.NOTICE_COUNT],
+        company: CompanyId,
+        channel: NoticeChannel,
+    ) -> int:
+        """Count the notices of one company on one channel.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[RequestStatusRecord.NOTICE_COUNT]): The kind of record, here
+                ``RequestStatusRecord.NOTICE_COUNT``.
+            company (CompanyId): The company.
+            channel (NoticeChannel): The channel.
+
+        Returns:
+            int: How many notices there are.
+        """
+
+    @overload
+    async def read(
+        self,
+        key: None = None,
+        *,
+        record: Literal[RequestStatusRecord.OFFER_NOTICE],
+        request: int,
+        company: CompanyId,
+    ) -> Optional[RequestNotice]:
+        """Find the newest offer that the app told one company about one request.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[RequestStatusRecord.OFFER_NOTICE]): The kind of record, here
+                ``RequestStatusRecord.OFFER_NOTICE``.
+            request (int): The request number.
+            company (CompanyId): The company.
+
+        Returns:
+            Optional[RequestNotice]: The notice, or ``None`` when there is none.
+        """
+
+    @overload
+    async def read(
+        self, key: None = None, *, record: Literal[RequestStatusRecord.RATING], request: int, company: CompanyId
+    ) -> Optional[RequestRating]:
+        """Find the rating of one company on one request.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[RequestStatusRecord.RATING]): The kind of record, here ``RequestStatusRecord.RATING``.
+            request (int): The request number.
+            company (CompanyId): The company.
+
+        Returns:
+            Optional[RequestRating]: The rating, or ``None`` when there is none.
+        """
+
+    @overload
+    async def read(
+        self,
+        key: None = None,
+        *,
+        record: Literal[RequestStatusRecord.OFFER_CHOICE],
+        request: int,
+        company: CompanyId,
+    ) -> Optional[RequestOfferChoice]:
+        """Find the offer choice of one company on one request.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[RequestStatusRecord.OFFER_CHOICE]): The kind of record, here
+                ``RequestStatusRecord.OFFER_CHOICE``.
+            request (int): The request number.
+            company (CompanyId): The company.
+
+        Returns:
+            Optional[RequestOfferChoice]: The choice, or ``None`` when there is none.
+        """
+
+    @override
+    async def read(
+        self, key: Optional[int] = None, **kwargs: Unpack[RequestStatusReadOptions]
+    ) -> Union[
+        Optional[RequestStatus],
+        int,
+        ListingCounts,
+        Optional[RequestNotice],
+        Optional[RequestRating],
+        Optional[RequestOfferChoice],
+    ]:
+        """Find the current status of a request, or the record that the ``record`` option names.
+
+        Args:
+            key (Optional[int]): The request number of the current status.
+            **kwargs (Unpack[RequestStatusReadOptions]): The options of the read.
+
+        Returns:
+            Union[Optional[RequestStatus], int, ListingCounts, Optional[RequestNotice], Optional[RequestRating], Optional[RequestOfferChoice]]: The status, count or record found, ``None`` when there is none.
+
+        Notes:
+            - Without ``record``, ``for_update`` locks the row until the transaction ends.
+            - Without a key and without ``record``, nothing is read and the result is ``None``.
+        """  # noqa: E501
+        self.logger.info("Start reading a %s.", kwargs.get("record", "status"))
+        match kwargs.get("record"):
+            case None:
+                if key is None:
+                    self.logger.info("Reading nothing, no key and no record.")
+                    return None
+                if kwargs.get("for_update", False):
+                    self.logger.info("Reading the status of a request for update.")
+                    return await self._read_for_update(key)
+                self.logger.info("Reading the status of a request.")
+                return await self._read(key)
+            case RequestStatusRecord.DECLINED_COUNT:
+                self.logger.info("Reading the count of declined requests.")
+                return await self._read_declined_count()
+            case RequestStatusRecord.COMPANY_COUNTS:
+                self.logger.info("Reading the counts of a company.")
+                return await self._read_company_counts(kwargs["listing"])
+            case RequestStatusRecord.NOTICE_COUNT:
+                self.logger.info("Reading the count of notices.")
+                return await self._read_notice_count(kwargs["company"], kwargs["channel"])
+            case RequestStatusRecord.OFFER_NOTICE:
+                self.logger.info("Reading the offer notice of a request.")
+                return await self._read_offer_notice(kwargs["request"], kwargs["company"])
+            case RequestStatusRecord.RATING:
+                self.logger.info("Reading the rating of a request.")
+                return await self._read_rating(kwargs["request"], kwargs["company"])
+            case RequestStatusRecord.OFFER_CHOICE:
+                self.logger.info("Reading the offer choice of a request.")
+                return await self._read_offer_choice(kwargs["request"], kwargs["company"])
+            case _:
+                self.logger.info("Reading nothing, the record is not readable.")
+                return None
+
+    async def update(self, key: int, change: NoPayload) -> RequestStatus:
+        """Refuse the change of a status: a new change is created instead.
+
+        Args:
+            key (int): The request number.
+            change (NoPayload): Nothing.
+
+        Returns:
+            RequestStatus: Never returned, the call always raises.
+
+        Raises:
+            SEOperationNotSupportedError: Always.
+        """
+        self.logger.info("Start updating the status of request %d.", key)
+        raise self._unsupported("update")
+
+    async def delete(self, key: int) -> None:
+        """Refuse the deletion of a status: the changes stay for the audit.
+
+        Args:
+            key (int): The request number.
+
+        Raises:
+            SEOperationNotSupportedError: Always.
+        """
+        self.logger.info("Start deleting the status of request %d.", key)
+        raise self._unsupported("delete")
+
+    @overload
+    async def list(self, query: Optional[int] = None) -> List[RequestStatus]:
+        """List the status changes of one request, oldest first.
+
+        Args:
+            query (Optional[int]): The request number, where ``None`` lists nothing.
+
+        Returns:
+            List[RequestStatus]: The status changes, empty when there are none.
+        """
+
+    @overload
+    async def list(
+        self, query: None = None, *, record: Literal[RequestStatusRecord.PLANNED], release: str, after: int, limit: int
+    ) -> List[RequestStatus]:
+        """List the requests planned for a release, by number.
+
+        Args:
+            query (None): Not used, left at ``None``.
+            record (Literal[RequestStatusRecord.PLANNED]): The kind of record, here ``RequestStatusRecord.PLANNED``.
+            release (str): The release.
+            after (int): The number the requests listed are above.
+            limit (int): How many requests at most.
+
+        Returns:
+            List[RequestStatus]: The current status of the requests, empty when there are none.
+        """
+
+    @overload
+    async def list(
+        self, query: None = None, *, record: Literal[RequestStatusRecord.DECLINED], offset: int, limit: int
+    ) -> List[RequestStatus]:
+        """List the declined requests, the last declined first.
+
+        Args:
+            query (None): Not used, left at ``None``.
+            record (Literal[RequestStatusRecord.DECLINED]): The kind of record, here ``RequestStatusRecord.DECLINED``.
+            offset (int): How many requests to skip.
+            limit (int): How many requests at most.
+
+        Returns:
+            List[RequestStatus]: The current status of the requests, empty when there are none.
+        """
+
+    @overload
+    async def list(
+        self, query: None = None, *, record: Literal[RequestStatusRecord.COMPANY_ITEM], listing: ListingQuery
+    ) -> List[RequestStatusItem]:
+        """List the public submissions of a company, last changed first.
+
+        Args:
+            query (None): Not used, left at ``None``.
+            record (Literal[RequestStatusRecord.COMPANY_ITEM]): The kind of record, here
+                ``RequestStatusRecord.COMPANY_ITEM``.
+            listing (ListingQuery): The company, the view, the filters and the page.
+
+        Returns:
+            List[RequestStatusItem]: The items of the page, empty when there are none.
+        """
+
+    @overload
+    async def list(
+        self,
+        query: None = None,
+        *,
+        record: Literal[RequestStatusRecord.NOTICE],
+        company: CompanyId,
+        channel: NoticeChannel,
+        offset: int,
+        limit: int,
+    ) -> List[RequestNotice]:
+        """List the notices of one company on one channel, newest first.
+
+        Args:
+            query (None): Not used, left at ``None``.
+            record (Literal[RequestStatusRecord.NOTICE]): The kind of record, here ``RequestStatusRecord.NOTICE``.
+            company (CompanyId): The company.
+            channel (NoticeChannel): The channel.
+            offset (int): How many notices to skip.
+            limit (int): How many notices at most.
+
+        Returns:
+            List[RequestNotice]: The notices of the page, empty when there are none.
+        """
+
+    @overload
+    async def list(
+        self, query: None = None, *, record: Literal[RequestStatusRecord.WEBHOOK], request: int
+    ) -> List[RequestWebhook]:
+        """List the webhooks of one request, oldest first.
+
+        Args:
+            query (None): Not used, left at ``None``.
+            record (Literal[RequestStatusRecord.WEBHOOK]): The kind of record, here ``RequestStatusRecord.WEBHOOK``.
+            request (int): The request number.
+
+        Returns:
+            List[RequestWebhook]: The webhooks, empty when there are none.
+        """
+
+    @overload
+    async def list(
+        self, query: None = None, *, record: Literal[RequestStatusRecord.COMMENT], request: int, company: CompanyId
+    ) -> List[RequestComment]:
+        """List the comments of one company on one request, oldest first.
+
+        Args:
+            query (None): Not used, left at ``None``.
+            record (Literal[RequestStatusRecord.COMMENT]): The kind of record, here ``RequestStatusRecord.COMMENT``.
+            request (int): The request number.
+            company (CompanyId): The company.
+
+        Returns:
+            List[RequestComment]: The comments, empty when there are none.
+        """
+
+    @override
+    async def list(
+        self, query: Optional[int] = None, **kwargs: Unpack[RequestStatusListOptions]
+    ) -> Union[
+        List[RequestStatus], List[RequestStatusItem], List[RequestNotice], List[RequestWebhook], List[RequestComment]
+    ]:
+        """List the status changes of one request, oldest first, or the records that the ``record`` option names.
+
+        Args:
+            query (Optional[int]): The request number of the status changes.
+            **kwargs (Unpack[RequestStatusListOptions]): The options of the list.
+
+        Returns:
+            Union[List[RequestStatus], List[RequestStatusItem], List[RequestNotice], List[RequestWebhook], List[RequestComment]]: The rows found, empty when there are none.
+
+        Notes:
+            - Rows of one parent: the changes of one request, which grow by one for each status it takes.
+            - Without a query and without ``record``, nothing is listed and the result is empty.
+        """  # noqa: E501
+        self.logger.info("Start listing the %s.", kwargs.get("record", "status changes"))
+        match kwargs.get("record"):
+            case None:
+                if query is None:
+                    self.logger.info("Listing nothing, no query and no record.")
+                    return []
+                self.logger.info("Listing the status changes of a request.")
+                return await self._list(query)
+            case RequestStatusRecord.PLANNED:
+                self.logger.info("Listing the planned requests.")
+                return await self._list_planned(kwargs["release"], kwargs["after"], kwargs["limit"])
+            case RequestStatusRecord.DECLINED:
+                self.logger.info("Listing the declined requests.")
+                return await self._list_declined(kwargs["offset"], kwargs["limit"])
+            case RequestStatusRecord.COMPANY_ITEM:
+                self.logger.info("Listing the items of a company.")
+                return await self._list_company_items(kwargs["listing"])
+            case RequestStatusRecord.NOTICE:
+                self.logger.info("Listing the notices of a company.")
+                return await self._list_notices(kwargs["company"], kwargs["channel"], kwargs["offset"], kwargs["limit"])
+            case RequestStatusRecord.WEBHOOK:
+                self.logger.info("Listing the webhooks of a request.")
+                return await self._list_webhooks(kwargs["request"])
+            case RequestStatusRecord.COMMENT:
+                self.logger.info("Listing the comments of a request.")
+                return await self._list_comments(kwargs["request"], kwargs["company"])
+            case _:
+                self.logger.info("Listing nothing, the record is not listable.")
+                return []

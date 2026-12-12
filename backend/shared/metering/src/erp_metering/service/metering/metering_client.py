@@ -95,11 +95,11 @@ class MeteringClient:
         """
         over_budget = False
         try:
-            check = await self.server.check_budget(paid_call)
+            check = await self.server.read(paid_call=paid_call)
             if not check.within_budget:
                 self._stop_or_flag(paid_call, "check")
                 over_budget = True
-            reservation = await self.server.reserve(paid_call)
+            reservation = await self.server.create(paid_call)
         except SEMeteringReservationRefusedError:
             self._stop_or_flag(paid_call, "reservation refused")
             return None, True
@@ -123,7 +123,7 @@ class MeteringClient:
         if reservation_id is None:
             return
         try:
-            await self.server.release(reservation_id)
+            await self.server.delete(reservation_id)
         except SEMeteringServerUnavailableError:
             self.logger.warning("Reservation %s could not be released.", reservation_id)
 
@@ -138,7 +138,7 @@ class MeteringClient:
             self.logger.debug("No reservation to settle.")
             return
         try:
-            await self.server.settle(Settlement(reservation_id=reservation_id, actual_cost=actual_cost))
+            await self.server.update(reservation_id, Settlement(reservation_id=reservation_id, actual_cost=actual_cost))
         except SEMeteringServerUnavailableError:
             self.logger.warning("Reservation %s could not be settled.", reservation_id)
 

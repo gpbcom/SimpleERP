@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, Dict, List, Literal, Optional, Tuple, Union, Unpack, overload, override
 
 # Third-party imports
 import sqlalchemy
@@ -39,6 +39,9 @@ from common_storage_lib.tables.devops.agent.run.read import AgentRunReadTable
 from common_storage_lib.tables.devops.agent.run.run import AgentRunTable
 from common_storage_lib.tables.devops.agent.run.write import AgentRunWriteTable
 from erp_devops.storage.agent.exceptions import SEDevOpsAgentRunAlreadyStoredError
+from erp_devops.storage.agent.internals.devops_agent.list import AgentListOptions
+from erp_devops.storage.agent.internals.devops_agent.read import AgentReadOptions
+from erp_devops.storage.agent.internals.enums import AgentRecord
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.bases.sql import SqlRepository
 from erp_models.base.no_payload import NoPayload
@@ -316,11 +319,7 @@ class DevOpsAgentRepository(SqlRepository[DevOpsAgentRun, RecordId, DevOpsAgentR
         self.logger.debug("Built %d agent runs.", len(runs))
         return [self.run_adapter.to_model([run, *children.get(run.run_id, [])]) for run in runs]
 
-    ############################
-    # Publicly Exposed Methods #
-    ############################
-
-    async def create(self, payload: DevOpsAgentRun) -> DevOpsAgentRun:
+    async def _create(self, payload: DevOpsAgentRun) -> DevOpsAgentRun:
         """Store one run with its reads and writes, and the last start of its request, in one transaction.
 
         Args:
@@ -332,7 +331,7 @@ class DevOpsAgentRepository(SqlRepository[DevOpsAgentRun, RecordId, DevOpsAgentR
         Raises:
             SEDevOpsAgentRunAlreadyStoredError: If a run of the same run id is already stored.
         """
-        self.logger.info("Start storing the agent run %s.", payload.run_id.value)
+        self.logger.debug("Start storing the agent run %s.", payload.run_id.value)
         async with self.database.transaction():
             rows = self.run_adapter.to_rows(payload)
             stored = await self._one(
@@ -359,7 +358,31 @@ class DevOpsAgentRepository(SqlRepository[DevOpsAgentRun, RecordId, DevOpsAgentR
         self.logger.info("Stored agent run %s.", payload.run_id.value)
         return payload
 
-    async def read(self, key: RecordId) -> Optional[DevOpsAgentRun]:
+    async def _create_right(self, right: DevOpsAgentRight) -> DevOpsAgentRight:
+        """Save one right: the last saved for a repository and a permission wins.
+
+        Args:
+            right (DevOpsAgentRight): The right to save.
+
+        Returns:
+            DevOpsAgentRight: The right saved.
+        """
+        self.logger.debug("Start saving the right %s of an agent repository.", right.permission.value)
+        statement = insert(AgentRightTable).values(self._values_of(self.right_adapter.to_rows(right)[0]))
+        await self._run(
+            statement.on_conflict_do_update(
+                index_elements=[AgentRightTable.repository, AgentRightTable.permission],
+                set_={
+                    "granted": statement.excluded.granted,
+                    "changed_by": statement.excluded.changed_by,
+                    "changed_at": statement.excluded.changed_at,
+                },
+            )
+        )
+        self.logger.info("Saved the right %s of an agent repository.", right.permission.value)
+        return right
+
+    async def _read(self, key: RecordId) -> Optional[DevOpsAgentRun]:
         """Find one run by its run id.
 
         Args:
@@ -368,12 +391,333 @@ class DevOpsAgentRepository(SqlRepository[DevOpsAgentRun, RecordId, DevOpsAgentR
         Returns:
             Optional[DevOpsAgentRun]: The run, or ``None`` when there is none.
         """
-        self.logger.info("Start reading the agent run %s.", key.value)
+        self.logger.debug("Start reading the agent run %s.", key.value)
         runs = await self._runs_of(select(AgentRunTable).where(AgentRunTable.run_id == key.value))
         if not runs:
             self.logger.debug("No agent run %s.", key.value)
             return None
         return runs[0]
+
+    async def _read_right(self, key: Tuple[str, AgentPermission]) -> Optional[DevOpsAgentRight]:
+        """Find the right in force of one permission of one repository.
+
+        Args:
+            key (Tuple[str, AgentPermission]): The repository, as ``owner/name``, and the permission.
+
+        Returns:
+            Optional[DevOpsAgentRight]: The right, or ``None`` when none was saved.
+        """
+        self.logger.debug("Start reading the right %s of an agent repository.", key[1].value)
+        repository, permission = key
+        rows = await self._records(
+            AgentRightTable,
+            select(AgentRightTable)
+            .where(AgentRightTable.repository == repository, AgentRightTable.permission == permission.value)
+            .limit(1),
+        )
+        if not rows:
+            self.logger.debug("No right %s saved.", permission.value)
+            return None
+        return self.right_adapter.to_model([rows[0]])
+
+    async def _read_request_count(self) -> int:
+        """Count the requests that have a run.
+
+        Returns:
+            int: The number of requests.
+        """
+        self.logger.debug("Start counting the requests with a run.")
+        row = await self._one(select(func.count().label("total")).select_from(AgentRunRequestTable))
+        return int(row["total"]) if row is not None else 0
+
+    async def _read_cost_total(self, request: int, eur_per_usd: Decimal) -> Decimal:
+        """Add the rounded costs of the runs of one request.
+
+        Args:
+            request (int): The request number.
+            eur_per_usd (Decimal): The euros for one US dollar.
+
+        Returns:
+            Decimal: The sum of the runs, each rounded to two decimals, ``0.00`` without a run.
+        """
+        self.logger.debug("Start reading the cost total of the request %d.", request)
+        row = await self._one(
+            select(func.sum(self._cost_eur(eur_per_usd)).label("total")).where(AgentRunTable.request_number == request)
+        )
+        total = row["total"] if row is not None else None
+        return Decimal(total if total is not None else 0).quantize(self.COST_PLACES)
+
+    async def _list(self, query: int) -> List[DevOpsAgentRun]:
+        """List the runs of one request, in recorded order.
+
+        Args:
+            query (int): The request number.
+
+        Returns:
+            List[DevOpsAgentRun]: The runs, empty when there are none.
+
+        Notes:
+            - Rows of one parent: the runs of one request, each with its reads and writes.
+        """
+        self.logger.debug("Start listing the agent runs of the request %d.", query)
+        runs = await self._runs_of(
+            select(AgentRunTable)
+            .where(AgentRunTable.request_number == query)
+            .order_by(AgentRunTable.recorded_at, AgentRunTable.run_id)
+        )
+        self.logger.debug("Found %d agent runs for request %d.", len(runs), query)
+        return runs
+
+    async def _list_rights(self, repository: str) -> List[DevOpsAgentRight]:
+        """List the right in force of each permission of one repository.
+
+        Args:
+            repository (str): The repository, as ``owner/name``.
+
+        Returns:
+            List[DevOpsAgentRight]: The rights, sorted by permission value, empty when there are none.
+
+        Notes:
+            - Rows of one parent: the rights of one repository, at most one per permission.
+        """
+        self.logger.debug("Start listing the rights of an agent repository.")
+        rows = await self._records(
+            AgentRightTable,
+            select(AgentRightTable)
+            .where(AgentRightTable.repository == repository)
+            .order_by(AgentRightTable.permission),
+        )
+        self.logger.debug("Found %d rights.", len(rows))
+        return [self.right_adapter.to_model([row]) for row in rows]
+
+    async def _list_request_numbers(self, offset: int, limit: int) -> List[int]:
+        """List the request numbers by the start of their last run, the latest first.
+
+        Args:
+            offset (int): The number of requests to skip.
+            limit (int): The most requests to give.
+
+        Returns:
+            List[int]: The request numbers of the page.
+        """
+        self.logger.debug("Start listing the request numbers from %d, at most %d.", offset, limit)
+        rows = await self._all(
+            select(AgentRunRequestTable.request_number)
+            .order_by(AgentRunRequestTable.last_started_at.desc(), AgentRunRequestTable.request_number.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        return [int(row["request_number"]) for row in rows]
+
+    async def _list_costs(self, requests: List[int], eur_per_usd: Decimal) -> List[RunCost]:
+        """List the cost of each run of some requests, in recorded order.
+
+        Args:
+            requests (List[int]): The request numbers.
+            eur_per_usd (Decimal): The euros for one US dollar.
+
+        Returns:
+            List[RunCost]: The costs, each rounded to two decimals, half up.
+
+        Notes:
+            - Rows of the keys given: the runs of the requests given.
+        """
+        self.logger.debug("Start listing the costs of %d requests.", len(requests))
+        rows = await self._all(
+            select(
+                AgentRunTable.run_id,
+                AgentRunTable.request_number,
+                AgentRunTable.workflow,
+                self._cost_eur(eur_per_usd).label("cost_eur"),
+                AgentRunTable.turns,
+            )
+            .where(AgentRunTable.request_number.in_(requests))
+            .order_by(AgentRunTable.recorded_at, AgentRunTable.run_id)
+        )
+        self.logger.debug("Found %d run costs.", len(rows))
+        return [
+            RunCost(
+                run_id=RecordId(value=row["run_id"]),
+                request_id=row["request_number"],
+                kind=row["workflow"],
+                cost_eur=row["cost_eur"],
+                turns=row["turns"],
+            )
+            for row in rows
+        ]
+
+    async def _list_quality_totals(self, period_from: datetime, period_to: datetime) -> List[QualityTotals]:
+        """Count the runs and the cases of a period, for the whole period then for each kind.
+
+        Args:
+            period_from (datetime): The start of the period, included.
+            period_to (datetime): The end of the period, excluded.
+
+        Returns:
+            List[QualityTotals]: The whole period first, with no kind, then each kind by name.
+
+        Notes:
+            - Aggregated rows: one row for the whole period and one per kind of work or workflow.
+            - A run is counted under its work kind, else its workflow.
+            - One case is one repository and request, read in order of start: the first run that states a fact gives
+              it, and a request without a request time is left out of the cases.
+            - The rejected candidates are known when a run states whether its first candidate passed or rejected one.
+        """
+        self.logger.debug("Start listing the quality totals of a period.")
+        rows = await self._all(self._quality_query(period_from, period_to))
+        self.logger.debug("Found %d quality totals.", len(rows))
+        return [self._to_totals(row) for row in rows]
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    @overload
+    async def create(self, payload: DevOpsAgentRun) -> DevOpsAgentRun:
+        """Store one run with its reads and writes, in one transaction.
+
+        Args:
+            payload (DevOpsAgentRun): The run to store.
+
+        Returns:
+            DevOpsAgentRun: The run stored.
+        """
+
+    @overload
+    async def create(self, payload: DevOpsAgentRight) -> DevOpsAgentRight:
+        """Save one right, the last saved for a repository and a permission winning.
+
+        Args:
+            payload (DevOpsAgentRight): The right to save.
+
+        Returns:
+            DevOpsAgentRight: The right saved.
+        """
+
+    @override
+    async def create(self, payload: Union[DevOpsAgentRun, DevOpsAgentRight]) -> Union[DevOpsAgentRun, DevOpsAgentRight]:
+        """Store one run, or save one right, by the class of the payload.
+
+        Args:
+            payload (Union[DevOpsAgentRun, DevOpsAgentRight]): The run to store, or the right to save.
+
+        Returns:
+            Union[DevOpsAgentRun, DevOpsAgentRight]: The record stored.
+
+        Notes:
+            - A run is stored with its reads and writes, and the last start of its request, in one transaction.
+            - A right is saved by upsert: the last saved for a repository and a permission wins.
+        """
+        self.logger.info("Start creating an agent record.")
+        match payload:
+            case DevOpsAgentRight():
+                self.logger.info("Create branch: right.")
+                return await self._create_right(payload)
+            case _:
+                self.logger.info("Create branch: run.")
+                return await self._create(payload)
+
+    @overload
+    async def read(self, key: Optional[RecordId] = None) -> Optional[DevOpsAgentRun]:
+        """Find one run by its run id.
+
+        Args:
+            key (Optional[RecordId]): The run identifier, where ``None`` reads nothing.
+
+        Returns:
+            Optional[DevOpsAgentRun]: The run, or ``None`` when there is none.
+        """
+
+    @overload
+    async def read(
+        self,
+        key: None = None,
+        *,
+        record: Literal[AgentRecord.RIGHT],
+        repository: str,
+        permission: AgentPermission,
+    ) -> Optional[DevOpsAgentRight]:
+        """Find the right in force of one permission of one repository.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[AgentRecord.RIGHT]): The kind of record, here ``AgentRecord.RIGHT``.
+            repository (str): The repository, as ``owner/name``.
+            permission (AgentPermission): The permission.
+
+        Returns:
+            Optional[DevOpsAgentRight]: The right, or ``None`` when none was saved.
+        """
+
+    @overload
+    async def read(self, key: None = None, *, record: Literal[AgentRecord.REQUEST_COUNT]) -> int:
+        """Count the requests that have a run.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[AgentRecord.REQUEST_COUNT]): The kind of record, here ``AgentRecord.REQUEST_COUNT``.
+
+        Returns:
+            int: The number of requests.
+        """
+
+    @overload
+    async def read(
+        self,
+        key: None = None,
+        *,
+        record: Literal[AgentRecord.COST_TOTAL],
+        request: int,
+        eur_per_usd: Decimal,
+    ) -> Decimal:
+        """Add the rounded costs of the runs of one request.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[AgentRecord.COST_TOTAL]): The kind of record, here ``AgentRecord.COST_TOTAL``.
+            request (int): The request number.
+            eur_per_usd (Decimal): The euros for one US dollar.
+
+        Returns:
+            Decimal: The sum of the runs, each rounded to two decimals.
+        """
+
+    @override
+    async def read(
+        self, key: Optional[RecordId] = None, **kwargs: Unpack[AgentReadOptions]
+    ) -> Union[Optional[DevOpsAgentRun], Optional[DevOpsAgentRight], int, Decimal]:
+        """Find one run by its run id, or one record of the kind asked by ``record``.
+
+        Args:
+            key (Optional[RecordId]): The run identifier.
+            **kwargs (Unpack[AgentReadOptions]): The options of the read.
+
+        Returns:
+            Union[Optional[DevOpsAgentRun], Optional[DevOpsAgentRight], int, Decimal]: The run, the right, the
+            number of requests or the cost total, ``None`` when there is none.
+
+        Notes:
+            - With no key and no record, nothing is read and ``None`` is returned.
+        """
+        self.logger.info("Start reading an agent record.")
+        match kwargs.get("record"):
+            case None:
+                self.logger.info("Read branch: run.")
+                if key is None:
+                    return None
+                return await self._read(key)
+            case AgentRecord.RIGHT:
+                self.logger.info("Read branch: right.")
+                return await self._read_right((kwargs["repository"], kwargs["permission"]))
+            case AgentRecord.REQUEST_COUNT:
+                self.logger.info("Read branch: request count.")
+                return await self._read_request_count()
+            case AgentRecord.COST_TOTAL:
+                self.logger.info("Read branch: cost total.")
+                return await self._read_cost_total(kwargs["request"], kwargs["eur_per_usd"])
+            case _:
+                self.logger.info("Read branch: unsupported record.")
+                return None
 
     async def update(self, key: RecordId, change: NoPayload) -> DevOpsAgentRun:
         """Refuse the change of a run: a run is recorded once.
@@ -403,196 +747,126 @@ class DevOpsAgentRepository(SqlRepository[DevOpsAgentRun, RecordId, DevOpsAgentR
         self.logger.info("Start refusing the deletion of the agent run %s.", key.value)
         raise self._unsupported("delete")
 
-    async def list(self, query: int) -> List[DevOpsAgentRun]:
-        """List the runs of one request, in recorded order.
+    @overload
+    async def list(self, query: Optional[int] = None) -> List[DevOpsAgentRun]:
+        """List the runs of one request.
 
         Args:
-            query (int): The request number.
+            query (Optional[int]): The request number, where ``None`` lists nothing.
 
         Returns:
             List[DevOpsAgentRun]: The runs, empty when there are none.
-
-        Notes:
-            - Rows of one parent: the runs of one request, each with its reads and writes.
         """
-        self.logger.info("Start listing the agent runs of the request %d.", query)
-        runs = await self._runs_of(
-            select(AgentRunTable)
-            .where(AgentRunTable.request_number == query)
-            .order_by(AgentRunTable.recorded_at, AgentRunTable.run_id)
-        )
-        self.logger.debug("Found %d agent runs for request %d.", len(runs), query)
-        return runs
 
-    async def create_right(self, right: DevOpsAgentRight) -> DevOpsAgentRight:
-        """Save one right: the last saved for a repository and a permission wins.
+    @overload
+    async def list(
+        self, query: None = None, *, record: Literal[AgentRecord.RIGHT], repository: str
+    ) -> List[DevOpsAgentRight]:
+        """List the rights saved for one repository.
 
         Args:
-            right (DevOpsAgentRight): The right to save.
-
-        Returns:
-            DevOpsAgentRight: The right saved.
-        """
-        self.logger.info("Start saving the right %s of an agent repository.", right.permission.value)
-        statement = insert(AgentRightTable).values(self._values_of(self.right_adapter.to_rows(right)[0]))
-        await self._run(
-            statement.on_conflict_do_update(
-                index_elements=[AgentRightTable.repository, AgentRightTable.permission],
-                set_={
-                    "granted": statement.excluded.granted,
-                    "changed_by": statement.excluded.changed_by,
-                    "changed_at": statement.excluded.changed_at,
-                },
-            )
-        )
-        self.logger.info("Saved the right %s of an agent repository.", right.permission.value)
-        return right
-
-    async def read_right(self, key: Tuple[str, AgentPermission]) -> Optional[DevOpsAgentRight]:
-        """Find the right in force of one permission of one repository.
-
-        Args:
-            key (Tuple[str, AgentPermission]): The repository, as ``owner/name``, and the permission.
-
-        Returns:
-            Optional[DevOpsAgentRight]: The right, or ``None`` when none was saved.
-        """
-        self.logger.info("Start reading the right %s of an agent repository.", key[1].value)
-        repository, permission = key
-        rows = await self._records(
-            AgentRightTable,
-            select(AgentRightTable)
-            .where(AgentRightTable.repository == repository, AgentRightTable.permission == permission.value)
-            .limit(1),
-        )
-        if not rows:
-            self.logger.debug("No right %s saved.", permission.value)
-            return None
-        return self.right_adapter.to_model([rows[0]])
-
-    async def list_rights(self, repository: str) -> List[DevOpsAgentRight]:
-        """List the right in force of each permission of one repository.
-
-        Args:
+            query (None): Not used, left at ``None``.
+            record (Literal[AgentRecord.RIGHT]): The kind of record, here ``AgentRecord.RIGHT``.
             repository (str): The repository, as ``owner/name``.
 
         Returns:
-            List[DevOpsAgentRight]: The rights, sorted by permission value, empty when there are none.
-
-        Notes:
-            - Rows of one parent: the rights of one repository, at most one per permission.
+            List[DevOpsAgentRight]: The rights, empty when there are none.
         """
-        self.logger.info("Start listing the rights of an agent repository.")
-        rows = await self._records(
-            AgentRightTable,
-            select(AgentRightTable)
-            .where(AgentRightTable.repository == repository)
-            .order_by(AgentRightTable.permission),
-        )
-        self.logger.debug("Found %d rights.", len(rows))
-        return [self.right_adapter.to_model([row]) for row in rows]
 
-    async def list_request_numbers(self, offset: int, limit: int) -> List[int]:
-        """List the request numbers by the start of their last run, the latest first.
+    @overload
+    async def list(
+        self, query: None = None, *, record: Literal[AgentRecord.REQUEST_NUMBER], offset: int, limit: int
+    ) -> List[int]:
+        """List one page of request numbers, by the start of their last run, the latest first.
 
         Args:
+            query (None): Not used, left at ``None``.
+            record (Literal[AgentRecord.REQUEST_NUMBER]): The kind of record, here ``AgentRecord.REQUEST_NUMBER``.
             offset (int): The number of requests to skip.
             limit (int): The most requests to give.
 
         Returns:
             List[int]: The request numbers of the page.
         """
-        self.logger.info("Start listing the request numbers from %d, at most %d.", offset, limit)
-        rows = await self._all(
-            select(AgentRunRequestTable.request_number)
-            .order_by(AgentRunRequestTable.last_started_at.desc(), AgentRunRequestTable.request_number.desc())
-            .offset(offset)
-            .limit(limit)
-        )
-        return [int(row["request_number"]) for row in rows]
 
-    async def read_request_count(self) -> int:
-        """Count the requests that have a run.
-
-        Returns:
-            int: The number of requests.
-        """
-        self.logger.info("Start counting the requests with a run.")
-        row = await self._one(select(func.count().label("total")).select_from(AgentRunRequestTable))
-        return int(row["total"]) if row is not None else 0
-
-    async def list_costs(self, requests: List[int], eur_per_usd: Decimal) -> List[RunCost]:
+    @overload
+    async def list(
+        self,
+        query: None = None,
+        *,
+        record: Literal[AgentRecord.COST],
+        requests: List[int],
+        eur_per_usd: Decimal,
+    ) -> List[RunCost]:
         """List the cost of each run of some requests, in recorded order.
 
         Args:
+            query (None): Not used, left at ``None``.
+            record (Literal[AgentRecord.COST]): The kind of record, here ``AgentRecord.COST``.
             requests (List[int]): The request numbers.
             eur_per_usd (Decimal): The euros for one US dollar.
 
         Returns:
-            List[RunCost]: The costs, each rounded to two decimals, half up.
-
-        Notes:
-            - Rows of the keys given: the runs of the requests given.
+            List[RunCost]: The costs, each rounded to two decimals.
         """
-        self.logger.info("Start listing the costs of %d requests.", len(requests))
-        rows = await self._all(
-            select(
-                AgentRunTable.run_id,
-                AgentRunTable.request_number,
-                AgentRunTable.workflow,
-                self._cost_eur(eur_per_usd).label("cost_eur"),
-                AgentRunTable.turns,
-            )
-            .where(AgentRunTable.request_number.in_(requests))
-            .order_by(AgentRunTable.recorded_at, AgentRunTable.run_id)
-        )
-        self.logger.debug("Found %d run costs.", len(rows))
-        return [
-            RunCost(
-                run_id=RecordId(value=row["run_id"]),
-                request_id=row["request_number"],
-                kind=row["workflow"],
-                cost_eur=row["cost_eur"],
-                turns=row["turns"],
-            )
-            for row in rows
-        ]
 
-    async def read_cost_total(self, request: int, eur_per_usd: Decimal) -> Decimal:
-        """Add the rounded costs of the runs of one request.
-
-        Args:
-            request (int): The request number.
-            eur_per_usd (Decimal): The euros for one US dollar.
-
-        Returns:
-            Decimal: The sum of the runs, each rounded to two decimals, ``0.00`` without a run.
-        """
-        self.logger.info("Start reading the cost total of the request %d.", request)
-        row = await self._one(
-            select(func.sum(self._cost_eur(eur_per_usd)).label("total")).where(AgentRunTable.request_number == request)
-        )
-        total = row["total"] if row is not None else None
-        return Decimal(total if total is not None else 0).quantize(self.COST_PLACES)
-
-    async def list_quality_totals(self, period_from: datetime, period_to: datetime) -> List[QualityTotals]:
+    @overload
+    async def list(
+        self,
+        query: None = None,
+        *,
+        record: Literal[AgentRecord.QUALITY_TOTALS],
+        period_from: datetime,
+        period_to: datetime,
+    ) -> List[QualityTotals]:
         """Count the runs and the cases of a period, for the whole period then for each kind.
 
         Args:
+            query (None): Not used, left at ``None``.
+            record (Literal[AgentRecord.QUALITY_TOTALS]): The kind of record, here ``AgentRecord.QUALITY_TOTALS``.
             period_from (datetime): The start of the period, included.
             period_to (datetime): The end of the period, excluded.
 
         Returns:
             List[QualityTotals]: The whole period first, with no kind, then each kind by name.
+        """
+
+    @override
+    async def list(
+        self, query: Optional[int] = None, **kwargs: Unpack[AgentListOptions]
+    ) -> Union[List[DevOpsAgentRun], List[DevOpsAgentRight], List[int], List[RunCost], List[QualityTotals]]:
+        """List the runs of one request, or the records of the kind asked by ``record``.
+
+        Args:
+            query (Optional[int]): The request number.
+            **kwargs (Unpack[AgentListOptions]): The options of the list.
+
+        Returns:
+            Union[List[DevOpsAgentRun], List[DevOpsAgentRight], List[int], List[RunCost], List[QualityTotals]]: The
+            records, empty when there are none.
 
         Notes:
-            - Aggregated rows: one row for the whole period and one per kind of work or workflow.
-            - A run is counted under its work kind, else its workflow.
-            - One case is one repository and request, read in order of start: the first run that states a fact gives
-              it, and a request without a request time is left out of the cases.
-            - The rejected candidates are known when a run states whether its first candidate passed or rejected one.
+            - With no query and no record, nothing is listed and ``[]`` is returned.
         """
-        self.logger.info("Start listing the quality totals of a period.")
-        rows = await self._all(self._quality_query(period_from, period_to))
-        self.logger.debug("Found %d quality totals.", len(rows))
-        return [self._to_totals(row) for row in rows]
+        self.logger.info("Start listing agent records.")
+        match kwargs.get("record"):
+            case None:
+                self.logger.info("List branch: runs.")
+                if query is None:
+                    return []
+                return await self._list(query)
+            case AgentRecord.RIGHT:
+                self.logger.info("List branch: rights.")
+                return await self._list_rights(kwargs["repository"])
+            case AgentRecord.REQUEST_NUMBER:
+                self.logger.info("List branch: request numbers.")
+                return await self._list_request_numbers(kwargs["offset"], kwargs["limit"])
+            case AgentRecord.COST:
+                self.logger.info("List branch: costs.")
+                return await self._list_costs(kwargs["requests"], kwargs["eur_per_usd"])
+            case AgentRecord.QUALITY_TOTALS:
+                self.logger.info("List branch: quality totals.")
+                return await self._list_quality_totals(kwargs["period_from"], kwargs["period_to"])
+            case _:
+                self.logger.info("List branch: unsupported record.")
+                return []

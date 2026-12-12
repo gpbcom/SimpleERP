@@ -2,7 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, Dict, List, Literal, Optional, Tuple, Union, Unpack, overload, override
 
 # Third-party imports
 import sqlalchemy
@@ -23,6 +23,9 @@ from erp_devops.storage.request.exceptions import (
     SERequestIntakeRecordUnreadableError,
     SERequestIntakeRecordUnwritableError,
 )
+from erp_devops.storage.request.internals.enums import RequestRecord
+from erp_devops.storage.request.internals.request.list import RequestListOptions
+from erp_devops.storage.request.internals.request.read import RequestReadOptions
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
 from erp_models.paging.listing_counts import ListingCounts
@@ -254,6 +257,197 @@ class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, Inta
         self.logger.debug("Read one submission with its screenshot.")
         return await self._complete(self._select_records().where(RequestTable.submission_id == key.value))
 
+    async def _read_counts(self, query: ListingQuery) -> ListingCounts:
+        """Count the filtered rows, whatever the page, with their facets.
+
+        Args:
+            query (ListingQuery): The filters wanted.
+
+        Returns:
+            ListingCounts: The total and the facets state, company and kind.
+
+        Notes:
+            - The total and the facets are one statement, with grouping sets.
+        """
+        self.logger.debug("Start counting the intake records.")
+        company, kind = RequestTable.company_id, RequestTable.kind
+        sets = sqlalchemy.func.grouping_sets(sqlalchemy.tuple_(), sqlalchemy.tuple_(company), sqlalchemy.tuple_(kind))
+        rows = await self._all(
+            sqlalchemy.select(
+                sqlalchemy.func.count().label("amount"),
+                company.label("company"),
+                kind.label("kind"),
+                sqlalchemy.func.grouping(company).label("no_company"),
+                sqlalchemy.func.grouping(kind).label("no_kind"),
+            )
+            .where(*self._conditions(query))
+            .group_by(sets)
+        )
+        total = 0
+        companies: Dict[str, int] = {}
+        kinds: Dict[str, int] = {}
+        for row in rows:
+            if not row["no_company"]:
+                companies[row["company"]] = row["amount"]
+            elif not row["no_kind"]:
+                kinds[row["kind"]] = row["amount"]
+            else:
+                total = row["amount"]
+        states = {self.ACTIVE: total} if total else {}
+        self.logger.info("Counted %d intake records.", total)
+        return ListingCounts(total=total, facets={self.STATE: states, self.COMPANY: companies, self.KIND: kinds})
+
+    async def _read_reported(self, request: int, company: CompanyId) -> Optional[IntakeRecord]:
+        """Read the first public submission of a company for a ticket.
+
+        Args:
+            request (int): The number of the ticket.
+            company (CompanyId): The company.
+
+        Returns:
+            Optional[IntakeRecord]: The submission with its screenshot, or ``None`` when there is none.
+
+        Raises:
+            SERequestIntakeRecordUnreadableError: If the stored row is not a valid record.
+        """
+        self.logger.debug("Start reading the reported request of a ticket.")
+        return await self._complete(
+            self._select_records()
+            .where(
+                RequestTable.ticket_number == request,
+                RequestTable.company_id == company.value,
+                RequestTable.security.is_(False),
+            )
+            .order_by(RequestTable.submission_id)
+            .limit(1)
+        )
+
+    async def _list_reporters(self, request: int) -> List[IntakeRecord]:
+        """List the public submissions of a ticket, without their screenshots.
+
+        Args:
+            request (int): The number of the ticket.
+
+        Returns:
+            List[IntakeRecord]: The submissions by submission id.
+
+        Raises:
+            SERequestIntakeRecordUnreadableError: If a stored row is not a valid record.
+
+        Notes:
+            - Rows of one parent: the submissions of one ticket, which are few.
+        """
+        self.logger.debug("Start listing the reporters of a ticket.")
+        return await self._models(
+            self._select_records()
+            .where(RequestTable.ticket_number == request, RequestTable.security.is_(False))
+            .order_by(RequestTable.submission_id),
+            False,
+        )
+
+    async def _read_waiting(self) -> Optional[IntakeRecord]:
+        """Read the first submission that is neither filed nor a security report.
+
+        Returns:
+            Optional[IntakeRecord]: The submission with its screenshot, or ``None`` when none waits.
+
+        Raises:
+            SERequestIntakeRecordUnreadableError: If the stored row is not a valid record.
+        """
+        self.logger.debug("Start reading the waiting intake record.")
+        return await self._complete(
+            self._select_records()
+            .where(RequestTable.filed.is_(False), RequestTable.security.is_(False))
+            .order_by(RequestTable.submission_id)
+            .limit(1)
+        )
+
+    async def _list_ticket_filings(self, tickets: List[int]) -> List[IntakeFiling]:
+        """Give, per ticket, its reporters and its first feature.
+
+        Args:
+            tickets (List[int]): The numbers of the tickets.
+
+        Returns:
+            List[IntakeFiling]: One filing per ticket that has a submission that is no security report.
+
+        Notes:
+            - Rows of the keys given: one per ticket asked for.
+        """
+        self.logger.debug("Start listing the filings of %d tickets.", len(tickets))
+        if not tickets:
+            return []
+        feature = RequestTable.feature_number
+        first_feature = sqlalchemy.func.array_agg(aggregate_order_by(feature, RequestTable.submission_id)).filter(
+            feature.is_not(None)
+        )
+        rows = await self._all(
+            sqlalchemy.select(
+                RequestTable.ticket_number.label("ticket"),
+                first_feature.label("features"),
+                sqlalchemy.func.count().label("reporters"),
+            )
+            .where(RequestTable.ticket_number.in_(tickets), RequestTable.security.is_(False))
+            .group_by(RequestTable.ticket_number)
+            .order_by(RequestTable.ticket_number)
+        )
+        return [
+            IntakeFiling(
+                ticket=row["ticket"],
+                feature=row["features"][0] if row["features"] else None,
+                reporters=row["reporters"],
+            )
+            for row in rows
+        ]
+
+    async def _list_feature_filings(self, features: List[int]) -> List[IntakeFiling]:
+        """Give, per feature, its first ticket.
+
+        Args:
+            features (List[int]): The numbers of the features.
+
+        Returns:
+            List[IntakeFiling]: One filing per feature that has a ticket, from a submission that is no security report.
+
+        Notes:
+            - Rows of the keys given: one per feature asked for.
+        """
+        self.logger.debug("Start listing the filings of %d features.", len(features))
+        if not features:
+            return []
+        ticket = RequestTable.ticket_number
+        first_ticket = sqlalchemy.func.array_agg(aggregate_order_by(ticket, RequestTable.submission_id)).filter(
+            ticket.is_not(None)
+        )
+        rows = await self._all(
+            sqlalchemy.select(RequestTable.feature_number.label("feature"), first_ticket.label("tickets"))
+            .where(RequestTable.feature_number.in_(features), RequestTable.security.is_(False))
+            .group_by(RequestTable.feature_number)
+            .having(sqlalchemy.func.count(ticket) > 0)
+            .order_by(RequestTable.feature_number)
+        )
+        return [IntakeFiling(ticket=row["tickets"][0], feature=row["feature"]) for row in rows]
+
+    async def _list(self, query: ListingQuery) -> List[IntakeRecord]:
+        """List one page of records, without their screenshots.
+
+        Args:
+            query (ListingQuery): The view, the filters and the page wanted.
+
+        Returns:
+            List[IntakeRecord]: The page, by submission id or last changed first.
+
+        Raises:
+            SERequestIntakeRecordUnreadableError: If a stored row is not a valid record.
+
+        Notes:
+            - A state that is not ``Active`` gives nothing.
+        """
+        self.logger.debug("Start listing the intake records.")
+        records = await self._models(self._page(query, self._select_records()), False)
+        self.logger.info("Listed %d intake records.", len(records))
+        return records
+
     ############################
     # Publicly Exposed Methods #
     ############################
@@ -288,20 +482,97 @@ class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, Inta
         self.logger.info("Created one intake record, %d new.", inserted)
         return stored
 
-    async def read(self, key: RecordId) -> Optional[IntakeRecord]:
-        """Read the record of a submission, with its screenshot.
+    @overload
+    async def read(self, key: Optional[RecordId] = None) -> Optional[IntakeRecord]:
+        """Read the record of a submission with its screenshot.
 
         Args:
-            key (RecordId): The submission identifier.
+            key (Optional[RecordId]): The submission identifier, where ``None`` reads nothing.
 
         Returns:
             Optional[IntakeRecord]: The record, or ``None`` when there is none.
+        """
+
+    @overload
+    async def read(
+        self, key: None = None, *, record: Literal[RequestRecord.COUNTS], listing: ListingQuery
+    ) -> ListingCounts:
+        """Count the filtered submissions, whatever the page, with their facets.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[RequestRecord.COUNTS]): The kind of record, here ``RequestRecord.COUNTS``.
+            listing (ListingQuery): The filters wanted.
+
+        Returns:
+            ListingCounts: The total and the facets.
+        """
+
+    @overload
+    async def read(
+        self, key: None = None, *, record: Literal[RequestRecord.REPORTED], request: int, company: CompanyId
+    ) -> Optional[IntakeRecord]:
+        """Read the first public submission of a company for a ticket.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[RequestRecord.REPORTED]): The kind of record, here ``RequestRecord.REPORTED``.
+            request (int): The number of the ticket.
+            company (CompanyId): The company.
+
+        Returns:
+            Optional[IntakeRecord]: The submission with its screenshot, or ``None`` when there is none.
+        """
+
+    @overload
+    async def read(self, key: None = None, *, record: Literal[RequestRecord.WAITING]) -> Optional[IntakeRecord]:
+        """Read the first submission that is neither filed nor a security report.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[RequestRecord.WAITING]): The kind of record, here ``RequestRecord.WAITING``.
+
+        Returns:
+            Optional[IntakeRecord]: The submission with its screenshot, or ``None`` when none waits.
+        """
+
+    @override
+    async def read(
+        self, key: Optional[RecordId] = None, **kwargs: Unpack[RequestReadOptions]
+    ) -> Union[Optional[IntakeRecord], ListingCounts]:
+        """Read the record of a submission with its screenshot, or another record the options name.
+
+        Args:
+            key (Optional[RecordId]): The submission identifier, where ``None`` and no record reads nothing.
+            **kwargs (Unpack[RequestReadOptions]): The record wanted and what it needs.
+
+        Returns:
+            Union[Optional[IntakeRecord], ListingCounts]: The record, the counts, or ``None`` when there is none.
 
         Raises:
             SERequestIntakeRecordUnreadableError: If the stored row is not a valid record.
+
+        Notes:
+            - ``record`` is ``counts`` with ``listing``, ``reported`` with ``request`` and ``company``, or ``waiting``.
         """
-        self.logger.info("Start reading one intake record.")
-        return await self._find(key)
+        self.logger.info("Start reading the intake records.")
+        match kwargs.get("record"):
+            case None:
+                self.logger.info("Read one intake record by its key.")
+                if key is None:
+                    return None
+                return await self._find(key)
+            case RequestRecord.COUNTS:
+                self.logger.info("Read the counts of the intake records.")
+                return await self._read_counts(kwargs["listing"])
+            case RequestRecord.REPORTED:
+                self.logger.info("Read the reported intake record of a ticket.")
+                return await self._read_reported(kwargs["request"], kwargs["company"])
+            case RequestRecord.WAITING:
+                self.logger.info("Read the waiting intake record.")
+                return await self._read_waiting()
+        self.logger.warning("No intake record of this kind can be read.")
+        return None
 
     async def update(self, key: RecordId, change: IntakeRecord) -> IntakeRecord:
         """Change the progress of a submission, never erasing a step already stored.
@@ -370,193 +641,100 @@ class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, Inta
         self.logger.info("Start deleting one intake record.")
         raise self._unsupported("delete")
 
-    async def list(self, query: ListingQuery) -> List[IntakeRecord]:
-        """List one page of records, without their screenshots.
+    @overload
+    async def list(self, query: Optional[ListingQuery] = None) -> List[IntakeRecord]:
+        """List one page of submissions.
 
         Args:
-            query (ListingQuery): The view, the filters and the page wanted.
+            query (Optional[ListingQuery]): The view, the filters and the page wanted, where ``None`` lists nothing.
 
         Returns:
-            List[IntakeRecord]: The page, by submission id or last changed first.
+            List[IntakeRecord]: The submissions of the page.
+        """
+
+    @overload
+    async def list(
+        self, query: None = None, *, record: Literal[RequestRecord.REPORTER], request: int
+    ) -> List[IntakeRecord]:
+        """List the public submissions of a ticket, without their screenshots.
+
+        Args:
+            query (None): Not used, left at ``None``.
+            record (Literal[RequestRecord.REPORTER]): The kind of record, here ``RequestRecord.REPORTER``.
+            request (int): The number of the ticket.
+
+        Returns:
+            List[IntakeRecord]: The submissions by submission id.
+        """
+
+    @overload
+    async def list(
+        self, query: None = None, *, record: Literal[RequestRecord.TICKET_FILING], tickets: List[int]
+    ) -> List[IntakeFiling]:
+        """Give, for each ticket, its reporters and its first feature.
+
+        Args:
+            query (None): Not used, left at ``None``.
+            record (Literal[RequestRecord.TICKET_FILING]): The kind of record, here ``RequestRecord.TICKET_FILING``.
+            tickets (List[int]): The numbers of the tickets.
+
+        Returns:
+            List[IntakeFiling]: One filing for each ticket that has a submission that is no security report.
+        """
+
+    @overload
+    async def list(
+        self, query: None = None, *, record: Literal[RequestRecord.FEATURE_FILING], features: List[int]
+    ) -> List[IntakeFiling]:
+        """Give, for each feature, its first ticket.
+
+        Args:
+            query (None): Not used, left at ``None``.
+            record (Literal[RequestRecord.FEATURE_FILING]): The kind of record, here ``RequestRecord.FEATURE_FILING``.
+            features (List[int]): The numbers of the features.
+
+        Returns:
+            List[IntakeFiling]: One filing for each feature that has a ticket, from a submission that is no security
+                report.
+        """
+
+    @override
+    async def list(
+        self, query: Optional[ListingQuery] = None, **kwargs: Unpack[RequestListOptions]
+    ) -> Union[List[IntakeRecord], List[IntakeFiling]]:
+        """List one page of records, or another list of records the options name.
+
+        Args:
+            query (Optional[ListingQuery]): The view, the filters and the page wanted, where ``None`` and no record
+                lists nothing.
+            **kwargs (Unpack[RequestListOptions]): The record wanted and what it needs.
+
+        Returns:
+            Union[List[IntakeRecord], List[IntakeFiling]]: The page, the reporters or the filings.
 
         Raises:
             SERequestIntakeRecordUnreadableError: If a stored row is not a valid record.
 
         Notes:
             - A state that is not ``Active`` gives nothing.
+            - ``record`` is ``reporter`` with ``request``, ``ticket-filing`` with ``tickets`` or ``feature-filing``
+              with ``features``.
         """
         self.logger.info("Start listing the intake records.")
-        records = await self._models(self._page(query, self._select_records()), False)
-        self.logger.info("Listed %d intake records.", len(records))
-        return records
-
-    async def read_counts(self, query: ListingQuery) -> ListingCounts:
-        """Count the filtered rows, whatever the page, with their facets.
-
-        Args:
-            query (ListingQuery): The filters wanted.
-
-        Returns:
-            ListingCounts: The total and the facets state, company and kind.
-
-        Notes:
-            - The total and the facets are one statement, with grouping sets.
-        """
-        self.logger.info("Start counting the intake records.")
-        company, kind = RequestTable.company_id, RequestTable.kind
-        sets = sqlalchemy.func.grouping_sets(sqlalchemy.tuple_(), sqlalchemy.tuple_(company), sqlalchemy.tuple_(kind))
-        rows = await self._all(
-            sqlalchemy.select(
-                sqlalchemy.func.count().label("amount"),
-                company.label("company"),
-                kind.label("kind"),
-                sqlalchemy.func.grouping(company).label("no_company"),
-                sqlalchemy.func.grouping(kind).label("no_kind"),
-            )
-            .where(*self._conditions(query))
-            .group_by(sets)
-        )
-        total = 0
-        companies: Dict[str, int] = {}
-        kinds: Dict[str, int] = {}
-        for row in rows:
-            if not row["no_company"]:
-                companies[row["company"]] = row["amount"]
-            elif not row["no_kind"]:
-                kinds[row["kind"]] = row["amount"]
-            else:
-                total = row["amount"]
-        states = {self.ACTIVE: total} if total else {}
-        self.logger.info("Counted %d intake records.", total)
-        return ListingCounts(total=total, facets={self.STATE: states, self.COMPANY: companies, self.KIND: kinds})
-
-    async def read_reported(self, request: int, company: CompanyId) -> Optional[IntakeRecord]:
-        """Read the first public submission of a company for a ticket.
-
-        Args:
-            request (int): The number of the ticket.
-            company (CompanyId): The company.
-
-        Returns:
-            Optional[IntakeRecord]: The submission with its screenshot, or ``None`` when there is none.
-
-        Raises:
-            SERequestIntakeRecordUnreadableError: If the stored row is not a valid record.
-        """
-        self.logger.info("Start reading the reported request of a ticket.")
-        return await self._complete(
-            self._select_records()
-            .where(
-                RequestTable.ticket_number == request,
-                RequestTable.company_id == company.value,
-                RequestTable.security.is_(False),
-            )
-            .order_by(RequestTable.submission_id)
-            .limit(1)
-        )
-
-    async def list_reporters(self, request: int) -> List[IntakeRecord]:
-        """List the public submissions of a ticket, without their screenshots.
-
-        Args:
-            request (int): The number of the ticket.
-
-        Returns:
-            List[IntakeRecord]: The submissions by submission id.
-
-        Raises:
-            SERequestIntakeRecordUnreadableError: If a stored row is not a valid record.
-
-        Notes:
-            - Rows of one parent: the submissions of one ticket, which are few.
-        """
-        self.logger.info("Start listing the reporters of a ticket.")
-        return await self._models(
-            self._select_records()
-            .where(RequestTable.ticket_number == request, RequestTable.security.is_(False))
-            .order_by(RequestTable.submission_id),
-            False,
-        )
-
-    async def read_waiting(self) -> Optional[IntakeRecord]:
-        """Read the first submission that is neither filed nor a security report.
-
-        Returns:
-            Optional[IntakeRecord]: The submission with its screenshot, or ``None`` when none waits.
-
-        Raises:
-            SERequestIntakeRecordUnreadableError: If the stored row is not a valid record.
-        """
-        self.logger.info("Start reading the waiting intake record.")
-        return await self._complete(
-            self._select_records()
-            .where(RequestTable.filed.is_(False), RequestTable.security.is_(False))
-            .order_by(RequestTable.submission_id)
-            .limit(1)
-        )
-
-    async def list_ticket_filings(self, tickets: List[int]) -> List[IntakeFiling]:
-        """Give, per ticket, its reporters and its first feature.
-
-        Args:
-            tickets (List[int]): The numbers of the tickets.
-
-        Returns:
-            List[IntakeFiling]: One filing per ticket that has a submission that is no security report.
-
-        Notes:
-            - Rows of the keys given: one per ticket asked for.
-        """
-        self.logger.info("Start listing the filings of %d tickets.", len(tickets))
-        if not tickets:
-            return []
-        feature = RequestTable.feature_number
-        first_feature = sqlalchemy.func.array_agg(aggregate_order_by(feature, RequestTable.submission_id)).filter(
-            feature.is_not(None)
-        )
-        rows = await self._all(
-            sqlalchemy.select(
-                RequestTable.ticket_number.label("ticket"),
-                first_feature.label("features"),
-                sqlalchemy.func.count().label("reporters"),
-            )
-            .where(RequestTable.ticket_number.in_(tickets), RequestTable.security.is_(False))
-            .group_by(RequestTable.ticket_number)
-            .order_by(RequestTable.ticket_number)
-        )
-        return [
-            IntakeFiling(
-                ticket=row["ticket"],
-                feature=row["features"][0] if row["features"] else None,
-                reporters=row["reporters"],
-            )
-            for row in rows
-        ]
-
-    async def list_feature_filings(self, features: List[int]) -> List[IntakeFiling]:
-        """Give, per feature, its first ticket.
-
-        Args:
-            features (List[int]): The numbers of the features.
-
-        Returns:
-            List[IntakeFiling]: One filing per feature that has a ticket, from a submission that is no security report.
-
-        Notes:
-            - Rows of the keys given: one per feature asked for.
-        """
-        self.logger.info("Start listing the filings of %d features.", len(features))
-        if not features:
-            return []
-        ticket = RequestTable.ticket_number
-        first_ticket = sqlalchemy.func.array_agg(aggregate_order_by(ticket, RequestTable.submission_id)).filter(
-            ticket.is_not(None)
-        )
-        rows = await self._all(
-            sqlalchemy.select(RequestTable.feature_number.label("feature"), first_ticket.label("tickets"))
-            .where(RequestTable.feature_number.in_(features), RequestTable.security.is_(False))
-            .group_by(RequestTable.feature_number)
-            .having(sqlalchemy.func.count(ticket) > 0)
-            .order_by(RequestTable.feature_number)
-        )
-        return [IntakeFiling(ticket=row["tickets"][0], feature=row["feature"]) for row in rows]
+        match kwargs.get("record"):
+            case None:
+                self.logger.info("List the intake records of a page.")
+                if query is None:
+                    return []
+                return await self._list(query)
+            case RequestRecord.REPORTER:
+                self.logger.info("List the reporters of a ticket.")
+                return await self._list_reporters(kwargs["request"])
+            case RequestRecord.TICKET_FILING:
+                self.logger.info("List the ticket filing of the tickets.")
+                return await self._list_ticket_filings(kwargs["tickets"])
+            case RequestRecord.FEATURE_FILING:
+                self.logger.info("List the feature filing of the features.")
+                return await self._list_feature_filings(kwargs["features"])
+        self.logger.warning("No intake record of this kind can be listed.")
+        return []

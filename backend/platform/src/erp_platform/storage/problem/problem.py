@@ -69,7 +69,7 @@ class ProblemRepository(BaseRepository[ErrorCatalog, None, NoPayload, NoPayload,
     # Publicly Exposed Methods #
     ############################
 
-    async def read(self, key: None) -> Optional[ErrorCatalog]:
+    async def read(self, key: None = None) -> Optional[ErrorCatalog]:
         """Read the error code catalogue.
 
         Args:
@@ -127,11 +127,11 @@ class ProblemRepository(BaseRepository[ErrorCatalog, None, NoPayload, NoPayload,
         self.logger.info("Start %s of the error catalogue.", "delete")
         raise self._unsupported("delete")
 
-    async def list(self, query: NoPayload) -> List[ErrorCatalog]:
+    async def list(self, query: Optional[NoPayload] = None) -> List[ErrorCatalog]:
         """List the records.
 
         Args:
-            query (NoPayload): Nothing.
+            query (Optional[NoPayload]): Nothing.
 
         Returns:
             List[ErrorCatalog]: Never returned.

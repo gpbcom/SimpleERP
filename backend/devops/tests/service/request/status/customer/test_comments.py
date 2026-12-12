@@ -6,6 +6,7 @@ import pytest
 
 from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_devops.service.request.status import RequestStatusService
+from erp_devops.storage.request.internals.enums import RequestStatusRecord
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.ids.company_id import CompanyId
 from erp_models.schema.requests.request.request.comment_posting import CommentPosting
@@ -28,7 +29,9 @@ class TestComments:
     ) -> None:
         added = await service.add_comment(CompanyId(value="Acme SARL"), reported, CommentPosting(text="Any news?"))
 
-        assert await statuses.list_comments(reported, CompanyId(value="Acme SARL")) == [added]
+        assert await statuses.list(
+            record=RequestStatusRecord.COMMENT, request=reported, company=CompanyId(value="Acme SARL")
+        ) == [added]
 
     async def test_the_comments_are_listed_oldest_first(
         self, service: RequestStatusService, clock: FixedClock, reported: int
@@ -56,8 +59,18 @@ class TestComments:
         with pytest.raises(SEReadNotFoundError):
             await service.add_comment(CompanyId(value="Beta SA"), reported, CommentPosting(text="Any news?"))
 
-        assert await statuses.list_comments(reported, CompanyId(value="Beta SA")) == []
-        assert await statuses.list_comments(reported, CompanyId(value="Acme SARL")) == []
+        assert (
+            await statuses.list(
+                record=RequestStatusRecord.COMMENT, request=reported, company=CompanyId(value="Beta SA")
+            )
+            == []
+        )
+        assert (
+            await statuses.list(
+                record=RequestStatusRecord.COMMENT, request=reported, company=CompanyId(value="Acme SARL")
+            )
+            == []
+        )
 
     async def test_a_request_nobody_reported_cannot_be_commented(self, service: RequestStatusService) -> None:
         with pytest.raises(SEReadNotFoundError):

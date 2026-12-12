@@ -12,6 +12,7 @@ from pydantic import JsonValue
 from erp_devops.service.bases.user_issue import UserIssueService
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
+from erp_devops.storage.request.internals.enums import RequestRecord
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.base.no_payload import NoPayload
 from erp_models.configuration.github.app import GithubAppConfig
@@ -157,7 +158,9 @@ class UserFeatureService(UserIssueService[UserFeatureItem, int, NoPayload, NoPay
         offset = self._offset_of(query.cursor)
         family = UserFeatureLabel.USER.value
         issues = [issue for issue in await self._issues([family]) if family in issue.labels]
-        filings = await self.requests.list_feature_filings([issue.number for issue in issues])
+        filings = await self.requests.list(
+            record=RequestRecord.FEATURE_FILING, features=[issue.number for issue in issues]
+        )
         tickets: Dict[int, int] = {
             filing.feature: filing.ticket
             for filing in filings

@@ -54,7 +54,8 @@ rights = await self.agents.list(record=AgentRecord.RIGHT, repository="gpbcom/Sim
 
   One `TypedDict` per file, in `internals/<entity>/<operation>.py`. `request/` holds three repositories, so it has
   `internals/request/`, `internals/status/` and `internals/vote/`.
-- **`internals/` is private to its folder**, but for `enums.py`, which the services import to say what they want.
+- **`internals/` is private to its folder**, but for `enums.py`, which the services import to say what they want, and
+  for the bases' `internals/options.py`, whose `RepositoryOptions` each option `TypedDict` extends.
 - **The shared libraries follow.** `CountryPackRepository` and `MeteringServerRepository` take the base of
   `erp_entities`:
 
@@ -90,7 +91,8 @@ The rule is applied by [T1.76](../../00-vision/roadmap/phases/02-p1-devops-agent
 - **The behaviour, the SQL statements and the HTTP contract do not change.**
 - **Tests of `tests/conventions/` fail on**: a public method of a repository other than the five; an option that no
   `TypedDict` types; a `TypedDict` of options outside `internals/`; an import of `internals/`, but for `enums.py`, from
-  outside its folder. The tests on docstrings and logs leave out the `@overload` lines, which have no body.
+  outside its folder. The tests on logs leave out the `@overload` stubs, which have no body. Each stub has its own
+  docstring, what that overload does with its `Args:` and `Returns:`, judged by the docstring tests like any other.
 - **T1.76 runs after [T1.57](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-57)**, which takes the
   conversions out of the same repositories, and before T1.75, T1.55, T1.29, T1.30 and T1.31, so that new operations are
   written in this form. T1.53 ends as it was planned, with its named methods.

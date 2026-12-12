@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from typing import ClassVar, Dict, Tuple
 
+from erp_devops.storage.request.internals.enums import RequestVoteRecord
 from erp_devops.storage.request.vote import RequestVoteRepository
 from erp_models.ids.company_id import CompanyId
 from erp_models.paging.listing_query import ListingQuery
@@ -24,11 +25,11 @@ class TestVoteStatementCounts:
     START = datetime(2026, 1, 1, 10, 0, tzinfo=UTC)
     OPERATIONS: ClassVar[Tuple[str, ...]] = (
         "list",
-        "read_vote_count",
-        "list_tallies",
-        "list_lines",
-        "read_line_counts",
-        "read_dated_count",
+        "read-count",
+        "list-tally",
+        "list-line",
+        "read-line-counts",
+        "read-dated-count",
     )
 
     async def grow(self, repository: RequestVoteRepository, first: int, last: int) -> None:
@@ -68,16 +69,21 @@ class TestVoteStatementCounts:
         match operation:
             case "list":
                 await repository.list(7)
-            case "read_vote_count":
-                await repository.read_vote_count(7)
-            case "list_tallies":
-                await repository.list_tallies([7, 8], self.COMPANY)
-            case "list_lines":
-                await repository.list_lines(query)
-            case "read_line_counts":
-                await repository.read_line_counts(query)
-            case "read_dated_count":
-                await repository.read_dated_count(query, self.START, self.START + timedelta(days=30))
+            case "read-count":
+                await repository.read(record=RequestVoteRecord.COUNT, request=7)
+            case "list-tally":
+                await repository.list(record=RequestVoteRecord.TALLY, requests=[7, 8], company=self.COMPANY)
+            case "list-line":
+                await repository.list(record=RequestVoteRecord.LINE, listing=query)
+            case "read-line-counts":
+                await repository.read(record=RequestVoteRecord.LINE_COUNTS, listing=query)
+            case "read-dated-count":
+                await repository.read(
+                    record=RequestVoteRecord.DATED_COUNT,
+                    listing=query,
+                    since=self.START,
+                    until=self.START + timedelta(days=30),
+                )
 
     async def count(self, repository: RequestVoteRepository, statements: StatementCounter) -> Dict[str, int]:
         """Count the statements each list and count runs.

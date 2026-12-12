@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Callable
 
+from erp_devops.storage.request.internals.enums import RequestVoteRecord
 from erp_devops.storage.request.vote import RequestVoteRepository
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.vote.enums import VoteState
@@ -58,7 +59,7 @@ class TestRequestVotes:
             repository (RequestVoteRepository): The vote repository of the test.
         """
         assert await repository.list(7) == []
-        assert await repository.read_vote_count(7) == 0
+        assert await repository.read(record=RequestVoteRecord.COUNT, request=7) == 0
 
     async def test_a_vote_withdrawn_is_not_listed_nor_counted(
         self, repository: RequestVoteRepository, a_vote: Callable[..., RequestVote]
@@ -73,7 +74,7 @@ class TestRequestVotes:
         await repository.create(a_vote(state=VoteState.WITHDRAWN, minute=1))
 
         assert await repository.list(7) == []
-        assert await repository.read_vote_count(7) == 0
+        assert await repository.read(record=RequestVoteRecord.COUNT, request=7) == 0
 
     async def test_a_vote_withdrawn_then_cast_again_is_counted_once(
         self, repository: RequestVoteRepository, a_vote: Callable[..., RequestVote]
@@ -89,7 +90,7 @@ class TestRequestVotes:
         await repository.create(a_vote(minute=2))
 
         assert await repository.list(7) == [a_vote(minute=2)]
-        assert await repository.read_vote_count(7) == 1
+        assert await repository.read(record=RequestVoteRecord.COUNT, request=7) == 1
 
     async def test_counted_votes_of_the_request_are_listed_oldest_first(
         self, repository: RequestVoteRepository, a_vote: Callable[..., RequestVote]
@@ -107,7 +108,7 @@ class TestRequestVotes:
         votes = await repository.list(7)
 
         assert [str(vote.company) for vote in votes] == ["company-a", "company-b"]
-        assert await repository.read_vote_count(7) == 2
+        assert await repository.read(record=RequestVoteRecord.COUNT, request=7) == 2
 
     async def test_the_tallies_give_the_votes_of_each_request_and_whether_the_company_voted(
         self, repository: RequestVoteRepository, a_vote: Callable[..., RequestVote]
@@ -123,7 +124,9 @@ class TestRequestVotes:
         await repository.create(a_vote(request=8, company="company-b", minute=2))
         await repository.create(a_vote(request=8, company="company-c", minute=3, state=VoteState.WITHDRAWN))
 
-        tallies = await repository.list_tallies([7, 8], CompanyId(value="company-secret-1"))
+        tallies = await repository.list(
+            record=RequestVoteRecord.TALLY, requests=[7, 8], company=CompanyId(value="company-secret-1")
+        )
 
         assert sorted((tally.request, tally.votes, tally.voted) for tally in tallies) == [
             (7, 2, True),

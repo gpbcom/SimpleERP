@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from erp_devops.storage.bases.database import Database
+from erp_devops.storage.request.internals.enums import RequestRecord
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.records.request.intake.filing import IntakeFiling
 from tests.storage.request.request.helpers import a_record, store
@@ -32,7 +33,7 @@ class TestFilings:
         repository = RequestRepository(database)
         await self.seed(repository)
 
-        filings = await repository.list_ticket_filings([6, 8])
+        filings = await repository.list(record=RequestRecord.TICKET_FILING, tickets=[6, 8])
 
         assert sorted(filings, key=lambda filing: filing.ticket or 0) == [
             IntakeFiling(ticket=6, feature=5, reporters=2),
@@ -48,8 +49,8 @@ class TestFilings:
         repository = RequestRepository(database)
         await self.seed(repository)
 
-        assert await repository.list_ticket_filings([99]) == []
-        assert await repository.list_ticket_filings([]) == []
+        assert await repository.list(record=RequestRecord.TICKET_FILING, tickets=[99]) == []
+        assert await repository.list(record=RequestRecord.TICKET_FILING, tickets=[]) == []
 
     async def test_only_the_tickets_asked_for_are_given(self, database: Database) -> None:
         """Check that only the tickets that are asked for are given.
@@ -60,7 +61,7 @@ class TestFilings:
         repository = RequestRepository(database)
         await self.seed(repository)
 
-        filings = await repository.list_ticket_filings([8])
+        filings = await repository.list(record=RequestRecord.TICKET_FILING, tickets=[8])
 
         assert filings == [IntakeFiling(ticket=8, feature=7, reporters=1)]
 
@@ -73,7 +74,7 @@ class TestFilings:
         repository = RequestRepository(database)
         await self.seed(repository)
 
-        filings = await repository.list_feature_filings([5, 7, 9])
+        filings = await repository.list(record=RequestRecord.FEATURE_FILING, features=[5, 7, 9])
 
         assert sorted((filing.feature or 0, filing.ticket or 0) for filing in filings) == [(5, 6), (7, 8), (9, 6)]
 
@@ -86,5 +87,5 @@ class TestFilings:
         repository = RequestRepository(database)
         await self.seed(repository)
 
-        assert await repository.list_feature_filings([99]) == []
-        assert await repository.list_feature_filings([]) == []
+        assert await repository.list(record=RequestRecord.FEATURE_FILING, features=[99]) == []
+        assert await repository.list(record=RequestRecord.FEATURE_FILING, features=[]) == []

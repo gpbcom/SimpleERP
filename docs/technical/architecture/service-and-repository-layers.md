@@ -50,8 +50,9 @@ flowchart LR
   collaborator class. A service may call the repository of another entity.
 - **Every operation on one entity sits in one class and one file**, the merged shape of
   [D581](../../specs/06-decisions/technical/d581-a-service-package-holds-only-its-layers-and-utils.md): the five
-  operations of the entity are its `<Entity>Service` methods, and any other record of the entity is a named public
-  method of that same class, never a second service beside it. `service/<entity>/<entity>.py` holds the one class, and a
+  operations of the entity are its `<Entity>Service` methods, its other records are options of its repository's five
+  operations ([D602](../../specs/06-decisions/technical/d602-repositories-have-five-operations-only.md)), and a
+  business command is a named public method of that same service, never a second service beside it. `service/<entity>/<entity>.py` holds the one class, and a
   second entity's service never lives in the first entity's folder.
 - `BaseService` and `BaseRepository` are abstract, generic in PEP 695 syntax, with no module-level `TypeVar`, and
   `async`. Their type parameters are the record or resource, its key (`None` for a single resource), what a creation and
@@ -80,10 +81,20 @@ flowchart LR
   async ones of their section.
 - `NoPayload` (`erp_models.base.no_payload`), an empty frozen model, stands for a payload or a query the entity never
   takes. It comes from `erp_models`, as does `SEOperationNotSupportedError`.
-- A repository keeps the five operations for the entity's main record. Its other records are named async methods of
-  the same class, `<operation>_<record>` (`create_notice`, `list_notices`, `read_copy_read`), the operation being one of
-  `create`, `read`, `update`, `delete` and `list` (D581). Any other public method, such as `find_by_name`, or a sync
-  one, is refused by `EntityLayerScanner` in `tests/conventions/entities/`.
+- A repository has the five operations and no other public method, for the entity's main record and for its other
+  records alike ([D602](../../specs/06-decisions/technical/d602-repositories-have-five-operations-only.md), which revises
+  the named methods of [D581](../../specs/06-decisions/technical/d581-a-service-package-holds-only-its-layers-and-utils.md)).
+  Another record is an option of one of the five operations, not a method of its own: `rights = await
+  self.agents.list(record=AgentRecord.RIGHT, repository="gpbcom/SimpleERP")` reads the rights of an agent. Any other public
+  method, such as `find_by_name` or `list_rights`, or a sync one, is refused by `EntityLayerScanner` in
+  `tests/conventions/entities/`, and by `tests/conventions/repository_options/`.
+- **The options of the five operations** are typed. The bases end each operation with `**kwargs: Unpack[RepositoryOptions]`,
+  an empty `TypedDict` of `erp_entities.storage.internals.options`, which a repository's own options extend. A repository
+  that takes options overrides the operation with `@override` and its own `TypedDict`, and has one `@overload` per kind
+  of result. The `TypedDict` of each operation is one file of `internals/<entity>/<operation>.py`, and the kinds of result
+  are the `record` enum of `internals/enums.py`, the only file other folders may import from `internals/`. `internals/`
+  is private to its folder. A read that locks its row is `read(key, for_update=True)`, and `create` takes no option.
+  Each `@overload` stub has its own Google docstring, judged by the docstring rules, and no log, since a stub has no body.
 - An operation the entity does not support is refused through `_unsupported(operation)`, a private helper of the base.
   It logs at `ERROR` and returns `SEOperationNotSupportedError` (`erp_models.exceptions.errors`), and the operation
   raises it: `raise self._unsupported("<operation>")`. The helper's own `ERROR` line is the log of that refusal, so the

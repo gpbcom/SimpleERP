@@ -9,6 +9,7 @@ from typing import ClassVar, Dict, List, Optional, Tuple
 from erp_devops.service.bases.base import BaseService
 from erp_devops.service.spend.exceptions.cost_errors import SECostRequestUnknownError, SECostRunUnknownError
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
+from erp_devops.storage.agent.internals.enums import AgentRecord
 from erp_devops.storage.bases.database import Database
 from erp_models.base.no_payload import NoPayload
 from erp_models.ids.record_id import RecordId
@@ -205,7 +206,9 @@ class CostService(BaseService[RunCost, RecordId, NoPayload, NoPayload, Tuple[int
                 f"Unknown request: {request!r}. "  # noqa: E501
                 f"Must be an integer of {RequestCosts.REQUEST_ID_MIN} or more."
             )
-        run_costs = await self.devops_agent_repository.list_costs([request], self.EUR_PER_USD)
+        run_costs = await self.devops_agent_repository.list(
+            record=AgentRecord.COST, requests=[request], eur_per_usd=self.EUR_PER_USD
+        )
         costs = self._build(request, run_costs)
         self.logger.info("Costed request %d at %s EUR.", request, costs.total_eur)
         return costs
@@ -229,7 +232,9 @@ class CostService(BaseService[RunCost, RecordId, NoPayload, NoPayload, Tuple[int
                 f"Unknown request: {request!r}. "  # noqa: E501
                 f"Must be an integer of {RequestCosts.REQUEST_ID_MIN} or more."
             )
-        total = await self.devops_agent_repository.read_cost_total(request, self.EUR_PER_USD)
+        total = await self.devops_agent_repository.read(
+            record=AgentRecord.COST_TOTAL, request=request, eur_per_usd=self.EUR_PER_USD
+        )
         self.logger.info("Totalled request %d at %s EUR.", request, total)
         return total
 
@@ -244,10 +249,14 @@ class CostService(BaseService[RunCost, RecordId, NoPayload, NoPayload, Tuple[int
         """
         self.logger.info("Start costing page %d of requests.", query[0])
         page, size = query
-        requests = await self.devops_agent_repository.list_request_numbers((page - 1) * size, size)
-        total = await self.devops_agent_repository.read_request_count()
+        requests = await self.devops_agent_repository.list(
+            record=AgentRecord.REQUEST_NUMBER, offset=(page - 1) * size, limit=size
+        )
+        total = await self.devops_agent_repository.read(record=AgentRecord.REQUEST_COUNT)
         by_request: Dict[int, List[RunCost]] = {request: [] for request in requests}
-        for cost in await self.devops_agent_repository.list_costs(requests, self.EUR_PER_USD):
+        for cost in await self.devops_agent_repository.list(
+            record=AgentRecord.COST, requests=requests, eur_per_usd=self.EUR_PER_USD
+        ):
             by_request[cost.request_id].append(cost)
         items = [self._build(request, by_request[request]) for request in requests]
         self.logger.info("Costed page %d of %d requests, %d in all.", page, len(items), total)

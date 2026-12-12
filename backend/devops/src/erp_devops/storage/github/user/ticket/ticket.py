@@ -437,14 +437,14 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         self.logger.info("Created the issue %d.", issue.number)
         return issue
 
-    async def read(self, key: int) -> Optional[ReadIssue]:
+    async def read(self, key: Optional[int] = None) -> Optional[ReadIssue]:
         """Read one issue of the repository.
 
         Args:
-            key (int): The number of the issue.
+            key (Optional[int]): The number of the issue, ``None`` reads nothing.
 
         Returns:
-            Optional[ReadIssue]: The issue, or ``None`` when GitHub does not know it.
+            Optional[ReadIssue]: The issue, or ``None`` when no key is given or GitHub does not know it.
 
         Raises:
             SEGithubNotAnsweringError: If GitHub cannot be reached, times out, answers a 5xx or a 429.
@@ -452,7 +452,10 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
                 not valid.
             SESecretUnreadableError: If the private key cannot be read.
         """
-        self.logger.info("Start reading the issue %d.", key)
+        self.logger.info("Start reading the issue %s.", key)
+        if key is None:
+            self.logger.debug("No issue asked for, nothing to read.")
+            return None
         response = await self._get(self._repo_path(f"issues/{key}"), {})
         if response.status_code == 404:
             self.logger.debug("GitHub does not know the issue %d.", key)
@@ -496,11 +499,11 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         self.logger.info("Start delete of the issue %d, which is not supported.", key)
         raise self._unsupported("delete")
 
-    async def list(self, query: GithubIssueQuery) -> List[ReadIssue]:
+    async def list(self, query: Optional[GithubIssueQuery] = None) -> List[ReadIssue]:
         """List the issues that carry one label, page by page.
 
         Args:
-            query (GithubIssueQuery): The label the issues must carry.
+            query (Optional[GithubIssueQuery]): The label the issues must carry, ``None`` lists nothing.
 
         Returns:
             List[ReadIssue]: The issues found, at most ``SEARCH_PAGE_SIZE * SEARCH_PAGE_MAX`` of them.
@@ -512,6 +515,9 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
             SESecretUnreadableError: If the private key cannot be read.
         """
         self.logger.info("Start listing the issues of a label.")
+        if query is None:
+            self.logger.debug("No label asked for, nothing to list.")
+            return []
         search = f'repo:{self.config.owner}/{self.config.repository} is:issue label:"{query.label}"'
         issues: List[ReadIssue] = []
         for page in range(1, self.SEARCH_PAGE_MAX + 1):

@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 from logging import Logger
-from typing import List, Optional
+from typing import List, Optional, Unpack
 
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.copy.copy import CopyRepository
+from erp_devops.storage.copy.internals.copy.read import CopyReadOptions
+from erp_devops.storage.copy.internals.enums import CopyRecord
 from erp_models.ids.record_id import RecordId
-from erp_models.records.copy.enums import CopyTool
 from erp_models.records.copy.masked import MaskedCopy
 
 
@@ -23,28 +24,18 @@ class TrackingCopies(CopyRepository):
         super().__init__(database, logger)
         self.calls: List[str] = []
 
-    async def read(self, key: RecordId) -> Optional[MaskedCopy]:
-        """Note a ``read`` call, then read the copy of a run.
+    async def read(self, key: Optional[RecordId] = None, **kwargs: Unpack[CopyReadOptions]) -> Optional[MaskedCopy]:
+        """Note which reading is asked, then delegate to the real repository.
 
         Args:
-            key (RecordId): The run whose copy is read.
+            key (Optional[RecordId]): The run whose copy is read, for the whole copy.
+            **kwargs (Unpack[CopyReadOptions]): The options that select another reading.
 
         Returns:
-            Optional[MaskedCopy]: The copy of the run, or ``None`` when it has none.
+            Optional[MaskedCopy]: The copy read, or ``None`` when there is none.
         """
-        self.calls.append("read")
-        return await super().read(key)
-
-    async def read_part(self, run_id: RecordId, tool: CopyTool, page: Optional[str]) -> Optional[MaskedCopy]:
-        """Note a ``read_part`` call, then read one part of the copy of a run.
-
-        Args:
-            run_id (RecordId): The run whose copy is read.
-            tool (CopyTool): The tool that selects the part.
-            page (Optional[str]): The page of the part, if any.
-
-        Returns:
-            Optional[MaskedCopy]: The part of the copy, or ``None`` when the run has none.
-        """
-        self.calls.append("read_part")
-        return await super().read_part(run_id, tool, page)
+        if kwargs.get("record") is None:
+            self.calls.append("read")
+        elif kwargs.get("record") == CopyRecord.PART:
+            self.calls.append("read_part")
+        return await super().read(key, **kwargs)

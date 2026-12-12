@@ -184,3 +184,32 @@ class TestEntryLogScanner:
     def test_a_file_that_does_not_parse_is_skipped(self, tmp_path: Path) -> None:
         root = write_tree(tmp_path, {SERVICE_FILE: "def broken(:\n"})
         assert self.breaches(root) == []
+
+    @pytest.mark.parametrize("decorator", ["    @overload\n", "    @typing.overload\n"], ids=["name", "attribute"])
+    def test_an_overload_stub_is_left_out_and_its_implementation_is_judged(
+        self, tmp_path: Path, decorator: str
+    ) -> None:
+        """Check that a stub needs no start log while the silent implementation after it is reported.
+
+        Args:
+            tmp_path (Path): The folder of the tree.
+            decorator (str): The decorator line of the stub.
+        """
+        text = (
+            self.service("        ...\n", decorator=decorator)
+            + "\n    async def read(self) -> int:\n        return 1\n"
+        )
+        found = self.breaches(write_tree(tmp_path, {SERVICE_FILE: text}))
+        assert len(found) == 1
+        assert found[0].endswith(f" ItemService.read: {self.REASON}")
+
+    def test_an_implementation_after_a_stub_that_starts_with_the_log_passes(self, tmp_path: Path) -> None:
+        """Check that a stub and a logging implementation together give no breach.
+
+        Args:
+            tmp_path (Path): The folder of the tree.
+        """
+        text = self.service("        ...\n", decorator="    @overload\n") + (
+            "\n    async def read(self) -> int:\n" + self.START
+        )
+        assert self.breaches(write_tree(tmp_path, {SERVICE_FILE: text})) == []

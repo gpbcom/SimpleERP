@@ -8,6 +8,7 @@ from erp_devops.storage.request.exceptions import (
     SERequestOfferChoiceAlreadyStoredError,
     SERequestStatusTicketMissingError,
 )
+from erp_devops.storage.request.internals.enums import RequestStatusRecord
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.offer.choice import RequestOfferChoice
@@ -43,12 +44,17 @@ class TestRequestStatusFailures:
             repository (RequestStatusRepository): The status repository of the test.
             an_offer_choice (Callable[..., RequestOfferChoice]): The builder of request offer choices.
         """
-        first = await repository.create_offer_choice(an_offer_choice(minute=0, choice=OfferChoice.ACCEPTED))
+        first = await repository.create(an_offer_choice(minute=0, choice=OfferChoice.ACCEPTED))
 
         with pytest.raises(SERequestOfferChoiceAlreadyStoredError):
-            await repository.create_offer_choice(an_offer_choice(minute=1, choice=OfferChoice.DECLINED))
+            await repository.create(an_offer_choice(minute=1, choice=OfferChoice.DECLINED))
 
-        assert await repository.read_offer_choice(7, CompanyId(value="company-secret-1")) == first
+        assert (
+            await repository.read(
+                record=RequestStatusRecord.OFFER_CHOICE, request=7, company=CompanyId(value="company-secret-1")
+            )
+            == first
+        )
 
     async def test_no_company_reaches_the_logs_of_a_refused_status(
         self, repository: RequestStatusRepository, a_status: Callable[..., RequestStatus]

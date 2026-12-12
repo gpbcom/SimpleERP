@@ -4,7 +4,13 @@ import re
 from pathlib import Path
 from typing import ClassVar, Dict, FrozenSet, List, Optional, Pattern, Set, Tuple
 
-from tests.conventions.helpers import DOMAIN_AREAS, NO_ENTITY_FOLDERS, SKIPPED_FOLDERS, package_folders
+from tests.conventions.helpers import (
+    DOMAIN_AREAS,
+    NO_ENTITY_FOLDERS,
+    SKIPPED_FOLDERS,
+    is_storage_internals,
+    package_folders,
+)
 
 
 class EntityFolderScanner:
@@ -34,6 +40,8 @@ class EntityFolderScanner:
         - A folder's entity is its own name (``request_budget/`` holds the ``request_budget`` files).
         - A folder named in the plural of its files' entity (``request_budgets/``) is reported.
         - Files directly in a layer folder are about no entity and pass.
+        - A folder named ``internals`` below a ``storage`` folder (D602), and everything below it, is about no entity
+          and no domain, so no rule judges it.
     """
 
     LAYERS: ClassVar[FrozenSet[str]] = frozenset({"api", "service", "storage", "models"})
@@ -85,6 +93,8 @@ class EntityFolderScanner:
         """Tell whether a file is in a folder of no entity, or in a folder that holds installed or generated code."""
         if SKIPPED_FOLDERS.intersection(path.relative_to(self.root).parts):
             return True
+        if is_storage_internals(path.relative_to(self.root).parts):
+            return True
         relative = self._relative(path)
         if any(relative.startswith(f"{area}/") for area in self.areas):
             return True
@@ -96,7 +106,8 @@ class EntityFolderScanner:
         parts = path.relative_to(base).parts
         folders = list(parts[:-1])
         if (
-            SKIPPED_FOLDERS.intersection(parts)
+            is_storage_internals(path.relative_to(self.root).parts)
+            or SKIPPED_FOLDERS.intersection(parts)
             or any(part.startswith(".") for part in parts)
             or self.STRUCTURAL_FOLDERS.intersection(folders)
             or path.name in self.EXEMPT_FILES
@@ -231,6 +242,7 @@ class EntityFolderScanner:
                     and folder.name != "__pycache__"
                     and not folder.name.startswith(".")
                     and folder.name not in domains
+                    and not is_storage_internals(folder.relative_to(self.root).parts)
                 ):
                     found.append(f"{self._relative(folder)}: not a domain of {area}")
         return sorted(found)

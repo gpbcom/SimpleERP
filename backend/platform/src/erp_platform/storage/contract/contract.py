@@ -73,19 +73,22 @@ class ContractRepository(BaseRepository[OpenApiDocument, Path, NoPayload, NoPayl
     # Publicly Exposed Methods #
     ############################
 
-    async def read(self, key: Path) -> Optional[OpenApiDocument]:
+    async def read(self, key: Optional[Path] = None) -> Optional[OpenApiDocument]:
         """Read one OpenAPI document.
 
         Args:
-            key (Path): The JSON file to read.
+            key (Optional[Path]): The JSON file to read.
 
         Returns:
-            Optional[OpenApiDocument]: The document, never None.
+            Optional[OpenApiDocument]: The document, or None when no file is given.
 
         Raises:
             SEOpenApiDocumentUnreadableError: When the file is missing, is not UTF-8 JSON or is not an object.
         """
         self.logger.info("Start read of the OpenAPI document %s.", key)
+        if key is None:
+            self.logger.debug("No OpenAPI document file given, nothing to read.")
+            return None
         return await asyncio.to_thread(self._read_file, key)
 
     async def create(self, payload: NoPayload) -> OpenApiDocument:
@@ -131,11 +134,11 @@ class ContractRepository(BaseRepository[OpenApiDocument, Path, NoPayload, NoPayl
         self.logger.info("Start %s of the OpenAPI document.", "delete")
         raise self._unsupported("delete")
 
-    async def list(self, query: NoPayload) -> List[OpenApiDocument]:
+    async def list(self, query: Optional[NoPayload] = None) -> List[OpenApiDocument]:
         """List the records.
 
         Args:
-            query (NoPayload): Nothing.
+            query (Optional[NoPayload]): Nothing.
 
         Returns:
             List[OpenApiDocument]: Never returned.

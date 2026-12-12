@@ -26,29 +26,29 @@ class TestRefusals:
     RULE_VALUES: List[str] = ["19.6", "20", "21", "0.10", "0.20"]
 
     @pytest.mark.parametrize("country", ["YY", "ZZZ", "../zz"])
-    def test_an_unknown_or_malformed_country_is_refused(self, country_rules, country: str) -> None:
+    async def test_an_unknown_or_malformed_country_is_refused(self, country_rules, country: str) -> None:
         with pytest.raises(SECountryPackNotFoundError):
-            country_rules.value("standard-rate", country, date(2025, 1, 1))
+            await country_rules.value("standard-rate", country, date(2025, 1, 1))
 
-    def test_a_rule_missing_from_the_pack_is_refused(self, country_rules) -> None:
+    async def test_a_rule_missing_from_the_pack_is_refused(self, country_rules) -> None:
         with pytest.raises(SECountryRuleNotFoundError):
-            country_rules.value("no-such-rule", "ZZ", date(2025, 1, 1))
+            await country_rules.value("no-such-rule", "ZZ", date(2025, 1, 1))
 
     @pytest.mark.parametrize("rule", ["standard-rate", "stamp-duty"])
-    def test_a_date_before_the_first_version_is_refused(self, country_rules, rule: str) -> None:
+    async def test_a_date_before_the_first_version_is_refused(self, country_rules, rule: str) -> None:
         with pytest.raises(SECountryRuleNotInForceError):
-            country_rules.value(rule, "ZZ", date(2023, 12, 31))
+            await country_rules.value(rule, "ZZ", date(2023, 12, 31))
 
     @pytest.mark.parametrize(("rule", "country", "on", "error"), REFUSALS)
-    def test_each_refusal_is_a_country_rules_error(
+    async def test_each_refusal_is_a_country_rules_error(
         self, country_rules, rule: str, country: str, on: date, error: type[SECountryRulesError]
     ) -> None:
         with pytest.raises(SECountryRulesError) as raised:
-            country_rules.value(rule, country, on)
+            await country_rules.value(rule, country, on)
         assert isinstance(raised.value, error)
 
     @pytest.mark.parametrize(("rule", "country", "on", "error"), REFUSALS)
-    def test_each_refusal_is_logged_at_error_without_a_rule_value(
+    async def test_each_refusal_is_logged_at_error_without_a_rule_value(
         self,
         country_rules,
         caplog: pytest.LogCaptureFixture,
@@ -58,7 +58,7 @@ class TestRefusals:
         error: type[SECountryRulesError],
     ) -> None:
         with caplog.at_level(logging.DEBUG), pytest.raises(error):
-            country_rules.value(rule, country, on)
+            await country_rules.value(rule, country, on)
         errors = [record for record in caplog.records if record.levelno == logging.ERROR]
         assert errors
         for record in errors:

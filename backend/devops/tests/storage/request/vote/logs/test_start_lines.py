@@ -6,6 +6,7 @@ from typing import Callable
 
 import pytest
 
+from erp_devops.storage.request.internals.enums import RequestVoteRecord
 from erp_devops.storage.request.vote import RequestVoteRepository
 from erp_models.base.no_payload import NoPayload
 from erp_models.exceptions.errors import SEOperationNotSupportedError
@@ -46,11 +47,11 @@ class TestRequestVoteRepositoryLogs:
             "update",
             "delete",
             "list",
-            "read_vote_count",
-            "list_tallies",
-            "list_lines",
-            "read_line_counts",
-            "read_dated_count",
+            "read-count",
+            "list-tally",
+            "list-line",
+            "read-line-counts",
+            "read-dated-count",
         ],
     )
     async def test_every_public_method_starts_with_an_info_line(
@@ -86,18 +87,49 @@ class TestRequestVoteRepositoryLogs:
                     await repository.delete(key)
             case "list":
                 await repository.list(7)
-            case "read_vote_count":
-                await repository.read_vote_count(7)
-            case "list_tallies":
-                await repository.list_tallies([7], company)
-            case "list_lines":
-                await repository.list_lines(query)
-            case "read_line_counts":
-                await repository.read_line_counts(query)
-            case "read_dated_count":
-                await repository.read_dated_count(query, START, START + timedelta(days=1))
+            case "read-count":
+                await repository.read(record=RequestVoteRecord.COUNT, request=7)
+            case "list-tally":
+                await repository.list(record=RequestVoteRecord.TALLY, requests=[7], company=company)
+            case "list-line":
+                await repository.list(record=RequestVoteRecord.LINE, listing=query)
+            case "read-line-counts":
+                await repository.read(record=RequestVoteRecord.LINE_COUNTS, listing=query)
+            case "read-dated-count":
+                await repository.read(
+                    record=RequestVoteRecord.DATED_COUNT, listing=query, since=START, until=START + timedelta(days=1)
+                )
 
-        assert reader.starts(self.MODULE, operation)
+        assert reader.starts(self.MODULE, operation.split("-")[0])
+
+    @pytest.mark.parametrize(
+        "helper",
+        ["_read_vote_count", "_list_tallies", "_list_lines", "_read_line_counts", "_read_dated_count"],
+    )
+    async def test_each_private_helper_starts_with_a_debug_line(
+        self, repository: RequestVoteRepository, reader: LogReader, helper: str
+    ) -> None:
+        """Check that the former start line of each helper is now written at the ``DEBUG`` level.
+
+        Args:
+            repository (RequestVoteRepository): The vote repository of the test.
+            reader (LogReader): The reader of the captured logs.
+            helper (str): The name of the private helper.
+        """
+        company = CompanyId(value="company-secret-1")
+        query = ListingQuery(company=company)
+        reader.caplog.clear()
+
+        await repository.read(record=RequestVoteRecord.COUNT, request=7)
+        await repository.list(record=RequestVoteRecord.TALLY, requests=[7], company=company)
+        await repository.list(record=RequestVoteRecord.LINE, listing=query)
+        await repository.read(record=RequestVoteRecord.LINE_COUNTS, listing=query)
+        await repository.read(
+            record=RequestVoteRecord.DATED_COUNT, listing=query, since=START, until=START + timedelta(days=1)
+        )
+
+        first = reader.first(self.MODULE, helper)
+        assert first.levelno == logging.DEBUG
 
     async def test_no_message_holds_a_voting_company(
         self, repository: RequestVoteRepository, a_vote: Callable[..., RequestVote], reader: LogReader
@@ -112,7 +144,7 @@ class TestRequestVoteRepositoryLogs:
         company = CompanyId(value="company-secret-1")
         await repository.create(a_vote())
         await repository.read((7, company))
-        await repository.list_lines(ListingQuery(company=company))
-        await repository.list_tallies([7], company)
+        await repository.list(record=RequestVoteRecord.LINE, listing=ListingQuery(company=company))
+        await repository.list(record=RequestVoteRecord.TALLY, requests=[7], company=company)
 
         assert "company-secret-1" not in reader.everything()

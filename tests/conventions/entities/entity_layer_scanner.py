@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import ClassVar, FrozenSet, List, Optional, Set, Tuple
 
 from tests.conventions.exceptions.exception_scanner import ExceptionScanner
-from tests.conventions.helpers import NO_ENTITY_FOLDERS, service_folders
+from tests.conventions.helpers import NO_ENTITY_FOLDERS, is_storage_internals, service_folders
 
 
 class EntityLayerScanner:
@@ -26,7 +26,8 @@ class EntityLayerScanner:
         BASES_PACKAGE (str): The shared package that defines the bases.
         SERVICE_EXTRA_FOLDERS (FrozenSet[str]): The folders of ``service/`` that are not entities, with the ones that
             ``NO_ENTITY_FOLDERS`` lists.
-        STORAGE_EXTRA_FOLDERS (FrozenSet[str]): The folders of ``storage/`` that are not entities.
+        STORAGE_EXTRA_FOLDERS (FrozenSet[str]): The folders of ``storage/`` that are not entities, with the
+            ``internals`` folder of D602.
         REPOSITORY_METHODS (FrozenSet[str]): The five public methods of a repository's main record.
         RECORD_METHOD (re.Pattern[str]): The name of the async method of another record of the entity (D581),
             ``<operation>_<record>`` with one of the five operations and a snake-case record, as ``create_notice``.
@@ -45,7 +46,7 @@ class EntityLayerScanner:
     REPOSITORY_BASE: ClassVar[str] = "BaseRepository"
     BASES_PACKAGE: ClassVar[str] = "erp_entities"
     SERVICE_EXTRA_FOLDERS: ClassVar[FrozenSet[str]] = frozenset({"exceptions", "factories", "jobs"})
-    STORAGE_EXTRA_FOLDERS: ClassVar[FrozenSet[str]] = frozenset({"exceptions"})
+    STORAGE_EXTRA_FOLDERS: ClassVar[FrozenSet[str]] = frozenset({"exceptions", "internals"})
     REPOSITORY_METHODS: ClassVar[FrozenSet[str]] = frozenset({"create", "read", "update", "delete", "list"})
     RECORD_METHOD: ClassVar[re.Pattern[str]] = re.compile(
         r"^(create|read|update|delete|list)_[a-z][a-z0-9]*(_[a-z0-9]+)*$"
@@ -111,14 +112,19 @@ class EntityLayerScanner:
         """Return the name of the class an entity file must hold."""
         return f"{self._pascal(path.parent.name)}{self._pascal(self._suffix(layer))}"
 
-    def _is_stray(self, relative: Tuple[str, ...], extras: FrozenSet[str], domain: bool = False) -> bool:
+    def _is_stray(
+        self, relative: Tuple[str, ...], extras: FrozenSet[str], domain: bool = False, layer: str = ""
+    ) -> bool:
         """Tell whether a file, given by its path parts under its layer, is outside the shape of the layer.
 
         Notes:
             - In a domain tree (D582), a file is accepted in any domain folder, at any depth, when every folder and
               the file are snake-case, so ``platform/audit.py`` and ``github/user/ticket/ticket.py`` are not stray.
             - Every other package keeps D580's one folder per entity.
+            - A file in an ``internals`` folder below the storage layer (D602) is never stray.
         """
+        if layer == self.STORAGE_LAYER and is_storage_internals((layer, *relative)):
+            return False
         if len(relative) == 1:
             return True
         if relative[0] in extras:
@@ -250,7 +256,7 @@ class EntityLayerScanner:
             extras = self._extras(layer_folder, layer)
             domain = package in self.DOMAIN_PACKAGES
             for path in self._files(layer_folder):
-                if self._is_stray(path.relative_to(layer_folder).parts, extras, domain):
+                if self._is_stray(path.relative_to(layer_folder).parts, extras, domain, layer):
                     offenders.append(self._where(path))
         return sorted(offenders)
 

@@ -4,6 +4,7 @@ import asyncio
 
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.spend.budget import BudgetRepository
+from erp_devops.storage.spend.internals.enums import BudgetRecord
 from tests.storage.spend.budget.budget.helpers import a_budget, a_notice, store_budgets
 
 
@@ -53,9 +54,9 @@ class TestBudgetConcurrency:
         await store_budgets(repository, [7])
 
         await asyncio.gather(
-            repository.create_notice(a_notice()),
-            repository.create_notice(a_notice(minute=5)),
+            repository.create(a_notice()),
+            repository.create(a_notice(minute=5)),
         )
 
-        assert await repository.read_notice_count() == 1
-        assert len(await repository.list_request_notices(7)) == 1
+        assert await repository.read(record=BudgetRecord.NOTICE_COUNT) == 1
+        assert len(await repository.list(record=BudgetRecord.REQUEST_NOTICE, request=7)) == 1

@@ -6,6 +6,7 @@ import pytest
 
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.spend.budget import BudgetRepository
+from erp_devops.storage.spend.internals.enums import BudgetRecord
 from erp_models.records.spend.budget.notice import BudgetNotice
 from tests.storage.spend.budget.budget.helpers import a_notice, many_notices, store_budgets
 from tests.support.postgres.statement_counter import StatementCounter
@@ -39,9 +40,9 @@ class TestBudgetStatements:
     @pytest.mark.parametrize(
         "call",
         [
-            lambda repository: repository.list_notices((0, 50)),
-            lambda repository: repository.read_notice_count(),
-            lambda repository: repository.list_request_notices(7),
+            lambda repository: repository.list(record=BudgetRecord.NOTICE, offset=0, limit=50),
+            lambda repository: repository.read(record=BudgetRecord.NOTICE_COUNT),
+            lambda repository: repository.list(record=BudgetRecord.REQUEST_NOTICE, request=7),
         ],
         ids=["list-notices", "count-notices", "list-request-notices"],
     )
@@ -60,9 +61,9 @@ class TestBudgetStatements:
         """
         repository = BudgetRepository(database)
         await store_budgets(repository, [7])
-        await repository.create_notices(many_notices(10))
+        await repository.create(many_notices(10))
         few = await self.statements_for(repository, statements, call)
-        await repository.create_notices(many_notices(1000))
+        await repository.create(many_notices(1000))
 
         many = await self.statements_for(repository, statements, call)
 
@@ -81,7 +82,7 @@ class TestBudgetStatements:
         await store_budgets(repository, [7])
         statements.reset()
 
-        await repository.create_notices(many_notices(20))
+        await repository.create(many_notices(20))
 
         assert statements.count == 1
 
@@ -93,9 +94,38 @@ class TestBudgetStatements:
         """
         repository = BudgetRepository(database)
         await store_budgets(repository, [7])
-        await repository.create_notice(a_notice())
+        await repository.create(a_notice())
         notices: List[BudgetNotice] = [a_notice(minute=5), a_notice(threshold_pct=90)]
 
-        stored = await repository.create_notices(notices)
+        stored = await repository.create(notices)
 
         assert [notice.threshold_pct for notice in stored] == [90]
+
+    async def test_a_read_or_a_list_without_key_or_record_runs_no_statement(
+        self, database: Database, statements: StatementCounter
+    ) -> None:
+        """Check that reading with no key and no record returns ``None``, and listing returns ``[]``, with no statement.
+
+        Args:
+            database (Database): The open database of the test.
+            statements (StatementCounter): The counter of the statements run.
+        """
+        repository = BudgetRepository(database)
+        statements.reset()
+
+        assert await repository.read() is None
+        assert await repository.list() == []
+        assert statements.count == 0
+
+    async def test_storing_no_notice_runs_no_statement(self, database: Database, statements: StatementCounter) -> None:
+        """Check that creating an empty list returns ``[]`` and runs no statement.
+
+        Args:
+            database (Database): The open database of the test.
+            statements (StatementCounter): The counter of the statements run.
+        """
+        repository = BudgetRepository(database)
+        statements.reset()
+
+        assert await repository.create([]) == []
+        assert statements.count == 0

@@ -36,7 +36,9 @@
 `erp_entities` is the shared shape of the entities of SimpleERP. An entity is a business object such as a customer, a
 sale or a setting. Its service answers the API and its repository stores it. Both are generic classes parameterised by
 the types of the entity, so that every entity offers the same five operations: `create`, `get` (or `read` for a
-repository), `update`, `delete` and `list`.
+repository), `update`, `delete` and `list`. A repository is built on `BaseRepository`, whose five operations
+end with `**kwargs: Unpack[RepositoryOptions]`, so each entity passes its options by name; the key of `read` and the
+query of `list` are optional.
 
 The library sits in the shared layer of [D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md)
 (see [Repository layout](../../../docs/technical/architecture/repository-layout.md)). It imports
@@ -94,7 +96,8 @@ sequenceDiagram
    See [`base.py`](src/erp_entities/service/base.py) and
    [`base.py`](src/erp_entities/storage/base.py).
 2. **The base is abstract.** `create`, `get`, `update`, `delete` and `list` are abstract methods of `BaseService`, and
-   `create`, `read`, `update`, `delete` and `list` of `BaseRepository`. A subclass that leaves one out cannot be
+   `create`, `read`, `update`, `delete` and `list` of `BaseRepository` (D602: a repository has these five
+   operations only). A subclass that leaves one out cannot be
    instantiated. Both bases are async, so a subclass awaits its storage. Neither base has an `__init__`.
 3. **A single resource is `get(None)`.** A resource with one instance per company, such as settings, is read with
    `get(None)`, and the router answers 404 when it returns `None`.

@@ -40,7 +40,7 @@ class TestDevOpsAgentService:
     async def test_a_run_shaped_like_the_example_leaves_exactly_one_record_that_get_returns_equal(
         self, run_service: DevOpsAgentService, devops_agent_repository: DevOpsAgentRepository
     ) -> None:
-        await devops_agent_repository.create_right(a_right(AgentPermission.PULL_REQUESTS))
+        await devops_agent_repository.create(a_right(AgentPermission.PULL_REQUESTS))
         run = a_run(reads=file_reads(14), writes=[a_pull_request()])
 
         recorded = await run_service.create(run)
@@ -85,7 +85,7 @@ class TestDevOpsAgentService:
         audit_service: AuditService,
         devops_agent_repository: DevOpsAgentRepository,
     ) -> None:
-        await devops_agent_repository.create_right(a_right(AgentPermission.PULL_REQUESTS))
+        await devops_agent_repository.create(a_right(AgentPermission.PULL_REQUESTS))
         await run_service.create(a_run(reads=file_reads(2), writes=[a_pull_request()]))
 
         entries = (await audit_service.list(AuditQuery(limit=200))).entries
@@ -129,7 +129,7 @@ class TestDevOpsAgentService:
         audit_service: AuditService,
         devops_agent_repository: DevOpsAgentRepository,
     ) -> None:
-        await devops_agent_repository.create_right(a_right(AgentPermission.MASKED_COPY_READ))
+        await devops_agent_repository.create(a_right(AgentPermission.MASKED_COPY_READ))
         reads = [
             *file_reads(2),
             DevOpsAgentRead(target=ReadTarget.MASKED_COPY, reference="copy-own", customer_ref=RUN_CUSTOMER),
@@ -161,8 +161,8 @@ class TestDevOpsAgentService:
         audit_service: AuditService,
         devops_agent_repository: DevOpsAgentRepository,
     ) -> None:
-        await devops_agent_repository.create_right(a_right(AgentPermission.MASKED_COPY_READ))
-        await devops_agent_repository.create_right(a_right(AgentPermission.MASKED_COPY_READ, granted=False))
+        await devops_agent_repository.create(a_right(AgentPermission.MASKED_COPY_READ))
+        await devops_agent_repository.create(a_right(AgentPermission.MASKED_COPY_READ, granted=False))
         read = DevOpsAgentRead(target=ReadTarget.MASKED_COPY, reference="copy-own", customer_ref=RUN_CUSTOMER)
 
         await run_service.create(a_run(reads=[read], customer_ref=RUN_CUSTOMER))
@@ -176,7 +176,7 @@ class TestDevOpsAgentService:
         audit_service: AuditService,
         devops_agent_repository: DevOpsAgentRepository,
     ) -> None:
-        await devops_agent_repository.create_right(a_right(AgentPermission.MASKED_COPY_READ))
+        await devops_agent_repository.create(a_right(AgentPermission.MASKED_COPY_READ))
         read = DevOpsAgentRead(target=ReadTarget.MASKED_COPY, reference="copy-own", customer_ref=RUN_CUSTOMER)
 
         await run_service.create(a_run(reads=[read]))
@@ -214,10 +214,10 @@ class TestDevOpsAgentService:
         kind: WriteKind,
         permission: AgentPermission,
     ) -> None:
-        await devops_agent_repository.create_right(a_right(permission))
+        await devops_agent_repository.create(a_right(permission))
         others = [other for other in AgentPermission if other is not permission]
         for other in others:
-            await devops_agent_repository.create_right(a_right(other, granted=False))
+            await devops_agent_repository.create(a_right(other, granted=False))
 
         await run_service.create(a_run(writes=[DevOpsAgentWrite(kind=kind, reference="target-1")]))
 
@@ -242,7 +242,7 @@ class TestDevOpsAgentService:
         kind: WriteKind,
         wrong_permission: AgentPermission,
     ) -> None:
-        await devops_agent_repository.create_right(a_right(wrong_permission))
+        await devops_agent_repository.create(a_right(wrong_permission))
 
         await run_service.create(a_run(writes=[DevOpsAgentWrite(kind=kind, reference="target-1")]))
 
@@ -255,7 +255,7 @@ class TestDevOpsAgentService:
         audit_service: AuditService,
         devops_agent_repository: DevOpsAgentRepository,
     ) -> None:
-        await devops_agent_repository.create_right(a_right(AgentPermission.CONTENTS))
+        await devops_agent_repository.create(a_right(AgentPermission.CONTENTS))
         writes = [
             DevOpsAgentWrite(kind=WriteKind.BRANCH, reference="branch-1"),
             DevOpsAgentWrite(kind=WriteKind.PULL_REQUEST, reference="pull/42"),
@@ -274,7 +274,7 @@ class TestDevOpsAgentService:
         audit_service: AuditService,
         devops_agent_repository: DevOpsAgentRepository,
     ) -> None:
-        await devops_agent_repository.create_right(a_right(AgentPermission.PULL_REQUESTS))
+        await devops_agent_repository.create(a_right(AgentPermission.PULL_REQUESTS))
         run = a_run(reads=file_reads(3), writes=[a_pull_request()])
         await run_service.create(run)
         references = {"run-0001", REPOSITORY, "triage-and-fix", "pull/42", *[read.reference for read in run.reads]}
@@ -305,7 +305,7 @@ class TestDevOpsAgentService:
         target_customer: Optional[RecordId],
         decision: AuditDecision,
     ) -> None:
-        await devops_agent_repository.create_right(a_right(AgentPermission.MASKED_COPY_READ))
+        await devops_agent_repository.create(a_right(AgentPermission.MASKED_COPY_READ))
 
         decided = await run_service.decide_read(REPOSITORY, run_customer, ReadTarget.MASKED_COPY, target_customer)
 

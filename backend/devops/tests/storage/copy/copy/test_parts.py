@@ -6,6 +6,7 @@ import pytest
 from pydantic import JsonValue
 
 from erp_devops.storage.copy.copy import CopyRepository
+from erp_devops.storage.copy.internals.enums import CopyRecord
 from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.enums import CopyTool
 from erp_models.records.copy.masked import MaskedCopy
@@ -57,7 +58,7 @@ class TestCopyParts:
         """
         await copies.create(a_copy())
 
-        assert await copies.read_part(RUN, tool, None) == self.only(**expected)
+        assert await copies.read(record=CopyRecord.PART, run_id=RUN, tool=tool, page=None) == self.only(**expected)
 
     async def test_browsing_without_a_page_gives_each_record_type_with_an_empty_list(
         self, copies: CopyRepository
@@ -68,7 +69,7 @@ class TestCopyParts:
         """
         await copies.create(a_copy())
 
-        part = await copies.read_part(RUN, CopyTool.COPY_BROWSE, None)
+        part = await copies.read(record=CopyRecord.PART, run_id=RUN, tool=CopyTool.COPY_BROWSE, page=None)
 
         assert part == self.only(records={"customers": [], "users": []})
 
@@ -79,7 +80,7 @@ class TestCopyParts:
         """
         await copies.create(a_copy())
 
-        part = await copies.read_part(RUN, CopyTool.COPY_BROWSE, "customers")
+        part = await copies.read(record=CopyRecord.PART, run_id=RUN, tool=CopyTool.COPY_BROWSE, page="customers")
 
         assert part == self.only(records={"customers": a_copy().records["customers"], "users": []})
 
@@ -90,7 +91,7 @@ class TestCopyParts:
         """
         await copies.create(a_copy())
 
-        part = await copies.read_part(RUN, CopyTool.COPY_BROWSE, "metrics")
+        part = await copies.read(record=CopyRecord.PART, run_id=RUN, tool=CopyTool.COPY_BROWSE, page="metrics")
 
         assert part == self.only(records={"customers": [], "users": []})
 
@@ -101,7 +102,7 @@ class TestCopyParts:
         """
         await copies.create(a_copy().model_copy(update={"records": {"customers": [{"id": "CU-1"}], "invoices": []}}))
 
-        part = await copies.read_part(RUN, CopyTool.COPY_BROWSE, None)
+        part = await copies.read(record=CopyRecord.PART, run_id=RUN, tool=CopyTool.COPY_BROWSE, page=None)
 
         assert part is not None
         assert part.records == {"customers": [], "invoices": []}
@@ -114,7 +115,7 @@ class TestCopyParts:
             copies (CopyRepository): The repository of the copies of the test database.
             tool (CopyTool): The copy tool that reads.
         """
-        assert await copies.read_part(RecordId(value="run-9"), tool, None) is None
+        assert await copies.read(record=CopyRecord.PART, run_id=RecordId(value="run-9"), tool=tool, page=None) is None
 
     @pytest.mark.parametrize(
         ("tool", "page"),
@@ -134,10 +135,10 @@ class TestCopyParts:
         await copies.create(a_big_copy("run-10", 10))
         await copies.create(a_big_copy("run-1000", 1000))
         statements.reset()
-        await copies.read_part(RecordId(value="run-10"), tool, page)
+        await copies.read(record=CopyRecord.PART, run_id=RecordId(value="run-10"), tool=tool, page=page)
         for_ten = statements.count
         statements.reset()
-        await copies.read_part(RecordId(value="run-1000"), tool, page)
+        await copies.read(record=CopyRecord.PART, run_id=RecordId(value="run-1000"), tool=tool, page=page)
 
         assert for_ten > 0
         assert statements.count == for_ten
@@ -149,7 +150,7 @@ class TestCopyParts:
         """
         await copies.create(a_copy())
 
-        part = await copies.read_part(RUN, CopyTool.COPY_STATUS, None)
+        part = await copies.read(record=CopyRecord.PART, run_id=RUN, tool=CopyTool.COPY_STATUS, page=None)
 
         assert part is not None
         assert (part.run_id, part.company_id, part.country, part.state, part.refreshed_at) == (

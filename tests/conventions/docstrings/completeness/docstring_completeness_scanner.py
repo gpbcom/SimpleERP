@@ -16,18 +16,22 @@ class DocstringCompletenessScanner:
     ``DocstringSectionScanner`` discovers. Each of its parameters, ``self`` and ``cls`` apart, must be an entry of its
     ``Args:`` section, a ``return`` of a value needs ``Returns:`` (or ``Yields:``), and a ``raise`` needs ``Raises:``.
     A ``return``, ``yield`` or ``raise`` of a nested definition belongs to that definition. A return annotation other
-    than ``None`` and ``NoReturn`` also needs ``Returns:``. A definition without a docstring is not judged.
+    than ``None`` and ``NoReturn`` also needs ``Returns:``. A definition without a docstring is not judged, but for an
+    ``@overload`` stub: ruff's D1 rules leave stubs out, so a stub without a docstring is reported here, and a stub's
+    docstring is judged like any other.
 
     Attributes:
         SKIPPED_PARAMETERS (Tuple[str, ...]): The parameters that need no entry.
         NO_VALUE (Tuple[str, ...]): The return annotations of a function that returns no value.
         ENTRY (re.Pattern[str]): The start of an ``Args:`` entry, the parameter name.
+        OVERLOAD (str): The name of the decorator of a stub, which must have its own docstring.
         root (Path): The repository tree read.
     """
 
     SKIPPED_PARAMETERS: ClassVar[Tuple[str, ...]] = ("self", "cls")
     NO_VALUE: ClassVar[Tuple[str, ...]] = ("None", "NoReturn")
     ENTRY: ClassVar[re.Pattern[str]] = re.compile(r"^\*{0,2}(\w+)")
+    OVERLOAD: ClassVar[str] = "overload"
 
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -105,16 +109,27 @@ class DocstringCompletenessScanner:
             found.append("Raises: missing")
         return found
 
+    def _is_overload(self, node: Union[ast.FunctionDef, ast.AsyncFunctionDef]) -> bool:
+        """Return whether a function is an ``@overload`` stub, decorated ``overload`` or ``typing.overload``."""
+        for decorator in node.decorator_list:
+            if (isinstance(decorator, ast.Name) and decorator.id == self.OVERLOAD) or (
+                isinstance(decorator, ast.Attribute) and decorator.attr == self.OVERLOAD
+            ):
+                return True
+        return False
+
     def _report(self, path: Path, tree: ast.Module) -> List[str]:
         """Return one text per breach of every documented function of a parsed file."""
         found: List[str] = []
         for node in ast.walk(tree):
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
+            place = f"{path.relative_to(self.root).as_posix()}:{node.lineno} {node.name}"
             docstring = ast.get_docstring(node, clean=False)
             if docstring is None:
+                if self._is_overload(node):
+                    found.append(f"{place}: docstring: missing on an overload")
                 continue
-            place = f"{path.relative_to(self.root).as_posix()}:{node.lineno} {node.name}"
             found.extend(f"{place}: {breach}" for breach in self._breaches(node, docstring))
         return found
 

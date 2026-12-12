@@ -5,6 +5,7 @@ from typing import ClassVar, Dict, List, Tuple
 
 import pytest
 
+from erp_devops.storage.request.internals.enums import RequestStatusRecord
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
@@ -117,7 +118,7 @@ class TestStatementCounts:
                 )
             )
             notices.append(self.notice(number, number))
-        await repository.create_notices(notices)
+        await repository.create(notices)
 
     async def run(self, repository: RequestStatusRepository, operation: str) -> None:
         """Call one list or count of the repository.
@@ -129,21 +130,29 @@ class TestStatementCounts:
         query = ListingQuery(company=self.COMPANY, limit=10)
         match operation:
             case "list_company_items":
-                await repository.list_company_items(query)
+                await repository.list(record=RequestStatusRecord.COMPANY_ITEM, listing=query)
             case "read_company_counts":
-                await repository.read_company_counts(query)
+                await repository.read(record=RequestStatusRecord.COMPANY_COUNTS, listing=query)
             case "list_declined":
-                await repository.list_declined(0, 10)
+                await repository.list(record=RequestStatusRecord.DECLINED, offset=0, limit=10)
             case "read_declined_count":
-                await repository.read_declined_count()
+                await repository.read(record=RequestStatusRecord.DECLINED_COUNT)
             case "list_planned":
-                await repository.list_planned("1.0.0", 0, 10)
+                await repository.list(record=RequestStatusRecord.PLANNED, release="1.0.0", after=0, limit=10)
             case "list_notices":
-                await repository.list_notices(self.COMPANY, NoticeChannel.APP, 0, 10)
+                await repository.list(
+                    record=RequestStatusRecord.NOTICE,
+                    company=self.COMPANY,
+                    channel=NoticeChannel.APP,
+                    offset=0,
+                    limit=10,
+                )
             case "read_notice_count":
-                await repository.read_notice_count(self.COMPANY, NoticeChannel.APP)
+                await repository.read(
+                    record=RequestStatusRecord.NOTICE_COUNT, company=self.COMPANY, channel=NoticeChannel.APP
+                )
             case "list_webhooks":
-                await repository.list_webhooks(1)
+                await repository.list(record=RequestStatusRecord.WEBHOOK, request=1)
 
     async def count(self, repository: RequestStatusRepository, statements: StatementCounter) -> Dict[str, int]:
         """Count the statements each list and count runs.
@@ -195,10 +204,42 @@ class TestStatementCounts:
         for size in (10, 1_000):
             statements.reset()
             if creation == "notices":
-                await repository.create_notices([self.notice(7, minute) for minute in range(size)])
+                await repository.create([self.notice(7, minute) for minute in range(size)])
             else:
-                await repository.create_webhooks([self.webhook(7, minute) for minute in range(size)])
+                await repository.create([self.webhook(7, minute) for minute in range(size)])
             counts.append(statements.count)
 
         assert counts[0] > 0
         assert counts[0] == counts[1]
+
+    async def test_creating_nothing_returns_an_empty_list_and_runs_no_statement(
+        self, repository: RequestStatusRepository, statements: StatementCounter
+    ) -> None:
+        """Check that ``create([])`` returns ``[]`` and runs no statement.
+
+        Args:
+            repository (RequestStatusRepository): The status repository of the test.
+            statements (StatementCounter): The counter of the statements the database ran.
+        """
+        empty: List[RequestNotice] = []
+        statements.reset()
+
+        created = await repository.create(empty)
+
+        assert created == []
+        assert statements.count == 0
+
+    async def test_reading_or_listing_without_key_query_or_record_runs_no_statement(
+        self, repository: RequestStatusRepository, statements: StatementCounter
+    ) -> None:
+        """Check that ``read()`` returns ``None`` and ``list()`` returns ``[]``, running no statement.
+
+        Args:
+            repository (RequestStatusRepository): The status repository of the test.
+            statements (StatementCounter): The counter of the statements the database ran.
+        """
+        statements.reset()
+
+        assert await repository.read() is None
+        assert await repository.list() == []
+        assert statements.count == 0

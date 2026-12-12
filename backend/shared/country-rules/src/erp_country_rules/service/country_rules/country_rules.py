@@ -86,7 +86,7 @@ class CountryRules:
     # Publicly Exposed Methods #
     ############################
 
-    def value(self, rule: str, country: str, date: datetime.date) -> Union[Money, Decimal]:
+    async def value(self, rule: str, country: str, date: datetime.date) -> Union[Money, Decimal]:
         """Get the value of a rule in force on a date.
 
         Args:
@@ -102,7 +102,7 @@ class CountryRules:
             SECountryRuleNotFoundError: If the pack has no rule of that name.
             SECountryRuleNotInForceError: If no version is in force on that date.
         """
-        pack = self.repository.get(country)
+        pack = await self.repository.read(country)
         version = self._find_version(self._find_rule(pack, rule), pack.country, date)
         self.logger.debug(
             "Read rule %s for %s on %s from version %s.", rule, pack.country, date.isoformat(), version.valid_from

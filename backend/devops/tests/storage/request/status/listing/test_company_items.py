@@ -4,6 +4,7 @@ from typing import Callable, Dict, List
 
 import pytest
 
+from erp_devops.storage.request.internals.enums import RequestStatusRecord
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
@@ -33,7 +34,9 @@ class TestCompanyItems:
         Args:
             repository (RequestStatusRepository): The status repository of the test.
         """
-        items = await repository.list_company_items(ListingQuery(company=self.COMPANY))
+        items = await repository.list(
+            record=RequestStatusRecord.COMPANY_ITEM, listing=ListingQuery(company=self.COMPANY)
+        )
 
         assert [item.request for item in items] == [8, 7]
         assert all(item.status is RequestState.RECEIVED for item in items)
@@ -52,7 +55,9 @@ class TestCompanyItems:
         """
         await repository.create(a_status(status=RequestState.PLANNED, release="1.2.0", minute=3))
 
-        items = await repository.list_company_items(ListingQuery(company=self.COMPANY))
+        items = await repository.list(
+            record=RequestStatusRecord.COMPANY_ITEM, listing=ListingQuery(company=self.COMPANY)
+        )
 
         [planned] = [item for item in items if item.request == 7]
         assert (planned.status, planned.release) == (RequestState.PLANNED, "1.2.0")
@@ -69,11 +74,15 @@ class TestCompanyItems:
         """
         query = ListingQuery(company=self.COMPANY, view=ReadView.RECENTLY_CHANGED)
         await repository.create(a_status(request=7, minute=1))
-        assert [item.request for item in await repository.list_company_items(query)] == [7, 8]
+        assert [
+            item.request for item in await repository.list(record=RequestStatusRecord.COMPANY_ITEM, listing=query)
+        ] == [7, 8]
 
         await repository.create(a_status(request=8, minute=9))
 
-        assert [item.request for item in await repository.list_company_items(query)] == [8, 7]
+        assert [
+            item.request for item in await repository.list(record=RequestStatusRecord.COMPANY_ITEM, listing=query)
+        ] == [8, 7]
 
     async def test_the_items_never_hold_the_requests_of_another_company_or_of_a_private_route(
         self, repository: RequestStatusRepository, tickets: TicketFiler
@@ -94,7 +103,9 @@ class TestCompanyItems:
             feature=None,
         )
 
-        items = await repository.list_company_items(ListingQuery(company=self.COMPANY))
+        items = await repository.list(
+            record=RequestStatusRecord.COMPANY_ITEM, listing=ListingQuery(company=self.COMPANY)
+        )
 
         assert sorted(item.request for item in items) == [7, 8]
 
@@ -124,8 +135,8 @@ class TestCompanyItems:
         await repository.create(a_status(status=RequestState.PLANNED, release="1.2.0", minute=1))
         query = ListingQuery(company=self.COMPANY, filters=filters)
 
-        items = await repository.list_company_items(query)
-        counts = await repository.read_company_counts(query)
+        items = await repository.list(record=RequestStatusRecord.COMPANY_ITEM, listing=query)
+        counts = await repository.read(record=RequestStatusRecord.COMPANY_COUNTS, listing=query)
 
         assert [item.request for item in items] == requests
         assert counts.total == len(requests)
@@ -141,7 +152,9 @@ class TestCompanyItems:
         """
         await repository.create(a_status(status=RequestState.PLANNED, release="1.2.0", minute=1))
 
-        counts = await repository.read_company_counts(ListingQuery(company=self.COMPANY))
+        counts = await repository.read(
+            record=RequestStatusRecord.COMPANY_COUNTS, listing=ListingQuery(company=self.COMPANY)
+        )
 
         assert counts == ListingCounts(
             total=2,
@@ -161,8 +174,8 @@ class TestCompanyItems:
         """
         query = ListingQuery(company=self.COMPANY, offset=1, limit=1)
 
-        items = await repository.list_company_items(query)
-        counts = await repository.read_company_counts(query)
+        items = await repository.list(record=RequestStatusRecord.COMPANY_ITEM, listing=query)
+        counts = await repository.read(record=RequestStatusRecord.COMPANY_COUNTS, listing=query)
 
         assert [item.request for item in items] == [7]
         assert counts.total == 2

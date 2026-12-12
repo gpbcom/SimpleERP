@@ -41,7 +41,7 @@ class TestAtomicWrites:
         """
         async with repository.database.transaction():
             await repository.create(status)
-            await repository.create_notices([notice])
+            await repository.create([notice])
 
     async def test_the_current_status_and_its_history_are_written_together_or_not_at_all(
         self, repository: RequestStatusRepository, a_status: Callable[..., RequestStatus]
@@ -73,7 +73,7 @@ class TestAtomicWrites:
         """
         async with repository.database.transaction():
             await repository.create(a_status(status=RequestState.STUDIED))
-            await repository.create_notices([a_notice()])
+            await repository.create([a_notice()])
 
         assert (await repository.read(7)) == a_status(status=RequestState.STUDIED)
         assert len(await repository.list(7)) == 1

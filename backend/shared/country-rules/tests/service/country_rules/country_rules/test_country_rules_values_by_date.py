@@ -14,8 +14,8 @@ from tests.service.country_rules.country_rules.helpers import CASE_DAYS, VALUE_C
 
 
 class TestValuesByDate:
-    def test_an_invoice_of_last_year_gets_last_years_rate(self, country_rules: CountryRules) -> None:
-        assert country_rules.value("standard-rate", "ZZ", date(2025, 6, 15)) == Decimal("19.6")
+    async def test_an_invoice_of_last_year_gets_last_years_rate(self, country_rules: CountryRules) -> None:
+        assert await country_rules.value("standard-rate", "ZZ", date(2025, 6, 15)) == Decimal("19.6")
 
     @pytest.mark.parametrize(
         ("day", "expected"),
@@ -25,18 +25,18 @@ class TestValuesByDate:
             (date(2035, 1, 1), Decimal("21")),
         ],
     )
-    def test_a_future_dated_rule_applies_from_its_date(
+    async def test_a_future_dated_rule_applies_from_its_date(
         self, country_rules: CountryRules, day: date, expected: Decimal
     ) -> None:
-        assert country_rules.value("standard-rate", "ZZ", day) == expected
+        assert await country_rules.value("standard-rate", "ZZ", day) == expected
 
     @pytest.mark.parametrize(("rule", "day", "expected"), VALUE_CASES)
-    def test_the_value_in_force_on_each_boundary_day(
+    async def test_the_value_in_force_on_each_boundary_day(
         self, country_rules: CountryRules, rule: str, day: date, expected: Union[Money, Decimal]
     ) -> None:
-        assert country_rules.value(rule, "ZZ", day) == expected
+        assert await country_rules.value(rule, "ZZ", day) == expected
 
-    def test_every_rate_change_has_a_case_before_and_on_its_date(self) -> None:
+    async def test_every_rate_change_has_a_case_before_and_on_its_date(self) -> None:
         pack = CountryPack.load(Path(__file__).parent / "packs" / "zz" / "rules.yaml")
         missing: List[str] = []
         for rule in pack.rules:
@@ -46,10 +46,10 @@ class TestValuesByDate:
                         missing.append(f"{rule.rule} {day}")
         assert missing == []
 
-    def test_the_country_is_accepted_in_lower_case(self, country_rules: CountryRules) -> None:
-        assert country_rules.value("standard-rate", "zz", date(2026, 1, 1)) == Decimal("20")
+    async def test_the_country_is_accepted_in_lower_case(self, country_rules: CountryRules) -> None:
+        assert await country_rules.value("standard-rate", "zz", date(2026, 1, 1)) == Decimal("20")
 
-    def test_a_percentage_is_a_decimal_never_a_float(self, country_rules: CountryRules) -> None:
-        value = country_rules.value("standard-rate", "ZZ", date(2025, 6, 15))
+    async def test_a_percentage_is_a_decimal_never_a_float(self, country_rules: CountryRules) -> None:
+        value = await country_rules.value("standard-rate", "ZZ", date(2025, 6, 15))
         assert isinstance(value, Decimal)
         assert not isinstance(value, float)

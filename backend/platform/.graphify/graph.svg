@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<!-- graphify sources sha256:7989fc8607286cc29d84a8fdb75735d21a0ea5823acd194ce5169e4013b75df1 nodes:350 -->
+<!-- graphify sources sha256:fd5282611665493b6199fc2c0993b5a6af4ead78efede72ec1311ddb38912770 nodes:350 -->
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1432.8pt" height="1000.8pt" viewBox="0 0 1432.8 1000.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
@@ -1556,12 +1556,12 @@ L 753.338745 437.439246
    </g>
    <g id="line2d_306">
     <path d="M 877.306622 608.775434 
-L 854.259982 646.901184 
+L 901.691119 649.953492 
 " clip-path="url(#p1a4b177fd0)" style="fill: none; stroke: #aaaaaa; stroke-opacity: 0.6; stroke-width: 0.8; stroke-linecap: square"/>
    </g>
    <g id="line2d_307">
     <path d="M 877.306622 608.775434 
-L 901.691119 649.953492 
+L 854.259982 646.901184 
 " clip-path="url(#p1a4b177fd0)" style="fill: none; stroke: #aaaaaa; stroke-opacity: 0.6; stroke-width: 0.8; stroke-linecap: square"/>
    </g>
    <g id="line2d_308">
@@ -7828,7 +7828,7 @@ z
    </g>
    <g id="text_275">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="965.717709" y="602.356731" transform="rotate(-0 965.717709 602.356731)">List the records. Args: query (NoPayload): Nothing. Returns:…</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="965.717709" y="602.356731" transform="rotate(-0 965.717709 602.356731)">List the records. Args: query (Optional[NoPayload]): Nothing. Returns:…</text>
     </g>
    </g>
    <g id="text_276">
@@ -7848,7 +7848,7 @@ z
    </g>
    <g id="text_279">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="808.362484" y="731.354517" transform="rotate(-0 808.362484 731.354517)">Read one OpenAPI document. Args: key (Path): The JSON file to read. Returns:…</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="808.362484" y="731.354517" transform="rotate(-0 808.362484 731.354517)">Read one OpenAPI document. Args: key (Optional[Path]): The JSON file to read.…</text>
     </g>
    </g>
    <g id="text_280">
@@ -7983,7 +7983,7 @@ z
    </g>
    <g id="text_306">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="552.472392" y="279.586343" transform="rotate(-0 552.472392 279.586343)">List the records. Args: query (NoPayload): Nothing. Returns:…</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="552.472392" y="279.586343" transform="rotate(-0 552.472392 279.586343)">List the records. Args: query (Optional[NoPayload]): Nothing. Returns:…</text>
     </g>
    </g>
    <g id="text_307">

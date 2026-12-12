@@ -5,12 +5,17 @@ from decimal import Decimal
 from typing import ClassVar, List, Tuple
 
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
+from erp_devops.storage.agent.internals.enums import AgentRecord
 from erp_devops.storage.copy.copy import CopyRepository
+from erp_devops.storage.copy.internals.enums import CopyRecord
 from erp_devops.storage.platform.audit import AuditRepository
+from erp_devops.storage.platform.internals.enums import AuditRecord
+from erp_devops.storage.request.internals.enums import RequestRecord, RequestStatusRecord, RequestVoteRecord
 from erp_devops.storage.request.request import RequestRepository
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_devops.storage.request.vote import RequestVoteRepository
 from erp_devops.storage.spend.budget import BudgetRepository
+from erp_devops.storage.spend.internals.enums import BudgetRecord
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
 from erp_models.paging.listing_query import ListingQuery
@@ -114,61 +119,73 @@ class MeasuredCalls:
             case "RequestRepository.list of a company":
                 await self.requests.list(self.of_kind)
             case "RequestRepository.read_counts of a company":
-                await self.requests.read_counts(self.of_company)
+                await self.requests.read(record=RequestRecord.COUNTS, listing=self.of_company)
             case "RequestRepository.read_reported":
-                await self.requests.read_reported(1, self.company)
+                await self.requests.read(record=RequestRecord.REPORTED, request=1, company=self.company)
             case "RequestRepository.list_reporters":
-                await self.requests.list_reporters(1)
+                await self.requests.list(record=RequestRecord.REPORTER, request=1)
             case "RequestRepository.read_waiting":
-                await self.requests.read_waiting()
+                await self.requests.read(record=RequestRecord.WAITING)
             case "RequestRepository.list_ticket_filings":
-                await self.requests.list_ticket_filings(self.tickets)
+                await self.requests.list(record=RequestRecord.TICKET_FILING, tickets=self.tickets)
             case "RequestRepository.list_feature_filings":
-                await self.requests.list_feature_filings(self.tickets)
+                await self.requests.list(record=RequestRecord.FEATURE_FILING, features=self.tickets)
             case "RequestStatusRepository.list":
                 await self.statuses.list(1)
             case "RequestStatusRepository.list_planned":
-                await self.statuses.list_planned("3.2.0", 0, 50)
+                await self.statuses.list(record=RequestStatusRecord.PLANNED, release="3.2.0", after=0, limit=50)
             case "RequestStatusRepository.list_declined":
-                await self.statuses.list_declined(0, 50)
+                await self.statuses.list(record=RequestStatusRecord.DECLINED, offset=0, limit=50)
             case "RequestStatusRepository.read_declined_count":
-                await self.statuses.read_declined_count()
+                await self.statuses.read(record=RequestStatusRecord.DECLINED_COUNT)
             case "RequestStatusRepository.list_company_items":
-                await self.statuses.list_company_items(self.of_company)
+                await self.statuses.list(record=RequestStatusRecord.COMPANY_ITEM, listing=self.of_company)
             case "RequestStatusRepository.read_company_counts":
-                await self.statuses.read_company_counts(self.of_company)
+                await self.statuses.read(record=RequestStatusRecord.COMPANY_COUNTS, listing=self.of_company)
             case "RequestStatusRepository.list_notices":
-                await self.statuses.list_notices(self.notice_company, NoticeChannel.APP, 0, 50)
+                await self.statuses.list(
+                    record=RequestStatusRecord.NOTICE,
+                    company=self.notice_company,
+                    channel=NoticeChannel.APP,
+                    offset=0,
+                    limit=50,
+                )
             case "RequestStatusRepository.read_notice_count":
-                await self.statuses.read_notice_count(self.notice_company, NoticeChannel.APP)
+                await self.statuses.read(
+                    record=RequestStatusRecord.NOTICE_COUNT, company=self.notice_company, channel=NoticeChannel.APP
+                )
             case "RequestStatusRepository.read_offer_notice":
-                await self.statuses.read_offer_notice(2, self.notice_company)
+                await self.statuses.read(
+                    record=RequestStatusRecord.OFFER_NOTICE, request=2, company=self.notice_company
+                )
             case "RequestStatusRepository.list_comments":
-                await self.statuses.list_comments(2, self.notice_company)
+                await self.statuses.list(record=RequestStatusRecord.COMMENT, request=2, company=self.notice_company)
             case "RequestStatusRepository.list_webhooks":
-                await self.statuses.list_webhooks(2)
+                await self.statuses.list(record=RequestStatusRecord.WEBHOOK, request=2)
             case "RequestVoteRepository.list":
                 await self.votes.list(1)
             case "RequestVoteRepository.read_vote_count":
-                await self.votes.read_vote_count(1)
+                await self.votes.read(record=RequestVoteRecord.COUNT, request=1)
             case "RequestVoteRepository.list_tallies":
-                await self.votes.list_tallies(self.tickets, self.company)
+                await self.votes.list(record=RequestVoteRecord.TALLY, requests=self.tickets, company=self.company)
             case "RequestVoteRepository.list_lines":
-                await self.votes.list_lines(self.of_company)
+                await self.votes.list(record=RequestVoteRecord.LINE, listing=self.of_company)
             case "RequestVoteRepository.read_line_counts":
-                await self.votes.read_line_counts(self.of_company)
+                await self.votes.read(record=RequestVoteRecord.LINE_COUNTS, listing=self.of_company)
             case "DevOpsAgentRepository.list":
                 await self.agents.list(7)
             case "DevOpsAgentRepository.list_request_numbers":
-                await self.agents.list_request_numbers(0, 50)
+                await self.agents.list(record=AgentRecord.REQUEST_NUMBER, offset=0, limit=50)
             case "DevOpsAgentRepository.read_request_count":
-                await self.agents.read_request_count()
+                await self.agents.read(record=AgentRecord.REQUEST_COUNT)
             case "DevOpsAgentRepository.list_costs":
-                await self.agents.list_costs(self.tickets, self.RATE)
+                await self.agents.list(record=AgentRecord.COST, requests=self.tickets, eur_per_usd=self.RATE)
             case "DevOpsAgentRepository.read_cost_total":
-                await self.agents.read_cost_total(7, self.RATE)
+                await self.agents.read(record=AgentRecord.COST_TOTAL, request=7, eur_per_usd=self.RATE)
             case "DevOpsAgentRepository.list_quality_totals":
-                await self.agents.list_quality_totals(self.now - timedelta(days=7), self.now)
+                await self.agents.list(
+                    record=AgentRecord.QUALITY_TOTALS, period_from=self.now - timedelta(days=7), period_to=self.now
+                )
             case "AuditRepository.list":
                 await self.audit.list(AuditQuery(limit=50))
             case "AuditRepository.list of a kind":
@@ -176,28 +193,30 @@ class MeasuredCalls:
             case "AuditRepository.list of a request":
                 await self.audit.list(AuditQuery(request=7, limit=50))
             case "AuditRepository.read_count":
-                await self.audit.read_count(AuditQuery())
+                await self.audit.read(record=AuditRecord.COUNT, query=AuditQuery())
             case "AuditRepository.read_count of a kind":
-                await self.audit.read_count(AuditQuery(kind=AuditKind.READ))
+                await self.audit.read(record=AuditRecord.COUNT, query=AuditQuery(kind=AuditKind.READ))
             case "AuditRepository.read_count of a request":
-                await self.audit.read_count(AuditQuery(request=7))
+                await self.audit.read(record=AuditRecord.COUNT, query=AuditQuery(request=7))
             case "BudgetRepository.list":
                 await self.budgets.list(7)
             case "BudgetRepository.list_notices":
-                await self.budgets.list_notices((0, 50))
+                await self.budgets.list(record=BudgetRecord.NOTICE, offset=0, limit=50)
             case "BudgetRepository.read_notice_count":
-                await self.budgets.read_notice_count()
+                await self.budgets.read(record=BudgetRecord.NOTICE_COUNT)
             case "BudgetRepository.list_request_notices":
-                await self.budgets.list_request_notices(7)
+                await self.budgets.list(record=BudgetRecord.REQUEST_NOTICE, request=7)
             case "CopyRepository.read_part of the records":
-                await self.copies.read_part(self.run, CopyTool.COPY_BROWSE, "invoice")
+                await self.copies.read(
+                    record=CopyRecord.PART, run_id=self.run, tool=CopyTool.COPY_BROWSE, page="invoice"
+                )
             case "CopyRepository.read_part of the logs":
-                await self.copies.read_part(self.run, CopyTool.COPY_LOGS, None)
+                await self.copies.read(record=CopyRecord.PART, run_id=self.run, tool=CopyTool.COPY_LOGS, page=None)
             case "CopyRepository.read_part of the events":
-                await self.copies.read_part(self.run, CopyTool.COPY_EVENTS, None)
+                await self.copies.read(record=CopyRecord.PART, run_id=self.run, tool=CopyTool.COPY_EVENTS, page=None)
             case "CopyRepository.read_part of the metrics":
-                await self.copies.read_part(self.run, CopyTool.COPY_METRICS, None)
+                await self.copies.read(record=CopyRecord.PART, run_id=self.run, tool=CopyTool.COPY_METRICS, page=None)
             case "CopyRepository.list_copy_reads":
-                await self.copies.list_copy_reads(self.run)
+                await self.copies.list(record=CopyRecord.READ, run_id=self.run)
             case _:
                 raise AssertionError(f"No call is named {name}.")

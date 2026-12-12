@@ -8,6 +8,7 @@ from typing import List
 import pytest
 
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
+from erp_devops.storage.agent.internals.enums import AgentRecord
 from erp_devops.storage.bases.database import Database
 from erp_models.ids.record_id import RecordId
 from tests.storage.agent.devops_agent.helpers import STARTED_AT, a_run
@@ -43,7 +44,7 @@ class TestDevOpsAgentRepositoryCosts:
         await repository.create(a_run("run-2", request=2, started_at=STARTED_AT + timedelta(hours=1)))
         await repository.create(a_run("run-3", request=3, started_at=STARTED_AT + timedelta(hours=2)))
 
-        assert await repository.list_request_numbers(0, 10) == [3, 2, 1]
+        assert await repository.list(record=AgentRecord.REQUEST_NUMBER, offset=0, limit=10) == [3, 2, 1]
 
     async def test_a_new_run_of_a_request_brings_it_back_first(self, database: Database) -> None:
         """Check that a later run of an older request moves that request to the head of the list.
@@ -55,7 +56,7 @@ class TestDevOpsAgentRepositoryCosts:
         await repository.create(a_run("run-2", request=2, started_at=STARTED_AT + timedelta(hours=1)))
         await repository.create(a_run("run-3", request=1, started_at=STARTED_AT + timedelta(hours=2)))
 
-        assert await repository.list_request_numbers(0, 10) == [1, 2]
+        assert await repository.list(record=AgentRecord.REQUEST_NUMBER, offset=0, limit=10) == [1, 2]
 
     async def test_a_request_with_several_runs_is_listed_once(self, database: Database) -> None:
         """Check that a request that has three runs is listed one time.
@@ -66,7 +67,7 @@ class TestDevOpsAgentRepositoryCosts:
         for number in range(3):
             await repository.create(a_run(f"run-{number}", request=1, started_at=STARTED_AT + timedelta(hours=number)))
 
-        assert await repository.list_request_numbers(0, 10) == [1]
+        assert await repository.list(record=AgentRecord.REQUEST_NUMBER, offset=0, limit=10) == [1]
 
     @pytest.mark.parametrize(
         ("offset", "limit", "expected"),
@@ -89,7 +90,7 @@ class TestDevOpsAgentRepositoryCosts:
                 a_run(f"run-{number}", request=number, started_at=STARTED_AT + timedelta(hours=number))
             )
 
-        assert await repository.list_request_numbers(offset, limit) == expected
+        assert await repository.list(record=AgentRecord.REQUEST_NUMBER, offset=offset, limit=limit) == expected
 
     async def test_the_requests_are_counted(self, database: Database) -> None:
         """Check that the count is zero at first, then counts each request once however many runs it has.
@@ -97,12 +98,12 @@ class TestDevOpsAgentRepositoryCosts:
             database (Database): The open database of the test.
         """
         repository = DevOpsAgentRepository(database)
-        assert await repository.read_request_count() == 0
+        assert await repository.read(record=AgentRecord.REQUEST_COUNT) == 0
         await repository.create(a_run("run-1", request=1))
         await repository.create(a_run("run-2", request=1))
         await repository.create(a_run("run-3", request=2))
 
-        assert await repository.read_request_count() == 2
+        assert await repository.read(record=AgentRecord.REQUEST_COUNT) == 2
 
     async def test_the_costs_are_listed_in_recorded_order_for_the_requests_asked(self, database: Database) -> None:
         """Check that the costs of the request asked are listed with their kind and turns, in recorded order.
@@ -114,7 +115,7 @@ class TestDevOpsAgentRepositoryCosts:
         await repository.create(a_run("run-1", request=2))
         await repository.create(a_run("run-2", request=1, workflow="build", turns=9))
 
-        costs = await repository.list_costs([1], self.RATE)
+        costs = await repository.list(record=AgentRecord.COST, requests=[1], eur_per_usd=self.RATE)
 
         assert [(cost.run_id, cost.request_id, cost.kind, cost.turns) for cost in costs] == [
             (RecordId(value="run-3"), 1, "triage", 4),
@@ -130,7 +131,7 @@ class TestDevOpsAgentRepositoryCosts:
         await repository.create(a_run("run-1", request=1, cost_usd=Decimal("0.5")))
         await repository.create(a_run("run-2", request=1, cost_usd=Decimal("0.42")))
 
-        costs = await repository.list_costs([1], self.RATE)
+        costs = await repository.list(record=AgentRecord.COST, requests=[1], eur_per_usd=self.RATE)
 
         assert [cost.cost_eur for cost in costs] == [Decimal("0.43"), Decimal("0.36")]
 
@@ -139,7 +140,10 @@ class TestDevOpsAgentRepositoryCosts:
         Args:
             database (Database): The open database of the test.
         """
-        assert await DevOpsAgentRepository(database).list_costs([], self.RATE) == []
+        assert (
+            await DevOpsAgentRepository(database).list(record=AgentRecord.COST, requests=[], eur_per_usd=self.RATE)
+            == []
+        )
 
     async def test_the_total_is_the_sum_of_the_rounded_runs(self, database: Database) -> None:
         """Check that the total adds the runs after each is rounded, so that small costs do not add up.
@@ -151,7 +155,7 @@ class TestDevOpsAgentRepositoryCosts:
             await repository.create(a_run(f"run-{number}", request=1, cost_usd=Decimal("0.004")))
             await repository.create(a_run(f"run-b{number}", request=1, cost_usd=Decimal("0.5")))
 
-        total = await repository.read_cost_total(1, Decimal("1"))
+        total = await repository.read(record=AgentRecord.COST_TOTAL, request=1, eur_per_usd=Decimal("1"))
 
         assert total == Decimal("1.50")
 
@@ -164,16 +168,20 @@ class TestDevOpsAgentRepositoryCosts:
         for number, cost in enumerate(("0.5", "0.42", "0.333", "0.007")):
             await repository.create(a_run(f"run-{number}", request=1, cost_usd=Decimal(cost)))
 
-        costs = await repository.list_costs([1], self.RATE)
+        costs = await repository.list(record=AgentRecord.COST, requests=[1], eur_per_usd=self.RATE)
 
-        assert await repository.read_cost_total(1, self.RATE) == sum((cost.cost_eur for cost in costs), Decimal("0"))
+        assert await repository.read(record=AgentRecord.COST_TOTAL, request=1, eur_per_usd=self.RATE) == sum(
+            (cost.cost_eur for cost in costs), Decimal("0")
+        )
 
     async def test_a_request_without_a_run_costs_zero(self, database: Database) -> None:
         """Check that a request with no run has a total of ``0.00``.
         Args:
             database (Database): The open database of the test.
         """
-        total = await DevOpsAgentRepository(database).read_cost_total(1, self.RATE)
+        total = await DevOpsAgentRepository(database).read(
+            record=AgentRecord.COST_TOTAL, request=1, eur_per_usd=self.RATE
+        )
 
         assert str(total) == "0.00"
 
@@ -186,7 +194,9 @@ class TestDevOpsAgentRepositoryCosts:
         await repository.create(a_run("run-1", request=1, cost_usd=Decimal("1")))
         await repository.create(a_run("run-2", request=2, cost_usd=Decimal("2")))
 
-        assert await repository.read_cost_total(2, Decimal("1")) == Decimal("2.00")
+        assert await repository.read(record=AgentRecord.COST_TOTAL, request=2, eur_per_usd=Decimal("1")) == Decimal(
+            "2.00"
+        )
 
     @pytest.mark.parametrize(
         "operation", ["list_request_numbers", "read_request_count", "list_costs", "read_cost_total"]
@@ -205,13 +215,13 @@ class TestDevOpsAgentRepositoryCosts:
         with caplog.at_level(logging.DEBUG):
             match operation:
                 case "list_request_numbers":
-                    await repository.list_request_numbers(0, 10)
+                    await repository.list(record=AgentRecord.REQUEST_NUMBER, offset=0, limit=10)
                 case "read_request_count":
-                    await repository.read_request_count()
+                    await repository.read(record=AgentRecord.REQUEST_COUNT)
                 case "list_costs":
-                    await repository.list_costs([1], self.RATE)
+                    await repository.list(record=AgentRecord.COST, requests=[1], eur_per_usd=self.RATE)
                 case _:
-                    await repository.read_cost_total(1, self.RATE)
+                    await repository.read(record=AgentRecord.COST_TOTAL, request=1, eur_per_usd=self.RATE)
 
         first = self.ours(caplog)[0]
         assert first.levelno == logging.INFO
