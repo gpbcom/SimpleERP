@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import List
 
-from erp_devops.storage.bases.exceptions import SEDatabaseRefusedError
+from common_storage_lib.database.exceptions import SEDatabaseRefusedError
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.records.request.notice.notice import RequestNotice
 

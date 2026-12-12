@@ -4,20 +4,24 @@ from __future__ import annotations
 import asyncio
 from logging import Logger
 from pathlib import Path
-from typing import Optional
+from typing import ClassVar, Optional
 
 # First-party imports
+from common_storage_lib.database.exceptions import SEDatabaseMigrationError
+from common_storage_lib.database.migrator import Migrator
+from common_storage_lib.database.settings import DatabaseSettings
 from erp_devops.service.runnables.async_runnable import AsyncRunnable
 from erp_devops.storage.bases.database import Database
-from erp_devops.storage.bases.exceptions import SEDatabaseMigrationError
-from erp_devops.storage.migrations.migrator import Migrator
-from erp_models.configuration.platform.database import DatabaseConfig
+from erp_models.configuration.platform.database_choice import DatabaseChoice
 
 
 class DatabaseJob(AsyncRunnable):
     """Migrate the DevOps database with its owner, then open the pool of the service user (D593).
 
     Attributes:
+        SCHEMA (ClassVar[str]): The schema, and the revisions folder, of the service.
+        choice (DatabaseChoice): The database the service names in its configuration.
+        settings (DatabaseSettings): The library's settings, which declare the database.
         config (DatabaseConfig): Where the database is, its users and its pool.
         secrets_dir (Path): The folder of the password files.
         database (Database): The database of the service user, not open until ``initialize`` has migrated.
@@ -32,26 +36,35 @@ class DatabaseJob(AsyncRunnable):
         - ``close`` is safe before ``initialize`` and after a failed one.
     """
 
+    SCHEMA: ClassVar[str] = "devops"
+
     def __init__(
         self,
-        config: DatabaseConfig,
+        choice: DatabaseChoice,
         secrets_dir: Path,
         database: Optional[Database] = None,
+        settings: Optional[DatabaseSettings] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Initialise the job, without connecting.
 
         Args:
-            config (DatabaseConfig): Where the database is, its users and its pool.
+            choice (DatabaseChoice): The database the service names in its configuration.
             secrets_dir (Path): The folder of the password files.
             database (Optional[Database]): The database to open, or one built from the configuration.
+            settings (Optional[DatabaseSettings]): The settings that declare the database, or the library's own.
             logger (Optional[Logger]): Logger instance.
+
+        Raises:
+            SEDatabaseSettingsError: When the choice names no declared database.
         """
         super().__init__(logger)
-        self.config = config
+        self.choice = choice
+        self.settings = settings if settings is not None else DatabaseSettings()
+        self.config = self.settings.config(choice)
         self.secrets_dir = secrets_dir
-        self.database = database if database is not None else Database(config, secrets_dir)
-        self.migrator = Migrator(config.service_user, config.loader_user)
+        self.database = database if database is not None else Database(self.config, secrets_dir)
+        self.migrator = Migrator(self.SCHEMA, self.config.service_user, self.config.loader_user)
         self.closed = asyncio.Event()
 
     ############################

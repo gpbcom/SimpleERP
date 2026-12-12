@@ -129,17 +129,21 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
   (D576).
 - What several business domains share is a library under `backend/shared/`, imported by the services; a service never
   imports another service. The one-service-per-entity and one-repository-per-entity rules do not apply to the libraries.
-- **The tables are in one library, `common-storage-lib`** (`backend/shared/common-storage-lib/`, specified, not built yet:
-  [T1.57](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#t1-57)), between the `storage` layer of every service
-  and `erp_models`. It holds the tables, the database settings, the migrations and the adapters, and the closed `devops`
-  service may import it ([D601](../../specs/06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)).
+- **The tables are in one library, `common-storage-lib`** (`backend/shared/common-storage-lib/`, package
+  `common_storage_lib`), between the `storage` layer of every service and `erp_models`. It holds the tables
+  (`tables/`), the database and its settings (`database/`, with `conf/databases.yaml`), the migrations
+  (`migrations/<schema>/versions/`) and the adapters (`adapters/`), one per table, which turn a model into rows and rows
+  into a model ([D601](../../specs/06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)).
+  Only the `storage/` layer of a service and the startup job of its `service/jobs/database_job.py` may import it, and
+  `importers.yaml` lists the packages allowed to import each part (`devops`, `outbox` and `source`). The `api` and
+  `service` layers never import it, and `erp_models` never does.
 - **A repository has only `create`, `read`, `update`, `delete` and `list`** (specified, not built yet:
-  [T1.76](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#t1-76)). What else it did is a typed option of one of
+  [T1.76](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md)). What else it did is a typed option of one of
   the five, whose `TypedDict` is in the `internals/` folder beside the repository, as
   `storage/agent/internals/devops_agent/list.py`
   ([D602](../../specs/06-decisions/technical/d602-repositories-have-five-operations-only.md)).
 - **One layout for the `api` layer** (specified, not built yet:
-  [T1.75](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#t1-75)): beside `app.py`, `dependencies.py`, `lifespan.py`
+  [T1.75](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md)): beside `app.py`, `dependencies.py`, `lifespan.py`
   and `v1/`, it holds only `exception_handlers/`, `error_handlers/`, `middlewares/` and `ai/`
   ([D600](../../specs/06-decisions/technical/d600-one-layout-for-the-api-layer.md)).
 - **One folder per entity, in the back end and the front ends** ([D580](../../specs/06-decisions/technical/d580-one-folder-per-entity.md)).
@@ -202,7 +206,7 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
   private GitOps repository of the hosted clusters (D420). The closed `devops` service keeps its own copies of the two bases,
   in `service/bases/`, `storage/bases/` and `utils/entities/`, in the same shape, because it may not link AGPL code (D388,
   D576, D581). Its models are in `erp_models`, as every other service's.
-- Left out of the layout: a shared storage library, shared Docker base images, a single root `tests/`, `__main__.py` and
+- Left out of the layout: shared Docker base images, a single root `tests/`, `__main__.py` and
   console scripts (D576).
 
 Decided in [D438](../../specs/06-decisions/technical/d438-repository-layout.md), revised by

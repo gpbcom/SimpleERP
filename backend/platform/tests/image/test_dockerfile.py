@@ -21,6 +21,12 @@ class TestDockerfile:
         assert "apt-get upgrade" in stage
         assert stage.index("apt-get update") < stage.index("apt-get upgrade")
 
+    def test_the_build_stage_copies_the_common_storage_library_project_file(self) -> None:
+        """Check that the build stage copies the library ``pyproject.toml`` like every workspace member."""
+        build = self.DOCKERFILE.read_text(encoding="utf-8").split("FROM ")[1]
+
+        assert "COPY backend/shared/common-storage-lib/pyproject.toml backend/shared/common-storage-lib/\n" in build
+
     def test_the_runtime_stage_removes_the_apt_lists(self) -> None:
         assert "/var/lib/apt/lists/*" in self.runtime_stage()
 

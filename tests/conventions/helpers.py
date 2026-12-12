@@ -91,9 +91,27 @@ NO_ENTITY_FOLDERS: Dict[str, str] = {
     "backend/devops/src/erp_devops/service/exceptions": "The service error families span entities, each by its domain.",
     "backend/devops/tests/service/exceptions": "The tests of the service error families are about no entity.",
     "backend/devops/src/erp_devops/storage/exceptions": "The storage error families span entities, each by its domain.",
+    **{
+        f"backend/shared/common-storage-lib/{kind}/{folder}": reason
+        for kind, library in (("src/common_storage_lib", "library"), ("tests", "tests of the library"))
+        for folder, reason in (
+            ("database", f"The engine and the sessions of the {library} are about no entity."),
+            ("columns", f"The column types of the {library} are about no entity."),
+            ("tables/base", f"The table bases of the {library} are about no entity."),
+            ("adapters/base", f"The adapter bases of the {library} are about no entity."),
+        )
+    },
 }
 # The names an Alembic revision holds at module level, and the folder that alone may hold them (D596).
-MIGRATION_VERSIONS_PARTS: Tuple[str, ...] = ("storage", "migrations", "versions")
+# The library revisions are in ``common_storage_lib/migrations/<schema>/versions``: ``*`` is any schema (D601).
+MIGRATION_VERSIONS_PARTS: Tuple[str, ...] = ("migrations", "*", "versions")
+# The storage library (D601): the one place that declares the tables, the engine and the migrations.
+STORAGE_LIBRARY: str = "backend/shared/common-storage-lib"
+STORAGE_LIBRARY_PACKAGE: str = "common_storage_lib"
+# The file that lists, by schema, the packages that import the tables and the adapters of that schema.
+STORAGE_IMPORTERS_FILE: str = "backend/shared/common-storage-lib/importers.yaml"
+# The one file of a service, relative to its package, that may import the library outside ``storage/``.
+STARTUP_JOB_FILE: str = "service/jobs/database_job.py"
 REVISION_VARIABLES: FrozenSet[str] = frozenset({"revision", "down_revision", "branch_labels", "depends_on"})
 REVISION_FUNCTIONS: FrozenSet[str] = frozenset({"upgrade", "downgrade"})
 
@@ -120,10 +138,17 @@ DOMAIN_AREAS: Dict[str, FrozenSet[str]] = {
         for area in ("backend/devops/src/erp_devops/service", "backend/devops/tests/service")
     },
     **{
-        area: frozenset(
-            {"github", "request", "agent", "spend", "copy", "platform", "bases", "exceptions", "tables", "migrations"}
-        )
+        area: frozenset({"github", "request", "agent", "spend", "copy", "platform", "bases", "exceptions"})
         for area in ("backend/devops/src/erp_devops/storage", "backend/devops/tests/storage")
+    },
+    **{
+        f"backend/shared/common-storage-lib/{kind}/{layer}/{schema}": frozenset(domains)
+        for kind in ("src/common_storage_lib", "tests")
+        for layer in ("tables", "adapters")
+        for schema, domains in (
+            ("devops", ("agent", "copy", "github", "platform", "request", "spend")),
+            ("source", ("copy",)),
+        )
     },
     **{
         area: frozenset({"github", "request", "agent", "spend", "copy", "platform"})
@@ -233,6 +258,20 @@ def service_folders(root: Path) -> List[Path]:
     )
 
 
+def is_migration_versions_folder(parts: Tuple[str, ...]) -> bool:
+    """Tell whether folder names are ``migrations/<schema>/versions``, the ``*`` of the pattern being any one name.
+
+    Args:
+        parts (Tuple[str, ...]): The folder names, from the package folder down to the file's folder.
+
+    Returns:
+        bool: ``True`` when they match ``MIGRATION_VERSIONS_PARTS``.
+    """
+    return len(parts) == len(MIGRATION_VERSIONS_PARTS) and all(
+        want in ("*", part) for want, part in zip(MIGRATION_VERSIONS_PARTS, parts, strict=True)
+    )
+
+
 def service_source_folders(root: Path) -> List[Path]:
     """Return the ``src/`` folder of every service of a tree that has one.
 
@@ -243,6 +282,38 @@ def service_source_folders(root: Path) -> List[Path]:
         List[Path]: The ``src/`` folder of each service that has one.
     """
     return [source for folder in service_folders(root) if (source := folder / "src").is_dir()]
+
+
+def backend_source_files(root: Path) -> List[Path]:
+    """Return every Python file of the ``src/`` folders of ``backend/`` in a tree, sorted.
+
+    Args:
+        root (Path): The root of the tree.
+
+    Returns:
+        List[Path]: The files, without the folders of ``SKIPPED_FOLDERS``.
+    """
+    backend = root / BACKEND_FOLDER
+    if not backend.is_dir():
+        return []
+    return sorted(
+        path
+        for path in backend.rglob("*.py")
+        if "src" in path.relative_to(backend).parts[:-1] and not SKIPPED_FOLDERS & set(path.relative_to(root).parts)
+    )
+
+
+def write_tree(root: Path, files: Dict[str, str]) -> None:
+    """Write small files into a tree, creating their folders.
+
+    Args:
+        root (Path): The root of the tree.
+        files (Dict[str, str]): The text of each file, by its path relative to the root.
+    """
+    for name, text in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
 
 
 def package_folders(root: Path) -> List[Path]:

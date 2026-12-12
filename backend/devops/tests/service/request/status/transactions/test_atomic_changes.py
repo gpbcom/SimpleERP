@@ -5,10 +5,10 @@ from typing import Callable
 
 import pytest
 
+from common_storage_lib.database.exceptions import SEDatabaseRefusedError
 from erp_devops.service.request.exceptions import SERequestStatusTransitionError
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.bases.database import Database
-from erp_devops.storage.bases.exceptions import SEDatabaseRefusedError
 from erp_devops.storage.request.request import RequestRepository
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_devops.storage.request.vote import RequestVoteRepository

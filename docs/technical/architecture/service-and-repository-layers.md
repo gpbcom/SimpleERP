@@ -69,6 +69,11 @@ flowchart LR
 - **The database is the one place of the data** ([D593](../../specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)).
   A service writes several repositories in one unit of work with `Database.transaction()`: the block commits when it
   ends well, and a nested call joins the open transaction. The service opens it, not the repositories.
+- **A repository holds its queries and converts through the adapters** ([D601](../../specs/06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)).
+  Its tables, database settings and migrations are in `common-storage-lib`, which every service's storage layer may
+  import. A write is `_add(adapter.to_rows(...))`, and a read is `_records`, then the adapter's `to_model`. The adapter
+  of a table is the only code that knows both the table and its model. The service's `Database` subclasses the library's
+  `Database`, and its startup job, `service/jobs/database_job.py`, opens it.
 - Every `<Entity>Service` implements `create`, `get`, `update`, `delete` and `list`, as `async` methods. `get` returns the
   resource or `None`, which the router answers 404. A single resource is read with `get(None)`.
 - Blocking work sits in private sync helpers, called through `asyncio.to_thread`. Sync methods are declared before the

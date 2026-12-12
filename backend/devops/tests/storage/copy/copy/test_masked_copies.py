@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import asyncio
+from typing import Dict
 
 import pytest
+from pydantic import JsonValue
 
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.copy.copy import CopyRepository
@@ -107,6 +109,31 @@ class TestMaskedCopies:
         stored = await copies.read(RecordId(value="run-1"))
         assert stored is not None
         assert stored.records == {"customers": [{"id": "CU-1"}], "invoices": []}
+
+    @pytest.mark.parametrize(
+        "update",
+        [
+            {"records": {"customers": [{"id": "CU-1", "tags": [], "extra": {}, "note": None}]}},
+            {"events": [{"kind": "invoice.failed", "details": {}, "causes": [], "trace": None}]},
+            {"records": {"settings": [{"nested": {"list": [], "object": {}, "null": None, "flag": False}}]}},
+            {"events": [{"kind": "a", "count": 0, "ratio": 0.5}, {"kind": "b", "count": 1, "ratio": 1.0}]},
+        ],
+        ids=["record-values", "event-values", "nested-values", "several-events"],
+    )
+    async def test_empty_lists_empty_objects_and_nulls_of_the_values_are_read_back(
+        self, copies: CopyRepository, update: Dict[str, JsonValue]
+    ) -> None:
+        """Check that records and events with an empty list, an empty object or a null are read back equal.
+
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+            update (Dict[str, JsonValue]): The records or events that replace the ones of the copy.
+        """
+        copy = a_copy().model_copy(update=update)
+
+        await copies.create(copy)
+
+        assert await copies.read(RecordId(value="run-1")) == copy
 
     async def test_a_held_copy_without_content_is_read_back(self, copies: CopyRepository) -> None:
         """Check that a copy held for a person, with no records, logs, events or metrics, is read back equal.

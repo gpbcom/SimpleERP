@@ -34,7 +34,7 @@ class ImportGroupScanner:
     STANDARD: ClassVar[str] = "# Standard library imports"
     THIRD_PARTY: ClassVar[str] = "# Third-party imports"
     FIRST_PARTY: ClassVar[str] = "# First-party imports"
-    FIRST_PARTY_NAMESPACES: ClassVar[Tuple[str, ...]] = ("tests", "backend")
+    FIRST_PARTY_NAMESPACES: ClassVar[Tuple[str, ...]] = ("tests", "backend", "common_storage_lib")
     FIRST_PARTY_PREFIX: ClassVar[str] = "erp_"
 
     def __init__(self, root: Path) -> None:

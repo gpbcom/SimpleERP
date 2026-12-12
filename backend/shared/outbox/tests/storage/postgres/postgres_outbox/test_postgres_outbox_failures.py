@@ -6,7 +6,12 @@ import pytest
 from sqlalchemy import Connection
 
 from backend.shared.outbox.tests.outbox_database.outbox_database import OutboxDatabase
-from backend.shared.outbox.tests.storage.postgres.helpers import an_envelope, closed_port, error_texts
+from backend.shared.outbox.tests.storage.postgres.helpers import (
+    an_envelope,
+    closed_port,
+    count_values,
+    error_texts,
+)
 from erp_models.exceptions.errors import SEOutboxStoreError
 from erp_outbox.storage.postgres.postgres_outbox import PostgresOutboxStore
 
@@ -73,6 +78,24 @@ class TestPostgresOutboxFailures:
         store.add(connection, envelope)
         with pytest.raises(SEOutboxStoreError):
             store.add(connection, envelope)
+
+    def test_a_refused_duplicate_leaves_the_value_rows_of_the_first_event_alone(
+        self, store: PostgresOutboxStore, connection: Connection, schema: str
+    ) -> None:
+        """Check that a refused duplicate adds no value row, and keeps those of the event written first.
+
+        Args:
+            store (PostgresOutboxStore): The store of the test, on its own schema.
+            connection (Connection): The caller's connection, with the ``customers`` and outbox tables created.
+            schema (str): The schema of the test.
+        """
+        envelope = an_envelope(payload={"a": 1, "b": []})
+        store.add(connection, envelope)
+        store.commit(connection)
+        with pytest.raises(SEOutboxStoreError):
+            store.add(connection, envelope)
+        connection.rollback()
+        assert count_values(connection, schema) == 2
 
     def test_a_refused_duplicate_leaks_no_payload_in_the_logs_nor_in_the_errors(
         self, store: PostgresOutboxStore, connection: Connection, caplog: pytest.LogCaptureFixture

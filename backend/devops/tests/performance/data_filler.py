@@ -58,13 +58,18 @@ class DataFiller:
         "FROM generate_series(1, 100000) AS i",
         "INSERT INTO devops.masked_copy (run_id, company_id, country, state, record_types, refreshed_at) "
         "VALUES ('copy-run', 'C1', 'FR', 'ready', ARRAY['invoice','customer','product','payment'], now())",
-        "INSERT INTO devops.masked_copy_record (run_id, record_type, position, content) "
-        "SELECT 'copy-run', (ARRAY['invoice','customer','product','payment'])[1 + i % 4], i, "
-        "jsonb_build_object('n', i) FROM generate_series(1, 100000) AS i",
+        "INSERT INTO devops.masked_copy_record (run_id, record_type, position) "
+        "SELECT 'copy-run', (ARRAY['invoice','customer','product','payment'])[1 + i % 4], i / 4 "
+        "FROM generate_series(0, 99999) AS i",
+        "INSERT INTO devops.masked_copy_record_value (run_id, record_type, position, path, kind, number_value) "
+        "SELECT 'copy-run', (ARRAY['invoice','customer','product','payment'])[1 + i % 4], i / 4, '/n', 'number', i "
+        "FROM generate_series(0, 99999) AS i",
         "INSERT INTO devops.masked_copy_log (run_id, position, line) "
         "SELECT 'copy-run', i, 'line ' || i FROM generate_series(1, 100000) AS i",
-        "INSERT INTO devops.masked_copy_event (run_id, position, content) "
-        "SELECT 'copy-run', i, jsonb_build_object('n', i) FROM generate_series(1, 100000) AS i",
+        "INSERT INTO devops.masked_copy_event (run_id, position) "
+        "SELECT 'copy-run', i FROM generate_series(0, 99999) AS i",
+        "INSERT INTO devops.masked_copy_event_value (run_id, position, path, kind, number_value) "
+        "SELECT 'copy-run', i, '/n', 'number', i FROM generate_series(0, 99999) AS i",
         "INSERT INTO devops.masked_copy_metric (run_id, name, value) "
         "SELECT 'copy-run', 'metric-' || i, i FROM generate_series(1, 100000) AS i",
         "INSERT INTO devops.copy_read (run_id, company_id, tool, outcome, read_at) "

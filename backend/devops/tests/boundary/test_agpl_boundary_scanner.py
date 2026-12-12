@@ -15,6 +15,14 @@ class TestAgplBoundaryScanner:
         "backend/models/src/erp_models/__init__.py": "",
         "backend/models/src/erp_models/ids.py": "\n".join(f"model_value_{number} = {number}" for number in range(30))
         + "\n",
+        "backend/shared/common-storage-lib/pyproject.toml": (
+            '[project]\nname = "common-storage-lib"\nversion = "0.1.0"\n'
+        ),
+        "backend/shared/common-storage-lib/src/common_storage_lib/__init__.py": "",
+        "backend/shared/common-storage-lib/src/common_storage_lib/ids.py": "\n".join(
+            f"library_value_{number} = {number}" for number in range(30)
+        )
+        + "\n",
         "backend/shared/outbox/pyproject.toml": '[project]\nname = "erp-outbox"\nversion = "0.1.0"\n',
         "backend/shared/outbox/src/erp_outbox/__init__.py": "",
     }
@@ -205,8 +213,72 @@ class TestAgplBoundaryScanner:
             "backend/models/src/erp_models/ids.py."
         ]
 
-    def test_the_allowed_packages_are_the_closed_service_and_erp_models(self) -> None:
-        assert frozenset({"erp_devops", "erp_models"}) == AgplBoundaryScanner.ALLOWED_PACKAGES
+    @pytest.mark.parametrize(
+        "source",
+        [
+            "import common_storage_lib\n",
+            "from common_storage_lib.database.database import Database\n",
+            "import common_storage_lib.tables.devops\n",
+        ],
+    )
+    def test_an_import_of_common_storage_lib_is_not_an_offender(
+        self, closed: Path, models_agpl: Path, source: str
+    ) -> None:
+        write(closed, {"src/erp_devops/loader.py": source})
+        assert self.scan(closed, models_agpl) == []
 
-    def test_the_allowed_projects_are_erp_models(self) -> None:
-        assert frozenset({"erp-models"}) == AgplBoundaryScanner.ALLOWED_PROJECTS
+    @pytest.mark.parametrize("name", ["common-storage-lib", "common_storage_lib", "Common.Storage.Lib"])
+    def test_a_dependency_on_common_storage_lib_is_not_an_offender(
+        self, closed: Path, models_agpl: Path, name: str
+    ) -> None:
+        write(closed, {"pyproject.toml": f'[project]\nname = "erp-devops"\ndependencies = ["{name}>=0.1"]\n'})
+        assert self.scan(closed, models_agpl) == []
+
+    def test_a_workspace_source_naming_common_storage_lib_is_not_an_offender(
+        self, closed: Path, models_agpl: Path
+    ) -> None:
+        write(
+            closed,
+            {
+                "pyproject.toml": (
+                    '[project]\nname = "erp-devops"\ndependencies = []\n'
+                    "[tool.uv.sources]\ncommon-storage-lib = { workspace = true }\n"
+                )
+            },
+        )
+        assert self.scan(closed, models_agpl) == []
+
+    def test_an_import_of_the_outbox_is_still_reported_with_common_storage_lib_allowed(
+        self, closed: Path, models_agpl: Path
+    ) -> None:
+        write(closed, {"src/erp_devops/loader.py": "import common_storage_lib\nfrom erp_outbox.relay import Relay\n"})
+        assert self.scan(closed, models_agpl) == ["src/erp_devops/loader.py: imports the AGPL package erp_outbox."]
+
+    def test_a_dependency_on_erp_outbox_is_still_refused_with_common_storage_lib_allowed(
+        self, closed: Path, models_agpl: Path
+    ) -> None:
+        write(
+            closed,
+            {
+                "pyproject.toml": (
+                    '[project]\nname = "erp-devops"\n'
+                    'dependencies = ["erp-models", "common-storage-lib", "erp-outbox"]\n'
+                )
+            },
+        )
+        assert self.scan(closed, models_agpl) == [
+            "pyproject.toml: depends on the AGPL project erp-outbox (backend/shared/outbox/pyproject.toml)."
+        ]
+
+    def test_a_whole_file_copy_of_a_common_storage_lib_file_is_still_an_offender(
+        self, closed: Path, models_agpl: Path
+    ) -> None:
+        relative = "backend/shared/common-storage-lib/src/common_storage_lib/ids.py"
+        write(closed, {"src/erp_devops/ids.py": self.MODELS_FILES[relative]})
+        assert self.scan(closed, models_agpl) == [f"src/erp_devops/ids.py: is a copy of the AGPL file {relative}."]
+
+    def test_the_allowed_packages_are_the_closed_service_erp_models_and_common_storage_lib(self) -> None:
+        assert frozenset({"erp_devops", "erp_models", "common_storage_lib"}) == AgplBoundaryScanner.ALLOWED_PACKAGES
+
+    def test_the_allowed_projects_are_erp_models_and_common_storage_lib(self) -> None:
+        assert frozenset({"erp-models", "common-storage-lib"}) == AgplBoundaryScanner.ALLOWED_PROJECTS

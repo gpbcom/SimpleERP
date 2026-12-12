@@ -72,4 +72,4 @@ class TestDatabasePackages:
             entry["name"] for entry in lock["package"] if "editable" in entry["source"] or "virtual" in entry["source"]
         }
         used = {item["name"] for item in self.lock_entry("devops")["dependencies"]}
-        assert used & workspace == {"erp-models"}
+        assert used & workspace == {"erp-models", "common-storage-lib"}

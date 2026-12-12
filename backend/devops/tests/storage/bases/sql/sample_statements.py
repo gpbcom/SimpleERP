@@ -1,16 +1,17 @@
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List, Optional, Type
 
 import sqlalchemy
 from sqlalchemy import RowMapping
 
+from common_storage_lib.tables.base.table import TableBase
 from erp_devops.storage.bases.sql import SqlRepository
 from erp_models.base.no_payload import NoPayload
 
 
 class SampleSqlRepository(SqlRepository[str, str, str, NoPayload, str]):
-    """A concrete repository for the tests: its three helpers are public, and every operation is unsupported."""
+    """A concrete repository for the tests: its five helpers are public, and every operation is unsupported."""
 
     async def all_rows(self, statement: sqlalchemy.Executable) -> List[RowMapping]:
         """Run a statement and read every row.
@@ -44,6 +45,29 @@ class SampleSqlRepository(SqlRepository[str, str, str, NoPayload, str]):
             The number of rows the statement changed.
         """
         return await self._run(statement)
+
+    async def add_rows(self, rows: List[TableBase]) -> int:
+        """Add rows of tables, one statement per table.
+
+        Args:
+            rows (List[TableBase]): The rows to add.
+
+        Returns:
+            The number of rows added.
+        """
+        return await self._add(rows)
+
+    async def read_records[RowT: TableBase](self, table: Type[RowT], statement: sqlalchemy.Select) -> List[RowT]:
+        """Run a select of whole rows of a table.
+
+        Args:
+            table (Type[RowT]): The table class of the rows.
+            statement (sqlalchemy.Select): The select to run.
+
+        Returns:
+            The rows as instances of the table class.
+        """
+        return await self._records(table, statement)
 
     async def create(self, payload: str) -> str:
         """Refuse to create a record.

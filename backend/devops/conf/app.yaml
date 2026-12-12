@@ -33,18 +33,10 @@ triage_targets:
     acknowledge_within_h: null
     resolve_within_h: null
     resolve_at_next_release: true
+# The other settings of the database are in conf/databases.yaml of the common storage library.
 database:
-  host: localhost
-  port: 5432
   name: devops
-  owner_user: devops-owner
-  service_user: devops-service
-  loader_user: devops-loader
-  owner_password_key: database/owner-password
-  service_password_key: database/service-password
-  pool_size: 10
-  pool_timeout_s: 10
-  connect_timeout_s: 10
+  host: null
 copies:
   masking_catalog_path: conf/catalogs/masking.yaml
   health_data_sectors:

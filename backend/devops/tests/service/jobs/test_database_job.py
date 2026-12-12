@@ -8,11 +8,14 @@ from typing import AsyncIterator
 import pytest
 import sqlalchemy
 
+from common_storage_lib.database.exceptions import SEDatabaseError, SEDatabaseMigrationError, SEDatabaseSettingsError
+from common_storage_lib.database.migrator import Migrator
+from common_storage_lib.database.settings import DatabaseSettings
 from erp_devops.service.jobs.database_job import DatabaseJob
 from erp_devops.service.runnables.async_runnable import AsyncRunnable
 from erp_devops.storage.bases.database import Database
-from erp_devops.storage.bases.exceptions import SEDatabaseError
 from erp_models.configuration.platform.database import DatabaseConfig
+from erp_models.configuration.platform.database_choice import DatabaseChoice
 from tests.support.postgres.postgres_server import PostgresServer
 
 
@@ -45,28 +48,95 @@ class TestDatabaseJob:
         """
         assert [isinstance(job.database, Database), job.database.engine] == [True, None]
 
-    def test_it_uses_the_database_it_is_given(self, database_config: DatabaseConfig, secrets_dir: Path) -> None:
+    def test_it_uses_the_database_it_is_given(
+        self,
+        database_config: DatabaseConfig,
+        database_choice: DatabaseChoice,
+        database_settings: DatabaseSettings,
+        secrets_dir: Path,
+    ) -> None:
         """Check that the job uses the database it is given.
 
         Args:
             database_config (DatabaseConfig): The configuration of the database.
+            database_choice (DatabaseChoice): The choice that names it.
+            database_settings (DatabaseSettings): The settings that declare it.
             secrets_dir (Path): The folder of the secrets.
         """
         database = Database(database_config, secrets_dir)
-        assert DatabaseJob(database_config, secrets_dir, database).database is database
+        job = DatabaseJob(database_choice, secrets_dir, database, database_settings)
+        assert job.database is database
+
+    def test_its_configuration_is_the_one_the_settings_give_for_the_choice(
+        self, job: DatabaseJob, blank_database_settings: DatabaseSettings, blank_database_choice: DatabaseChoice
+    ) -> None:
+        """Check that the job holds the configuration that its settings give for its choice.
+
+        Args:
+            job (DatabaseJob): The job on a blank database.
+            blank_database_settings (DatabaseSettings): The settings that declare the blank database.
+            blank_database_choice (DatabaseChoice): The choice that names it.
+        """
+        assert job.settings is blank_database_settings
+        assert job.config == blank_database_settings.config(blank_database_choice)
+
+    def test_it_builds_the_migrator_of_the_devops_schema_with_the_users_of_its_configuration(
+        self, job: DatabaseJob
+    ) -> None:
+        """Check that the migrator is the one of the ``devops`` schema, for the service and loader users.
+
+        Args:
+            job (DatabaseJob): The job on a blank database.
+        """
+        assert isinstance(job.migrator, Migrator)
+        assert [job.SCHEMA, job.migrator.schema, job.migrator.service_user, job.migrator.loader_user] == [
+            "devops",
+            "devops",
+            job.config.service_user,
+            job.config.loader_user,
+        ]
+
+    def test_a_database_that_the_settings_do_not_declare_is_refused(
+        self, blank_database_settings: DatabaseSettings, secrets_dir: Path
+    ) -> None:
+        """Check that a choice that the settings do not declare raises a settings error.
+
+        Args:
+            blank_database_settings (DatabaseSettings): The settings that declare only the blank database.
+            secrets_dir (Path): The folder of the secrets.
+        """
+        with pytest.raises(SEDatabaseSettingsError):
+            DatabaseJob(DatabaseChoice(name="no-such-database"), secrets_dir, settings=blank_database_settings)
+
+    def test_the_host_of_the_choice_replaces_the_host_of_the_settings(
+        self, blank_database_choice: DatabaseChoice, blank_database_settings: DatabaseSettings, secrets_dir: Path
+    ) -> None:
+        """Check that the host the environment gives replaces the one of the settings file.
+
+        Args:
+            blank_database_choice (DatabaseChoice): The choice that names the blank database.
+            blank_database_settings (DatabaseSettings): The settings that declare it.
+            secrets_dir (Path): The folder of the secrets.
+        """
+        choice = blank_database_choice.model_copy(update={"host": "database.internal"})
+        job = DatabaseJob(choice, secrets_dir, settings=blank_database_settings)
+        assert job.config.host == "database.internal"
 
     @pytest.fixture
-    async def job(self, blank_database_config: DatabaseConfig, secrets_dir: Path) -> AsyncIterator[DatabaseJob]:
+    async def job(
+        self, blank_database_choice: DatabaseChoice, blank_database_settings: DatabaseSettings, secrets_dir: Path
+    ) -> AsyncIterator[DatabaseJob]:
         """Create the job on a blank database and close it after the test.
 
         Args:
-            blank_database_config (DatabaseConfig): The configuration of a blank database.
+            blank_database_choice (DatabaseChoice): The choice that names a blank database.
+            blank_database_settings (DatabaseSettings): The settings that declare it.
             secrets_dir (Path): The folder of the secrets.
 
         Yields:
             DatabaseJob: The job, not yet initialised.
         """
-        created = DatabaseJob(blank_database_config, secrets_dir)
+        created = DatabaseJob(blank_database_choice, secrets_dir, settings=blank_database_settings)
         try:
             yield created
         finally:
@@ -92,27 +162,28 @@ class TestDatabaseJob:
             return int(result.scalar_one())
 
     async def test_initialize_migrates_an_empty_database_then_opens_the_pool(self, job: DatabaseJob) -> None:
-        """Check that initialising a blank database creates its 31 tables and opens the pool.
+        """Check that initialising a blank database creates its 35 tables and opens the pool.
 
         Args:
             job (DatabaseJob): The job on a blank database.
         """
         await job.initialize()
-        assert [job.database.engine is not None, await self.count_tables(job.database)] == [True, 31]
+        assert [job.database.engine is not None, await self.count_tables(job.database)] == [True, 35]
 
     async def test_initialize_on_a_migrated_database_changes_nothing_and_opens_the_pool(
-        self, database_config: DatabaseConfig, secrets_dir: Path
+        self, database_choice: DatabaseChoice, database_settings: DatabaseSettings, secrets_dir: Path
     ) -> None:
-        """Check that initialising an already migrated database keeps its 31 tables and opens the pool.
+        """Check that initialising an already migrated database keeps its 35 tables and opens the pool.
 
         Args:
-            database_config (DatabaseConfig): The configuration of the migrated database.
+            database_choice (DatabaseChoice): The choice that names the migrated database.
+            database_settings (DatabaseSettings): The settings that declare it.
             secrets_dir (Path): The folder of the secrets.
         """
-        migrated = DatabaseJob(database_config, secrets_dir)
+        migrated = DatabaseJob(database_choice, secrets_dir, settings=database_settings)
         try:
             await migrated.initialize()
-            assert [migrated.database.engine is not None, await self.count_tables(migrated.database)] == [True, 31]
+            assert [migrated.database.engine is not None, await self.count_tables(migrated.database)] == [True, 35]
         finally:
             await migrated.close()
 
@@ -183,16 +254,44 @@ class TestDatabaseJob:
         assert job.database.engine is None
 
     async def test_close_is_safe_after_an_initialize_that_failed(
-        self, blank_database_config: DatabaseConfig, secrets_dir: Path
+        self,
+        postgres_server: PostgresServer,
+        blank_database_choice: DatabaseChoice,
+        secrets_dir: Path,
+        tmp_path: Path,
     ) -> None:
         """Check that the job may be closed after an initialisation that failed because the server is unreachable.
 
         Args:
-            blank_database_config (DatabaseConfig): The configuration of a blank database.
+            postgres_server (PostgresServer): The server of the test.
+            blank_database_choice (DatabaseChoice): The choice that names a blank database.
             secrets_dir (Path): The folder of the secrets.
+            tmp_path (Path): The folder of the test.
         """
-        unreachable = DatabaseJob(blank_database_config.model_copy(update={"port": self.unused_port()}), secrets_dir)
+        path = postgres_server.write_settings(
+            tmp_path / "unreachable.yaml", blank_database_choice.name, self.unused_port()
+        )
+        unreachable = DatabaseJob(blank_database_choice, secrets_dir, settings=DatabaseSettings(path))
         with pytest.raises(SEDatabaseError):
             await unreachable.initialize()
         await unreachable.close()
         assert unreachable.database.engine is None
+
+    async def test_initialize_raises_a_migration_error_when_the_migration_fails(
+        self, blank_database_choice: DatabaseChoice, blank_database_settings: DatabaseSettings, secrets_dir: Path
+    ) -> None:
+        """Check that a migration that fails raises ``SEDatabaseMigrationError`` and leaves the pool closed.
+
+        Args:
+            blank_database_choice (DatabaseChoice): The choice that names a blank database.
+            blank_database_settings (DatabaseSettings): The settings that declare it.
+            secrets_dir (Path): The folder of the secrets.
+        """
+        job = DatabaseJob(blank_database_choice, secrets_dir, settings=blank_database_settings)
+        job.migrator = Migrator(job.SCHEMA, "no-such-user", job.config.loader_user)
+        try:
+            with pytest.raises(SEDatabaseMigrationError):
+                await job.initialize()
+            assert job.database.engine is None
+        finally:
+            await job.close()

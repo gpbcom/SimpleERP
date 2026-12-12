@@ -4,7 +4,7 @@ import ast
 from pathlib import Path
 from typing import ClassVar, FrozenSet, List
 
-from tests.conventions.helpers import MIGRATION_VERSIONS_PARTS, REVISION_FUNCTIONS
+from tests.conventions.helpers import REVISION_FUNCTIONS, is_migration_versions_folder
 from tests.conventions.logs.log_scanner import FunctionNode, LogScanner
 
 
@@ -72,7 +72,7 @@ class SilentFunctionScanner(LogScanner):
         Returns:
             ``True`` when the file is a migration version and the name is a revision function.
         """
-        return name in REVISION_FUNCTIONS and path.relative_to(self.root).parts[-4:-1] == MIGRATION_VERSIONS_PARTS
+        return name in REVISION_FUNCTIONS and is_migration_versions_folder(path.relative_to(self.root).parts[-4:-1])
 
     ############################
     # Publicly Exposed Methods #

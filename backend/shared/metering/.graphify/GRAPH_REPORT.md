@@ -1,17 +1,17 @@
 # Graph Report - metering
 
 ## Corpus Check
-- 9 files · ~1,873 words
+- 9 files · ~1,890 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 86 nodes · 118 edges · 19 communities (0 shown, 19 thin omitted)
+- 87 nodes · 119 edges · 18 communities (0 shown, 18 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 7 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- MeteringClient
 - UsageEventWriter
+- MeteringClient
 - MeteringServerRepository
 
 ## God Nodes (most connected - your core abstractions)
@@ -35,19 +35,21 @@
 ## Import Cycles
 - None detected.
 
-## Communities (19 total, 19 thin omitted)
+## Communities (18 total, 18 thin omitted)
 
 ## Knowledge Gaps
-- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `MeteringServerRepository` connect `MeteringServerRepository` to `MeteringClient`, `UsageEventWriter`, `metering_server.py`, `metering_client.py`, `.__init__`, `.check_budget`, `._unsupported`, `.reserve`, `._send`, `.settle`?**
-  _High betweenness centrality (0.349) - this node is a cross-community bridge._
+- **Why does `MeteringServerRepository` connect `MeteringServerRepository` to `UsageEventWriter`, `MeteringClient`, `metering_server.py`, `metering_client.py`, `.__init__`, `._send`, `._unsupported`, `.reserve`, `.check_budget`, `.settle`?**
+  _High betweenness centrality (0.353) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `MeteringClient` (e.g. with `MeteringServerRepository` and `UsageEventWriter`) actually correct?**
   _`MeteringClient` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **Why does `UsageEventWriter` connect `UsageEventWriter` to `MeteringClient`, `usage_event_writer.py`, `metering_client.py`, `.__init__`?**
-  _High betweenness centrality (0.231) - this node is a cross-community bridge._
+- **Should `UsageEventWriter` be split into smaller, more focused modules?**
+  _Cohesion score 0.125 - nodes in this community are weakly interconnected._
+- **Why does `UsageEventWriter` connect `UsageEventWriter` to `MeteringClient`, `usage_event_writer.py`, `metering_client.py`?**
+  _High betweenness centrality (0.228) - this node is a cross-community bridge._
 - **Why does `MeteringClient` connect `MeteringClient` to `UsageEventWriter`, `metering_client.py`, `MeteringServerRepository`?**
-  _High betweenness centrality (0.214) - this node is a cross-community bridge._
+  _High betweenness centrality (0.210) - this node is a cross-community bridge._

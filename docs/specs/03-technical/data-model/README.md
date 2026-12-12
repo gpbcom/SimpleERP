@@ -207,7 +207,6 @@ transaction of the change it announces
 | `event_type` | `text` | no | 1 character or more |
 | `company_id` | `text` | no | the company of the event |
 | `occurred_at` | `timestamptz` | no | - |
-| `payload` | `jsonb` | no | an object |
 | `published_at` | `timestamptz` | yes | empty until published |
 
 | Key or index | Columns | Serves |
@@ -216,6 +215,25 @@ transaction of the change it announces
 | unique | `event_id` | An event is added once |
 | index, where `published_at is null` | `sequence` | The next batch to publish |
 | index, where `published_at is not null` | `published_at` | Deleting the old published events |
+
+The payload of an event is one typed row per value in `outbox_event_value`
+([D601](../../06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)). T1.57 replaced the JSON
+payload of `outbox_event` with these rows.
+
+| Column | Type | Empty | Rule |
+|---|---|---|---|
+| `event_id` | `text` | no | the event of the value |
+| `path` | `text` | no | the JSON Pointer of the value from the root of the payload, `""` for the root |
+| `kind` | `text` | no | `boolean`, `date`, `empty-list`, `empty-object`, `null`, `number` or `text` |
+| `text_value` | `text` | yes | set for a `text` value only |
+| `number_value` | `numeric` | yes | set for a `number` value only |
+| `boolean_value` | `boolean` | yes | set for a `boolean` value only |
+| `date_value` | `timestamptz` | yes | set for a `date` value only |
+
+| Key or index | Columns | Serves |
+|---|---|---|
+| primary key | `event_id`, `path` | One value at a path of an event |
+| foreign key, on delete cascade | `event_id` | The values go with their event, deleted with `outbox_event.event_id` |
 
 - **One relay publishes at a time**: it takes a lock in the transaction of each batch, since a longer one would not hold
   through the pooler, and another relay takes over when it stops. So no event leaves twice unless a relay fails, and the

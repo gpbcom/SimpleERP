@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
+from common_storage_lib.database.exceptions import SEDatabaseNotOpenError
 from erp_devops.service.agent.devops_agent import DevOpsAgentService
 from erp_devops.service.agent.exceptions import SEDevOpsAgentRunDuplicateError
 from erp_devops.service.platform.audit import AuditService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
 from erp_devops.storage.bases.database import Database
-from erp_devops.storage.bases.exceptions import SEDatabaseNotOpenError
 from erp_devops.storage.platform.audit import AuditRepository
 from erp_models.configuration.platform.database import DatabaseConfig
 from erp_models.ids.record_id import RecordId

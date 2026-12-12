@@ -33,6 +33,7 @@ class SqlTableScanner:
         COMPUTED (Dict[str, str]): The operator that reads each computed column out of its document.
         STORAGE (re.Pattern[str]): The statement that stores a column uncompressed.
         CAST (re.Pattern[str]): A type cast of a default or of a condition.
+        VALUE_COLUMNS (Set[str]): The columns that make a table one typed value row of a free-form document.
         root (Path): The root of the tree.
     """
 
@@ -63,6 +64,7 @@ class SqlTableScanner:
     COMPUTED: ClassVar[Dict[str, str]] = {"country": "->>", "sectors": "->"}
     STORAGE: ClassVar[re.Pattern[str]] = re.compile(r"ALTER COLUMN (\w+) SET STORAGE EXTERNAL", re.IGNORECASE)
     CAST: ClassVar[re.Pattern[str]] = re.compile(r"::[a-z ]+(\[\])?")
+    VALUE_COLUMNS: ClassVar[Set[str]] = {"path", "kind", "text_value", "number_value", "boolean_value", "date_value"}
 
     def __init__(self, root: Path) -> None:
         """Keep the root of the repository whose pages are read.
@@ -385,6 +387,10 @@ class SqlTableScanner:
 
         Returns:
             List[str]: One message per difference.
+
+        Notes:
+            - A table built from ``ValueColumns`` also holds its ``<table>_value_check`` constraint, which the page
+              does not list: the column of the kind is set and the others are not.
         """
         expected = self._expected_checks(page)
         actual = {
@@ -392,6 +398,8 @@ class SqlTableScanner:
             for constraint in table.constraints
             if isinstance(constraint, CheckConstraint)
         }
+        if set(table.c.keys()) >= self.VALUE_COLUMNS:
+            actual.pop(f"{table.name}_value_check", None)
         found = [f"{table.fullname}: the check {name} is missing" for name in sorted(set(expected) - set(actual))]
         found += [
             f"{table.fullname}: the check {name} is not on the page" for name in sorted(set(actual) - set(expected))

@@ -14,7 +14,6 @@ from tests.conventions.helpers import (
     FOLDER_LIMIT_IGNORES,
     FRONTEND_FOLDER,
     METHOD_BANNERS,
-    MIGRATION_VERSIONS_PARTS,
     NPM_SCOPE,
     PLUGIN_AND_SDK_SOURCE_GLOBS,
     PYDANTIC_BASES,
@@ -27,7 +26,9 @@ from tests.conventions.helpers import (
     SHARED_LIBRARY_SOURCE_GLOB,
     SHARED_MODELS_PACKAGE,
     SHARED_MODELS_SOURCE,
+    STORAGE_LIBRARY,
     THIRD_PARTY_ATTRIBUTES,
+    is_migration_versions_folder,
     package_test_folders,
     service_source_folders,
     source_folders,
@@ -311,10 +312,10 @@ class ConventionScanner:
         Returns:
             ``True`` when the statement defines a revision function or variable in a migration file.
         """
-        if source not in set(service_source_folders(self.root)):
+        if source not in set(service_source_folders(self.root)) | {self.root / STORAGE_LIBRARY / "src"}:
             return False
         parts = path.relative_to(source).parts[1:]
-        if parts[:-1] != MIGRATION_VERSIONS_PARTS:
+        if not is_migration_versions_folder(parts[:-1]):
             return False
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             return node.name in REVISION_FUNCTIONS

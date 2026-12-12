@@ -68,8 +68,8 @@ class AgplBoundaryScanner:
         }
     )
     EXCLUDED_FILES: ClassVar[FrozenSet[str]] = frozenset({"uv.lock", "pnpm-lock.yaml", "package-lock.json"})
-    ALLOWED_PACKAGES: ClassVar[FrozenSet[str]] = frozenset({"erp_devops", "erp_models"})
-    ALLOWED_PROJECTS: ClassVar[FrozenSet[str]] = frozenset({"erp-models"})
+    ALLOWED_PACKAGES: ClassVar[FrozenSet[str]] = frozenset({"erp_devops", "erp_models", "common_storage_lib"})
+    ALLOWED_PROJECTS: ClassVar[FrozenSet[str]] = frozenset({"erp-models", "common-storage-lib"})
     MIN_FILE_LINES: ClassVar[int] = 5
     WINDOW_LINES: ClassVar[int] = 20
     DEPENDENCY_NAME: ClassVar[re.Pattern[str]] = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")

@@ -13,6 +13,7 @@ WORKDIR /repo
 COPY .python-version pyproject.toml uv.lock ./
 COPY sdk/pyproject.toml sdk/
 COPY backend/models/ backend/models/
+COPY backend/shared/common-storage-lib/ backend/shared/common-storage-lib/
 COPY backend/shared/config/pyproject.toml backend/shared/config/
 COPY backend/shared/context/pyproject.toml backend/shared/context/
 COPY backend/shared/country-rules/pyproject.toml backend/shared/country-rules/
@@ -42,6 +43,7 @@ RUN echo "Refreshing the OS packages (${OS_PACKAGES_REFRESH})." \
 COPY --from=build /opt/venv /opt/venv
 WORKDIR /app
 COPY backend/devops/conf/ conf/
+COPY backend/shared/common-storage-lib/conf/databases.yaml conf/databases.yaml
 RUN mkdir -p logs && chown devops logs
 USER devops
 EXPOSE 8000

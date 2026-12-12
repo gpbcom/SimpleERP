@@ -4,6 +4,7 @@ requires-python = "==3.13.*"
 
 [manifest]
 members = [
+    "common-storage-lib",
     "devops",
     "erp-config",
     "erp-context",
@@ -183,6 +184,27 @@ wheels = [
 ]
 
 [[package]]
+name = "common-storage-lib"
+version = "0.1.0"
+source = { editable = "backend/shared/common-storage-lib" }
+dependencies = [
+    { name = "alembic" },
+    { name = "erp-models" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "pyyaml" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic", specifier = ">=1.14" },
+    { name = "erp-models", editable = "backend/models" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
+    { name = "pyyaml", specifier = ">=6.0" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0" },
+]
+
+[[package]]
 name = "cryptography"
 version = "50.0.2"
 source = { registry = "https://pypi.org/simple" }
@@ -239,6 +261,7 @@ source = { editable = "backend/devops" }
 dependencies = [
     { name = "alembic" },
     { name = "colorlog" },
+    { name = "common-storage-lib" },
     { name = "erp-models" },
     { name = "fastapi" },
     { name = "httpx" },
@@ -261,6 +284,7 @@ dev = [
 requires-dist = [
     { name = "alembic", specifier = ">=1.14" },
     { name = "colorlog", specifier = ">=6.12.0" },
+    { name = "common-storage-lib", editable = "backend/shared/common-storage-lib" },
     { name = "erp-models", editable = "backend/models" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "httpx", specifier = ">=0.27" },
@@ -439,6 +463,7 @@ version = "0.1.0"
 source = { editable = "backend/shared/outbox" }
 dependencies = [
     { name = "alembic" },
+    { name = "common-storage-lib" },
     { name = "erp-lifecycle" },
     { name = "erp-models" },
     { name = "psycopg", extra = ["binary"] },
@@ -448,6 +473,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "alembic", specifier = ">=1.14" },
+    { name = "common-storage-lib", editable = "backend/shared/common-storage-lib" },
     { name = "erp-lifecycle", editable = "backend/shared/lifecycle" },
     { name = "erp-models", editable = "backend/models" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },

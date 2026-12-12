@@ -34,7 +34,7 @@ spec:
               containerPort: {{ .Values.containerPort }}
               protocol: TCP
           env:
-            {{- range $name, $value := merge (dict) (.Values.env | default dict) (include "devops.databaseEnv" . | fromYaml) }}
+            {{- range $name, $value := merge (dict) (.Values.env | default dict) (dict "ERP__DATABASE__HOST" (include "devops.databaseHost" .) "ERP__DATABASE__NAME" .Values.database.name) }}
             - name: {{ $name }}
               value: {{ $value | quote }}
             {{- end }}

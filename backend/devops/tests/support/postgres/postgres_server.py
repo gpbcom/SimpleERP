@@ -12,7 +12,7 @@ import sqlalchemy
 import yaml
 from sqlalchemy.engine import URL
 
-from erp_devops.storage.migrations.migrator import Migrator
+from common_storage_lib.database.migrator import Migrator
 from erp_models.configuration.platform.database import DatabaseConfig
 
 
@@ -253,7 +253,7 @@ class PostgresServer:
         engine = self.owner_engine(self.TEMPLATE_DATABASE)
         try:
             with engine.connect() as connection:
-                Migrator(self.SERVICE_USER, self.LOADER_USER).migrate(connection)
+                Migrator("devops", self.SERVICE_USER, self.LOADER_USER).migrate(connection)
                 connection.commit()
         finally:
             engine.dispose()
@@ -269,12 +269,12 @@ class PostgresServer:
             return
 
     def create_database(self, name: str, template: Optional[str] = None) -> None:
-        """Create a database that the owner owns, either empty or copied from a template.
+        """Create a database owned by the owner, empty or cloned from a template.
 
         Args:
-            name (str): The name of the new database.
-            template (Optional[str]): The database to copy, or ``None`` for an empty one that only the service and
-                loader users may connect to.
+            name (str): The name of the database to create.
+            template (Optional[str]): The database to clone, or ``None`` for an empty one that only the service user
+                and the loader user may connect to.
         """
         copy = f' TEMPLATE "{template}"' if template else ""
         statements = [f'CREATE DATABASE "{name}" OWNER "{self.OWNER_USER}"{copy}']
@@ -286,29 +286,29 @@ class PostgresServer:
         self.execute_as_admin(statements)
 
     def drop_database(self, name: str) -> None:
-        """Drop a database if it exists, whoever is still connected to it.
+        """Drop a database when it exists, disconnecting whoever is still using it.
 
         Args:
-            name (str): The name of the database.
+            name (str): The name of the database to drop.
         """
         self.execute_as_admin([f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'])
 
     def new_name(self) -> str:
-        """Give a unique name for a database of a test.
+        """Make a fresh database name for one test.
 
         Returns:
-            str: The name, which starts with ``devops_``.
+            str: A name that starts with ``devops_`` and ends with a random suffix.
         """
         return f"devops_{uuid.uuid4().hex[:16]}"
 
     def config(self, name: str) -> DatabaseConfig:
-        """Build the database configuration of a test, for the owner and the service user of the server.
+        """Build the configuration of one test database on this server.
 
         Args:
             name (str): The name of the database.
 
         Returns:
-            DatabaseConfig: The configuration.
+            DatabaseConfig: The configuration, with the three users of the server.
         """
         return DatabaseConfig(
             host=self.HOST,
@@ -324,11 +324,44 @@ class PostgresServer:
             connect_timeout_s=5,
         )
 
-    def write_secrets(self, folder: Path) -> None:
-        """Write the three password files, each ending with a line break as those of Compose do.
+    def write_settings(self, path: Path, name: str, port: Optional[int] = None) -> Path:
+        """Write a ``databases.yaml`` that declares the database ``name`` on this server, like the library's one.
 
         Args:
-            folder (Path): The folder that receives the ``database`` sub-folder.
+            path (Path): The file to write.
+            name (str): The name of the database, the key of its entry.
+            port (Optional[int]): The port to write instead of the server's, for an unreachable server.
+
+        Returns:
+            Path: The file written.
+        """
+        document = {
+            "common": {
+                "host": self.HOST,
+                "port": port if port is not None else self.port,
+                "pool_size": self.POOL_SIZE,
+                "pool_timeout_s": 5,
+                "connect_timeout_s": 5,
+            },
+            "databases": {
+                name: {
+                    "owner_user": self.OWNER_USER,
+                    "service_user": self.SERVICE_USER,
+                    "loader_user": self.LOADER_USER,
+                    "owner_password_key": self.OWNER_PASSWORD_KEY,
+                    "service_password_key": self.SERVICE_PASSWORD_KEY,
+                }
+            },
+        }
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(yaml.safe_dump(document), encoding="utf-8")
+        return path
+
+    def write_secrets(self, folder: Path) -> None:
+        """Write the owner, service and loader password files, each with a final line break like Compose secrets.
+
+        Args:
+            folder (Path): The folder in which the ``database`` sub-folder is created.
         """
         target = folder / "database"
         target.mkdir(parents=True, exist_ok=True)

@@ -3,22 +3,27 @@ from __future__ import annotations
 import pkgutil
 from importlib import import_module
 from pathlib import Path
-from typing import ClassVar, List
+from typing import ClassVar, Dict, List
 
-from sqlalchemy import MetaData
+import yaml
+from sqlalchemy import MetaData, Table, event
 
-from tests.conventions.helpers import service_source_folders
+from tests.conventions.helpers import STORAGE_IMPORTERS_FILE, STORAGE_LIBRARY_PACKAGE
 
 
 class ServiceTables:
-    """Read the SQLAlchemy tables of the services of one repository tree.
+    """Read the SQLAlchemy tables of ``common-storage-lib``, schema by schema.
 
     Attributes:
+        TABLES (str): The package of the tables, below the library package.
+        BASE (str): The module of the ``TableBase``, below the library package.
+        DATABASES (Dict[str, List[str]]): The schemas that the migrations of each database create.
         root (Path): The root of the tree.
     """
 
-    TABLES: ClassVar[str] = "storage.tables"
-    BASE: ClassVar[str] = "storage.tables.base"
+    TABLES: ClassVar[str] = "tables"
+    BASE: ClassVar[str] = "tables.base.table"
+    DATABASES: ClassVar[Dict[str, List[str]]] = {"devops": ["devops", "source"]}
 
     def __init__(self, root: Path) -> None:
         """Keep the root of the tree to read.
@@ -29,34 +34,74 @@ class ServiceTables:
         self.root = root
 
     ####################################################################################################################
+    # Internal Helpers Methods
+    ####################################################################################################################
+
+    def _copy(self, table: Table, metadata: MetaData) -> None:
+        """Copy one table into a metadata, with its after-create statements, which ``to_metadata`` drops.
+
+        Args:
+            table (Table): The table to copy.
+            metadata (MetaData): The metadata that receives the copy.
+        """
+        copied = table.to_metadata(metadata)
+        for listener in table.dispatch.after_create:
+            event.listen(copied, "after_create", listener)
+
+    ####################################################################################################################
     # Publicly Exposed Methods
     ####################################################################################################################
 
-    def services(self) -> List[str]:
-        """List the packages of the services that have a ``storage/tables`` folder.
+    def schemas(self) -> List[str]:
+        """List the schemas that the importers file of the library names.
 
         Returns:
-            List[str]: The packages, sorted.
+            List[str]: The schemas, sorted.
         """
-        return sorted(
-            package.name
-            for source in service_source_folders(self.root)
-            for package in source.iterdir()
-            if package.is_dir() and (package / "storage" / "tables").is_dir()
-        )
+        text = (self.root / STORAGE_IMPORTERS_FILE).read_text(encoding="utf-8")
+        return sorted(yaml.safe_load(text) or {})
 
-    def metadata(self, package: str) -> MetaData:
-        """Import every module below ``<package>.storage.tables`` and return the metadata of its ``TableBase``.
+    def database_schemas(self, database: str) -> List[str]:
+        """List the schemas that the migrations of one database create.
 
         Args:
-            package (str): The package of the service, such as ``erp_devops``.
+            database (str): The database, such as ``devops``.
 
         Returns:
-            MetaData: The metadata that holds every table the modules declare.
+            List[str]: The schemas, such as ``["devops", "source"]``.
         """
-        tables = import_module(f"{package}.{self.TABLES}")
+        return list(self.DATABASES[database])
+
+    def metadata(self, schema: str) -> MetaData:
+        """Import every module of ``common_storage_lib.tables.<schema>`` and copy the tables of that schema only.
+
+        Args:
+            schema (str): The schema, such as ``devops``.
+
+        Returns:
+            MetaData: A new metadata that holds a copy of each ``TableBase`` table of the schema.
+        """
+        tables = import_module(f"{STORAGE_LIBRARY_PACKAGE}.{self.TABLES}.{schema}")
         for module in pkgutil.walk_packages(tables.__path__, prefix=f"{tables.__name__}."):
             import_module(module.name)
-        base = import_module(f"{package}.{self.BASE}")
-        metadata: MetaData = base.TableBase.metadata
-        return metadata
+        base = import_module(f"{STORAGE_LIBRARY_PACKAGE}.{self.BASE}")
+        copy = MetaData()
+        for table in base.TableBase.metadata.tables.values():
+            if table.schema == schema:
+                self._copy(table, copy)
+        return copy
+
+    def database_metadata(self, database: str) -> MetaData:
+        """Copy the tables of every schema that one database's migrations create into one metadata.
+
+        Args:
+            database (str): The database, such as ``devops``.
+
+        Returns:
+            MetaData: A new metadata that holds the tables of all its schemas.
+        """
+        copy = MetaData()
+        for schema in self.database_schemas(database):
+            for table in self.metadata(schema).tables.values():
+                self._copy(table, copy)
+        return copy

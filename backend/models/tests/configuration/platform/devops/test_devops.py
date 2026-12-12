@@ -10,7 +10,7 @@ from erp_models.configuration.github.app import GithubAppConfig
 from erp_models.configuration.github.vulnerability_case import (
     VulnerabilityCaseConfig,
 )
-from erp_models.configuration.platform.database import DatabaseConfig
+from erp_models.configuration.platform.database_choice import DatabaseChoice
 from erp_models.configuration.platform.devops import DevOpsConfig
 from erp_models.configuration.platform.exceptions.devops_config_exceptions import (
     SEDevOpsConfigInvalidRequestStatus,
@@ -92,13 +92,19 @@ class TestDevOpsConfig:
         with pytest.raises(ValidationError):
             config.port = 8000  # type: ignore[attr-defined]
 
-    def test_the_database_defaults_to_the_default_database_config(self) -> None:
-        """Check that the default ``database`` section is the default ``DatabaseConfig``."""
-        assert DevOpsConfig().database == DatabaseConfig()
+    def test_the_database_defaults_to_the_default_database_choice(self) -> None:
+        """Check that the default ``database`` section is the default ``DatabaseChoice``."""
+        assert DevOpsConfig().database == DatabaseChoice()
 
     def test_the_database_is_a_field_of_the_model(self) -> None:
         """Check that ``database`` is a field of the model."""
         assert "database" in DevOpsConfig.model_fields
+
+    def test_the_database_is_a_database_choice_naming_devops(self) -> None:
+        """Check that the default ``database`` is a ``DatabaseChoice`` and names the ``devops`` database."""
+        database = DevOpsConfig().database
+        assert isinstance(database, DatabaseChoice)
+        assert database.name == "devops"
 
     def test_the_store_section_is_gone(self) -> None:
         """Check that ``store`` is no field of the model."""
@@ -110,21 +116,30 @@ class TestDevOpsConfig:
             DevOpsConfig.model_validate({"store": {"runs_path": "var/runs.jsonl"}})
 
     def test_a_database_mapping_is_accepted(self) -> None:
-        """Check that a database mapping is read into a ``DatabaseConfig``, with its port as a number."""
-        config = DevOpsConfig(database={"host": "db.internal", "port": "6432"})
+        """Check that a database mapping is read into a ``DatabaseChoice``, with the other field at its default."""
+        config = DevOpsConfig(database={"host": "db.internal"})
         assert config.database.host == "db.internal"
-        assert config.database.port == 6432
-        assert config.database.name == DatabaseConfig().name
+        assert config.database.name == DatabaseChoice().name
 
-    def test_a_database_config_is_accepted(self) -> None:
-        """Check that a ready ``DatabaseConfig`` is kept as it is."""
-        database = DatabaseConfig(name="erp")
+    def test_a_database_choice_is_accepted(self) -> None:
+        """Check that a ready ``DatabaseChoice`` is kept as it is."""
+        database = DatabaseChoice(name="outbox")
         assert DevOpsConfig(database=database).database == database
 
     def test_a_none_database_becomes_the_default(self) -> None:
-        """Check that a ``None`` database gives the default ``DatabaseConfig``."""
+        """Check that a ``None`` database gives the default ``DatabaseChoice``."""
         values: Dict[str, JsonValue] = {"database": None}
-        assert DevOpsConfig(**values).database == DatabaseConfig()
+        assert DevOpsConfig(**values).database == DatabaseChoice()
+
+    @pytest.mark.parametrize("key", ["port", "pool_size", "owner_user"])
+    def test_a_database_key_of_the_old_configuration_is_refused(self, key: str) -> None:
+        """Check that a key that only ``DatabaseConfig`` has is refused in the ``database`` section.
+
+        Args:
+            key (str): The key to give.
+        """
+        with pytest.raises(ValidationError):
+            DevOpsConfig(database={key: 1})
 
     @pytest.mark.parametrize("value", ["data", ["data"], 12])
     def test_a_database_that_is_not_a_mapping_is_refused(self, value: JsonValue) -> None:

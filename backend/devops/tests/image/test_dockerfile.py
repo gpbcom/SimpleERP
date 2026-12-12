@@ -102,10 +102,29 @@ class TestDockerfile:
         assert "app_factory" not in command
         assert "0.0.0.0" in command
 
-    def test_the_runtime_stage_copies_no_shared_library_and_no_shared_models(self) -> None:
-        """Check that no plain ``COPY`` of the runtime stage brings in ``backend/shared`` or ``backend/models``."""
+    def test_the_build_stage_copies_the_common_storage_library_before_the_install(self) -> None:
+        """Check that the build stage copies ``backend/shared/common-storage-lib/`` before ``uv sync``."""
+        build = self.stages()[0]
+        copy = self.first_index(build, r"^COPY backend/shared/common-storage-lib/ backend/shared/common-storage-lib/$")
+        assert copy < self.first_index(build, r"uv sync --locked --no-dev --package devops --no-editable")
+
+    def test_the_runtime_stage_copies_the_database_settings_beside_its_own_configuration(self) -> None:
+        """Check that the runtime stage copies the library ``conf/databases.yaml`` beside ``conf/``."""
+        runtime = self.runtime()
+        self.first_index(runtime, r"^COPY backend/devops/conf/ conf/$")
+        self.first_index(runtime, r"^COPY backend/shared/common-storage-lib/conf/databases\.yaml conf/databases\.yaml$")
+
+    def test_the_runtime_stage_copies_nothing_else_of_the_shared_libraries_or_models(self) -> None:
+        """Check that no plain ``COPY`` of the runtime stage brings in ``backend/shared`` or ``backend/models``.
+
+        Notes:
+            - The one exception is the ``conf/databases.yaml`` of the common storage library.
+        """
+        allowed = "COPY backend/shared/common-storage-lib/conf/databases.yaml conf/databases.yaml"
         copies = [line for line in self.runtime() if line.startswith("COPY") and "--from" not in line]
-        assert all("backend/shared" not in line and "backend/models" not in line for line in copies)
+        assert all(
+            line == allowed or ("backend/shared" not in line and "backend/models" not in line) for line in copies
+        )
 
     def test_the_image_makes_no_data_folder(self) -> None:
         """Check that no ``RUN`` instruction mentions a ``data`` folder."""

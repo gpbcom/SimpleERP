@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 from logging import Logger, getLogger
-from typing import Dict, List, Optional, Tuple, Union
+from typing import ClassVar, Dict, List, Optional, Tuple
 
 # Third-party imports
 import sqlalchemy
@@ -29,23 +29,23 @@ from sqlalchemy.dialects.postgresql import ARRAY, aggregate_order_by, array_agg,
 from sqlalchemy.orm import InstrumentedAttribute
 
 # First-party imports
+from common_storage_lib.adapters.devops.agent.right import AgentRightAdapter
+from common_storage_lib.adapters.devops.agent.run.last_start import AgentRunRequestAdapter
+from common_storage_lib.adapters.devops.agent.run.run import AgentRunAdapter
+from common_storage_lib.tables.base.table import TableBase
+from common_storage_lib.tables.devops.agent.right import AgentRightTable
+from common_storage_lib.tables.devops.agent.run.last_start import AgentRunRequestTable
+from common_storage_lib.tables.devops.agent.run.read import AgentRunReadTable
+from common_storage_lib.tables.devops.agent.run.run import AgentRunTable
+from common_storage_lib.tables.devops.agent.run.write import AgentRunWriteTable
 from erp_devops.storage.agent.exceptions import SEDevOpsAgentRunAlreadyStoredError
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.bases.sql import SqlRepository
-from erp_devops.storage.tables.agent.right import AgentRightTable
-from erp_devops.storage.tables.agent.run.last_start import AgentRunRequestTable
-from erp_devops.storage.tables.agent.run.read import AgentRunReadTable
-from erp_devops.storage.tables.agent.run.run import AgentRunTable
-from erp_devops.storage.tables.agent.run.write import AgentRunWriteTable
 from erp_models.base.no_payload import NoPayload
 from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.right import DevOpsAgentRight
-from erp_models.records.agent.devops_agent.run.enums import ReadTarget, WorkKind, WriteKind
-from erp_models.records.agent.devops_agent.run.read import DevOpsAgentRead
 from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
-from erp_models.records.agent.devops_agent.run.write import DevOpsAgentWrite
 from erp_models.records.agent.quality_totals import QualityTotals
-from erp_models.records.platform.audit.enums import ActorRole
 from erp_models.records.spend.cost.run import RunCost
 from erp_models.schema.requests.agent.devops_agent.enums import AgentPermission
 
@@ -54,9 +54,12 @@ class DevOpsAgentRepository(SqlRepository[DevOpsAgentRun, RecordId, DevOpsAgentR
     """Keep one record per agent run, and the rights of the agents, in PostgreSQL (E-F25-10, BR-F25-11, UC-F25-17).
 
     Attributes:
-        COST_PLACES (Decimal): The quantum of a cost in euros, two decimals.
-        SECONDS_PER_HOUR (int): The seconds in an hour.
+        COST_PLACES (ClassVar[Decimal]): The quantum of a cost in euros, two decimals.
+        SECONDS_PER_HOUR (ClassVar[int]): The seconds in an hour.
         database (Database): The open database the statements run on.
+        run_adapter (AgentRunAdapter): The adapter of a run with its reads and writes.
+        request_adapter (AgentRunRequestAdapter): The adapter of the last start of a request.
+        right_adapter (AgentRightAdapter): The adapter of the rights.
         logger (Logger): Logger instance.
 
     Notes:
@@ -73,8 +76,8 @@ class DevOpsAgentRepository(SqlRepository[DevOpsAgentRun, RecordId, DevOpsAgentR
           ``EvaluationSetBuilder``.
     """
 
-    COST_PLACES = Decimal("0.01")
-    SECONDS_PER_HOUR = 3600
+    COST_PLACES: ClassVar[Decimal] = Decimal("0.01")
+    SECONDS_PER_HOUR: ClassVar[int] = 3600
 
     def __init__(self, database: Database, logger: Optional[Logger] = None) -> None:
         """Initialise the repository.
@@ -84,170 +87,14 @@ class DevOpsAgentRepository(SqlRepository[DevOpsAgentRun, RecordId, DevOpsAgentR
             logger (Optional[Logger]): Logger instance.
         """
         super().__init__(database, logger)
+        self.run_adapter = AgentRunAdapter()
+        self.request_adapter = AgentRunRequestAdapter()
+        self.right_adapter = AgentRightAdapter()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
     # Internal Helpers Methods #
     ############################
-
-    def _run_values(self, run: DevOpsAgentRun) -> Dict[str, Union[str, int, bool, datetime, Decimal, None]]:
-        """Give the columns of the row of one run.
-
-        Args:
-            run (DevOpsAgentRun): The run.
-
-        Returns:
-            Dict[str, Union[str, int, bool, datetime, Decimal, None]]: The value of each column the run sets.
-        """
-        self.logger.debug("Build the row of an agent run.")
-        return {
-            "run_id": run.run_id.value,
-            "repository": run.repository,
-            "request_number": run.request,
-            "workflow": run.workflow,
-            "customer_ref": run.customer_ref.value if run.customer_ref is not None else None,
-            "started_at": run.started_at,
-            "ended_at": run.ended_at,
-            "turns": run.turns,
-            "input_tokens": run.input_tokens,
-            "output_tokens": run.output_tokens,
-            "cost_usd": run.cost_usd,
-            "requested_at": run.requested_at,
-            "user_ticket_at": run.user_ticket_at,
-            "released_at": run.released_at,
-            "approved_first_time": run.approved_first_time,
-            "first_candidate_passed": run.first_candidate_passed,
-            "revision": run.revision,
-            "candidates_rejected": run.candidates_rejected,
-            "spec_checks_run": run.spec_checks_run,
-            "spec_checks_passed": run.spec_checks_passed,
-            "work_kind": run.work_kind.value if run.work_kind is not None else None,
-        }
-
-    def _read_values(self, run: DevOpsAgentRun) -> List[Dict[str, Union[str, int, None]]]:
-        """Give the rows of the reads of one run.
-
-        Args:
-            run (DevOpsAgentRun): The run.
-
-        Returns:
-            List[Dict[str, Union[str, int, None]]]: One row per read, numbered from zero.
-        """
-        self.logger.debug("Build %d read rows.", len(run.reads))
-        return [
-            {
-                "run_id": run.run_id.value,
-                "position": position,
-                "target": read.target.value,
-                "reference": read.reference,
-                "customer_ref": read.customer_ref.value if read.customer_ref is not None else None,
-            }
-            for position, read in enumerate(run.reads)
-        ]
-
-    def _write_values(self, run: DevOpsAgentRun) -> List[Dict[str, Union[str, int]]]:
-        """Give the rows of the writes of one run.
-
-        Args:
-            run (DevOpsAgentRun): The run.
-
-        Returns:
-            List[Dict[str, Union[str, int]]]: One row per write, numbered from zero.
-        """
-        self.logger.debug("Build %d write rows.", len(run.writes))
-        return [
-            {"run_id": run.run_id.value, "position": position, "kind": write.kind.value, "reference": write.reference}
-            for position, write in enumerate(run.writes)
-        ]
-
-    def _to_run(self, row: RowMapping, reads: List[DevOpsAgentRead], writes: List[DevOpsAgentWrite]) -> DevOpsAgentRun:
-        """Build one run from its row, its reads and its writes.
-
-        Args:
-            row (RowMapping): The row of ``agent_run``.
-            reads (List[DevOpsAgentRead]): The reads of the run, in order.
-            writes (List[DevOpsAgentWrite]): The writes of the run, in order.
-
-        Returns:
-            DevOpsAgentRun: The run.
-        """
-        self.logger.debug("Build an agent run from its rows.")
-        customer_ref = row["customer_ref"]
-        work_kind = row["work_kind"]
-        return DevOpsAgentRun(
-            run_id=RecordId(value=row["run_id"]),
-            repository=row["repository"],
-            request=row["request_number"],
-            workflow=row["workflow"],
-            customer_ref=RecordId(value=customer_ref) if customer_ref is not None else None,
-            started_at=row["started_at"],
-            ended_at=row["ended_at"],
-            turns=row["turns"],
-            input_tokens=row["input_tokens"],
-            output_tokens=row["output_tokens"],
-            cost_usd=row["cost_usd"],
-            reads=reads,
-            writes=writes,
-            requested_at=row["requested_at"],
-            user_ticket_at=row["user_ticket_at"],
-            released_at=row["released_at"],
-            approved_first_time=row["approved_first_time"],
-            first_candidate_passed=row["first_candidate_passed"],
-            revision=row["revision"],
-            candidates_rejected=row["candidates_rejected"],
-            spec_checks_run=row["spec_checks_run"],
-            spec_checks_passed=row["spec_checks_passed"],
-            work_kind=WorkKind(work_kind) if work_kind is not None else None,
-        )
-
-    def _to_runs(
-        self, rows: List[RowMapping], read_rows: List[RowMapping], write_rows: List[RowMapping]
-    ) -> List[DevOpsAgentRun]:
-        """Build the runs of some rows, with their reads and writes grouped by run.
-
-        Args:
-            rows (List[RowMapping]): The rows of ``agent_run``, in the order to keep.
-            read_rows (List[RowMapping]): The rows of the reads of those runs, by run and position.
-            write_rows (List[RowMapping]): The rows of the writes of those runs, by run and position.
-
-        Returns:
-            List[DevOpsAgentRun]: The runs, in the order of ``rows``.
-        """
-        reads: Dict[str, List[DevOpsAgentRead]] = {}
-        for read in read_rows:
-            customer_ref = read["customer_ref"]
-            reads.setdefault(read["run_id"], []).append(
-                DevOpsAgentRead(
-                    target=ReadTarget(read["target"]),
-                    reference=read["reference"],
-                    customer_ref=RecordId(value=customer_ref) if customer_ref is not None else None,
-                )
-            )
-        writes: Dict[str, List[DevOpsAgentWrite]] = {}
-        for write in write_rows:
-            writes.setdefault(write["run_id"], []).append(
-                DevOpsAgentWrite(kind=WriteKind(write["kind"]), reference=write["reference"])
-            )
-        self.logger.debug("Built %d agent runs.", len(rows))
-        return [self._to_run(row, reads.get(row["run_id"], []), writes.get(row["run_id"], [])) for row in rows]
-
-    def _to_right(self, row: RowMapping) -> DevOpsAgentRight:
-        """Build one right from its row.
-
-        Args:
-            row (RowMapping): The row of ``agent_right``.
-
-        Returns:
-            DevOpsAgentRight: The right.
-        """
-        self.logger.debug("Build an agent right from its row.")
-        return DevOpsAgentRight(
-            repository=row["repository"],
-            permission=AgentPermission(row["permission"]),
-            granted=row["granted"],
-            changed_by=ActorRole(row["changed_by"]),
-            changed_at=row["changed_at"],
-        )
 
     def _cost_eur(self, rate: Decimal) -> ColumnElement[Decimal]:
         """Give the expression of the cost of a run in euros, rounded to two decimals.
@@ -435,31 +282,39 @@ class DevOpsAgentRepository(SqlRepository[DevOpsAgentRun, RecordId, DevOpsAgentR
             revision_runs=int(row["revision_runs"]),
         )
 
-    async def _runs_of(self, statement: sqlalchemy.Executable) -> List[DevOpsAgentRun]:
+    async def _runs_of(self, statement: sqlalchemy.Select) -> List[DevOpsAgentRun]:
         """Read some runs with their reads and their writes, in three statements whatever their number.
 
         Args:
-            statement (sqlalchemy.Executable): The statement that selects the rows of ``agent_run`` in order.
+            statement (sqlalchemy.Select): The select of the whole rows of ``agent_run``, in order.
 
         Returns:
             List[DevOpsAgentRun]: The runs, in the order of the statement.
         """
         self.logger.debug("Read agent runs with their reads and writes.")
-        rows = await self._all(statement)
-        if not rows:
+        runs = await self._records(AgentRunTable, statement)
+        if not runs:
             return []
-        ids = [row["run_id"] for row in rows]
-        reads = await self._all(
-            select(AgentRunReadTable.__table__)
+        ids = [run.run_id for run in runs]
+        reads = await self._records(
+            AgentRunReadTable,
+            select(AgentRunReadTable)
             .where(AgentRunReadTable.run_id.in_(ids))
-            .order_by(AgentRunReadTable.run_id, AgentRunReadTable.position)
+            .order_by(AgentRunReadTable.run_id, AgentRunReadTable.position),
         )
-        writes = await self._all(
-            select(AgentRunWriteTable.__table__)
+        writes = await self._records(
+            AgentRunWriteTable,
+            select(AgentRunWriteTable)
             .where(AgentRunWriteTable.run_id.in_(ids))
-            .order_by(AgentRunWriteTable.run_id, AgentRunWriteTable.position)
+            .order_by(AgentRunWriteTable.run_id, AgentRunWriteTable.position),
         )
-        return self._to_runs(rows, reads, writes)
+        children: Dict[str, List[TableBase]] = {}
+        for read in reads:
+            children.setdefault(read.run_id, []).append(read)
+        for write in writes:
+            children.setdefault(write.run_id, []).append(write)
+        self.logger.debug("Built %d agent runs.", len(runs))
+        return [self.run_adapter.to_model([run, *children.get(run.run_id, [])]) for run in runs]
 
     ############################
     # Publicly Exposed Methods #
@@ -479,22 +334,18 @@ class DevOpsAgentRepository(SqlRepository[DevOpsAgentRun, RecordId, DevOpsAgentR
         """
         self.logger.info("Start storing the agent run %s.", payload.run_id.value)
         async with self.database.transaction():
+            rows = self.run_adapter.to_rows(payload)
             stored = await self._one(
                 insert(AgentRunTable)
-                .values(self._run_values(payload))
+                .values(self._values_of(rows[0]))
                 .on_conflict_do_nothing(index_elements=[AgentRunTable.run_id])
                 .returning(AgentRunTable.run_id)
             )
             if stored is None:
                 self.logger.error("Agent run %s is already stored.", payload.run_id.value)
                 raise SEDevOpsAgentRunAlreadyStoredError(f"Agent run {payload.run_id.value!r} is already stored.")
-            if payload.reads:
-                await self._run(insert(AgentRunReadTable).values(self._read_values(payload)))
-            if payload.writes:
-                await self._run(insert(AgentRunWriteTable).values(self._write_values(payload)))
-            request = insert(AgentRunRequestTable).values(
-                request_number=payload.request, last_started_at=payload.started_at
-            )
+            await self._add(rows[1:])
+            request = insert(AgentRunRequestTable).values(self._values_of(self.request_adapter.to_rows(payload)[0]))
             await self._run(
                 request.on_conflict_do_update(
                     index_elements=[AgentRunRequestTable.request_number],
@@ -518,7 +369,7 @@ class DevOpsAgentRepository(SqlRepository[DevOpsAgentRun, RecordId, DevOpsAgentR
             Optional[DevOpsAgentRun]: The run, or ``None`` when there is none.
         """
         self.logger.info("Start reading the agent run %s.", key.value)
-        runs = await self._runs_of(select(AgentRunTable.__table__).where(AgentRunTable.run_id == key.value))
+        runs = await self._runs_of(select(AgentRunTable).where(AgentRunTable.run_id == key.value))
         if not runs:
             self.logger.debug("No agent run %s.", key.value)
             return None
@@ -566,7 +417,7 @@ class DevOpsAgentRepository(SqlRepository[DevOpsAgentRun, RecordId, DevOpsAgentR
         """
         self.logger.info("Start listing the agent runs of the request %d.", query)
         runs = await self._runs_of(
-            select(AgentRunTable.__table__)
+            select(AgentRunTable)
             .where(AgentRunTable.request_number == query)
             .order_by(AgentRunTable.recorded_at, AgentRunTable.run_id)
         )
@@ -583,13 +434,7 @@ class DevOpsAgentRepository(SqlRepository[DevOpsAgentRun, RecordId, DevOpsAgentR
             DevOpsAgentRight: The right saved.
         """
         self.logger.info("Start saving the right %s of an agent repository.", right.permission.value)
-        statement = insert(AgentRightTable).values(
-            repository=right.repository,
-            permission=right.permission.value,
-            granted=right.granted,
-            changed_by=right.changed_by.value,
-            changed_at=right.changed_at,
-        )
+        statement = insert(AgentRightTable).values(self._values_of(self.right_adapter.to_rows(right)[0]))
         await self._run(
             statement.on_conflict_do_update(
                 index_elements=[AgentRightTable.repository, AgentRightTable.permission],
@@ -614,15 +459,16 @@ class DevOpsAgentRepository(SqlRepository[DevOpsAgentRun, RecordId, DevOpsAgentR
         """
         self.logger.info("Start reading the right %s of an agent repository.", key[1].value)
         repository, permission = key
-        row = await self._one(
-            select(AgentRightTable.__table__).where(
-                AgentRightTable.repository == repository, AgentRightTable.permission == permission.value
-            )
+        rows = await self._records(
+            AgentRightTable,
+            select(AgentRightTable)
+            .where(AgentRightTable.repository == repository, AgentRightTable.permission == permission.value)
+            .limit(1),
         )
-        if row is None:
+        if not rows:
             self.logger.debug("No right %s saved.", permission.value)
             return None
-        return self._to_right(row)
+        return self.right_adapter.to_model([rows[0]])
 
     async def list_rights(self, repository: str) -> List[DevOpsAgentRight]:
         """List the right in force of each permission of one repository.
@@ -637,13 +483,14 @@ class DevOpsAgentRepository(SqlRepository[DevOpsAgentRun, RecordId, DevOpsAgentR
             - Rows of one parent: the rights of one repository, at most one per permission.
         """
         self.logger.info("Start listing the rights of an agent repository.")
-        rows = await self._all(
-            select(AgentRightTable.__table__)
+        rows = await self._records(
+            AgentRightTable,
+            select(AgentRightTable)
             .where(AgentRightTable.repository == repository)
-            .order_by(AgentRightTable.permission)
+            .order_by(AgentRightTable.permission),
         )
         self.logger.debug("Found %d rights.", len(rows))
-        return [self._to_right(row) for row in rows]
+        return [self.right_adapter.to_model([row]) for row in rows]
 
     async def list_request_numbers(self, offset: int, limit: int) -> List[int]:
         """List the request numbers by the start of their last run, the latest first.

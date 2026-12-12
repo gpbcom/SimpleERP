@@ -148,8 +148,10 @@ flowchart TB
    empty. It creates the service and loader roles with no superuser, role or database creation right, and grants them
    `CONNECT` on the database. The owner is the image's own superuser, set by `POSTGRES_USER`.
 10. **The service gets its names and two passwords.** [`_helpers.tpl`](charts/devops/templates/_helpers.tpl) defines
-    `devops.databaseEnv`, the `ERP__DATABASE__*` variables: the host, the port, the database and the three user names.
-    They hold no password. The [Deployment](charts/devops/templates/deployment.yaml) mounts the Secret's
+    `devops.databaseEnv`, and the [Deployment](charts/devops/templates/deployment.yaml) sets only the `ERP__DATABASE__HOST`
+    and `ERP__DATABASE__NAME` variables from it. The port and the three user names are not in the chart's environment: they
+    come from the `devops` entry of [`databases.yaml`](../../backend/shared/common-storage-lib/conf/databases.yaml) of the
+    common storage library, which the image copies. The variables hold no password. The [Deployment](charts/devops/templates/deployment.yaml) mounts the Secret's
     `owner-password` and `service-password` under `/run/secrets/database`. The loader's password is never mounted in
     the service's pod.
 11. **The database's Service and its network policy.** [`database-service.yaml`](charts/devops/templates/database-service.yaml)

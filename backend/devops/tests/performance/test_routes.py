@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import shutil
 from datetime import UTC, datetime, timedelta
 from time import perf_counter
 from typing import ClassVar, Dict, List, Tuple
@@ -8,6 +9,7 @@ import httpx
 
 from erp_devops.api.app import AppFactory
 from erp_models.configuration.github.app import GithubAppConfig
+from erp_models.configuration.platform.database_choice import DatabaseChoice
 from erp_models.configuration.platform.devops import DevOpsConfig
 from erp_models.configuration.request.intake import IntakeConfig
 
@@ -43,7 +45,7 @@ class TestRoutes:
     )
 
     async def test_95_percent_of_100_calls_to_each_route_that_lists_answer_within_300_ms(
-        self, filled, database_config, secrets_dir, stand_in
+        self, filled, database_config, secrets_dir, stand_in, postgres_server, service_folder, tmp_path, monkeypatch
     ) -> None:
         """Check that 95 % of 100 calls to each listing route, and the quality route, answer within the budget.
 
@@ -52,14 +54,22 @@ class TestRoutes:
             database_config (DatabaseConfig): The configuration of the database of the test.
             secrets_dir (Path): The folder of the password files.
             stand_in (StandInServer): The stand-in of GitHub.
+            postgres_server (PostgresServer): The server that writes the settings of the database.
+            service_folder (Path): The service folder, which holds the ``conf/`` that is copied.
+            tmp_path (Path): The temporary folder, which becomes the working folder.
+            monkeypatch (pytest.MonkeyPatch): The fixture that changes the working folder.
 
         Notes:
+            - The application reads ``conf/databases.yaml`` of the working folder, so it is written in ``tmp_path``.
             - A route that does not answer 200 on its first call is reported as failed, and not timed.
         """
+        shutil.copytree(service_folder / "conf", tmp_path / "conf")
+        postgres_server.write_settings(tmp_path / "conf" / "databases.yaml", database_config.name)
+        monkeypatch.chdir(tmp_path)
         config = DevOpsConfig(
             intake=IntakeConfig(secrets_dir=secrets_dir, retry_base_wait_ms=1),
             github=GithubAppConfig(api_url=stand_in.url, app_id=1, installation_id=1),
-            database=database_config,
+            database=DatabaseChoice(name=database_config.name),
         )
         application = AppFactory(config).build()
         now = datetime.now(UTC)
