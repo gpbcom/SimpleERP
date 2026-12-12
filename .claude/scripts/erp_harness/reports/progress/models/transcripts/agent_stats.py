@@ -15,6 +15,7 @@ class AgentStats(NamedTuple):
         turns (int): Its API calls, each reply counted once: the turns its ``maxTurns`` limit counts.
         effort (str): The effort level its transcript records, empty when it records none.
         agent_type (str): The kind of agent its meta file names (``implementer``), empty when unknown.
+        worktree (str): The worktree its meta file names (``worktreePath``), empty when it has none.
     """
 
     model: str
@@ -24,3 +25,4 @@ class AgentStats(NamedTuple):
     turns: int = 0
     effort: str = ""
     agent_type: str = ""
+    worktree: str = ""

@@ -40,6 +40,8 @@ class RunsSection:
         - **Tasks that block each other show a ⛔ deadlocked line** (L-88), and an agent that returned but that its
           workflow has not recorded a ⚠️ line, so that neither waits for the person to read six ⛔ rows or a 🔄 that
           no longer works.
+        - **An agent whose check hook (TKT-13) still runs is no alarm** (L-95): ``RunReader`` keeps it 🔄 with a 🧪
+          result, since its workflow records the result only once the hook ends.
     """
 
     RECENT_END_S: ClassVar[int] = 5 * 60

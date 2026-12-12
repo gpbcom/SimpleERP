@@ -198,7 +198,7 @@ class TranscriptReader:
 
         Returns:
             AgentStats: Its model, its input and output tokens, the seconds between its first and last row, the
-            moment of its first row, its turns, its effort level and its kind of agent.
+            moment of its first row, its turns, its effort level, its kind of agent and its worktree.
         """
         self.logger.debug("Returning the model, the tokens and the duration of an agent of a run.")
         meta = self._meta_of(run, agent_id)
@@ -215,6 +215,7 @@ class TranscriptReader:
             len(calls),
             self.effort_of(rows),
             str(meta.get("agentType", "")),
+            str(meta.get("worktreePath", "")),
         )
 
     def agent_window(self, run: Path, agent_id: str) -> AgentWindow:
