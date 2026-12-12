@@ -69,7 +69,7 @@ The country packs are the way a country's law reaches the product ([Country pack
 
 ```mermaid
 flowchart LR
-    caller[Service] -->|"value(rule, country, date)"| service[CountryRules]
+    caller[Service] -->|"await value(rule, country, date)"| service[CountryRules]
     service --> repo[CountryPackRepository]
     repo -->|first read| file[(packs/fr/rules.yaml)]
     repo -->|kept| cache[CountryPack in memory]
@@ -79,8 +79,8 @@ flowchart LR
 ```
 
 1. **Ask for a value.** [`CountryRules.value(rule, country, date)`](src/erp_country_rules/service/country_rules/country_rules.py)
-   is the one public call.
-2. **Find the pack.** [`CountryPackRepository.get`](src/erp_country_rules/storage/country_pack/country_pack.py)
+   is the one public call, an `async` method that the caller awaits.
+2. **Find the pack.** [`CountryPackRepository.read`](src/erp_country_rules/storage/country_pack/country_pack.py)
    upper-cases the country and requires two ASCII letters. It reads `<packs_dir>/<country in lower case>/rules.yaml`
    once and keeps the pack in memory. A missing file raises `SECountryPackNotFoundError`, and an unreadable one
    `SECountryPackUnreadable`.

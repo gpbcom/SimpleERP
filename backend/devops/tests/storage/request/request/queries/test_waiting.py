@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from erp_devops.storage.bases.database import Database
+from erp_devops.storage.request.internals.enums import RequestRecord
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.ids.record_id import RecordId
 from tests.storage.request.request.helpers import a_record, store
@@ -15,7 +16,7 @@ class TestWaiting:
         Args:
             database (Database): The open database of the test.
         """
-        assert await RequestRepository(database).read_waiting() is None
+        assert await RequestRepository(database).read(record=RequestRecord.WAITING) is None
 
     async def test_the_first_record_not_filed_yet_waits(self, database: Database) -> None:
         """Check that the waiting request is the first unfiled one by submission identifier, filed ones left out.
@@ -28,7 +29,7 @@ class TestWaiting:
         await store(repository, a_record("sub-0003", filed=False))
         await store(repository, a_record("sub-0002", filed=False))
 
-        waiting = await repository.read_waiting()
+        waiting = await repository.read(record=RequestRecord.WAITING)
 
         assert waiting is not None
         assert waiting.submission.submission_id == RecordId(value="sub-0002")
@@ -43,7 +44,7 @@ class TestWaiting:
         await store(repository, a_record("sub-0001", security=True, filed=False))
         await store(repository, a_record("sub-0002", filed=False))
 
-        waiting = await repository.read_waiting()
+        waiting = await repository.read(record=RequestRecord.WAITING)
 
         assert waiting is not None
         assert waiting.submission.submission_id == RecordId(value="sub-0002")
@@ -58,7 +59,7 @@ class TestWaiting:
         await store(repository, a_record("sub-0001", filed=True))
         await store(repository, a_record("sub-0002", security=True, filed=False))
 
-        assert await repository.read_waiting() is None
+        assert await repository.read(record=RequestRecord.WAITING) is None
 
     async def test_the_record_that_waits_comes_with_its_screenshot(self, database: Database) -> None:
         """Check that the waiting request is returned whole, screenshot included.
@@ -70,4 +71,4 @@ class TestWaiting:
         record = a_record("sub-0001")
         await store(repository, record)
 
-        assert await repository.read_waiting() == record
+        assert await repository.read(record=RequestRecord.WAITING) == record

@@ -3,6 +3,7 @@ from __future__ import annotations
 from time import perf_counter
 from typing import List
 
+from erp_devops.storage.request.internals.enums import RequestRecord
 from erp_models.paging.listing_query import ListingQuery
 from tests.performance.measured_calls import MeasuredCalls
 from tests.performance.statement_plans import StatementPlans
@@ -47,7 +48,7 @@ class TestPlans:
         """
         statements.reset()
         started = perf_counter()
-        counts = await calls.requests.read_counts(ListingQuery())
+        counts = await calls.requests.read(record=RequestRecord.COUNTS, listing=ListingQuery())
         elapsed_s = perf_counter() - started
         assert counts.total == 100_000
         assert statements.count == 1

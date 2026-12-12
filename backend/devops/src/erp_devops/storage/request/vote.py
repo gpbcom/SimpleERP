@@ -3,7 +3,7 @@ from __future__ import annotations
 # Standard library imports
 from datetime import datetime
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, Dict, List, Literal, Optional, Tuple, Union, Unpack, overload, override
 
 # Third-party imports
 import sqlalchemy
@@ -19,6 +19,9 @@ from common_storage_lib.tables.devops.request.vote.vote import RequestVoteTable
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.bases.sql import SqlRepository
 from erp_devops.storage.request.exceptions import SERequestVoteAlreadyStoredError, SERequestVoteTicketMissingError
+from erp_devops.storage.request.internals.enums import RequestVoteRecord
+from erp_devops.storage.request.internals.vote.list import RequestVoteListOptions
+from erp_devops.storage.request.internals.vote.read import RequestVoteReadOptions
 from erp_models.base.no_payload import NoPayload
 from erp_models.ids.company_id import CompanyId
 from erp_models.paging.listing_counts import ListingCounts
@@ -173,6 +176,119 @@ class RequestVoteRepository(SqlRepository[RequestVote, Tuple[int, CompanyId], Re
         )
         return {str(row["value"]): int(row["total"]) for row in rows}
 
+    async def _read_vote_count(self, request: int) -> int:
+        """Count the votes still counted on one request.
+
+        Args:
+            request (int): The request number.
+
+        Returns:
+            int: The number of counted votes.
+        """
+        self.logger.debug("Start counting the votes of request %d.", request)
+        row = await self._one(
+            select(func.count().label("total")).where(
+                RequestVoteTable.ticket_number == request, RequestVoteTable.state == VoteState.COUNTED.value
+            )
+        )
+        return int(row["total"]) if row is not None else 0
+
+    async def _list_tallies(self, requests: List[int], company: CompanyId) -> List[RequestVoteTally]:
+        """Count the counted votes of several requests, and tell whether one company voted for each.
+
+        Args:
+            requests (List[int]): The request numbers.
+            company (CompanyId): The asking company.
+
+        Returns:
+            List[RequestVoteTally]: One tally for each request that holds a counted vote.
+
+        Notes:
+            - Rows of the keys given: the counted votes of the requests given, counted by the database.
+        """
+        self.logger.debug("Start tallying the votes of %d requests.", len(requests))
+        rows = await self._all(
+            select(
+                RequestVoteTable.ticket_number.label("request"),
+                func.count().label("votes"),
+                func.coalesce(func.bool_or(RequestVoteTable.company_id == company.value), False).label("voted"),
+            )
+            .where(RequestVoteTable.ticket_number.in_(requests), RequestVoteTable.state == VoteState.COUNTED.value)
+            .group_by(RequestVoteTable.ticket_number)
+            .order_by(RequestVoteTable.ticket_number)
+        )
+        return [
+            RequestVoteTally(request=row["request"], votes=int(row["votes"]), voted=bool(row["voted"])) for row in rows
+        ]
+
+    async def _list_lines(self, query: ListingQuery) -> List[RequestVote]:
+        """List the votes of one company as they stand, one page of them.
+
+        Args:
+            query (ListingQuery): The company, the view, the filters and the page.
+
+        Returns:
+            List[RequestVote]: The votes, oldest first, newest first for the recently changed view.
+
+        Notes:
+            - Rows of one parent: the votes of one company, one page of them.
+        """
+        self.logger.debug("Start listing the vote lines of one company.")
+        newest = query.view == ReadView.RECENTLY_CHANGED
+        order = (
+            (RequestVoteTable.voted_at.desc(), RequestVoteTable.ticket_number.desc())
+            if newest
+            else (RequestVoteTable.voted_at, RequestVoteTable.ticket_number)
+        )
+        rows = await self._records(
+            RequestVoteTable,
+            select(RequestVoteTable)
+            .where(*self._conditions(query))
+            .order_by(*order)
+            .offset(query.offset)
+            .limit(query.limit),
+        )
+        self.logger.debug("Found %d vote lines of a company.", len(rows))
+        return [RequestVoteAdapter().to_model([row]) for row in rows]
+
+    async def _read_line_counts(self, query: ListingQuery) -> ListingCounts:
+        """Count the filtered votes of one company, and group them by state, request and company.
+
+        Args:
+            query (ListingQuery): The company, the view and the filters, whatever the page.
+
+        Returns:
+            ListingCounts: The total and the facets.
+        """
+        self.logger.debug("Start counting the vote lines of one company.")
+        conditions = self._conditions(query)
+        row = await self._one(select(func.count().label("total")).where(*conditions))
+        facets: Dict[str, Dict[str, int]] = {}
+        for name in self.FACETS:
+            counts = await self._facet(name, conditions)
+            if counts:
+                facets[name] = counts
+        return ListingCounts(total=int(row["total"]) if row is not None else 0, facets=facets)
+
+    async def _read_dated_count(self, query: ListingQuery, since: datetime, until: datetime) -> int:
+        """Count the filtered votes of one company changed from one date up to another.
+
+        Args:
+            query (ListingQuery): The company, the view and the filters.
+            since (datetime): The first instant counted.
+            until (datetime): The first instant not counted.
+
+        Returns:
+            int: The number of votes.
+        """
+        self.logger.debug("Start counting the vote lines between two dates.")
+        row = await self._one(
+            select(func.count().label("total")).where(
+                *self._conditions(query), RequestVoteTable.voted_at >= since, RequestVoteTable.voted_at < until
+            )
+        )
+        return int(row["total"]) if row is not None else 0
+
     ############################
     # Publicly Exposed Methods #
     ############################
@@ -195,26 +311,115 @@ class RequestVoteRepository(SqlRepository[RequestVote, Tuple[int, CompanyId], Re
         self.logger.info("Stored a %s vote line for request %d.", payload.state.value, payload.request)
         return payload
 
-    async def read(self, key: Tuple[int, CompanyId]) -> Optional[RequestVote]:
-        """Find the vote of one company on one request as it stands.
+    @overload
+    async def read(self, key: Optional[Tuple[int, CompanyId]] = None) -> Optional[RequestVote]:
+        """Read the vote of one company on one request.
 
         Args:
-            key (Tuple[int, CompanyId]): The request number and the company.
+            key (Optional[Tuple[int, CompanyId]]): The request number and the company of the vote, where ``None`` reads
+                nothing.
 
         Returns:
-            Optional[RequestVote]: The vote, counted or withdrawn, or ``None`` when there is none.
+            Optional[RequestVote]: The vote, or ``None`` when there is none.
         """
-        self.logger.info("Start reading the vote of request %d.", key[0])
-        rows = await self._records(
-            RequestVoteTable,
-            select(RequestVoteTable).where(
-                RequestVoteTable.ticket_number == key[0], RequestVoteTable.company_id == key[1].value
-            ),
-        )
-        if not rows:
-            self.logger.debug("No vote for request %d.", key[0])
-            return None
-        return RequestVoteAdapter().to_model([rows[0]])
+
+    @overload
+    async def read(self, key: None = None, *, record: Literal[RequestVoteRecord.COUNT], request: int) -> int:
+        """Count the votes still counted on one request.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[RequestVoteRecord.COUNT]): The kind of record, here ``RequestVoteRecord.COUNT``.
+            request (int): The request number.
+
+        Returns:
+            int: The number of counted votes.
+        """
+
+    @overload
+    async def read(
+        self, key: None = None, *, record: Literal[RequestVoteRecord.LINE_COUNTS], listing: ListingQuery
+    ) -> ListingCounts:
+        """Count the filtered votes of one company, and group them by state, request and company.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[RequestVoteRecord.LINE_COUNTS]): The kind of record, here ``RequestVoteRecord.LINE_COUNTS``.
+            listing (ListingQuery): The company, the view and the filters, whatever the page.
+
+        Returns:
+            ListingCounts: The total and the facets.
+        """
+
+    @overload
+    async def read(
+        self,
+        key: None = None,
+        *,
+        record: Literal[RequestVoteRecord.DATED_COUNT],
+        listing: ListingQuery,
+        since: datetime,
+        until: datetime,
+    ) -> int:
+        """Count the filtered votes of one company changed from one date up to another.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[RequestVoteRecord.DATED_COUNT]): The kind of record, here ``RequestVoteRecord.DATED_COUNT``.
+            listing (ListingQuery): The company, the view and the filters.
+            since (datetime): The first instant counted.
+            until (datetime): The first instant not counted.
+
+        Returns:
+            int: The number of votes.
+        """
+
+    @override
+    async def read(
+        self, key: Optional[Tuple[int, CompanyId]] = None, **kwargs: Unpack[RequestVoteReadOptions]
+    ) -> Union[Optional[RequestVote], int, ListingCounts]:
+        """Read one vote, or one count of votes.
+
+        Args:
+            key (Optional[Tuple[int, CompanyId]]): The request number and the company of one vote.
+            **kwargs (Unpack[RequestVoteReadOptions]): The kind of record and what it needs.
+
+        Returns:
+            Union[Optional[RequestVote], int, ListingCounts]: The vote, counted or withdrawn, or ``None`` when there
+                is none or no key is given, or the count the record names.
+
+        Notes:
+            - Rows of one parent: the vote of one company on one request, or a count.
+        """
+        self.logger.info("Start reading a vote record.")
+        match kwargs.get("record"):
+            case None:
+                self.logger.info("Read the vote of one company on one request.")
+                if key is None:
+                    self.logger.debug("No key is given, so no vote is read.")
+                    return None
+                rows = await self._records(
+                    RequestVoteTable,
+                    select(RequestVoteTable).where(
+                        RequestVoteTable.ticket_number == key[0], RequestVoteTable.company_id == key[1].value
+                    ),
+                )
+                if not rows:
+                    self.logger.debug("No vote for request %d.", key[0])
+                    return None
+                return RequestVoteAdapter().to_model([rows[0]])
+            case RequestVoteRecord.COUNT:
+                self.logger.info("Read the count of the votes of one request.")
+                return await self._read_vote_count(kwargs["request"])
+            case RequestVoteRecord.LINE_COUNTS:
+                self.logger.info("Read the counts of the vote lines of one company.")
+                return await self._read_line_counts(kwargs["listing"])
+            case RequestVoteRecord.DATED_COUNT:
+                self.logger.info("Read the count of the vote lines between two dates.")
+                return await self._read_dated_count(kwargs["listing"], kwargs["since"], kwargs["until"])
+            case _:
+                self.logger.info("No vote is read for the record %s.", kwargs.get("record"))
+                return None
 
     async def update(self, key: Tuple[int, CompanyId], change: NoPayload) -> RequestVote:
         """Refuse the change of a vote: ``create`` stores the new state.
@@ -244,137 +449,86 @@ class RequestVoteRepository(SqlRepository[RequestVote, Tuple[int, CompanyId], Re
         self.logger.info("Start deleting a vote of request %d.", key[0])
         raise self._unsupported("delete")
 
-    async def list(self, query: int) -> List[RequestVote]:
+    @overload
+    async def list(self, query: Optional[int] = None) -> List[RequestVote]:
         """List the votes still counted on one request, oldest first.
 
         Args:
-            query (int): The request number.
+            query (Optional[int]): The request number, where ``None`` lists nothing.
 
         Returns:
-            List[RequestVote]: The counted votes, empty when there are none.
-
-        Notes:
-            - Rows of one parent: the counted votes of one request.
+            List[RequestVote]: The votes, empty when there are none.
         """
-        self.logger.info("Start listing the counted votes of request %d.", query)
-        rows = await self._records(
-            RequestVoteTable,
-            select(RequestVoteTable)
-            .where(RequestVoteTable.ticket_number == query, RequestVoteTable.state == VoteState.COUNTED.value)
-            .order_by(RequestVoteTable.voted_at, RequestVoteTable.company_id),
-        )
-        self.logger.debug("Found %d counted votes for request %d.", len(rows), query)
-        return [RequestVoteAdapter().to_model([row]) for row in rows]
 
-    async def read_vote_count(self, request: int) -> int:
-        """Count the votes still counted on one request.
-
-        Args:
-            request (int): The request number.
-
-        Returns:
-            int: The number of counted votes.
-        """
-        self.logger.info("Start counting the votes of request %d.", request)
-        row = await self._one(
-            select(func.count().label("total")).where(
-                RequestVoteTable.ticket_number == request, RequestVoteTable.state == VoteState.COUNTED.value
-            )
-        )
-        return int(row["total"]) if row is not None else 0
-
-    async def list_tallies(self, requests: List[int], company: CompanyId) -> List[RequestVoteTally]:
+    @overload
+    async def list(
+        self, query: None = None, *, record: Literal[RequestVoteRecord.TALLY], requests: List[int], company: CompanyId
+    ) -> List[RequestVoteTally]:
         """Count the counted votes of several requests, and tell whether one company voted for each.
 
         Args:
+            query (None): Not used, left at ``None``.
+            record (Literal[RequestVoteRecord.TALLY]): The kind of record, here ``RequestVoteRecord.TALLY``.
             requests (List[int]): The request numbers.
             company (CompanyId): The asking company.
 
         Returns:
             List[RequestVoteTally]: One tally for each request that holds a counted vote.
+        """
+
+    @overload
+    async def list(
+        self, query: None = None, *, record: Literal[RequestVoteRecord.LINE], listing: ListingQuery
+    ) -> List[RequestVote]:
+        """List one page of the votes of one company.
+
+        Args:
+            query (None): Not used, left at ``None``.
+            record (Literal[RequestVoteRecord.LINE]): The kind of record, here ``RequestVoteRecord.LINE``.
+            listing (ListingQuery): The company, the view, the filters and the page.
+
+        Returns:
+            List[RequestVote]: The votes of the page.
+        """
+
+    @override
+    async def list(
+        self, query: Optional[int] = None, **kwargs: Unpack[RequestVoteListOptions]
+    ) -> Union[List[RequestVote], List[RequestVoteTally]]:
+        """List the votes still counted on one request, or one kind of vote records.
+
+        Args:
+            query (Optional[int]): The request number, for its counted votes.
+            **kwargs (Unpack[RequestVoteListOptions]): The kind of record and what it needs.
+
+        Returns:
+            Union[List[RequestVote], List[RequestVoteTally]]: The records, empty when there are none or no query is
+                given.
 
         Notes:
-            - Rows of the keys given: the counted votes of the requests given, counted by the database.
+            - Rows of one parent: the counted votes of one request, oldest first.
         """
-        self.logger.info("Start tallying the votes of %d requests.", len(requests))
-        rows = await self._all(
-            select(
-                RequestVoteTable.ticket_number.label("request"),
-                func.count().label("votes"),
-                func.coalesce(func.bool_or(RequestVoteTable.company_id == company.value), False).label("voted"),
-            )
-            .where(RequestVoteTable.ticket_number.in_(requests), RequestVoteTable.state == VoteState.COUNTED.value)
-            .group_by(RequestVoteTable.ticket_number)
-            .order_by(RequestVoteTable.ticket_number)
-        )
-        return [
-            RequestVoteTally(request=row["request"], votes=int(row["votes"]), voted=bool(row["voted"])) for row in rows
-        ]
-
-    async def list_lines(self, query: ListingQuery) -> List[RequestVote]:
-        """List the votes of one company as they stand, one page of them.
-
-        Args:
-            query (ListingQuery): The company, the view, the filters and the page.
-
-        Returns:
-            List[RequestVote]: The votes, oldest first, newest first for the recently changed view.
-
-        Notes:
-            - Rows of one parent: the votes of one company, one page of them.
-        """
-        self.logger.info("Start listing the vote lines of one company.")
-        newest = query.view == ReadView.RECENTLY_CHANGED
-        order = (
-            (RequestVoteTable.voted_at.desc(), RequestVoteTable.ticket_number.desc())
-            if newest
-            else (RequestVoteTable.voted_at, RequestVoteTable.ticket_number)
-        )
-        rows = await self._records(
-            RequestVoteTable,
-            select(RequestVoteTable)
-            .where(*self._conditions(query))
-            .order_by(*order)
-            .offset(query.offset)
-            .limit(query.limit),
-        )
-        self.logger.debug("Found %d vote lines of a company.", len(rows))
-        return [RequestVoteAdapter().to_model([row]) for row in rows]
-
-    async def read_line_counts(self, query: ListingQuery) -> ListingCounts:
-        """Count the filtered votes of one company, and group them by state, request and company.
-
-        Args:
-            query (ListingQuery): The company, the view and the filters, whatever the page.
-
-        Returns:
-            ListingCounts: The total and the facets.
-        """
-        self.logger.info("Start counting the vote lines of one company.")
-        conditions = self._conditions(query)
-        row = await self._one(select(func.count().label("total")).where(*conditions))
-        facets: Dict[str, Dict[str, int]] = {}
-        for name in self.FACETS:
-            counts = await self._facet(name, conditions)
-            if counts:
-                facets[name] = counts
-        return ListingCounts(total=int(row["total"]) if row is not None else 0, facets=facets)
-
-    async def read_dated_count(self, query: ListingQuery, since: datetime, until: datetime) -> int:
-        """Count the filtered votes of one company changed from one date up to another.
-
-        Args:
-            query (ListingQuery): The company, the view and the filters.
-            since (datetime): The first instant counted.
-            until (datetime): The first instant not counted.
-
-        Returns:
-            int: The number of votes.
-        """
-        self.logger.info("Start counting the vote lines between two dates.")
-        row = await self._one(
-            select(func.count().label("total")).where(
-                *self._conditions(query), RequestVoteTable.voted_at >= since, RequestVoteTable.voted_at < until
-            )
-        )
-        return int(row["total"]) if row is not None else 0
+        self.logger.info("Start listing vote records.")
+        match kwargs.get("record"):
+            case None:
+                self.logger.info("List the counted votes of one request.")
+                if query is None:
+                    self.logger.debug("No request is given, so no vote is listed.")
+                    return []
+                rows = await self._records(
+                    RequestVoteTable,
+                    select(RequestVoteTable)
+                    .where(RequestVoteTable.ticket_number == query, RequestVoteTable.state == VoteState.COUNTED.value)
+                    .order_by(RequestVoteTable.voted_at, RequestVoteTable.company_id),
+                )
+                self.logger.debug("Found %d counted votes for request %d.", len(rows), query)
+                return [RequestVoteAdapter().to_model([row]) for row in rows]
+            case RequestVoteRecord.TALLY:
+                self.logger.info("List the tallies of the votes of several requests.")
+                return await self._list_tallies(kwargs["requests"], kwargs["company"])
+            case RequestVoteRecord.LINE:
+                self.logger.info("List the vote lines of one company.")
+                return await self._list_lines(kwargs["listing"])
+            case _:
+                self.logger.info("No vote is listed for the record %s.", kwargs.get("record"))
+                return []

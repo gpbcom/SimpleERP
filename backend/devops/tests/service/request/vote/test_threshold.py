@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.service.request.vote import RequestVoteService
+from erp_devops.storage.request.internals.enums import RequestStatusRecord
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.enums import RequestState
@@ -88,7 +89,13 @@ class TestThreshold:
         await self.vote(service, 101, THRESHOLD + 1)
 
         for company in ("Voter 01", f"Voter {THRESHOLD + 1}"):
-            found = await notices.list_notices(CompanyId(value=company), NoticeChannel.APP, 0, 50)
+            found = await notices.list(
+                record=RequestStatusRecord.NOTICE,
+                company=CompanyId(value=company),
+                channel=NoticeChannel.APP,
+                offset=0,
+                limit=50,
+            )
             assert [notice.kind for notice in found] == [NoticeKind.STUDIED_AGAIN]
 
     async def test_votes_on_another_request_are_not_added_up(

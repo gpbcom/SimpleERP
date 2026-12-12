@@ -8,6 +8,7 @@ import pytest
 
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.copy.copy import CopyRepository
+from erp_devops.storage.copy.internals.enums import CopyRecord
 from erp_models.base.no_payload import NoPayload
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_models.ids.company_id import CompanyId
@@ -42,9 +43,7 @@ class TestCopyRepositoryLogs:
         assert first.levelno == logging.INFO
         assert first.getMessage().startswith("Start ")
 
-    @pytest.mark.parametrize(
-        "name", ["create", "read", "read_part", "create_copy_read", "list_copy_reads", "read_copy_read"]
-    )
+    @pytest.mark.parametrize("name", ["create", "read", "read-part", "create-read", "list-reads", "read-read"])
     async def test_a_public_method_starts_with_an_info_start_line(
         self, copies: CopyRepository, caplog: pytest.LogCaptureFixture, name: str
     ) -> None:
@@ -67,10 +66,10 @@ class TestCopyRepositoryLogs:
         calls: Dict[str, Callable[[], Awaitable[Union[MaskedCopy, CopyRead, List[CopyRead], None]]]] = {
             "create": lambda: copies.create(a_copy()),
             "read": lambda: copies.read(run),
-            "read_part": lambda: copies.read_part(run, CopyTool.COPY_LOGS, None),
-            "create_copy_read": lambda: copies.create_copy_read(read),
-            "list_copy_reads": lambda: copies.list_copy_reads(run),
-            "read_copy_read": lambda: copies.read_copy_read(run),
+            "read-part": lambda: copies.read(record=CopyRecord.PART, run_id=run, tool=CopyTool.COPY_LOGS, page=None),
+            "create-read": lambda: copies.create(read),
+            "list-reads": lambda: copies.list(record=CopyRecord.READ, run_id=run),
+            "read-read": lambda: copies.read(record=CopyRecord.READ, run_id=run),
         }
         caplog.clear()
         with caplog.at_level(logging.DEBUG):
@@ -135,7 +134,9 @@ class TestCopyRepositoryLogs:
         with caplog.at_level(logging.DEBUG):
             await copies.create(a_copy())
             await copies.read(RecordId(value="run-1"))
-            await copies.read_part(RecordId(value="run-1"), CopyTool.COPY_BROWSE, "customers")
+            await copies.read(
+                record=CopyRecord.PART, run_id=RecordId(value="run-1"), tool=CopyTool.COPY_BROWSE, page="customers"
+            )
         text = " ".join(record.getMessage() for record in self.own(caplog))
         for value in ("C-laptop-seeded", "CU-1", "one line", "invoice.failed"):
             assert value not in text

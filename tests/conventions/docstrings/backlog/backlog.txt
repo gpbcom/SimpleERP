@@ -415,9 +415,6 @@ backend/shared/metering/tests/service/metering/metering_client/test_metering_cli
 backend/shared/metering/tests/service/metering/metering_client/test_metering_client_unavailable_server.py
 backend/shared/metering/tests/stand_in/stand_in_metering.py
 backend/shared/metering/tests/stand_in/stand_in_metering_server.py
-backend/shared/metering/tests/storage/metering_server/test_metering_server.py
-backend/shared/metering/tests/storage/metering_server/test_metering_server_logs.py
-backend/shared/metering/tests/storage/metering_server/test_metering_server_request_id.py
 backend/shared/outbox/tests/storage/recording_publisher/test_recording_publisher.py
 backend/shared/testing/tests/context/test_synthetic_company_context.py
 backend/shared/testing/tests/factories/stand_in/test_stand_in_server.py

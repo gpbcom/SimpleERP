@@ -181,3 +181,48 @@ class TestDocstringCompletenessScanner:
 
     def test_a_file_that_is_no_source_is_not_read(self, tmp_path: Path) -> None:
         assert self.scan(tmp_path, "scripts/demo.py", 'def read(size: int) -> None:\n    """Read."""\n') == []
+
+    @pytest.mark.parametrize("decorator", ["@overload", "@typing.overload"], ids=["name", "attribute"])
+    def test_an_overload_stub_is_judged_like_its_implementation(self, tmp_path: Path, decorator: str) -> None:
+        """Check that a stub with a short docstring is reported like its implementation.
+
+        Args:
+            tmp_path (Path): The folder of the tree.
+            decorator (str): The decorator line of the stub.
+        """
+        text = (
+            f'{decorator}\ndef read(size: int) -> int:\n    """Read."""\n\n\n'
+            'def read(size: int) -> int:\n    """Read."""\n'
+        )
+        assert self.scan(tmp_path, self.LIBRARY, text) == [
+            f"{self.LIBRARY}:4 read: Args: missing size",
+            f"{self.LIBRARY}:4 read: Returns: missing",
+            f"{self.LIBRARY}:8 read: Args: missing size",
+            f"{self.LIBRARY}:8 read: Returns: missing",
+        ]
+
+    @pytest.mark.parametrize("decorator", ["@overload", "@typing.overload"], ids=["name", "attribute"])
+    def test_an_overload_stub_without_a_docstring_is_reported(self, tmp_path: Path, decorator: str) -> None:
+        """Check that a stub with no docstring is reported, since ruff's D1 rules leave stubs out.
+
+        Args:
+            tmp_path (Path): The folder of the tree.
+            decorator (str): The decorator line of the stub.
+        """
+        text = f"{decorator}\ndef read(size: int) -> int: ...\n"
+        assert self.scan(tmp_path, self.LIBRARY, text) == [f"{self.LIBRARY}:4 read: docstring: missing on an overload"]
+
+    @pytest.mark.parametrize("decorator", ["@overload", "@typing.overload"], ids=["name", "attribute"])
+    def test_an_overload_stub_with_a_complete_docstring_passes(self, tmp_path: Path, decorator: str) -> None:
+        """Check that a stub whose docstring lists its Args and Returns is not reported.
+
+        Args:
+            tmp_path (Path): The folder of the tree.
+            decorator (str): The decorator line of the stub.
+        """
+        text = (
+            f"{decorator}\ndef read(size: int) -> int:\n"
+            '    """Read.\n\n    Args:\n        size (int): The size.\n\n'
+            '    Returns:\n        int: The count.\n    """\n'
+        )
+        assert self.scan(tmp_path, self.LIBRARY, text) == []

@@ -114,7 +114,7 @@ class TestBudgetNoticePages:
         statements.reset()
         await budget_service.list_notices(1, 50)
         few = statements.count
-        await budget_repository.create_notices(many_notices(1000, request=1))
+        await budget_repository.create(many_notices(1000, request=1))
         statements.reset()
 
         await budget_service.list_notices(1, 50)

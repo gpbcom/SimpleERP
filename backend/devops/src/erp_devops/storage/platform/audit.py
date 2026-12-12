@@ -2,7 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger, getLogger
-from typing import List, Optional
+from typing import List, Literal, Optional, Union, Unpack, overload, override
 from uuid import UUID
 
 # Third-party imports
@@ -14,6 +14,8 @@ from common_storage_lib.adapters.devops.platform.audit_entry import AuditEntryAd
 from common_storage_lib.tables.devops.platform.audit_entry import AuditEntryTable
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.bases.sql import SqlRepository
+from erp_devops.storage.platform.internals.audit.read import AuditReadOptions
+from erp_devops.storage.platform.internals.enums import AuditRecord
 from erp_models.base.no_payload import NoPayload
 from erp_models.ids.record_id import RecordId
 from erp_models.records.platform.audit.entry import AuditEntry
@@ -73,11 +75,7 @@ class AuditRepository(SqlRepository[AuditEntry, RecordId, AuditEntry, NoPayload,
         self.logger.debug("Filter the audit trail on %d conditions.", len(conditions))
         return conditions
 
-    ############################
-    # Publicly Exposed Methods #
-    ############################
-
-    async def create(self, payload: AuditEntry) -> AuditEntry:
+    async def _create(self, payload: AuditEntry) -> AuditEntry:
         """Append one entry at the end of the trail.
 
         Args:
@@ -86,12 +84,12 @@ class AuditRepository(SqlRepository[AuditEntry, RecordId, AuditEntry, NoPayload,
         Returns:
             AuditEntry: The entry kept.
         """
-        self.logger.info("Start appending an audit entry of kind %s.", payload.kind.value)
+        self.logger.debug("Start appending an audit entry of kind %s.", payload.kind.value)
         await self._add(self.adapter.to_rows(payload))
         self.logger.info("Appended an audit entry of kind %s.", payload.kind.value)
         return payload
 
-    async def create_entries(self, entries: List[AuditEntry]) -> List[AuditEntry]:
+    async def _create_entries(self, entries: List[AuditEntry]) -> List[AuditEntry]:
         """Append several entries, in one statement and in order.
 
         Args:
@@ -100,13 +98,13 @@ class AuditRepository(SqlRepository[AuditEntry, RecordId, AuditEntry, NoPayload,
         Returns:
             List[AuditEntry]: The entries kept, in the order given.
         """
-        self.logger.info("Start appending %d audit entries.", len(entries))
+        self.logger.debug("Start appending %d audit entries.", len(entries))
         if entries:
             await self._add([row for entry in entries for row in self.adapter.to_rows(entry)])
         self.logger.info("Appended %d audit entries.", len(entries))
         return entries
 
-    async def read(self, key: RecordId) -> Optional[AuditEntry]:
+    async def _read(self, key: RecordId) -> Optional[AuditEntry]:
         """Find one entry by its identifier.
 
         Args:
@@ -115,7 +113,7 @@ class AuditRepository(SqlRepository[AuditEntry, RecordId, AuditEntry, NoPayload,
         Returns:
             Optional[AuditEntry]: The entry, or ``None`` when there is none or the identifier is not valid.
         """
-        self.logger.info("Start reading an audit entry.")
+        self.logger.debug("Start reading an audit entry.")
         if not AuditEntry.ENTRY_ID_PATTERN.fullmatch(key.value):
             self.logger.debug("The identifier is not 32 hexadecimal digits.")
             return None
@@ -126,6 +124,113 @@ class AuditRepository(SqlRepository[AuditEntry, RecordId, AuditEntry, NoPayload,
             self.logger.debug("No audit entry with this identifier.")
             return None
         return self.adapter.to_model([rows[0]])
+
+    async def _read_count(self, query: AuditQuery) -> int:
+        """Count the entries that match every filter, whatever the page.
+
+        Args:
+            query (AuditQuery): The filters. Its offset and limit are ignored.
+
+        Returns:
+            int: The number of entries.
+        """
+        self.logger.debug("Start counting the audit entries.")
+        row = await self._one(select(func.count()).select_from(AuditEntryTable).where(*self._conditions(query)))
+        return int(row["count"]) if row is not None else 0
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    @overload
+    async def create(self, payload: AuditEntry) -> AuditEntry:
+        """Append one entry at the end of the audit trail.
+
+        Args:
+            payload (AuditEntry): The entry to keep.
+
+        Returns:
+            AuditEntry: The entry kept, as given.
+        """
+
+    @overload
+    async def create(self, payload: List[AuditEntry]) -> List[AuditEntry]:
+        """Append several entries in one statement at the end of the audit trail.
+
+        Args:
+            payload (List[AuditEntry]): The entries to keep, which keep their order.
+
+        Returns:
+            List[AuditEntry]: The entries kept, as given.
+        """
+
+    @override
+    async def create(self, payload: Union[AuditEntry, List[AuditEntry]]) -> Union[AuditEntry, List[AuditEntry]]:
+        """Append one entry, or several in one statement, at the end of the trail.
+
+        Args:
+            payload (Union[AuditEntry, List[AuditEntry]]): The entry to keep, or the entries, which keep their order.
+
+        Returns:
+            Union[AuditEntry, List[AuditEntry]]: What was kept, as given.
+        """
+        self.logger.info("Start appending to the audit trail.")
+        match payload:
+            case list():
+                self.logger.info("Append several audit entries.")
+                return await self._create_entries(payload)
+            case _:
+                self.logger.info("Append one audit entry.")
+                return await self._create(payload)
+
+    @overload
+    async def read(self, key: Optional[RecordId] = None) -> Optional[AuditEntry]:
+        """Find one audit entry by its identifier.
+
+        Args:
+            key (Optional[RecordId]): The identifier of the entry, where ``None`` reads nothing.
+
+        Returns:
+            Optional[AuditEntry]: The entry, or ``None`` when there is none or the identifier is not valid.
+        """
+
+    @overload
+    async def read(self, key: None = None, *, record: Literal[AuditRecord.COUNT], query: AuditQuery) -> int:
+        """Count the audit entries that match a query.
+
+        Args:
+            key (None): Not used, left at ``None``.
+            record (Literal[AuditRecord.COUNT]): The kind of record, here ``AuditRecord.COUNT``.
+            query (AuditQuery): The filters of the count, whose offset and limit are ignored.
+
+        Returns:
+            int: The number of entries.
+        """
+
+    @override
+    async def read(
+        self, key: Optional[RecordId] = None, **kwargs: Unpack[AuditReadOptions]
+    ) -> Union[Optional[AuditEntry], int]:
+        """Find one entry by its identifier, or count the entries a query matches.
+
+        Args:
+            key (Optional[RecordId]): The identifier of the entry, where ``None`` and no record read nothing.
+            **kwargs (Unpack[AuditReadOptions]): The options: ``record`` and ``query``.
+
+        Returns:
+            Union[Optional[AuditEntry], int]: The entry, or ``None`` when there is none or the identifier is not
+            valid, or the count with ``record=AuditRecord.COUNT``.
+        """
+        self.logger.info("Start reading the audit trail.")
+        match kwargs.get("record"):
+            case AuditRecord.COUNT:
+                self.logger.info("Count the audit entries.")
+                return await self._read_count(kwargs["query"])
+            case _:
+                self.logger.info("Read one audit entry.")
+                if key is None:
+                    return None
+                return await self._read(key)
 
     async def update(self, key: RecordId, change: NoPayload) -> AuditEntry:
         """Refuse the change of an entry: the trail is append-only.
@@ -155,16 +260,19 @@ class AuditRepository(SqlRepository[AuditEntry, RecordId, AuditEntry, NoPayload,
         self.logger.info("Start refusing the deletion of an audit entry.")
         raise self._unsupported("delete")
 
-    async def list(self, query: AuditQuery) -> List[AuditEntry]:
+    async def list(self, query: Optional[AuditQuery] = None) -> List[AuditEntry]:
         """List one page of the entries that match every filter, oldest first.
 
         Args:
-            query (AuditQuery): The filters, with the offset and the limit of the page.
+            query (Optional[AuditQuery]): The filters, with the offset and the limit of the page,
+            where ``None`` lists nothing.
 
         Returns:
             List[AuditEntry]: The entries of the page, oldest first.
         """
         self.logger.info("Start listing the audit entries.")
+        if query is None:
+            return []
         statement = (
             select(AuditEntryTable)
             .where(*self._conditions(query))
@@ -175,16 +283,3 @@ class AuditRepository(SqlRepository[AuditEntry, RecordId, AuditEntry, NoPayload,
         entries = [self.adapter.to_model([row]) for row in await self._records(AuditEntryTable, statement)]
         self.logger.debug("Listed %d audit entries.", len(entries))
         return entries
-
-    async def read_count(self, query: AuditQuery) -> int:
-        """Count the entries that match every filter, whatever the page.
-
-        Args:
-            query (AuditQuery): The filters. Its offset and limit are ignored.
-
-        Returns:
-            int: The number of entries.
-        """
-        self.logger.info("Start counting the audit entries.")
-        row = await self._one(select(func.count()).select_from(AuditEntryTable).where(*self._conditions(query)))
-        return int(row["count"]) if row is not None else 0

@@ -224,3 +224,60 @@ class TestEntityLayerScanner:
         offenders = self.scan(root, "stray_entity_classes")
         assert offenders
         assert all(offender.startswith(f"{self.BASE}/service/devops_agent/devops_agent.py") for offender in offenders)
+
+    INTERNALS: ClassVar[List[str]] = [
+        "storage/internals/enums.py",
+        "storage/internals/options.py",
+        "storage/customer/internals/enums.py",
+        "storage/customer/internals/read.py",
+        "storage/customer/internals/list.py",
+        "storage/customer/internals/customer/read.py",
+        "storage/metering_server/internals/metering_server/read.py",
+    ]
+
+    @pytest.mark.parametrize("name", INTERNALS)
+    def test_an_internals_file_of_a_storage_layer_is_no_stray_file(self, tmp_path: Path, name: str) -> None:
+        """Check that the D602 ``internals`` layout is accepted by every rule.
+
+        Args:
+            tmp_path (Path): The temporary tree.
+            name (str): A file of the layout, under the package.
+        """
+        root = self.write(tmp_path, {**self.service(), f"{self.BASE}/{name}": "class Options: ...\n"})
+        assert {rule: self.scan(root, rule) for rule in self.RULES} == {rule: [] for rule in self.RULES}
+
+    def test_the_whole_internals_layout_is_accepted_together(self, tmp_path: Path) -> None:
+        """Check that every file of the layout together raises no offender.
+
+        Args:
+            tmp_path (Path): The temporary tree.
+        """
+        files = {**self.service(), **{f"{self.BASE}/{name}": "class Options: ...\n" for name in self.INTERNALS}}
+        root = self.write(tmp_path, files)
+        assert {rule: self.scan(root, rule) for rule in self.RULES} == {rule: [] for rule in self.RULES}
+
+    @pytest.mark.parametrize(
+        "name",
+        ["service/internals/options.py", "service/customer/internals/read.py", "storage/customer/helpers/read.py"],
+    )
+    def test_an_internals_folder_outside_a_storage_layer_is_still_stray(self, tmp_path: Path, name: str) -> None:
+        """Check that only a storage layer has the ``internals`` exemption.
+
+        Args:
+            tmp_path (Path): The temporary tree.
+            name (str): A file that is not in the storage layer's ``internals``.
+        """
+        root = self.write(tmp_path, {**self.service(), f"{self.BASE}/{name}": "x = 1\n"})
+        assert self.scan(root, "stray_layer_files") == [f"{self.BASE}/{name}"]
+
+    def test_internals_in_a_devops_storage_domain_tree_are_accepted(self, tmp_path: Path) -> None:
+        """Check that ``storage/bases/internals/options.py`` passes in the domain tree of devops.
+
+        Args:
+            tmp_path (Path): The temporary tree.
+        """
+        files = self.service("backend/devops", "erp_devops", "devops")
+        files["backend/devops/src/erp_devops/storage/bases/internals/options.py"] = "x = 1\n"
+        files["backend/devops/src/erp_devops/storage/internals/enums.py"] = "x = 1\n"
+        root = self.write(tmp_path, files)
+        assert self.scan(root, "stray_layer_files") == []

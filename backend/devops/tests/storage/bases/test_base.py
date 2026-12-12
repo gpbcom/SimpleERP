@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import ast
+import inspect
 from pathlib import Path
 from typing import List
 
 import pytest
 
 from erp_devops.storage.bases.base import BaseRepository
+from erp_devops.storage.bases.internals.options import RepositoryOptions
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 from tests.storage.bases.sample import SampleRepository
 from tests.support.logs.log_capture import LogCapture
@@ -39,6 +41,42 @@ class TestBaseRepository:
         forbidden = [name for name in self.imported_packages() if name.startswith("erp_") and name != "erp_devops"]
         assert forbidden == []
 
+    @pytest.mark.parametrize("method", ["create", "read", "update", "delete", "list"])
+    def test_each_operation_takes_keyword_options_and_no_positional_extras(self, method: str) -> None:
+        """Check that each operation has a ``**kwargs`` parameter and no ``*args``.
+
+        Args:
+            method (str): The operation name.
+
+        Returns:
+            None: Nothing.
+        """
+        kinds = [p.kind for p in inspect.signature(getattr(BaseRepository, method)).parameters.values()]
+        assert inspect.Parameter.VAR_KEYWORD in kinds
+        assert inspect.Parameter.VAR_POSITIONAL not in kinds
+
+    @pytest.mark.parametrize(("method", "parameter"), [("read", "key"), ("list", "query")])
+    def test_a_read_key_and_a_list_query_default_to_none(self, method: str, parameter: str) -> None:
+        """Check that ``read``'s ``key`` and ``list``'s ``query`` default to ``None``.
+
+        Args:
+            method (str): The operation name.
+            parameter (str): The parameter name.
+
+        Returns:
+            None: Nothing.
+        """
+        assert inspect.signature(getattr(BaseRepository, method)).parameters[parameter].default is None
+
+    def test_the_repository_options_are_a_typed_dictionary_with_no_key(self) -> None:
+        """Check that ``RepositoryOptions`` is a non-total ``TypedDict`` with no key.
+
+        Returns:
+            None: Nothing.
+        """
+        assert RepositoryOptions.__total__ is False
+        assert RepositoryOptions.__annotations__ == {}
+
     async def test_a_subclass_works_through_the_five_async_methods(self) -> None:
         repository = SampleRepository()
         assert await repository.create("alpha") == "alpha"
@@ -59,3 +97,14 @@ class TestBaseRepository:
         assert capture.contains("SampleRepository")
         assert capture.contains("update")
         assert [record.levelname for record in caplog.records] == ["ERROR"]
+
+    async def test_a_none_key_or_query_reads_nothing(self) -> None:
+        """Check that a ``None`` key reads ``None`` and a ``None`` query lists ``[]``.
+
+        Returns:
+            None: Nothing.
+        """
+        repository = SampleRepository()
+        await repository.create("alpha")
+        assert await repository.read() is None
+        assert await repository.list() == []

@@ -7,6 +7,7 @@ from typing import List, Optional
 import pytest
 
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
+from erp_devops.storage.agent.internals.enums import AgentRecord
 from erp_devops.storage.bases.database import Database
 from erp_models.records.agent.devops_agent.run.enums import WorkKind
 from erp_models.records.agent.quality_totals import QualityTotals
@@ -43,7 +44,7 @@ class TestDevOpsAgentRepositoryQualityTotals:
         Returns:
             QualityTotals: The totals of every run of the period.
         """
-        totals = await repository.list_quality_totals(PERIOD_FROM, PERIOD_TO)
+        totals = await repository.list(record=AgentRecord.QUALITY_TOTALS, period_from=PERIOD_FROM, period_to=PERIOD_TO)
         assert totals[0].kind is None
         return totals[0]
 
@@ -57,7 +58,7 @@ class TestDevOpsAgentRepositoryQualityTotals:
         Returns:
             QualityTotals: The totals of the runs of that kind.
         """
-        totals = await repository.list_quality_totals(PERIOD_FROM, PERIOD_TO)
+        totals = await repository.list(record=AgentRecord.QUALITY_TOTALS, period_from=PERIOD_FROM, period_to=PERIOD_TO)
         return next(total for total in totals if total.kind == name)
 
     async def test_the_whole_period_comes_first_then_each_kind_by_name(self, database: Database) -> None:
@@ -70,7 +71,7 @@ class TestDevOpsAgentRepositoryQualityTotals:
         await repository.create(a_run("run-2", 2, requested_at=REQUESTED_AT, work_kind=WorkKind.BUG))
         await repository.create(a_run("run-3", 3, requested_at=REQUESTED_AT, workflow="zeta"))
 
-        totals = await repository.list_quality_totals(PERIOD_FROM, PERIOD_TO)
+        totals = await repository.list(record=AgentRecord.QUALITY_TOTALS, period_from=PERIOD_FROM, period_to=PERIOD_TO)
 
         assert [total.kind for total in totals] == [None, "bug", "feature", "zeta"]
 
@@ -84,7 +85,7 @@ class TestDevOpsAgentRepositoryQualityTotals:
         await repository.create(a_run("run-2", 2, requested_at=REQUESTED_AT, work_kind=WorkKind.BUG, workflow="b"))
         await repository.create(a_run("run-3", 3, requested_at=REQUESTED_AT, workflow="triage"))
 
-        totals = await repository.list_quality_totals(PERIOD_FROM, PERIOD_TO)
+        totals = await repository.list(record=AgentRecord.QUALITY_TOTALS, period_from=PERIOD_FROM, period_to=PERIOD_TO)
 
         assert {total.kind: total.run_count for total in totals} == {None: 3, "bug": 2, "triage": 1}
 
@@ -370,7 +371,7 @@ class TestDevOpsAgentRepositoryQualityTotals:
         )
         await repository.create(a_run("run-3", 2, workflow="build", requested_at=REQUESTED_AT))
 
-        totals = await repository.list_quality_totals(PERIOD_FROM, PERIOD_TO)
+        totals = await repository.list(record=AgentRecord.QUALITY_TOTALS, period_from=PERIOD_FROM, period_to=PERIOD_TO)
 
         assert {total.kind: (total.run_count, total.case_count) for total in totals} == {
             None: (3, 2),
@@ -409,7 +410,7 @@ class TestDevOpsAgentRepositoryQualityTotals:
             a_run("run-1", 1, started_at=PERIOD_FROM - timedelta(days=1), requested_at=REQUESTED_AT)
         )
 
-        totals = await repository.list_quality_totals(PERIOD_FROM, PERIOD_TO)
+        totals = await repository.list(record=AgentRecord.QUALITY_TOTALS, period_from=PERIOD_FROM, period_to=PERIOD_TO)
 
         assert [total.kind for total in totals if total.kind is not None] == []
         assert all(total.run_count == 0 and total.case_count == 0 for total in totals)
@@ -426,7 +427,7 @@ class TestDevOpsAgentRepositoryQualityTotals:
         repository = DevOpsAgentRepository(database)
 
         with caplog.at_level(logging.DEBUG):
-            await repository.list_quality_totals(PERIOD_FROM, PERIOD_TO)
+            await repository.list(record=AgentRecord.QUALITY_TOTALS, period_from=PERIOD_FROM, period_to=PERIOD_TO)
 
         records: List[logging.LogRecord] = [record for record in caplog.records if record.name.startswith("erp_devops")]
         assert records[0].levelno == logging.INFO

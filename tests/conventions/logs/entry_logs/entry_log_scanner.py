@@ -28,7 +28,7 @@ class EntryLogScanner(EndpointLogScanner):
     MOUNTED_BASE: ClassVar[str] = "MountedApp"
     PER_EVENT_MARK: ClassVar[str] = "- Runs for every event"
     START_PREFIX: ClassVar[str] = "Start "
-    EXEMPT_DECORATORS: ClassVar[FrozenSet[str]] = frozenset({"property", "abstractmethod"})
+    EXEMPT_DECORATORS: ClassVar[FrozenSet[str]] = frozenset({"property", "abstractmethod", "overload"})
     MODELS_PACKAGE: ClassVar[str] = "erp_models"
     LAYER_SUFFIXES: ClassVar[Dict[str, str]] = {"service": "Service", "storage": "Repository"}
 

@@ -284,6 +284,20 @@ def service_source_folders(root: Path) -> List[Path]:
     return [source for folder in service_folders(root) if (source := folder / "src").is_dir()]
 
 
+def is_storage_internals(parts: Tuple[str, ...]) -> bool:
+    """Tell whether a path, given by its parts, is in an ``internals`` folder of a ``storage`` layer (D602).
+
+    Args:
+        parts (Tuple[str, ...]): The parts of a path, from a folder at or above the ``storage`` layer.
+
+    Returns:
+        bool: True when an ``internals`` folder is below a ``storage`` folder, whatever its depth, so the folder and
+            every folder and file below it are about no entity and no domain.
+    """
+    folders = parts[:-1] if parts and "." in parts[-1] else parts
+    return "storage" in folders and "internals" in folders[folders.index("storage") + 1 :]
+
+
 def backend_source_files(root: Path) -> List[Path]:
     """Return every Python file of the ``src/`` folders of ``backend/`` in a tree, sorted.
 

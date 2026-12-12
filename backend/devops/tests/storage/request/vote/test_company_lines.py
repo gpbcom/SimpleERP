@@ -5,6 +5,7 @@ from typing import Callable, Dict, List
 
 import pytest
 
+from erp_devops.storage.request.internals.enums import RequestVoteRecord
 from erp_devops.storage.request.vote import RequestVoteRepository
 from erp_models.ids.company_id import CompanyId
 from erp_models.paging.listing_counts import ListingCounts
@@ -46,7 +47,7 @@ class TestCompanyLines:
         """
         await self.seed(repository, a_vote)
 
-        lines = await repository.list_lines(ListingQuery(company=self.COMPANY))
+        lines = await repository.list(record=RequestVoteRecord.LINE, listing=ListingQuery(company=self.COMPANY))
 
         assert [(line.request, line.state) for line in lines] == [
             (8, VoteState.COUNTED),
@@ -64,7 +65,9 @@ class TestCompanyLines:
         """
         await self.seed(repository, a_vote)
 
-        lines = await repository.list_lines(ListingQuery(company=self.COMPANY, view=ReadView.RECENTLY_CHANGED))
+        lines = await repository.list(
+            record=RequestVoteRecord.LINE, listing=ListingQuery(company=self.COMPANY, view=ReadView.RECENTLY_CHANGED)
+        )
 
         assert [line.request for line in lines] == [7, 8]
 
@@ -79,7 +82,9 @@ class TestCompanyLines:
         """
         await self.seed(repository, a_vote)
 
-        lines = await repository.list_lines(ListingQuery(company=self.COMPANY, view=ReadView.OPEN_COUNTED))
+        lines = await repository.list(
+            record=RequestVoteRecord.LINE, listing=ListingQuery(company=self.COMPANY, view=ReadView.OPEN_COUNTED)
+        )
 
         assert [line.request for line in lines] == [8]
 
@@ -94,8 +99,10 @@ class TestCompanyLines:
         """
         await repository.create(a_vote(company="company-secret-2"))
 
-        assert await repository.list_lines(ListingQuery(company=self.COMPANY)) == []
-        assert await repository.read_line_counts(ListingQuery(company=self.COMPANY)) == ListingCounts(total=0)
+        assert await repository.list(record=RequestVoteRecord.LINE, listing=ListingQuery(company=self.COMPANY)) == []
+        assert await repository.read(
+            record=RequestVoteRecord.LINE_COUNTS, listing=ListingQuery(company=self.COMPANY)
+        ) == ListingCounts(total=0)
 
     async def test_a_listing_without_a_company_holds_no_line(
         self, repository: RequestVoteRepository, a_vote: Callable[..., RequestVote]
@@ -108,8 +115,10 @@ class TestCompanyLines:
         """
         await self.seed(repository, a_vote)
 
-        assert await repository.list_lines(ListingQuery()) == []
-        assert await repository.read_line_counts(ListingQuery()) == ListingCounts(total=0)
+        assert await repository.list(record=RequestVoteRecord.LINE, listing=ListingQuery()) == []
+        assert await repository.read(record=RequestVoteRecord.LINE_COUNTS, listing=ListingQuery()) == ListingCounts(
+            total=0
+        )
 
     @pytest.mark.parametrize(
         ("filters", "requests"),
@@ -140,8 +149,8 @@ class TestCompanyLines:
         await self.seed(repository, a_vote)
         query = ListingQuery(company=self.COMPANY, filters=filters)
 
-        lines = await repository.list_lines(query)
-        counts = await repository.read_line_counts(query)
+        lines = await repository.list(record=RequestVoteRecord.LINE, listing=query)
+        counts = await repository.read(record=RequestVoteRecord.LINE_COUNTS, listing=query)
 
         assert [line.request for line in lines] == requests
         assert counts.total == len(requests)
@@ -157,8 +166,13 @@ class TestCompanyLines:
         """
         await self.seed(repository, a_vote)
 
-        everything = await repository.read_line_counts(ListingQuery(company=self.COMPANY))
-        counted = await repository.read_line_counts(ListingQuery(company=self.COMPANY, filters={"state": "counted"}))
+        everything = await repository.read(
+            record=RequestVoteRecord.LINE_COUNTS, listing=ListingQuery(company=self.COMPANY)
+        )
+        counted = await repository.read(
+            record=RequestVoteRecord.LINE_COUNTS,
+            listing=ListingQuery(company=self.COMPANY, filters={"state": "counted"}),
+        )
 
         assert everything == ListingCounts(
             total=2,
@@ -185,8 +199,8 @@ class TestCompanyLines:
         await self.seed(repository, a_vote)
         query = ListingQuery(company=self.COMPANY, offset=1, limit=1)
 
-        lines = await repository.list_lines(query)
-        counts = await repository.read_line_counts(query)
+        lines = await repository.list(record=RequestVoteRecord.LINE, listing=query)
+        counts = await repository.read(record=RequestVoteRecord.LINE_COUNTS, listing=query)
 
         assert [line.request for line in lines] == [7]
         assert counts.total == 2
@@ -204,12 +218,20 @@ class TestCompanyLines:
         since = START - timedelta(minutes=30)
         until = START + timedelta(minutes=90)
 
-        everything = await repository.read_dated_count(ListingQuery(company=self.COMPANY), since, until)
-        counted = await repository.read_dated_count(
-            ListingQuery(company=self.COMPANY, filters={"state": "counted"}), since, until
+        everything = await repository.read(
+            record=RequestVoteRecord.DATED_COUNT, listing=ListingQuery(company=self.COMPANY), since=since, until=until
         )
-        later = await repository.read_dated_count(
-            ListingQuery(company=self.COMPANY), START + timedelta(hours=5), START + timedelta(hours=6)
+        counted = await repository.read(
+            record=RequestVoteRecord.DATED_COUNT,
+            listing=ListingQuery(company=self.COMPANY, filters={"state": "counted"}),
+            since=since,
+            until=until,
+        )
+        later = await repository.read(
+            record=RequestVoteRecord.DATED_COUNT,
+            listing=ListingQuery(company=self.COMPANY),
+            since=START + timedelta(hours=5),
+            until=START + timedelta(hours=6),
         )
 
         assert (everything, counted, later) == (2, 1, 0)

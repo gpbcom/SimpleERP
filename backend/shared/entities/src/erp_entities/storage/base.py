@@ -4,9 +4,10 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Hashable
 from logging import Logger
-from typing import List, Optional
+from typing import List, Optional, Unpack
 
 # First-party imports
+from erp_entities.storage.internals.options import RepositoryOptions
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 
 
@@ -52,11 +53,12 @@ class BaseRepository[RecordT, KeyT: Hashable, CreateT, ChangeT, QueryT](ABC):
     ############################
 
     @abstractmethod
-    async def create(self, payload: CreateT) -> RecordT:
+    async def create(self, payload: CreateT, **kwargs: Unpack[RepositoryOptions]) -> RecordT:
         """Create one record.
 
         Args:
             payload (CreateT): What creates the record.
+            **kwargs (Unpack[RepositoryOptions]): The typed options of the operation.
 
         Returns:
             RecordT: The created record.
@@ -66,11 +68,12 @@ class BaseRepository[RecordT, KeyT: Hashable, CreateT, ChangeT, QueryT](ABC):
         """
 
     @abstractmethod
-    async def read(self, key: KeyT) -> Optional[RecordT]:
+    async def read(self, key: Optional[KeyT] = None, **kwargs: Unpack[RepositoryOptions]) -> Optional[RecordT]:
         """Read one record.
 
         Args:
-            key (KeyT): The key of the record.
+            key (Optional[KeyT]): The key of the record, or None when the entity has no key.
+            **kwargs (Unpack[RepositoryOptions]): The typed options of the operation.
 
         Returns:
             Optional[RecordT]: The record, or None when there is none.
@@ -80,12 +83,13 @@ class BaseRepository[RecordT, KeyT: Hashable, CreateT, ChangeT, QueryT](ABC):
         """
 
     @abstractmethod
-    async def update(self, key: KeyT, change: ChangeT) -> RecordT:
+    async def update(self, key: KeyT, change: ChangeT, **kwargs: Unpack[RepositoryOptions]) -> RecordT:
         """Update one record.
 
         Args:
             key (KeyT): The key of the record.
             change (ChangeT): What changes in the record.
+            **kwargs (Unpack[RepositoryOptions]): The typed options of the operation.
 
         Returns:
             RecordT: The updated record.
@@ -95,22 +99,24 @@ class BaseRepository[RecordT, KeyT: Hashable, CreateT, ChangeT, QueryT](ABC):
         """
 
     @abstractmethod
-    async def delete(self, key: KeyT) -> None:
+    async def delete(self, key: KeyT, **kwargs: Unpack[RepositoryOptions]) -> None:
         """Delete one record.
 
         Args:
             key (KeyT): The key of the record.
+            **kwargs (Unpack[RepositoryOptions]): The typed options of the operation.
 
         Raises:
             SEOperationNotSupportedError: If the entity does not support this operation.
         """
 
     @abstractmethod
-    async def list(self, query: QueryT) -> List[RecordT]:
+    async def list(self, query: Optional[QueryT] = None, **kwargs: Unpack[RepositoryOptions]) -> List[RecordT]:
         """List the records that match a query.
 
         Args:
-            query (QueryT): What selects the records.
+            query (Optional[QueryT]): What selects the records, or None to select them all.
+            **kwargs (Unpack[RepositoryOptions]): The typed options of the operation.
 
         Returns:
             List[RecordT]: Every matching record, in order.

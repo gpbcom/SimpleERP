@@ -306,7 +306,16 @@ Every entity has one service, in [`service/<entity>/`](src/erp_devops/service/),
 | Log | [`LogService`](src/erp_devops/service/platform/log.py) | none | `create` at start, then `get` |
 
 The five operations of the bases are `create`, `get`, `update`, `delete` and `list` on a service, and `create`, `read`,
-`update`, `delete` and `list` on a repository. An entity that has no meaning for an operation does not implement it: the
+`update`, `delete` and `list` on a repository ([D602](../../docs/specs/06-decisions/technical/d602-repositories-have-five-operations-only.md)).
+Every repository has only these five operations, and a repository's other records are options of those operations rather
+than extra operations. Each operation takes its options as typed keyword arguments: the `RepositoryOptions` `TypedDict` of
+[`storage/bases/internals/options.py`](src/erp_devops/storage/bases/internals/options.py) is the base, and each operation
+with options has its own `TypedDict` in `internals/<entity>/<operation>.py`, such as
+[`BudgetReadOptions`](src/erp_devops/storage/spend/internals/budget/read.py). The `record` enum of `internals/enums.py` names
+the kinds of result, and the repository's `read` or `list` sends each kind, by a `match` on `record`, to a private helper of
+the repository class itself. No operation takes a dictionary of options. The services keep their
+named commands on top of these operations, as [D578](../../docs/specs/06-decisions/technical/d578-every-service-and-repository-built-like-devops.md)
+asks. An entity that has no meaning for an operation does not implement it: the
 base answers it with `_unsupported()`, an `SEOperationNotSupportedError` that the
 [`OperationProblemHandler`](src/erp_devops/api/exception_handlers/operation_problem.py) answers as a `405`
 problem. A single resource has no key, so it is read with `get(None)`, as the health check, the configuration, the
@@ -1023,14 +1032,14 @@ devops/
 │   │   ├── runnables/                # Runnable, AsyncRunnable and BaseRunnable: initialize, run, close
 │   │   └── spend/                    # BudgetService and CostService, with their exceptions/
 │   ├── storage/                      # Reading and writing data, one folder per domain, each with its SE errors in exceptions/
-│   │   ├── bases/                    # BaseRepository, SqlRepository and Database: the bases of the repositories and the pooled PostgreSQL connection
+│   │   ├── bases/                    # BaseRepository, SqlRepository and Database: the bases of the repositories and the pooled PostgreSQL connection; internals/options.py: RepositoryOptions, the typed options
 │   │   ├── agent/                    # DevOpsAgentRepository: one record per run, and the rights
 │   │   ├── copy/                     # CopyRepository and CompanySourceRepository: the masked copies and the source of each company
 │   │   ├── exceptions/               # github_errors.py and secret_errors.py: the families several entities share
 │   │   ├── github/                   # VulnerabilityRepository, and the user ticket calls to GitHub in user/ticket/
 │   │   ├── platform/                 # AuditRepository and ConfigurationRepository, with their exceptions/
-│   │   ├── request/                  # RequestRepository, the intake records, RequestStatusRepository and RequestVoteRepository
-│   │   └── spend/                    # BudgetRepository, with its notice and request errors
+│   │   ├── request/                  # RequestRepository, the intake records, RequestStatusRepository and RequestVoteRepository; internals/ holds the option TypedDicts and the enums of each entity (request/, status/, vote/)
+│   │   └── spend/                    # BudgetRepository, with its notice and request errors; internals/budget/ holds the option TypedDicts of its list and read operations
 │   └── utils/                        # Shared helpers of the layers, with no business rule
 │       ├── clock/                    # clock.py: Clock, the given clock or the system time in UTC
 │       ├── json_lines_formatter/     # JsonLinesFormatter: one record as one JSON line of logs/devops.jsonl

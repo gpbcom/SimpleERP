@@ -8,6 +8,7 @@ import pytest
 from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_devops.service.request.exceptions import SERequestStatusOfferChoiceMadeError
 from erp_devops.service.request.status import RequestStatusService
+from erp_devops.storage.request.internals.enums import RequestStatusRecord
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.catalogs.request.notice import RequestNoticeCatalog
 from erp_models.ids.company_id import CompanyId
@@ -67,7 +68,9 @@ class TestFactoryOfferChoice:
         assert chosen.chosen_at == clock.moment
         assert chosen.factory_link is None
         assert await service.get_factory_offer(CompanyId(value="Acme SARL"), offered) == chosen
-        stored = await statuses.read_offer_choice(offered, CompanyId(value="Acme SARL"))
+        stored = await statuses.read(
+            record=RequestStatusRecord.OFFER_CHOICE, request=offered, company=CompanyId(value="Acme SARL")
+        )
         assert stored is not None
         assert stored.choice is choice
         assert stored.chosen_at == clock.moment
@@ -131,7 +134,12 @@ class TestFactoryOfferChoice:
                 CompanyId(value="Acme SARL"), reported, OfferChoosing(choice=OfferChoice.ACCEPTED)
             )
 
-        assert await statuses.read_offer_choice(reported, CompanyId(value="Acme SARL")) is None
+        assert (
+            await statuses.read(
+                record=RequestStatusRecord.OFFER_CHOICE, request=reported, company=CompanyId(value="Acme SARL")
+            )
+            is None
+        )
 
     async def test_another_company_cannot_read_or_choose_the_offer(
         self, service: RequestStatusService, statuses: RequestStatusRepository, offered: int
@@ -150,8 +158,18 @@ class TestFactoryOfferChoice:
                 CompanyId(value="Beta SA"), offered, OfferChoosing(choice=OfferChoice.DECLINED)
             )
 
-        assert await statuses.read_offer_choice(offered, CompanyId(value="Beta SA")) is None
-        assert await statuses.read_offer_choice(offered, CompanyId(value="Acme SARL")) is None
+        assert (
+            await statuses.read(
+                record=RequestStatusRecord.OFFER_CHOICE, request=offered, company=CompanyId(value="Beta SA")
+            )
+            is None
+        )
+        assert (
+            await statuses.read(
+                record=RequestStatusRecord.OFFER_CHOICE, request=offered, company=CompanyId(value="Acme SARL")
+            )
+            is None
+        )
 
     async def test_a_request_nobody_reported_has_no_offer(self, service: RequestStatusService) -> None:
         """Check that reading the offer of an unknown request raises ``SEReadNotFoundError``.

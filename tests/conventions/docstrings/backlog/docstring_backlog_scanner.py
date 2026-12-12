@@ -91,13 +91,16 @@ class DocstringBacklogScanner:
         tree = self._parse(relative)
         if tree is None:
             return []
+        completeness = DocstringCompletenessScanner(self.root)
         found = [
             f"{relative}:{node.lineno} {node.name}: no docstring"
             for node in ast.walk(tree)
-            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and not ast.get_docstring(node)
+            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+            and not ast.get_docstring(node)
+            and not (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and completeness._is_overload(node))
         ]
         path = self.root / relative
-        found.extend(DocstringCompletenessScanner(self.root)._report(path, tree))
+        found.extend(completeness._report(path, tree))
         found.extend(DocstringSectionScanner(self.root)._report(path, tree))
         return found
 

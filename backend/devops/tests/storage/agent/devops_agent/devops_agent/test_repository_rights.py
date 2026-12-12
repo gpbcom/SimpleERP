@@ -6,10 +6,11 @@ from typing import List
 import pytest
 
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
+from erp_devops.storage.agent.internals.enums import AgentRecord
 from erp_devops.storage.bases.database import Database
 from erp_models.records.platform.audit.enums import ActorRole
 from erp_models.schema.requests.agent.devops_agent.enums import AgentPermission
-from tests.storage.agent.devops_agent.helpers import a_right
+from tests.storage.agent.devops_agent.helpers import a_right, a_run
 
 
 class TestDevOpsAgentRepositoryRights:
@@ -33,7 +34,7 @@ class TestDevOpsAgentRepositoryRights:
         """
         right = a_right()
 
-        assert await DevOpsAgentRepository(database).create_right(right) == right
+        assert await DevOpsAgentRepository(database).create(right) == right
 
     async def test_a_saved_right_is_read(self, database: Database) -> None:
         """Check that a saved right is read back by its repository and permission.
@@ -42,16 +43,24 @@ class TestDevOpsAgentRepositoryRights:
         """
         repository = DevOpsAgentRepository(database)
         right = a_right()
-        await repository.create_right(right)
+        await repository.create(right)
 
-        assert await repository.read_right(("acme/shop", AgentPermission.CONTENTS)) == right
+        assert (
+            await repository.read(record=AgentRecord.RIGHT, repository="acme/shop", permission=AgentPermission.CONTENTS)
+            == right
+        )
 
     async def test_a_right_never_saved_is_not_found(self, database: Database) -> None:
         """Check that reading a right that was never saved gives ``None``.
         Args:
             database (Database): The open database of the test.
         """
-        assert await DevOpsAgentRepository(database).read_right(("acme/shop", AgentPermission.CONTENTS)) is None
+        assert (
+            await DevOpsAgentRepository(database).read(
+                record=AgentRecord.RIGHT, repository="acme/shop", permission=AgentPermission.CONTENTS
+            )
+            is None
+        )
 
     async def test_the_last_right_saved_wins_when_it_revokes(self, database: Database) -> None:
         """Check that a grant followed by a revocation reads as not granted.
@@ -59,10 +68,12 @@ class TestDevOpsAgentRepositoryRights:
             database (Database): The open database of the test.
         """
         repository = DevOpsAgentRepository(database)
-        await repository.create_right(a_right(granted=True, minute=0))
-        await repository.create_right(a_right(granted=False, minute=1))
+        await repository.create(a_right(granted=True, minute=0))
+        await repository.create(a_right(granted=False, minute=1))
 
-        found = await repository.read_right(("acme/shop", AgentPermission.CONTENTS))
+        found = await repository.read(
+            record=AgentRecord.RIGHT, repository="acme/shop", permission=AgentPermission.CONTENTS
+        )
 
         assert found is not None
         assert found.granted is False
@@ -73,10 +84,12 @@ class TestDevOpsAgentRepositoryRights:
             database (Database): The open database of the test.
         """
         repository = DevOpsAgentRepository(database)
-        await repository.create_right(a_right(granted=False, minute=0))
-        await repository.create_right(a_right(granted=True, minute=1))
+        await repository.create(a_right(granted=False, minute=0))
+        await repository.create(a_right(granted=True, minute=1))
 
-        found = await repository.read_right(("acme/shop", AgentPermission.CONTENTS))
+        found = await repository.read(
+            record=AgentRecord.RIGHT, repository="acme/shop", permission=AgentPermission.CONTENTS
+        )
 
         assert found is not None
         assert found.granted is True
@@ -87,10 +100,12 @@ class TestDevOpsAgentRepositoryRights:
             database (Database): The open database of the test.
         """
         repository = DevOpsAgentRepository(database)
-        await repository.create_right(a_right(granted=False, minute=30))
-        await repository.create_right(a_right(granted=True, minute=1))
+        await repository.create(a_right(granted=False, minute=30))
+        await repository.create(a_right(granted=True, minute=1))
 
-        found = await repository.read_right(("acme/shop", AgentPermission.CONTENTS))
+        found = await repository.read(
+            record=AgentRecord.RIGHT, repository="acme/shop", permission=AgentPermission.CONTENTS
+        )
 
         assert found == a_right(granted=True, minute=1)
 
@@ -101,9 +116,11 @@ class TestDevOpsAgentRepositoryRights:
         """
         repository = DevOpsAgentRepository(database)
         right = a_right().model_copy(update={"changed_by": ActorRole.HOSTING_ENGINEER})
-        await repository.create_right(right)
+        await repository.create(right)
 
-        found = await repository.read_right(("acme/shop", AgentPermission.CONTENTS))
+        found = await repository.read(
+            record=AgentRecord.RIGHT, repository="acme/shop", permission=AgentPermission.CONTENTS
+        )
 
         assert found is not None
         assert found.changed_by is ActorRole.HOSTING_ENGINEER
@@ -114,10 +131,13 @@ class TestDevOpsAgentRepositoryRights:
             database (Database): The open database of the test.
         """
         repository = DevOpsAgentRepository(database)
-        await repository.create_right(a_right(permission=AgentPermission.ISSUES))
-        await repository.create_right(a_right(repository="acme/other"))
+        await repository.create(a_right(permission=AgentPermission.ISSUES))
+        await repository.create(a_right(repository="acme/other"))
 
-        assert await repository.read_right(("acme/shop", AgentPermission.CONTENTS)) is None
+        assert (
+            await repository.read(record=AgentRecord.RIGHT, repository="acme/shop", permission=AgentPermission.CONTENTS)
+            is None
+        )
 
     async def test_the_rights_in_force_are_listed_one_per_permission(self, database: Database) -> None:
         """Check that the list holds the latest right of each permission and not the older ones.
@@ -125,11 +145,11 @@ class TestDevOpsAgentRepositoryRights:
             database (Database): The open database of the test.
         """
         repository = DevOpsAgentRepository(database)
-        await repository.create_right(a_right(permission=AgentPermission.CONTENTS, granted=True, minute=0))
-        await repository.create_right(a_right(permission=AgentPermission.CONTENTS, granted=False, minute=1))
-        await repository.create_right(a_right(permission=AgentPermission.ISSUES, granted=True, minute=2))
+        await repository.create(a_right(permission=AgentPermission.CONTENTS, granted=True, minute=0))
+        await repository.create(a_right(permission=AgentPermission.CONTENTS, granted=False, minute=1))
+        await repository.create(a_right(permission=AgentPermission.ISSUES, granted=True, minute=2))
 
-        listed = await repository.list_rights("acme/shop")
+        listed = await repository.list(record=AgentRecord.RIGHT, repository="acme/shop")
 
         assert [(right.permission, right.granted) for right in listed] == [
             (AgentPermission.CONTENTS, False),
@@ -143,9 +163,9 @@ class TestDevOpsAgentRepositoryRights:
         """
         repository = DevOpsAgentRepository(database)
         for permission in (AgentPermission.PULL_REQUESTS, AgentPermission.CONTENTS, AgentPermission.ISSUES):
-            await repository.create_right(a_right(permission=permission))
+            await repository.create(a_right(permission=permission))
 
-        listed = await repository.list_rights("acme/shop")
+        listed = await repository.list(record=AgentRecord.RIGHT, repository="acme/shop")
 
         assert [right.permission.value for right in listed] == ["contents", "issues", "pull_requests"]
 
@@ -155,10 +175,10 @@ class TestDevOpsAgentRepositoryRights:
             database (Database): The open database of the test.
         """
         repository = DevOpsAgentRepository(database)
-        await repository.create_right(a_right(repository="acme/shop"))
-        await repository.create_right(a_right(repository="acme/other", permission=AgentPermission.ISSUES))
+        await repository.create(a_right(repository="acme/shop"))
+        await repository.create(a_right(repository="acme/other", permission=AgentPermission.ISSUES))
 
-        listed = await repository.list_rights("acme/other")
+        listed = await repository.list(record=AgentRecord.RIGHT, repository="acme/other")
 
         assert [right.permission for right in listed] == [AgentPermission.ISSUES]
 
@@ -167,7 +187,7 @@ class TestDevOpsAgentRepositoryRights:
         Args:
             database (Database): The open database of the test.
         """
-        assert await DevOpsAgentRepository(database).list_rights("acme/shop") == []
+        assert await DevOpsAgentRepository(database).list(record=AgentRecord.RIGHT, repository="acme/shop") == []
 
     async def test_rights_are_seen_by_a_new_repository_on_the_same_database(self, database: Database) -> None:
         """Check that a repository built later on the same database lists the right that another one saved.
@@ -175,9 +195,9 @@ class TestDevOpsAgentRepositoryRights:
             database (Database): The open database of the test.
         """
         right = a_right()
-        await DevOpsAgentRepository(database).create_right(right)
+        await DevOpsAgentRepository(database).create(right)
 
-        assert await DevOpsAgentRepository(database).list_rights("acme/shop") == [right]
+        assert await DevOpsAgentRepository(database).list(record=AgentRecord.RIGHT, repository="acme/shop") == [right]
 
     async def test_rights_store_no_run(self, database: Database) -> None:
         """Check that saving a right does not create any run.
@@ -186,7 +206,7 @@ class TestDevOpsAgentRepositoryRights:
         """
         repository = DevOpsAgentRepository(database)
 
-        await repository.create_right(a_right())
+        await repository.create(a_right())
 
         assert await repository.list(7) == []
 
@@ -205,12 +225,28 @@ class TestDevOpsAgentRepositoryRights:
         with caplog.at_level(logging.DEBUG):
             match operation:
                 case "create_right":
-                    await repository.create_right(a_right())
+                    await repository.create(a_right())
                 case "read_right":
-                    await repository.read_right(("acme/shop", AgentPermission.CONTENTS))
+                    await repository.read(
+                        record=AgentRecord.RIGHT, repository="acme/shop", permission=AgentPermission.CONTENTS
+                    )
                 case _:
-                    await repository.list_rights("acme/shop")
+                    await repository.list(record=AgentRecord.RIGHT, repository="acme/shop")
 
         first = self.ours(caplog)[0]
         assert first.levelno == logging.INFO
         assert first.getMessage().startswith("Start ")
+
+    async def test_a_call_without_record_reads_and_lists_the_main_record(self, database: Database) -> None:
+        """Check that a read and a list with no ``record`` option work on the runs, not on the rights.
+
+        Args:
+            database (Database): The open database of the test.
+        """
+        repository = DevOpsAgentRepository(database)
+        run = a_run("run-1", request=7)
+        await repository.create(run)
+        await repository.create(a_right())
+
+        assert await repository.read(run.run_id) == run
+        assert await repository.list(7) == [run]

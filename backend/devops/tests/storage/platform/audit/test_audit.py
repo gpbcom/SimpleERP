@@ -8,11 +8,13 @@ import pytest
 
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.platform.audit import AuditRepository
+from erp_devops.storage.platform.internals.enums import AuditRecord
 from erp_models.ids.record_id import RecordId
 from erp_models.records.platform.audit.entry import AuditEntry
 from erp_models.records.platform.audit.enums import ActorRole, AuditDecision, AuditKind
 from erp_models.schema.requests.platform.audit.query import AuditQuery
 from tests.storage.platform.audit.helpers import START, an_entry
+from tests.support.audit.statement_count import StatementCount
 
 
 class TestAuditRepository:
@@ -54,7 +56,7 @@ class TestAuditRepository:
         Args:
             database (Database): The open database of the test.
         """
-        assert await AuditRepository(database).read_count(AuditQuery()) == 0
+        assert await AuditRepository(database).read(record=AuditRecord.COUNT, query=AuditQuery()) == 0
 
     async def test_an_appended_entry_is_queried_back(self, database: Database) -> None:
         """Check that creating an entry returns it, and that the list then holds it.
@@ -127,7 +129,7 @@ class TestAuditRepository:
         assert len(await AuditRepository(database).list(AuditQuery())) == 1
 
     async def test_the_entries_are_created_in_one_call_and_in_order(self, database: Database) -> None:
-        """Check that ``create_entries`` returns the entries it was given and lists them by time.
+        """Check that ``create`` with a list returns the entries it was given and lists them by time.
 
         Args:
             database (Database): The open database of the test.
@@ -135,7 +137,7 @@ class TestAuditRepository:
         repository = AuditRepository(database)
         entries = [an_entry(number) for number in (5, 3, 4)]
 
-        created = await repository.create_entries(entries)
+        created = await repository.create(entries)
 
         assert created == entries
         assert await repository.list(AuditQuery()) == sorted(entries, key=lambda entry: entry.at)
@@ -152,7 +154,7 @@ class TestAuditRepository:
             for number in range(1, 6)
         ]
 
-        await repository.create_entries(entries)
+        await repository.create(entries)
 
         assert self.ids(await repository.list(AuditQuery())) == self.ids(entries)
 
@@ -275,9 +277,14 @@ class TestAuditRepository:
         for number in range(1, 8):
             await repository.create(an_entry(number, kind=AuditKind.READ if number % 2 else AuditKind.WRITE))
 
-        assert await repository.read_count(AuditQuery(offset=2, limit=3)) == 7
-        assert await repository.read_count(AuditQuery(kind=AuditKind.READ, offset=1, limit=1)) == 4
-        assert await repository.read_count(AuditQuery(since=START + timedelta(minutes=6))) == 2
+        assert await repository.read(record=AuditRecord.COUNT, query=AuditQuery(offset=2, limit=3)) == 7
+        assert (
+            await repository.read(record=AuditRecord.COUNT, query=AuditQuery(kind=AuditKind.READ, offset=1, limit=1))
+            == 4
+        )
+        assert (
+            await repository.read(record=AuditRecord.COUNT, query=AuditQuery(since=START + timedelta(minutes=6))) == 2
+        )
 
     async def test_an_entry_is_read_by_its_identifier(self, database: Database) -> None:
         """Check that an entry is read by its identifier, and that an identifier nobody has gives none.
@@ -304,7 +311,7 @@ class TestAuditRepository:
         """
         assert await AuditRepository(database).read(RecordId(value=value)) is None
 
-    @pytest.mark.parametrize("operation", ["create", "create_entries", "read", "list", "read_count"])
+    @pytest.mark.parametrize("operation", ["create", "create_list", "read", "list", "count"])
     async def test_the_first_record_of_each_public_method_is_an_info_start_line(
         self, database: Database, caplog: pytest.LogCaptureFixture, operation: str
     ) -> None:
@@ -321,15 +328,65 @@ class TestAuditRepository:
             match operation:
                 case "create":
                     await repository.create(an_entry(1))
-                case "create_entries":
-                    await repository.create_entries([an_entry(1)])
+                case "create_list":
+                    await repository.create([an_entry(1)])
                 case "read":
                     await repository.read(RecordId(value=f"{1:032x}"))
                 case "list":
                     await repository.list(AuditQuery())
                 case _:
-                    await repository.read_count(AuditQuery())
+                    await repository.read(record=AuditRecord.COUNT, query=AuditQuery())
 
         first = self.ours(caplog)[0]
         assert first.levelno == logging.INFO
         assert first.getMessage().startswith("Start ")
+
+    async def test_an_empty_list_creates_nothing_and_sends_no_statement(
+        self, database: Database, statements: StatementCount
+    ) -> None:
+        """Check that creating an empty list returns an empty list and runs no statement.
+
+        Args:
+            database (Database): The open database of the test.
+            statements (StatementCount): The counter of the statements the database receives.
+        """
+        repository = AuditRepository(database)
+        statements.reset()
+
+        assert await repository.create([]) == []
+
+        assert statements.count == 0
+
+    async def test_a_read_without_key_or_record_gives_none_and_sends_no_statement(
+        self, database: Database, statements: StatementCount
+    ) -> None:
+        """Check that reading with no key and no record returns none and runs no statement.
+
+        Args:
+            database (Database): The open database of the test.
+            statements (StatementCount): The counter of the statements the database receives.
+        """
+        repository = AuditRepository(database)
+        await repository.create(an_entry(1))
+        statements.reset()
+
+        assert await repository.read() is None
+
+        assert statements.count == 0
+
+    async def test_a_list_without_a_query_gives_nothing_and_sends_no_statement(
+        self, database: Database, statements: StatementCount
+    ) -> None:
+        """Check that listing with no query returns an empty list and runs no statement.
+
+        Args:
+            database (Database): The open database of the test.
+            statements (StatementCount): The counter of the statements the database receives.
+        """
+        repository = AuditRepository(database)
+        await repository.create(an_entry(1))
+        statements.reset()
+
+        assert await repository.list() == []
+
+        assert statements.count == 0

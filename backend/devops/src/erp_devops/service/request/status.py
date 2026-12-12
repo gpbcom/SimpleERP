@@ -22,6 +22,7 @@ from erp_devops.service.request.exceptions import (
 )
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.request.exceptions import SERequestOfferChoiceAlreadyStoredError
+from erp_devops.storage.request.internals.enums import RequestRecord, RequestStatusRecord
 from erp_devops.storage.request.request import RequestRepository
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_devops.storage.request.vote import RequestVoteRepository
@@ -353,7 +354,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
             SEReadNotFoundError: If the company reported no such request, which is also the answer for another
                 company's request.
         """
-        record = await self.requests.read_reported(request, company)
+        record = await self.requests.read(record=RequestRecord.REPORTED, request=request, company=company)
         if record is None or record.route is not IntakeRoute.PUBLIC_ISSUE:
             self.logger.error("Request %d is not one the company reported.", request)
             raise SEReadNotFoundError("The request does not exist.")
@@ -372,7 +373,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Raises:
             SEReadNotFoundError: If the company has no such notice.
         """
-        notice = await self.statuses.read_offer_notice(request, company)
+        notice = await self.statuses.read(record=RequestStatusRecord.OFFER_NOTICE, request=request, company=company)
         if notice is None:
             self.logger.error("Request %d has no factory offer for the company.", request)
             raise SEReadNotFoundError("The offer does not exist.")
@@ -387,7 +388,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Returns:
             List[IntakeRecord]: The records of the request that took the public issue route.
         """
-        records = await self.requests.list_reporters(request)
+        records = await self.requests.list(record=RequestRecord.REPORTER, request=request)
         found = [record for record in records if record.route is IntakeRoute.PUBLIC_ISSUE]
         self.logger.debug("Found %d public reporters for request %d.", len(found), request)
         return found
@@ -465,8 +466,8 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         notices = self._reporter_notices(stored, reporters, kind, text)
         reporter_count = len(notices) // len(self.CHANNELS)
         notices.extend(await self._voter_notices(stored, reporters, last))
-        await self.statuses.create_notices(notices)
-        await self.statuses.create_webhooks(self._webhooks(stored, reporters))
+        await self.statuses.create(notices)
+        await self.statuses.create(self._webhooks(stored, reporters))
         self.logger.info("Told %d reporters of request %d.", reporter_count, stored.request)
         self.logger.info("Request %d is now %s.", stored.request, stored.status.value)
         return stored
@@ -486,7 +487,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
             if not reporters:
                 self.logger.debug("Skipped request %d: no public reporter filed it.", request)
                 return None
-            last = await self.statuses.read_for_update(request)
+            last = await self.statuses.read(request, for_update=True)
             if self._is_same(last, change.status, change.release):
                 self.logger.debug("Skipped request %d: it already is %s.", request, change.status.value)
                 return None
@@ -511,7 +512,9 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         shipped: List[RequestStatus] = []
         after = 0
         while True:
-            batch = await self.statuses.list_planned(release, after, self.SHIP_BATCH_SIZE)
+            batch = await self.statuses.list(
+                record=RequestStatusRecord.PLANNED, release=release, after=after, limit=self.SHIP_BATCH_SIZE
+            )
             for last in batch:
                 change = RequestStatus(
                     request=last.request,
@@ -555,7 +558,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
                     f"Unknown request: {payload.request!r}. "  # noqa: E501
                     "Must be a request that a public reporter filed."
                 )
-            last = await self.statuses.read_for_update(payload.request)
+            last = await self.statuses.read(payload.request, for_update=True)
             if last is not None and self._is_same(last, payload.status, payload.release):
                 self.logger.debug("Request %d already is %s.", payload.request, payload.status.value)
                 return last
@@ -654,7 +657,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
                     f"Unknown request: {request!r}. "  # noqa: E501
                     "Must be a request that a public reporter filed."
                 )
-            last = await self.statuses.read_for_update(request)
+            last = await self.statuses.read(request, for_update=True)
             if last is not None and last.status is RequestState.DECLINED:
                 self.logger.info("Request %d already is declined, so the factory is not offered again.", request)
                 return []
@@ -675,7 +678,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
                 )
             )
             text = self.catalog.text("factory-offer")
-            offers = await self.statuses.create_notices(
+            offers = await self.statuses.create(
                 self._reporter_notices(stored, reporters, NoticeKind.FACTORY_OFFER, text, keep_reason=False)
             )
         self.logger.info(
@@ -752,8 +755,8 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         listing = ListingQuery(
             view=view, company=query.company, filters=query.filters, offset=offset, limit=query.limit
         )
-        items = await self.statuses.list_company_items(listing)
-        counts = await self.statuses.read_company_counts(listing)
+        items = await self.statuses.list(record=RequestStatusRecord.COMPANY_ITEM, listing=listing)
+        counts = await self.statuses.read(record=RequestStatusRecord.COMPANY_COUNTS, listing=listing)
         rows = [self._row(item) for item in items]
         self.logger.info("Listed %d of %d requests in the %s view.", len(rows), counts.total, view.value)
         return self._page(rows, counts.total, offset, query.limit, counts.facets)
@@ -772,8 +775,16 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         """
         self.logger.info("Start listing the notices of one company.")
         offset = self._offset_of(query.cursor)
-        notices = await self.statuses.list_notices(query.company, NoticeChannel.APP, offset, query.limit)
-        total = await self.statuses.read_notice_count(query.company, NoticeChannel.APP)
+        notices = await self.statuses.list(
+            record=RequestStatusRecord.NOTICE,
+            company=query.company,
+            channel=NoticeChannel.APP,
+            offset=offset,
+            limit=query.limit,
+        )
+        total = await self.statuses.read(
+            record=RequestStatusRecord.NOTICE_COUNT, company=query.company, channel=NoticeChannel.APP
+        )
         rows = [notice.model_dump(mode="json") for notice in notices]
         self.logger.info("Listed %d of %d notices.", len(rows), total)
         return self._page(rows, total, offset, query.limit)
@@ -789,7 +800,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
             List[RequestStatus]: The last changes that are declined, of one page.
         """
         self.logger.info("Start listing the declined requests from %d.", offset)
-        declined = await self.statuses.list_declined(offset, limit)
+        declined = await self.statuses.list(record=RequestStatusRecord.DECLINED, offset=offset, limit=limit)
         self.logger.info("Found %d declined requests.", len(declined))
         return declined
 
@@ -800,7 +811,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
             int: How many requests are declined.
         """
         self.logger.info("Start counting the declined requests.")
-        return await self.statuses.read_declined_count()
+        return await self.statuses.read(record=RequestStatusRecord.DECLINED_COUNT)
 
     async def list_comments(self, company: CompanyId, request: int) -> List[RequestComment]:
         """List the comments of a company on a request it reported, oldest first.
@@ -817,7 +828,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         """
         self.logger.info("Start listing the comments on request %d.", request)
         await self._owned(company, request)
-        comments = await self.statuses.list_comments(request, company)
+        comments = await self.statuses.list(record=RequestStatusRecord.COMMENT, request=request, company=company)
         self.logger.info("Listed %d comments on request %d.", len(comments), request)
         return comments
 
@@ -837,7 +848,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         """
         self.logger.info("Start adding a comment on request %d.", request)
         await self._owned(company, request)
-        comment = await self.statuses.create_comment(
+        comment = await self.statuses.create(
             RequestComment(request=request, company=company, text=posting.text, created_at=self.clock.now())
         )
         self.logger.info("Kept a comment on request %d.", request)
@@ -867,7 +878,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
                 f"Invalid request: {request!r}. "  # noqa: E501
                 "Must be a shipped request."
             )
-        rating = await self.statuses.create_rating(
+        rating = await self.statuses.create(
             RequestRating(request=request, company=company, rating=giving.rating, rated_at=self.clock.now())
         )
         self.logger.info("Kept a rating on request %d.", request)
@@ -888,7 +899,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         """
         self.logger.info("Start reading the factory offer of request %d.", request)
         notice = await self._offer_notice(company, request)
-        choice = await self.statuses.read_offer_choice(request, company)
+        choice = await self.statuses.read(record=RequestStatusRecord.OFFER_CHOICE, request=request, company=company)
         self.logger.info("Read the factory offer of request %d.", request)
         return self._offer_of(notice, choice)
 
@@ -913,7 +924,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         self.logger.info("Start choosing on the factory offer of request %d.", request)
         notice = await self._offer_notice(company, request)
         try:
-            choice = await self.statuses.create_offer_choice(
+            choice = await self.statuses.create(
                 RequestOfferChoice(request=request, company=company, choice=choosing.choice, chosen_at=self.clock.now())
             )
         except SERequestOfferChoiceAlreadyStoredError as error:

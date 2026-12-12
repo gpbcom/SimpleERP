@@ -5,6 +5,7 @@ from typing import Dict, List
 import pytest
 
 from erp_devops.storage.bases.database import Database
+from erp_devops.storage.request.internals.enums import RequestRecord
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.ids.record_id import RecordId
 from erp_models.paging.listing_counts import ListingCounts
@@ -48,7 +49,7 @@ class TestListing:
         repository = RequestRepository(database)
 
         assert await repository.list(ListingQuery()) == []
-        assert await repository.read_counts(ListingQuery()) == ListingCounts(
+        assert await repository.read(record=RequestRecord.COUNTS, listing=ListingQuery()) == ListingCounts(
             total=0, facets={"state": {}, "company": {}, "kind": {}}
         )
 
@@ -197,7 +198,7 @@ class TestListing:
         repository = RequestRepository(database)
         await self.seed(repository)
 
-        counts = await repository.read_counts(ListingQuery(limit=1, offset=2))
+        counts = await repository.read(record=RequestRecord.COUNTS, listing=ListingQuery(limit=1, offset=2))
 
         assert counts == ListingCounts(
             total=3,
@@ -213,7 +214,7 @@ class TestListing:
         repository = RequestRepository(database)
         await self.seed(repository)
 
-        counts = await repository.read_counts(ListingQuery(filters={"kind": "bug"}))
+        counts = await repository.read(record=RequestRecord.COUNTS, listing=ListingQuery(filters={"kind": "bug"}))
 
         assert counts == ListingCounts(
             total=2, facets={"state": {"Active": 2}, "company": {"Acme": 1, "Beta": 1}, "kind": {"bug": 2}}
@@ -228,7 +229,7 @@ class TestListing:
         repository = RequestRepository(database)
         await self.seed(repository)
 
-        counts = await repository.read_counts(ListingQuery(filters={"state": "Closed"}))
+        counts = await repository.read(record=RequestRecord.COUNTS, listing=ListingQuery(filters={"state": "Closed"}))
 
         assert counts == ListingCounts(total=0, facets={"state": {}, "company": {}, "kind": {}})
 
@@ -242,6 +243,6 @@ class TestListing:
         await store(repository, a_record("sub-0001", feature=4, ticket=5))
         await repository.update(RecordId(value="sub-0001"), a_record("sub-0001", ticket=5, filed=True))
 
-        counts = await repository.read_counts(ListingQuery())
+        counts = await repository.read(record=RequestRecord.COUNTS, listing=ListingQuery())
 
         assert counts.total == 1

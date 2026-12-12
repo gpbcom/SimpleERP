@@ -5,6 +5,7 @@ import logging
 import pytest
 
 from erp_devops.storage.bases.database import Database
+from erp_devops.storage.request.internals.enums import RequestRecord
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_models.ids.company_id import CompanyId
@@ -36,26 +37,11 @@ class TestRequestRepositoryLogs:
         caplog.set_level(logging.DEBUG)
         return LogReader(caplog)
 
-    @pytest.mark.parametrize(
-        "operation",
-        [
-            "create",
-            "read",
-            "update",
-            "delete",
-            "list",
-            "read_counts",
-            "read_reported",
-            "list_reporters",
-            "read_waiting",
-            "list_ticket_filings",
-            "list_feature_filings",
-        ],
-    )
+    @pytest.mark.parametrize("operation", ["create", "read", "update", "delete", "list"])
     async def test_every_public_method_starts_with_an_info_line(
         self, database: Database, reader: LogReader, operation: str
     ) -> None:
-        """Check that each public method of the repository writes an ``INFO`` start line, even when refused.
+        """Check that each of the five operations writes an ``INFO`` start line, even when refused.
 
         Args:
             database (Database): The open database of the test.
@@ -79,20 +65,52 @@ class TestRequestRepositoryLogs:
                     await repository.delete(key)
             case "list":
                 await repository.list(ListingQuery())
-            case "read_counts":
-                await repository.read_counts(ListingQuery())
-            case "read_reported":
-                await repository.read_reported(6, CompanyId(value="Acme"))
-            case "list_reporters":
-                await repository.list_reporters(6)
-            case "read_waiting":
-                await repository.read_waiting()
-            case "list_ticket_filings":
-                await repository.list_ticket_filings([6])
-            case "list_feature_filings":
-                await repository.list_feature_filings([5])
 
         assert reader.starts(self.MODULE, operation)
+
+    @pytest.mark.parametrize(
+        ("operation", "record", "branch"),
+        [
+            ("read", RequestRecord.COUNTS, "counts"),
+            ("read", RequestRecord.REPORTED, "reported"),
+            ("read", RequestRecord.WAITING, "waiting"),
+            ("list", RequestRecord.REPORTER, "reporter"),
+            ("list", RequestRecord.TICKET_FILING, "ticket filing"),
+            ("list", RequestRecord.FEATURE_FILING, "feature filing"),
+        ],
+    )
+    async def test_every_record_branch_starts_with_an_info_line_and_logs_its_branch(
+        self, database: Database, reader: LogReader, operation: str, record: RequestRecord, branch: str
+    ) -> None:
+        """Check that each branch writes the ``INFO`` start line first, then one ``INFO`` line naming the branch.
+
+        Args:
+            database (Database): The open database of the test.
+            reader (LogReader): The reader of the captured logs.
+            operation (str): The operation called.
+            record (RequestRecord): The record asked for.
+            branch (str): The words that the branch line holds.
+        """
+        repository = RequestRepository(database)
+        await store(repository, a_record(feature=5, ticket=6))
+        reader.caplog.clear()
+
+        match record:
+            case RequestRecord.COUNTS:
+                await repository.read(record=record, listing=ListingQuery())
+            case RequestRecord.REPORTED:
+                await repository.read(record=record, request=6, company=CompanyId(value="Acme"))
+            case RequestRecord.WAITING:
+                await repository.read(record=record)
+            case RequestRecord.REPORTER:
+                await repository.list(record=record, request=6)
+            case RequestRecord.TICKET_FILING:
+                await repository.list(record=record, tickets=[6])
+            case RequestRecord.FEATURE_FILING:
+                await repository.list(record=record, features=[5])
+
+        assert reader.starts(self.MODULE, operation)
+        assert any(branch in line for line in reader.infos(self.MODULE))
 
     async def test_no_message_holds_the_text_of_a_request_its_company_or_its_reporter(
         self, database: Database, reader: LogReader
@@ -107,10 +125,10 @@ class TestRequestRepositoryLogs:
         await store(repository, a_record(feature=5, ticket=6))
         await repository.read(RecordId(value="sub-1"))
         await repository.list(ListingQuery(filters={"company": "Acme"}))
-        await repository.read_counts(ListingQuery(filters={"company": "Acme"}))
-        await repository.read_reported(6, CompanyId(value="Acme"))
-        await repository.list_reporters(6)
-        await repository.read_waiting()
+        await repository.read(record=RequestRecord.COUNTS, listing=ListingQuery(filters={"company": "Acme"}))
+        await repository.read(record=RequestRecord.REPORTED, request=6, company=CompanyId(value="Acme"))
+        await repository.list(record=RequestRecord.REPORTER, request=6)
+        await repository.read(record=RequestRecord.WAITING)
 
         everything = reader.everything()
         for private in (TEXT, "Acme", "Ada", "sub-1"):

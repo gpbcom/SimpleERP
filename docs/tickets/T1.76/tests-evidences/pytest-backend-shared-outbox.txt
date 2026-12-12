@@ -1,0 +1,9 @@
+$ uv run --all-packages pytest backend/shared/outbox/tests -q -n 2 -o verbosity_assertions=2 --basetemp /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1405132-3b4ynfbq-pytest/backend-shared-outbox-tests
+(cwd ., on the ticket's own files only)
+
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 83%]
+..............                                                           [100%]
+86 passed in 6.61s

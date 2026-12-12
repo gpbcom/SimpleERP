@@ -11,6 +11,7 @@ from erp_devops.service.agent.exceptions import (
 )
 from erp_devops.service.platform.audit import AuditService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
+from erp_devops.storage.agent.internals.enums import AgentRecord
 from erp_models.records.agent.devops_agent.right import DevOpsAgentRight
 from erp_models.records.platform.audit.enums import ActorRole, AuditDecision, AuditKind
 from erp_models.schema.requests.agent.devops_agent.enums import AgentPermission, RightAction
@@ -38,7 +39,7 @@ class TestDevOpsAgentRightsChanges:
         assert right.changed_by is actor
         assert right.changed_at.tzinfo is not None
         assert before - timedelta(seconds=1) <= right.changed_at <= datetime.now(UTC) + timedelta(seconds=1)
-        assert await rights.read_right((REPO, AgentPermission.ISSUES)) == right
+        assert await rights.read(record=AgentRecord.RIGHT, repository=REPO, permission=AgentPermission.ISSUES) == right
 
     async def test_a_revoke_is_saved_as_a_right_not_granted(self, service: DevOpsAgentService) -> None:
         await service.change_right(change(AgentPermission.CONTENTS, RightAction.GRANT))
@@ -96,14 +97,14 @@ class TestDevOpsAgentRightsChanges:
         self, service: DevOpsAgentService, rights: DevOpsAgentRepository
     ) -> None:
         await service.change_right(change(AgentPermission.ISSUES, RightAction.GRANT, ActorRole.MAINTAINER))
-        granted = await rights.read_right((REPO, AgentPermission.ISSUES))
+        granted = await rights.read(record=AgentRecord.RIGHT, repository=REPO, permission=AgentPermission.ISSUES)
         assert granted is not None
         assert granted.granted is True
 
         await service.change_right(change(AgentPermission.ISSUES, RightAction.REVOKE, ActorRole.HOSTING_ENGINEER))
 
         assert [r.granted for r in await service.rights(REPO)] == [False]
-        revoked = await rights.read_right((REPO, AgentPermission.ISSUES))
+        revoked = await rights.read(record=AgentRecord.RIGHT, repository=REPO, permission=AgentPermission.ISSUES)
         assert revoked is not None
         assert revoked.granted is False
 

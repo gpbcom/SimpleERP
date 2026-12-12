@@ -10,6 +10,7 @@ from erp_devops.service.agent.devops_agent import DevOpsAgentService
 from erp_devops.service.agent.exceptions import SEDevOpsAgentRunDuplicateError
 from erp_devops.service.platform.audit import AuditService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
+from erp_devops.storage.agent.internals.enums import AgentRecord
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.platform.audit import AuditRepository
 from erp_models.configuration.platform.database import DatabaseConfig
@@ -62,7 +63,7 @@ class TestDevOpsAgentServiceRunStorage:
 
         assert await devops_agent_repository.read(RecordId(value="run-0001")) is None
         assert await devops_agent_repository.list(313) == []
-        assert await devops_agent_repository.read_request_count() == 0
+        assert await devops_agent_repository.read(record=AgentRecord.REQUEST_COUNT) == 0
 
     async def test_the_same_run_sent_twice_at_once_is_stored_and_audited_once(
         self, run_service: DevOpsAgentService, audit_service: AuditService

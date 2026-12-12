@@ -17,6 +17,7 @@ from erp_devops.service.platform.utils.guard import HealthDataGuard
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
+from erp_devops.storage.copy.internals.enums import CopyRecord
 from erp_models.base.no_payload import NoPayload
 from erp_models.catalogs.copy.masking.catalog import MaskingCatalog
 from erp_models.configuration.copy.copies import CopiesConfig
@@ -143,7 +144,7 @@ class CopyService(BaseService[JsonValue, RecordId, NoPayload, NoPayload, NoPaylo
             outcome (ReadOutcome): Whether the read is served or refused.
             reason (Optional[str]): Why it is refused.
         """
-        await self.copies.create_copy_read(
+        await self.copies.create(
             CopyRead(
                 run_id=run_id,
                 company_id=company_id,
@@ -222,7 +223,7 @@ class CopyService(BaseService[JsonValue, RecordId, NoPayload, NoPayload, NoPaylo
             called = CopyTool(tool)
         except ValueError:
             await self._refuse(run_id, tool, company_id, "The tool is not a read tool of the copy.")
-        copy = await self.copies.read_part(run_id, called, page)
+        copy = await self.copies.read(record=CopyRecord.PART, run_id=run_id, tool=called, page=page)
         if copy is None:
             await self._refuse(run_id, tool, company_id, "The run has no copy.")
         if copy.state is not CopyState.READY:

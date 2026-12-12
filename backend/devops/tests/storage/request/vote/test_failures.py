@@ -9,6 +9,7 @@ from erp_devops.storage.request.exceptions import (
     SERequestVoteAlreadyStoredError,
     SERequestVoteTicketMissingError,
 )
+from erp_devops.storage.request.internals.enums import RequestVoteRecord
 from erp_devops.storage.request.vote import RequestVoteRepository
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.vote.enums import VoteState
@@ -47,7 +48,7 @@ class TestRequestVoteFailures:
         with pytest.raises(SERequestVoteAlreadyStoredError):
             await repository.create(a_vote(minute=1))
 
-        assert await repository.read_vote_count(7) == 1
+        assert await repository.read(record=RequestVoteRecord.COUNT, request=7) == 1
         assert await repository.read((7, CompanyId(value="company-secret-1"))) == a_vote(minute=0)
 
     async def test_a_vote_withdrawn_twice_is_refused(
@@ -81,7 +82,7 @@ class TestRequestVoteFailures:
         refused = [outcome for outcome in outcomes if isinstance(outcome, BaseException)]
         assert len(refused) == 1
         assert isinstance(refused[0], SERequestVoteAlreadyStoredError)
-        assert await repository.read_vote_count(7) == 1
+        assert await repository.read(record=RequestVoteRecord.COUNT, request=7) == 1
         assert len(await repository.list(7)) == 1
 
     async def test_a_vote_on_a_ticket_without_a_row_is_refused_and_writes_nothing(
@@ -97,7 +98,7 @@ class TestRequestVoteFailures:
             await repository.create(a_vote(request=999))
 
         assert await repository.read((999, CompanyId(value="company-secret-1"))) is None
-        assert await repository.read_vote_count(999) == 0
+        assert await repository.read(record=RequestVoteRecord.COUNT, request=999) == 0
 
     async def test_a_vote_and_its_history_are_written_together_or_not_at_all(
         self, repository: RequestVoteRepository, a_vote: Callable[..., RequestVote]
@@ -112,7 +113,7 @@ class TestRequestVoteFailures:
             await self.stop_after(repository, a_vote())
 
         assert await repository.read((7, CompanyId(value="company-secret-1"))) is None
-        assert await repository.read_vote_count(7) == 0
+        assert await repository.read(record=RequestVoteRecord.COUNT, request=7) == 0
 
     async def test_no_company_reaches_the_logs_of_a_refused_vote(
         self, repository: RequestVoteRepository, a_vote: Callable[..., RequestVote]

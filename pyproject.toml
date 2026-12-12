@@ -46,8 +46,9 @@ target-version = "py313"
 select = ["E", "W", "F", "I", "N", "D", "UP", "B", "SIM", "G", "PT", "RUF"]
 # `Dict`/`List`/`Optional` are the house typing style (AGENT.md, Typing).
 # `*Exception` is the house exception suffix, and a one-class-per-file package needs no module docstrings.
+# `D418`: every `@overload` stub has its own Google docstring (AGENT.md, Docstrings), judged by tests/conventions.
 # `RUF100`: the `# noqa: E501` on a multi-sentence message stops `ruff format` from joining its lines back into one.
-ignore = ["UP006", "UP007", "UP035", "UP045", "RUF012", "RUF100", "D100", "D104", "N818"]
+ignore = ["UP006", "UP007", "UP035", "UP045", "RUF012", "RUF100", "D100", "D104", "D418", "N818"]
 # `➖` marks a ticket that builds no screen (TKT-21): it is data, not a typo of `-`.
 allowed-confusables = ["➖", "›"]
 

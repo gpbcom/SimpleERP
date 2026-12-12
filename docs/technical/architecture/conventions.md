@@ -197,6 +197,22 @@ The storage rules of D601 are enforced by four tests of `tests/conventions/`:
 - `storage_imports` fails on an import of `common_storage_lib` outside a service's `storage/` layer and its startup job,
   or by a package that `importers.yaml` does not list. See [Layout](../../../AGENT.md#layout).
 
+The repository rules of D602 are enforced by the four tests of `tests/conventions/repository_options/`, which run
+`RepositoryOptionScanner` on the tree:
+
+- `extra_public_methods` fails on a public method of a repository other than `create`, `read`, `update`, `delete` and
+  `list`, such as `list_rights`. Another record is an option of one of them.
+- `untyped_options` fails on an option that no `TypedDict` of the operation types, or on an `@overload` that takes an
+  option the implementation's `TypedDict` does not have.
+- `stray_option_types` fails on a `TypedDict` of options outside an `internals/` folder of `storage/`.
+- `internals_imports` fails on an import of an `internals/` folder from outside its own folder, but for its `enums.py`.
+
+The log tests of `tests/conventions/logs/` leave out the `@overload` stubs, which have no body and so no log. The
+docstring completeness rule of `tests/conventions/docstrings/completeness/` judges each `@overload` stub on its own,
+and reports a stub without a docstring, since ruff's `D418` is off in `pyproject.toml`. See
+[Docstrings and comments](../../../AGENT.md#docstrings-and-comments) and
+[the service and repository layers](service-and-repository-layers.md).
+
 ## Commands the FastAPI way replaces
 
 What a command would have done in a package of `backend/`, `plugins/` or `sdk/` is done the FastAPI way. The rule is in [Layout](../../../AGENT.md#layout), and the table gives each replacement.

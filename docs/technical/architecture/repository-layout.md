@@ -27,6 +27,34 @@ The tests of `tests/conventions/` and `tests/layout/` enforce the layout on ever
 
 The old services folder is named here only once, as `backend/services/<service>`, which is now `backend/<service>`.
 
+## Repository operations and their options
+
+The bases of `erp_entities` (`storage/base.py`, `BaseRepository`) give every repository five async operations, `create`,
+`read`, `update`, `delete` and `list`, and no other public method
+([D602](../../specs/06-decisions/technical/d602-repositories-have-five-operations-only.md), which completes
+[D578](../../specs/06-decisions/technical/d578-every-service-and-repository-built-like-devops.md)). Each operation ends with
+`**kwargs: Unpack[RepositoryOptions]`, the empty `TypedDict` of `erp_entities.storage.internals.options`. A repository
+that needs options extends that `TypedDict` and overrides the operation, with one `@overload` per kind of result.
+
+The options live below the folder of `storage/` that holds the repositories, in `internals/`:
+
+```text
+storage/
+  agent/
+    devops_agent.py          DevOpsAgentRepository
+    internals/
+      enums.py               AgentRecord: the kinds of results of the repositories of this folder
+      devops_agent/
+        read.py              AgentReadOptions
+        list.py              AgentListOptions
+```
+
+One `TypedDict` is one file, named after its operation. `internals/` is private to its folder, but for `enums.py`, the one
+module that the services import to say what they want. A folder whose repositories take options has one `internals/<entity>/`
+folder per entity, as `request/` has `internals/request/`, `internals/status/` and `internals/vote/`. The tests of
+`tests/conventions/repository_options/` enforce these rules, and the layers and conventions are described in
+[the service and repository layers](service-and-repository-layers.md) and [the rules a test enforces](conventions.md).
+
 ## Today
 
 The repository follows the layout of D438 for all its folders. Every folder of the tree exists, with a README saying what

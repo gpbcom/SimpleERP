@@ -6,6 +6,7 @@ import pytest
 from pydantic import JsonValue
 
 from erp_devops.storage.copy.copy import CopyRepository
+from erp_devops.storage.copy.internals.enums import CopyRecord
 from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.enums import CopyTool
 from erp_models.records.copy.masked import MaskedCopy
@@ -70,7 +71,7 @@ class TestStatementCounts:
     async def test_reading_a_part_takes_the_same_statements_for_10_and_for_1000_records(
         self, copies: CopyRepository, statements: Statements, tool: CopyTool, page: Optional[str]
     ) -> None:
-        """Check that ``read_part`` sends as many statements for 1,000 records as for 10, for every tool.
+        """Check that ``read`` of a part sends as many statements for 1,000 records as for 10, for every tool.
 
         Args:
             copies (CopyRepository): The repository of the copies of the test database.
@@ -81,10 +82,10 @@ class TestStatementCounts:
         await copies.create(a_big_copy("run-10", 10))
         await copies.create(a_big_copy("run-1000", 1000))
         statements.reset()
-        await copies.read_part(RecordId(value="run-10"), tool, page)
+        await copies.read(record=CopyRecord.PART, run_id=RecordId(value="run-10"), tool=tool, page=page)
         for_ten = statements.count
         statements.reset()
-        await copies.read_part(RecordId(value="run-1000"), tool, page)
+        await copies.read(record=CopyRecord.PART, run_id=RecordId(value="run-1000"), tool=tool, page=page)
 
         assert for_ten > 0
         assert statements.count == for_ten

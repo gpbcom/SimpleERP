@@ -8,6 +8,7 @@ from typing import Optional
 from erp_devops.service.bases.auditing import AuditingService
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.platform.audit import AuditRepository
+from erp_devops.storage.platform.internals.enums import AuditRecord
 from erp_models.base.no_payload import NoPayload
 from erp_models.ids.record_id import RecordId
 from erp_models.records.platform.audit.entry import AuditEntry
@@ -159,7 +160,7 @@ class AuditService(AuditingService[AuditEntry, RecordId, NoPayload, NoPayload, A
         self.logger.info("Start listing the audit trail.")
         async with self.database.transaction():
             entries = await self.audit.list(query)
-            total = await self.audit.read_count(query)
+            total = await self.audit.read(record=AuditRecord.COUNT, query=query)
         page = AuditPage(
             entries=entries,
             total=total,

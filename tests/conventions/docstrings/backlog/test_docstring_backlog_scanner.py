@@ -127,3 +127,19 @@ class TestDocstringBacklogScanner:
             tmp_path (Path): The folder of the tree.
         """
         assert self.a_tree(tmp_path, self.GOOD, ["tests/gone.py"]).stale_entries() == ["tests/gone.py"]
+
+    @pytest.mark.parametrize("decorator", ["@overload", "@typing.overload"], ids=["name", "attribute"])
+    def test_an_overload_stub_needs_its_own_docstring_like_its_implementation(
+        self, tmp_path: Path, decorator: str
+    ) -> None:
+        """Check that a stub without a docstring is reported once, and the implementation after it too.
+
+        Args:
+            tmp_path (Path): The folder of the tree.
+            decorator (str): The decorator line of the stub.
+        """
+        source = f"{decorator}\ndef helper() -> int: ...\n\n\ndef helper() -> int:\n    return 1\n"
+        assert self.a_tree(tmp_path, source, []).undocumented() == [
+            f"{self.PLACE}:2 helper: docstring: missing on an overload",
+            f"{self.PLACE}:5 helper: no docstring",
+        ]

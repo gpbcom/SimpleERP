@@ -9,6 +9,7 @@ from common_storage_lib.database.exceptions import SEDatabaseRefusedError
 from erp_devops.service.request.exceptions import SERequestStatusTransitionError
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.bases.database import Database
+from erp_devops.storage.request.internals.enums import RequestStatusRecord
 from erp_devops.storage.request.request import RequestRepository
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_devops.storage.request.vote import RequestVoteRepository
@@ -120,8 +121,17 @@ class TestAtomicChanges:
 
         assert await statuses.list(101) == []
         assert await statuses.read(101) is None
-        assert await statuses.list_webhooks(101) == []
-        assert await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP, 0, 50) == []
+        assert await statuses.list(record=RequestStatusRecord.WEBHOOK, request=101) == []
+        assert (
+            await statuses.list(
+                record=RequestStatusRecord.NOTICE,
+                company=CompanyId(value="Acme SARL"),
+                channel=NoticeChannel.APP,
+                offset=0,
+                limit=50,
+            )
+            == []
+        )
 
     async def test_a_study_again_whose_notices_fail_leaves_the_request_declined(
         self,

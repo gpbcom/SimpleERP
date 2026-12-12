@@ -107,10 +107,12 @@ One call of [`MeteringClient.call`](src/erp_metering/service/metering/metering_c
    identifiers are logged, never the cost.
 
 The HTTP side is the [`MeteringServerRepository`](src/erp_metering/storage/metering_server/metering_server.py), an
-`httpx` client for the four routes. When a request is bound in the log context, its id goes to the metering server in
+`httpx` client for the four routes. It is built on `BaseRepository` of `erp_entities` (D602), so its four steps are the
+five repository operations: the budget check is `read`, the reservation is `create`, the settlement is `update` and the
+release is `delete`. When a request is bound in the log context, its id goes to the metering server in
 the `X-Request-ID` header, so one call can be traced across both servers ([D589](../../../docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md)).
-Every route logs an `INFO` line when it starts (`Start checking a budget...`, `Start reserving...`, `Start settling...`,
-`Start releasing...`) and another when it succeeds, and the client logs the outcome of each paid call. Only ids and
+Every route logs an `INFO` line when it starts (`Start reading a budget check.`, `Start reserving for company ...`, `Start settling ...`,
+`Start releasing ...`) and another when it succeeds, and the client logs the outcome of each paid call. Only ids and
 outcomes are logged, never a cost.
 
 | Method and path | Use |

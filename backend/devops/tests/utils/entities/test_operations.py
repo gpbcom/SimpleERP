@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import List
+
 import pytest
 
 from erp_devops.service.bases.base import BaseService
@@ -28,12 +30,22 @@ class TestEntityOperations:
         """
         assert method in EntityOperations.__abstractmethods__
 
-    @pytest.mark.parametrize("base", [BaseService, BaseRepository])
-    def test_the_bases_do_not_redeclare_the_shared_operations(self, base: type) -> None:
-        """Check that a base class does not declare a shared operation again.
+    @pytest.mark.parametrize(
+        ("base", "methods"),
+        [
+            (BaseService, ["create", "update", "delete", "list", "_unsupported"]),
+            (BaseRepository, ["_unsupported"]),
+        ],
+    )
+    def test_the_bases_do_not_redeclare_the_shared_operations(self, base: type, methods: List[str]) -> None:
+        """Check that a base class does not declare a shared helper or operation again.
 
         Args:
             base (type): The base class of the services or of the repositories.
+            methods (List[str]): The names the base must leave to ``EntityOperations``.
+
+        Notes:
+            - The repository base redeclares the four operations, to add the repository options to their signature.
         """
-        for method in ["create", "update", "delete", "list", "_unsupported"]:
+        for method in methods:
             assert method not in vars(base)

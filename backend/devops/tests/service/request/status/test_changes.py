@@ -10,6 +10,7 @@ from erp_devops.service.request.exceptions import (
     SERequestStatusUnknownRequestError,
 )
 from erp_devops.service.request.status import RequestStatusService
+from erp_devops.storage.request.internals.enums import RequestStatusRecord
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.base.no_payload import NoPayload
 from erp_models.exceptions.errors import SEOperationNotSupportedError
@@ -211,7 +212,7 @@ class TestChanges:
             await service.create(self.target(change, wanted))
 
         assert await statuses.list(101) == before
-        assert await statuses.list_webhooks(101) == []
+        assert await statuses.list(record=RequestStatusRecord.WEBHOOK, request=101) == []
 
     @pytest.mark.parametrize("wanted", [RequestState.PLANNED, RequestState.SHIPPED])
     async def test_the_same_status_and_release_again_returns_the_last_change_and_writes_nothing(
@@ -237,15 +238,30 @@ class TestChanges:
             await service.create(change(101, RequestState.SHIPPED, release="1.2.0"))
         first = await service.get(101)
         changes = await statuses.list(101)
-        notices = await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP, 0, 50)
-        webhooks = await statuses.list_webhooks(101)
+        notices = await statuses.list(
+            record=RequestStatusRecord.NOTICE,
+            company=CompanyId(value="Acme SARL"),
+            channel=NoticeChannel.APP,
+            offset=0,
+            limit=50,
+        )
+        webhooks = await statuses.list(record=RequestStatusRecord.WEBHOOK, request=101)
 
         again = await service.create(change(101, wanted, release="1.2.0"))
 
         assert again == first
         assert await statuses.list(101) == changes
-        assert await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP, 0, 50) == notices
-        assert await statuses.list_webhooks(101) == webhooks
+        assert (
+            await statuses.list(
+                record=RequestStatusRecord.NOTICE,
+                company=CompanyId(value="Acme SARL"),
+                channel=NoticeChannel.APP,
+                offset=0,
+                limit=50,
+            )
+            == notices
+        )
+        assert await statuses.list(record=RequestStatusRecord.WEBHOOK, request=101) == webhooks
 
     async def test_a_planned_change_with_another_release_is_a_new_change(
         self, service: RequestStatusService, statuses: RequestStatusRepository, seed: Callable, change: Callable

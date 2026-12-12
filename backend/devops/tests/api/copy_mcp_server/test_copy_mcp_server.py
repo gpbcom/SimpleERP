@@ -7,6 +7,7 @@ from pydantic import JsonValue
 from starlette.testclient import TestClient
 
 from erp_devops.storage.copy.copy import CopyRepository
+from erp_devops.storage.copy.internals.enums import CopyRecord
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.enums import ReadOutcome
@@ -167,7 +168,7 @@ class TestCopyMcpServer:
             tool (str): The name of the tool called.
         """
         call_tool(client, tool, {"company_id": READY_COMPANY})
-        reads = await audit.list_copy_reads(RecordId(value=READY_RUN))
+        reads = await audit.list(record=CopyRecord.READ, run_id=RecordId(value=READY_RUN))
         assert len(reads) == 1
         assert reads[0].outcome == ReadOutcome.SERVED
         assert reads[0].tool == tool
@@ -186,7 +187,7 @@ class TestCopyMcpServer:
         """
         response = call_tool(client, tool, {"company_id": READY_COMPANY})
         assert is_refused(response)
-        reads = await audit.list_copy_reads(RecordId(value=READY_RUN))
+        reads = await audit.list(record=CopyRecord.READ, run_id=RecordId(value=READY_RUN))
         assert len(reads) == 1
         assert reads[0].outcome == ReadOutcome.REFUSED
         assert reads[0].tool == tool
@@ -200,7 +201,7 @@ class TestCopyMcpServer:
         """
         response = call_tool(client, "copy_logs", {"company_id": OTHER_COMPANY})
         assert is_refused(response)
-        reads = await audit.list_copy_reads(RecordId(value=READY_RUN))
+        reads = await audit.list(record=CopyRecord.READ, run_id=RecordId(value=READY_RUN))
         assert [read.outcome for read in reads] == [ReadOutcome.REFUSED]
         assert reads[0].company_id == CompanyId(value=OTHER_COMPANY)
 
@@ -213,7 +214,7 @@ class TestCopyMcpServer:
         """
         response = call_tool(client, "copy_logs", {"company_id": OTHER_COMPANY})
         text = text_of(response) + " ".join(
-            read.reason or "" for read in await audit.list_copy_reads(RecordId(value=READY_RUN))
+            read.reason or "" for read in await audit.list(record=CopyRecord.READ, run_id=RecordId(value=READY_RUN))
         )
         for value in FORBIDDEN_VALUES:
             assert value not in text
@@ -227,7 +228,7 @@ class TestCopyMcpServer:
         """
         response = call_tool(client, "copy_logs", {"company_id": HELD_COMPANY}, run=HELD_RUN)
         assert is_refused(response)
-        reads = await audit.list_copy_reads(RecordId(value=HELD_RUN))
+        reads = await audit.list(record=CopyRecord.READ, run_id=RecordId(value=HELD_RUN))
         assert [read.outcome for read in reads] == [ReadOutcome.REFUSED]
 
     async def test_an_unknown_tool_without_a_company_is_audited_with_the_company_unknown(
@@ -241,6 +242,6 @@ class TestCopyMcpServer:
         """
         response = call_tool(client, "write_record", {})
         assert is_refused(response)
-        reads = await audit.list_copy_reads(RecordId(value=READY_RUN))
+        reads = await audit.list(record=CopyRecord.READ, run_id=RecordId(value=READY_RUN))
         assert [read.outcome for read in reads] == [ReadOutcome.REFUSED]
         assert reads[0].company_id == CompanyId(value="unknown")

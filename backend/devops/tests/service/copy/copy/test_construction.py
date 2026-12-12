@@ -11,6 +11,7 @@ from erp_devops.service.factories.copy_refresh_job import CopyRefreshJobFactory
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
+from erp_devops.storage.copy.internals.enums import CopyRecord
 from erp_models.configuration.copy.copies import CopiesConfig
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_models.ids.company_id import CompanyId
@@ -94,7 +95,7 @@ class TestCopyConstruction:
         with pytest.raises(SECopyReadRefusedError):
             await CopyService(config, database).get(RecordId(value="R-none"), "copy_logs", COMPANY_ID)
 
-        reads = await copies.list_copy_reads(RecordId(value="R-none"))
+        reads = await copies.list(record=CopyRecord.READ, run_id=RecordId(value="R-none"))
         assert [read.outcome for read in reads] == [ReadOutcome.REFUSED]
 
     @pytest.mark.parametrize("operation", ["create", "update", "delete", "list"])

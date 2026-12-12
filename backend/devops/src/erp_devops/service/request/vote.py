@@ -18,6 +18,7 @@ from erp_devops.service.request.exceptions import (
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.request.exceptions import SERequestVoteAlreadyStoredError
+from erp_devops.storage.request.internals.enums import RequestVoteRecord
 from erp_devops.storage.request.vote import RequestVoteRepository
 from erp_devops.utils.clock.clock import Clock
 from erp_models.base.no_payload import NoPayload
@@ -166,7 +167,7 @@ class RequestVoteService(PagedService[RequestVote, Tuple[int, CompanyId], VoteCa
             except SERequestVoteAlreadyStoredError as error:
                 self.logger.error("A company already voted on request %d, at the same time.", payload.request)
                 raise self._duplicate(payload.request) from error
-            counted = await self.votes.read_vote_count(payload.request)
+            counted = await self.votes.read(record=RequestVoteRecord.COUNT, request=payload.request)
             self.logger.info("Counted a vote on request %d, which has %d.", payload.request, counted)
             if counted > self.config.vote_threshold:
                 self.logger.info("Request %d passed the threshold of %d.", payload.request, self.config.vote_threshold)
@@ -245,7 +246,9 @@ class RequestVoteService(PagedService[RequestVote, Tuple[int, CompanyId], VoteCa
         total = await self.statuses.count_declined()
         tallies = {
             tally.request: tally
-            for tally in await self.votes.list_tallies([status.request for status in declined], query.company)
+            for tally in await self.votes.list(
+                record=RequestVoteRecord.TALLY, requests=[status.request for status in declined], company=query.company
+            )
         }
         rows: List[Dict[str, JsonValue]] = []
         for status in declined:
@@ -287,12 +290,14 @@ class RequestVoteService(PagedService[RequestVote, Tuple[int, CompanyId], VoteCa
         listing = ListingQuery(
             view=view, company=query.company, filters=query.filters, offset=offset, limit=query.limit
         )
-        lines = await self.votes.list_lines(listing)
-        counts = await self.votes.read_line_counts(listing)
+        lines = await self.votes.list(record=RequestVoteRecord.LINE, listing=listing)
+        counts = await self.votes.read(record=RequestVoteRecord.LINE_COUNTS, listing=listing)
         month = self.clock.now().astimezone(UTC)
         since = month.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         until = (since + timedelta(days=32)).replace(day=1)
-        new_this_month = await self.votes.read_dated_count(listing, since, until)
+        new_this_month = await self.votes.read(
+            record=RequestVoteRecord.DATED_COUNT, listing=listing, since=since, until=until
+        )
         rows: List[Dict[str, JsonValue]] = [
             {
                 "request": line.request,

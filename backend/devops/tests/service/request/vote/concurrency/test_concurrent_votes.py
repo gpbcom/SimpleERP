@@ -8,6 +8,7 @@ from common_storage_lib.tables.devops.request.vote.history import RequestVoteHis
 from erp_devops.service.request.exceptions import SERequestVoteDuplicateError
 from erp_devops.service.request.vote import RequestVoteService
 from erp_devops.storage.bases.database import Database
+from erp_devops.storage.request.internals.enums import RequestVoteRecord
 from erp_devops.storage.request.vote import RequestVoteRepository
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.vote.enums import VoteState
@@ -39,7 +40,7 @@ class TestConcurrentVotes:
         assert len(refused) == 1
         assert isinstance(refused[0], SERequestVoteDuplicateError)
         votes = RequestVoteRepository(database)
-        assert await votes.read_vote_count(101) == 1
+        assert await votes.read(record=RequestVoteRecord.COUNT, request=101) == 1
         assert len(await votes.list(101)) == 1
 
     async def test_a_vote_cast_again_after_a_withdrawal_keeps_its_history(
@@ -63,7 +64,7 @@ class TestConcurrentVotes:
         current = await votes.read((101, company))
         assert current is not None
         assert current.state is VoteState.COUNTED
-        assert await votes.read_vote_count(101) == 1
+        assert await votes.read(record=RequestVoteRecord.COUNT, request=101) == 1
         async with database.connection() as connection:
             rows = await connection.execute(
                 select(RequestVoteHistoryTable.state)

@@ -13,6 +13,7 @@ from erp_devops.service.bases.user_issue import UserIssueService
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.exceptions import SEGithubError
 from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
+from erp_devops.storage.request.internals.enums import RequestRecord
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.base.no_payload import NoPayload
 from erp_models.configuration.github.app import GithubAppConfig
@@ -227,7 +228,7 @@ class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPay
         if component is None:
             self.logger.debug("The issue read is no USER ticket.")
             return None
-        filings = await self.requests.list_ticket_filings([key])
+        filings = await self.requests.list(record=RequestRecord.TICKET_FILING, tickets=[key])
         if not filings or filings[0].feature is None:
             self.logger.debug("No intake record gave the ticket a feature.")
             return None
@@ -253,7 +254,7 @@ class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPay
             SERequestIntakeRecordUnreadableError: When a stored record cannot be read.
         """
         self.logger.info("Start building the draft of the next USER ticket.")
-        record = await self.requests.read_waiting()
+        record = await self.requests.read(record=RequestRecord.WAITING)
         if record is None:
             self.logger.debug("No public request waits to be filed.")
             return None
@@ -316,7 +317,9 @@ class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPay
         self._check_limit(query.limit)
         offset = self._offset_of(query.cursor)
         issues = await self._issues([component.value for component in UserTicketLabel])
-        filings = await self.requests.list_ticket_filings([issue.number for issue in issues])
+        filings = await self.requests.list(
+            record=RequestRecord.TICKET_FILING, tickets=[issue.number for issue in issues]
+        )
         reporters: Dict[int, int] = {filing.ticket: filing.reporters for filing in filings if filing.ticket is not None}
         pairs: List[Tuple[Dict[str, JsonValue], str]] = []
         for issue in issues:

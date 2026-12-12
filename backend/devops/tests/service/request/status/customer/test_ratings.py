@@ -8,6 +8,7 @@ import pytest
 from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_devops.service.request.exceptions import SERequestStatusNotShippedError
 from erp_devops.service.request.status import RequestStatusService
+from erp_devops.storage.request.internals.enums import RequestStatusRecord
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.enums import RequestState
@@ -25,7 +26,12 @@ class TestRatings:
         assert str(rating.company) == "Acme SARL"
         assert rating.rating == 4
         assert rating.rated_at == now
-        assert await statuses.read_rating(shipped, CompanyId(value="Acme SARL")) == rating
+        assert (
+            await statuses.read(
+                record=RequestStatusRecord.RATING, request=shipped, company=CompanyId(value="Acme SARL")
+            )
+            == rating
+        )
 
     async def test_a_later_rating_replaces_the_first_one(
         self, service: RequestStatusService, statuses: RequestStatusRepository, clock: FixedClock, shipped: int
@@ -37,7 +43,12 @@ class TestRatings:
 
         assert later.rating == 5
         assert later.rated_at == clock.moment
-        assert await statuses.read_rating(shipped, CompanyId(value="Acme SARL")) == later
+        assert (
+            await statuses.read(
+                record=RequestStatusRecord.RATING, request=shipped, company=CompanyId(value="Acme SARL")
+            )
+            == later
+        )
 
     @pytest.mark.parametrize(
         ("status", "release", "reason"),
@@ -65,7 +76,10 @@ class TestRatings:
         with pytest.raises(SERequestStatusNotShippedError):
             await service.rate(CompanyId(value="Acme SARL"), 101, RatingGiving(rating=3))
 
-        assert await statuses.read_rating(101, CompanyId(value="Acme SARL")) is None
+        assert (
+            await statuses.read(record=RequestStatusRecord.RATING, request=101, company=CompanyId(value="Acme SARL"))
+            is None
+        )
 
     async def test_another_company_cannot_rate_a_shipped_request(
         self, service: RequestStatusService, statuses: RequestStatusRepository, shipped: int
@@ -73,7 +87,10 @@ class TestRatings:
         with pytest.raises(SEReadNotFoundError):
             await service.rate(CompanyId(value="Beta SA"), shipped, RatingGiving(rating=3))
 
-        assert await statuses.read_rating(shipped, CompanyId(value="Beta SA")) is None
+        assert (
+            await statuses.read(record=RequestStatusRecord.RATING, request=shipped, company=CompanyId(value="Beta SA"))
+            is None
+        )
 
     async def test_a_request_nobody_reported_cannot_be_rated(self, service: RequestStatusService) -> None:
         with pytest.raises(SEReadNotFoundError):

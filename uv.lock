@@ -348,6 +348,7 @@ name = "erp-country-rules"
 version = "0.1.0"
 source = { editable = "backend/shared/country-rules" }
 dependencies = [
+    { name = "erp-entities" },
     { name = "erp-models" },
     { name = "pydantic" },
     { name = "pyyaml" },
@@ -363,6 +364,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "erp-entities", editable = "backend/shared/entities" },
     { name = "erp-models", editable = "backend/models" },
     { name = "pydantic", specifier = ">=2.9" },
     { name = "pyyaml", specifier = ">=6.0" },
@@ -424,6 +426,7 @@ name = "erp-metering"
 version = "0.1.0"
 source = { editable = "backend/shared/metering" }
 dependencies = [
+    { name = "erp-entities" },
     { name = "erp-logging" },
     { name = "erp-models" },
     { name = "erp-outbox" },
@@ -434,6 +437,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "erp-entities", editable = "backend/shared/entities" },
     { name = "erp-logging", editable = "backend/shared/logging" },
     { name = "erp-models", editable = "backend/models" },
     { name = "erp-outbox", editable = "backend/shared/outbox" },

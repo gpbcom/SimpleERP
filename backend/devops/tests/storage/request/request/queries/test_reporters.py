@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import List
 
 from erp_devops.storage.bases.database import Database
+from erp_devops.storage.request.internals.enums import RequestRecord
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.intake.record import IntakeRecord
@@ -46,7 +47,7 @@ class TestReporters:
         repository = RequestRepository(database)
         await self.seed(repository)
 
-        reporters = await repository.list_reporters(6)
+        reporters = await repository.list(record=RequestRecord.REPORTER, request=6)
 
         assert self.ids(reporters) == ["sub-0001", "sub-0002", "sub-0003"]
 
@@ -59,7 +60,7 @@ class TestReporters:
         repository = RequestRepository(database)
         await self.seed(repository)
 
-        assert await repository.list_reporters(99) == []
+        assert await repository.list(record=RequestRecord.REPORTER, request=99) == []
 
     async def test_the_reported_request_is_the_first_public_submission_of_the_company(self, database: Database) -> None:
         """Check that the reported request of a company is its first public submission for the ticket.
@@ -70,7 +71,7 @@ class TestReporters:
         repository = RequestRepository(database)
         await self.seed(repository)
 
-        reported = await repository.read_reported(6, CompanyId(value="Acme"))
+        reported = await repository.read(record=RequestRecord.REPORTED, request=6, company=CompanyId(value="Acme"))
 
         assert reported is not None
         assert self.ids([reported]) == ["sub-0002"]
@@ -84,8 +85,8 @@ class TestReporters:
         repository = RequestRepository(database)
         await self.seed(repository)
 
-        assert await repository.read_reported(8, CompanyId(value="Beta")) is None
-        assert await repository.read_reported(99, CompanyId(value="Acme")) is None
+        assert await repository.read(record=RequestRecord.REPORTED, request=8, company=CompanyId(value="Beta")) is None
+        assert await repository.read(record=RequestRecord.REPORTED, request=99, company=CompanyId(value="Acme")) is None
 
     async def test_a_security_report_is_never_a_reported_request(self, database: Database) -> None:
         """Check that a security report is neither a reported request nor a reporter.
@@ -96,5 +97,5 @@ class TestReporters:
         repository = RequestRepository(database)
         await store(repository, a_record("sub-0001", company="Acme", ticket=6, security=True))
 
-        assert await repository.read_reported(6, CompanyId(value="Acme")) is None
-        assert await repository.list_reporters(6) == []
+        assert await repository.read(record=RequestRecord.REPORTED, request=6, company=CompanyId(value="Acme")) is None
+        assert await repository.list(record=RequestRecord.REPORTER, request=6) == []

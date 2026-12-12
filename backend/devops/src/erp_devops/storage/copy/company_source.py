@@ -66,14 +66,14 @@ class CompanySourceRepository(SqlRepository[CompanySource, CompanyId, NoPayload,
         self.logger.info("Start creating a company source.")
         raise self._unsupported("create")
 
-    async def read(self, key: CompanyId) -> Optional[CompanySource]:
+    async def read(self, key: Optional[CompanyId] = None) -> Optional[CompanySource]:
         """Read the live data of a company.
 
         Args:
-            key (CompanyId): The company.
+            key (Optional[CompanyId]): The company, ``None`` reads nothing.
 
         Returns:
-            Optional[CompanySource]: The company's data, never ``None`` since a missing row raises.
+            Optional[CompanySource]: The company's data, ``None`` when no key is given, otherwise never ``None``.
 
         Raises:
             SECompanySourceNotFoundError: When the company has no row.
@@ -83,6 +83,9 @@ class CompanySourceRepository(SqlRepository[CompanySource, CompanyId, NoPayload,
             - Rows of one parent: the value rows of the one company's document.
         """
         self.logger.info("Start reading the live data of a company.")
+        if key is None:
+            self.logger.debug("No company asked for, nothing to read.")
+            return None
         companies = await self._records(
             CompanySourceTable, select(CompanySourceTable).where(CompanySourceTable.company_id == key.value).limit(1)
         )
@@ -129,11 +132,11 @@ class CompanySourceRepository(SqlRepository[CompanySource, CompanyId, NoPayload,
         self.logger.info("Start deleting the live data of a company.")
         raise self._unsupported("delete")
 
-    async def list(self, query: NoPayload) -> List[CompanySource]:
+    async def list(self, query: Optional[NoPayload] = None) -> List[CompanySource]:
         """Refuse: the companies are not listed.
 
         Args:
-            query (NoPayload): Nothing.
+            query (Optional[NoPayload]): Nothing.
 
         Returns:
             List[CompanySource]: Never returned, the call always raises.

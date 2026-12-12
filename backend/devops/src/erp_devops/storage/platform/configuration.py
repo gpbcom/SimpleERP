@@ -138,7 +138,7 @@ class ConfigurationRepository(BaseRepository[RawConfiguration, None, NoPayload, 
         self.logger.info("Start refusing the operation create of the configuration file.")
         raise self._unsupported("create")
 
-    async def read(self, key: None) -> Optional[RawConfiguration]:
+    async def read(self, key: None = None) -> Optional[RawConfiguration]:
         """Read the file as a YAML mapping.
 
         Args:
@@ -182,11 +182,11 @@ class ConfigurationRepository(BaseRepository[RawConfiguration, None, NoPayload, 
         self.logger.info("Start refusing the operation delete of the configuration file.")
         raise self._unsupported("delete")
 
-    async def list(self, query: NoPayload) -> List[RawConfiguration]:
+    async def list(self, query: Optional[NoPayload] = None) -> List[RawConfiguration]:
         """Refuse: there is one file, nothing to list.
 
         Args:
-            query (NoPayload): Nothing.
+            query (Optional[NoPayload]): Nothing.
 
         Returns:
             List[RawConfiguration]: Never returned, the call always raises.

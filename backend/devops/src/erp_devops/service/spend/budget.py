@@ -13,6 +13,7 @@ from erp_devops.service.spend.exceptions.budget_errors import SEBudgetRequestUnk
 from erp_devops.service.spend.exceptions.cost_errors import SECostRequestUnknownError
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.spend.budget import BudgetRepository
+from erp_devops.storage.spend.internals.enums import BudgetRecord
 from erp_models.base.no_payload import NoPayload
 from erp_models.configuration.spend.budgets import BudgetsConfig
 from erp_models.records.platform.audit.enums import ActorRole
@@ -243,7 +244,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
             List[BudgetNotice]: The notices of the request.
         """
         self.logger.info("Start listing the notices of request %d.", request)
-        found = await self.budget_repository.list_request_notices(request)
+        found = await self.budget_repository.list(record=BudgetRecord.REQUEST_NOTICE, request=request)
         self.logger.debug("Found %d notices for request %d.", len(found), request)
         return found
 
@@ -258,8 +259,8 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
             BudgetNoticePage: The notices of the page and how many there are in all.
         """
         self.logger.info("Start listing page %d of the budget notices.", page)
-        items = await self.budget_repository.list_notices(((page - 1) * size, size))
-        total = await self.budget_repository.read_notice_count()
+        items = await self.budget_repository.list(record=BudgetRecord.NOTICE, offset=(page - 1) * size, limit=size)
+        total = await self.budget_repository.read(record=BudgetRecord.NOTICE_COUNT)
         self.logger.debug("Listed %d of %d notices.", len(items), total)
         return BudgetNoticePage(items=items, page=page, size=size, total=total)
 
@@ -312,7 +313,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         ]
         if status.state == BudgetState.REACHED:
             earned.append(self._notice(status, status.amount_eur, BudgetNoticeKind.REACHED, self.FULL_PCT))
-        for notice in await self.budget_repository.create_notices(earned):
+        for notice in await self.budget_repository.create(earned):
             self.logger.warning(
                 "Notified the maintainers: request %d, %s at %d%%, %s of %s EUR.",
                 notice.request,

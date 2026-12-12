@@ -6,6 +6,7 @@ from erp_devops.service.agent.devops_agent import DevOpsAgentService
 from erp_devops.service.agent.exceptions import SEDevOpsAgentRightForbiddenError
 from erp_devops.service.platform.audit import AuditService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
+from erp_devops.storage.agent.internals.enums import AgentRecord
 from erp_devops.storage.bases.database import Database
 from erp_models.records.agent.devops_agent.right import DevOpsAgentRight
 from erp_models.records.platform.audit.enums import ActorRole, AuditDecision, AuditKind
@@ -68,7 +69,9 @@ class TestDevOpsAgentRights:
         """
         await service.change_right(change(AgentPermission.ISSUES, RightAction.GRANT))
 
-        saved = await DevOpsAgentRepository(database).read_right((REPO, AgentPermission.ISSUES))
+        saved = await DevOpsAgentRepository(database).read(
+            record=AgentRecord.RIGHT, repository=REPO, permission=AgentPermission.ISSUES
+        )
 
         assert saved is not None
         assert saved.granted is True

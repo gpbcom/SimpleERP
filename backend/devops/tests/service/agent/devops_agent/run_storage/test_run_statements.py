@@ -50,8 +50,8 @@ class TestDevOpsAgentServiceRunStatements:
             devops_agent_repository (DevOpsAgentRepository): The repository of the agent.
             statements (StatementCount): The counter of the statements run.
         """
-        await devops_agent_repository.create_right(a_right(AgentPermission.MASKED_COPY_READ))
-        await devops_agent_repository.create_right(a_right(AgentPermission.PULL_REQUESTS))
+        await devops_agent_repository.create(a_right(AgentPermission.MASKED_COPY_READ))
+        await devops_agent_repository.create(a_right(AgentPermission.PULL_REQUESTS))
         statements.reset()
         await run_service.create(
             a_run("run-1", reads=self.reads(1), writes=[a_pull_request()], customer_ref=RUN_CUSTOMER, request=1)

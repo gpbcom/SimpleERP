@@ -9,7 +9,7 @@ modules:
   base/exceptions/opaque_id_exceptions.py: [common-storage-lib, devops, erp-context, erp-country-rules, erp-entities, erp-logging, erp-metering, erp-outbox, erp-testing, platform]
   base/exceptions/text_guard_exceptions.py: [common-storage-lib, devops, erp-context, erp-country-rules, erp-entities, erp-logging, erp-metering, erp-outbox, erp-testing, platform]
   base/frozen_erp_model.py: [common-storage-lib, devops, erp-context, erp-country-rules, erp-entities, erp-logging, erp-metering, erp-outbox, erp-testing, platform]
-  base/no_payload.py: [devops, erp-entities, platform]
+  base/no_payload.py: [devops, erp-country-rules, erp-entities, erp-metering, platform]
   base/opaque_id.py: [common-storage-lib, devops, erp-context, erp-logging, erp-metering, erp-outbox, erp-testing]
   base/text_guard.py: [common-storage-lib, devops, erp-context, erp-country-rules, erp-entities, erp-logging, erp-metering, erp-outbox, erp-testing, platform]
   catalogs/__init__.py: [devops, erp-context, erp-country-rules, erp-testing, platform]
