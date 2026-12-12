@@ -22,8 +22,10 @@ from erp_devops.service.jobs.database_job import DatabaseJob
 from erp_devops.service.jobs.vulnerability_deadline_alert_job import VulnerabilityDeadlineAlertJob
 from erp_devops.service.platform.exceptions.configuration_errors import SEConfigurationInvalidError
 from erp_models.configuration.platform.database import DatabaseConfig
+from erp_models.configuration.platform.database_choice import DatabaseChoice
 from erp_models.configuration.platform.devops import DevOpsConfig
 from tests.api.v1.agent.devops_agent.helpers import a_run
+from tests.support.postgres.postgres_server import PostgresServer
 
 
 class TestAppFactory:
@@ -75,10 +77,16 @@ class TestAppFactory:
 
         Returns:
             List[str]: The command and its arguments.
+
+        Notes:
+            - ``--project`` names the service folder, because the child runs in a temporary working folder that has
+              no ``pyproject.toml`` above it.
         """
         return [
             "uv",
             "run",
+            "--project",
+            str(self.SERVICE_FOLDER),
             "--package",
             "devops",
             "uvicorn",
@@ -99,16 +107,32 @@ class TestAppFactory:
 
         Returns:
             Dict[str, str]: The variables to add to the environment of the service.
+
+        Notes:
+            - The choice names the database only: the rest is read from the ``conf/databases.yaml`` of the working
+              folder of the service, which ``service_folder_for`` writes.
         """
         return {
-            "ERP__DATABASE__HOST": database_config.host,
-            "ERP__DATABASE__PORT": str(database_config.port),
             "ERP__DATABASE__NAME": database_config.name,
-            "ERP__DATABASE__OWNER_USER": database_config.owner_user,
-            "ERP__DATABASE__SERVICE_USER": database_config.service_user,
-            "ERP__DATABASE__LOADER_USER": database_config.loader_user,
             "ERP__INTAKE__SECRETS_DIR": str(secrets_dir),
         }
+
+    def service_folder_for(
+        self, postgres_server: PostgresServer, database_config: DatabaseConfig, folder: Path
+    ) -> Path:
+        """Copy the configuration of the service to a folder and declare the database of the test in it.
+
+        Args:
+            postgres_server (PostgresServer): The server that writes the settings.
+            database_config (DatabaseConfig): The database of the test.
+            folder (Path): The empty folder that becomes the working folder of the service.
+
+        Returns:
+            Path: The working folder of the service.
+        """
+        shutil.copytree(self.SERVICE_FOLDER / "conf", folder / "conf")
+        postgres_server.write_settings(folder / "conf" / "databases.yaml", database_config.name)
+        return folder
 
     def launch(self, folder: Path, port: int, extra: Dict[str, str]) -> subprocess.Popen[str]:
         """Start the service as a child process, with its output captured.
@@ -407,6 +431,7 @@ class TestAppFactory:
         assert isinstance(lifespan, AppLifespan)
         assert isinstance(lifespan.jobs[0], DatabaseJob)
         assert lifespan.jobs[0].database.engine is None
+        assert lifespan.jobs[0].choice == DatabaseChoice()
 
     def test_the_mcp_server_is_mounted_at_mcp(self) -> None:
         """Check that exactly one route of the application is mounted at ``/mcp``."""
@@ -446,16 +471,19 @@ class TestAppFactory:
         assert isinstance(AppFactory.create(), FastAPI)
 
     def test_uvicorn_serves_the_factory_and_exits_cleanly_on_sigterm(
-        self, database_config: DatabaseConfig, secrets_dir: Path
+        self, postgres_server: PostgresServer, database_config: DatabaseConfig, secrets_dir: Path, tmp_path: Path
     ) -> None:
         """Check that uvicorn serves the factory, answers ``ok`` on the health route and stops cleanly on SIGTERM.
 
         Args:
+            postgres_server (PostgresServer): The server that writes the settings of the database.
             database_config (DatabaseConfig): The database of the test.
             secrets_dir (Path): The folder of the password files.
+            tmp_path (Path): The folder that becomes the working folder of the service.
         """
         port = self.free_port()
-        child = self.launch(self.SERVICE_FOLDER, port, self.environment(database_config, secrets_dir))
+        folder = self.service_folder_for(postgres_server, database_config, tmp_path / "service")
+        child = self.launch(folder, port, self.environment(database_config, secrets_dir))
         try:
             reply = self.wait_for_health(child, port)
             assert reply.status_code == 200

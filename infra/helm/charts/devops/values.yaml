@@ -44,6 +44,7 @@ database:
   port: 5432
   # Name of the database.
   name: devops
+  # The users equal the devops entry of backend/shared/common-storage-lib/conf/databases.yaml, their source.
   users:
     # User that applies the migrations.
     owner: devops-owner

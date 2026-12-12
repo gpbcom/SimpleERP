@@ -1,0 +1,30 @@
+[project]
+name = "common-storage-lib"
+version = "0.1.0"
+description = "The PostgreSQL storage every SimpleERP service shares: the database, its settings, its statements and its migrations."
+readme = "README.md"
+license = "AGPL-3.0-only"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "alembic>=1.14",
+    "erp-models",
+    "psycopg[binary]>=3.2",
+    "pyyaml>=6.0",
+    "sqlalchemy[asyncio]>=2.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.21,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "common_storage_lib"
+
+[tool.uv.sources]
+erp-models = { workspace = true }
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--strict-markers --timeout=300 --import-mode=importlib"

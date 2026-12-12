@@ -9,10 +9,13 @@ from pydantic import ValidationError
 from sqlalchemy import select
 
 # First-party imports
+from common_storage_lib.adapters.base.exceptions import SEAdapterError
+from common_storage_lib.adapters.source.copy.company_source.company_source import CompanySourceAdapter
+from common_storage_lib.tables.source.copy.company_source.company_source import CompanySourceTable
+from common_storage_lib.tables.source.copy.company_source.value import CompanySourceValueTable
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.bases.sql import SqlRepository
 from erp_devops.storage.copy.exceptions import SECompanySourceNotFoundError, SECompanySourceUnreadableError
-from erp_devops.storage.tables.copy.company_source import CompanySourceTable
 from erp_models.base.no_payload import NoPayload
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.copy.company.exceptions import SEInvalidCompanySourceException
@@ -28,7 +31,8 @@ class CompanySourceRepository(SqlRepository[CompanySource, CompanyId, NoPayload,
 
     Notes:
         - The entity is the company source: the document of one company, a row of ``source.company_source``.
-        - ``read`` gives it back by company id, and raises when the company has no row.
+        - ``read`` gives it back by company id, from the value rows of its document, and
+          raises when the company has no row.
         - ``create``, ``update``, ``delete`` and ``list`` raise ``SEOperationNotSupportedError``: the hosting side
           loads this data with the loader user, and the service only reads it.
         - **No value of a company is ever logged**, only that a read happened.
@@ -74,15 +78,24 @@ class CompanySourceRepository(SqlRepository[CompanySource, CompanyId, NoPayload,
         Raises:
             SECompanySourceNotFoundError: When the company has no row.
             SECompanySourceUnreadableError: When the document is not a valid company source.
+
+        Notes:
+            - Rows of one parent: the value rows of the one company's document.
         """
         self.logger.info("Start reading the live data of a company.")
-        row = await self._one(select(CompanySourceTable.document).where(CompanySourceTable.company_id == key.value))
-        if row is None:
+        companies = await self._records(
+            CompanySourceTable, select(CompanySourceTable).where(CompanySourceTable.company_id == key.value).limit(1)
+        )
+        if not companies:
             self.logger.error("No source for the company asked for.")
             raise SECompanySourceNotFoundError(f"No source for company {key.value!r}.")
+        values = await self._records(
+            CompanySourceValueTable,
+            select(CompanySourceValueTable).where(CompanySourceValueTable.company_id == key.value),
+        )
         try:
-            source = CompanySource(row["document"])
-        except (ValidationError, SEInvalidCompanySourceException) as error:
+            source = CompanySourceAdapter(key).to_model(list(values))
+        except (SEAdapterError, ValidationError, SEInvalidCompanySourceException) as error:
             self.logger.error("Cannot read the source of a company: %s.", type(error).__name__)
             raise SECompanySourceUnreadableError(f"Cannot read the source of company {key.value!r}.") from error
         self.logger.debug("Read the live data of a company.")

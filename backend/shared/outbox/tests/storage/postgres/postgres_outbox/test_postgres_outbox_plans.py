@@ -94,6 +94,32 @@ class TestPostgresOutboxPlans:
             store.disconnect(fresh)
         assert "ix_outbox_event_published_at" in plan
 
+    def test_pending_reads_the_batch_then_all_its_value_rows_in_one_second_statement(
+        self, store: PostgresOutboxStore, connection: Connection, schema: str
+    ) -> None:
+        """Check that a batch costs two statements however many events it holds, and the second uses the key.
+
+        Args:
+            store (PostgresOutboxStore): The store of the test, on its own schema.
+            connection (Connection): The caller's connection, with the ``customers`` and outbox tables created.
+            schema (str): The schema of the test.
+        """
+        self._fill(connection, schema)
+        recorder = StatementRecorder()
+        recorder.attach(store.engine)
+        fresh = store.connect()
+        try:
+            events = store.pending(fresh, 100)
+            statements = list(recorder.statements)
+            plan = recorder.explain(fresh, 1)
+        finally:
+            recorder.detach()
+            store.disconnect(fresh)
+        assert len(events) == self.WAITING
+        assert len(statements) == 2
+        assert "outbox_event_value" in statements[1]
+        assert "Seq Scan on outbox_event_value" not in plan
+
     def _fill(self, connection: Connection, schema: str) -> None:
         """Fill the table with many published events and a few waiting ones, and refresh its statistics.
 

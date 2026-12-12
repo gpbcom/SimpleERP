@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+from erp_models.configuration.platform.exceptions.database_choice_exceptions import (
+    SEDatabaseChoiceInvalidHost,
+    SEDatabaseChoiceInvalidName,
+    SEInvalidDatabaseChoiceException,
+)
 from erp_models.configuration.platform.exceptions.database_config_exceptions import (
     SEDatabaseConfigInvalidConnectTimeoutS,
     SEDatabaseConfigInvalidHost,
@@ -32,6 +37,8 @@ from erp_models.configuration.platform.exceptions.platform_config_exceptions imp
 )
 
 __all__ = [
+    "SEDatabaseChoiceInvalidHost",
+    "SEDatabaseChoiceInvalidName",
     "SEDatabaseConfigInvalidConnectTimeoutS",
     "SEDatabaseConfigInvalidHost",
     "SEDatabaseConfigInvalidLoaderUser",
@@ -47,6 +54,7 @@ __all__ = [
     "SEDevOpsConfigInvalidRequestStatus",
     "SEDevOpsConfigInvalidTriageTargets",
     "SEDevOpsConfigInvalidVulnerabilityCases",
+    "SEInvalidDatabaseChoiceException",
     "SEInvalidDatabaseConfigException",
     "SEInvalidDevOpsConfigException",
     "SEInvalidLoggerConfigurationException",

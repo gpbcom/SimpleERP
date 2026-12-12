@@ -4,11 +4,11 @@ import asyncio
 
 from sqlalchemy import select
 
+from common_storage_lib.tables.devops.request.vote.history import RequestVoteHistoryTable
 from erp_devops.service.request.exceptions import SERequestVoteDuplicateError
 from erp_devops.service.request.vote import RequestVoteService
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.request.vote import RequestVoteRepository
-from erp_devops.storage.tables.request.vote.history import RequestVoteHistoryTable
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.vote.enums import VoteState
 from erp_models.records.request.vote.vote import RequestVote

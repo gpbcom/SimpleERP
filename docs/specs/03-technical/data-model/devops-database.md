@@ -3,7 +3,7 @@
 
 # 🗃️ The DevOps database
 
-**Status:** ✅ specified, built by T1.53 and T1.55
+**Status:** ✅ specified, built by T1.53, T1.55 and T1.57
 
 Every table of the `devops` database: its columns, its rules, its keys and the query each index serves. It follows the
 [rules of the data model](README.md#rules), and it is the source that the code is checked against
@@ -702,7 +702,7 @@ asks for.
 
 ### `devops.masked_copy_record`
 
-One masked business record. Its fields depend on its type, so it is a JSON document.
+One masked business record. Its fields depend on its type, so its values are in `devops.masked_copy_record_value`.
 
 - **Entities:** [E-F25-07](../../02-functional/f25-devops-agents/data/e-f25-07-reproduction.md)
 - **Service user may:** read, add, delete
@@ -713,12 +713,36 @@ One masked business record. Its fields depend on its type, so it is a JSON docum
 | `run_id` | `text` | no | - |
 | `record_type` | `text` | no | not empty |
 | `position` | `integer` | no | 0 or more |
-| `content` | `jsonb` | no | an object |
 
 | Key or index | Columns | Serves |
 |---|---|---|
 | primary key | `run_id`, `record_type`, `position` | The records of one type, page by page |
 | foreign key to `devops.masked_copy`, deleted with it | `run_id` | - |
+
+### `devops.masked_copy_record_value`
+
+One typed value of the content of a masked business record. Its path is a JSON Pointer from the root of the record, and an empty list, an empty object and a null each have their own kind.
+
+- **Entities:** [E-F25-07](../../02-functional/f25-devops-agents/data/e-f25-07-reproduction.md)
+- **Service user may:** read, add, delete
+- **Built by:** [T1.57](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-57)
+
+| Column | Type | Empty | Rule |
+|---|---|---|---|
+| `run_id` | `text` | no | - |
+| `record_type` | `text` | no | - |
+| `position` | `integer` | no | - |
+| `path` | `text` | no | - |
+| `kind` | `text` | no | one of `boolean`, `date`, `empty-list`, `empty-object`, `null`, `number`, `text` |
+| `text_value` | `text` | yes | set for the kind `text` only |
+| `number_value` | `numeric` | yes | set for the kind `number` only |
+| `boolean_value` | `boolean` | yes | set for the kind `boolean` only |
+| `date_value` | `timestamptz` | yes | set for the kind `date` only |
+
+| Key or index | Columns | Serves |
+|---|---|---|
+| primary key | `run_id`, `record_type`, `position`, `path` | The values of one record |
+| foreign key to `devops.masked_copy_record`, deleted with it | `run_id`, `record_type`, `position` | - |
 
 ### `devops.masked_copy_log`
 
@@ -741,7 +765,7 @@ One masked log line.
 
 ### `devops.masked_copy_event`
 
-One masked event.
+One masked event. Its values are in `devops.masked_copy_event_value`.
 
 - **Entities:** [E-F25-07](../../02-functional/f25-devops-agents/data/e-f25-07-reproduction.md)
 - **Service user may:** read, add, delete
@@ -751,12 +775,35 @@ One masked event.
 |---|---|---|---|
 | `run_id` | `text` | no | - |
 | `position` | `integer` | no | 0 or more |
-| `content` | `jsonb` | no | an object |
 
 | Key or index | Columns | Serves |
 |---|---|---|
 | primary key | `run_id`, `position` | The events, page by page |
 | foreign key to `devops.masked_copy`, deleted with it | `run_id` | - |
+
+### `devops.masked_copy_event_value`
+
+One typed value of a masked event. Its path is a JSON Pointer from the root of the event, and an empty list, an empty object and a null each have their own kind.
+
+- **Entities:** [E-F25-07](../../02-functional/f25-devops-agents/data/e-f25-07-reproduction.md)
+- **Service user may:** read, add, delete
+- **Built by:** [T1.57](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-57)
+
+| Column | Type | Empty | Rule |
+|---|---|---|---|
+| `run_id` | `text` | no | - |
+| `position` | `integer` | no | - |
+| `path` | `text` | no | - |
+| `kind` | `text` | no | one of `boolean`, `date`, `empty-list`, `empty-object`, `null`, `number`, `text` |
+| `text_value` | `text` | yes | set for the kind `text` only |
+| `number_value` | `numeric` | yes | set for the kind `number` only |
+| `boolean_value` | `boolean` | yes | set for the kind `boolean` only |
+| `date_value` | `timestamptz` | yes | set for the kind `date` only |
+
+| Key or index | Columns | Serves |
+|---|---|---|
+| primary key | `run_id`, `position`, `path` | The values of one event |
+| foreign key to `devops.masked_copy_event`, deleted with it | `run_id`, `position` | - |
 
 ### `devops.masked_copy_metric`
 
@@ -805,7 +852,7 @@ foreign key.
 
 ### `source.company_source`
 
-The data of one hosted company, as the hosting side loads it. Only the loader's user writes it.
+The identity of the data of one hosted company, as the hosting side loads it. Only the loader's user writes it. Its document is in `source.company_source_value` and its sectors in `source.company_source_sector`.
 
 - **Entities:** [E-F25-07](../../02-functional/f25-devops-agents/data/e-f25-07-reproduction.md)
 - **Service user may:** read
@@ -814,14 +861,53 @@ The data of one hosted company, as the hosting side loads it. Only the loader's 
 | Column | Type | Empty | Rule |
 |---|---|---|---|
 | `company_id` | `text` | no | 1 to 128 characters |
-| `document` | `jsonb` | no | an object |
-| `country` | `text` | yes | computed from `document` and stored |
-| `sectors` | `jsonb` | yes | computed from `document` and stored |
+| `country` | `text` | yes | a plain column that the adapter derives from the document |
 | `loaded_at` | `timestamptz` | no | default `now()` |
 
 | Key or index | Columns | Serves |
 |---|---|---|
-| primary key | `company_id` | One company's data; its country and sectors without reading the document |
+| primary key | `company_id` | One company's data and its country |
+
+### `source.company_source_value`
+
+One typed value of the document of a hosted company. Its path is a JSON Pointer from the root of the document, and an empty list, an empty object and a null each have their own kind. Only the loader's user writes it.
+
+- **Entities:** [E-F25-07](../../02-functional/f25-devops-agents/data/e-f25-07-reproduction.md)
+- **Service user may:** read
+- **Built by:** [T1.57](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-57)
+
+| Column | Type | Empty | Rule |
+|---|---|---|---|
+| `company_id` | `text` | no | - |
+| `path` | `text` | no | - |
+| `kind` | `text` | no | one of `boolean`, `date`, `empty-list`, `empty-object`, `null`, `number`, `text` |
+| `text_value` | `text` | yes | set for the kind `text` only |
+| `number_value` | `numeric` | yes | set for the kind `number` only |
+| `boolean_value` | `boolean` | yes | set for the kind `boolean` only |
+| `date_value` | `timestamptz` | yes | set for the kind `date` only |
+
+| Key or index | Columns | Serves |
+|---|---|---|
+| primary key | `company_id`, `path` | The values of one company's document |
+| foreign key to `source.company_source`, deleted with it | `company_id` | - |
+
+### `source.company_source_sector`
+
+One sector of a hosted company, which the adapter reads out of the list of sectors of the document. Only the loader's user writes it.
+
+- **Entities:** [E-F25-07](../../02-functional/f25-devops-agents/data/e-f25-07-reproduction.md)
+- **Service user may:** read
+- **Built by:** [T1.57](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-57)
+
+| Column | Type | Empty | Rule |
+|---|---|---|---|
+| `company_id` | `text` | no | - |
+| `sector` | `text` | no | not empty |
+
+| Key or index | Columns | Serves |
+|---|---|---|
+| primary key | `company_id`, `sector` | The sectors of one company |
+| foreign key to `source.company_source`, deleted with it | `company_id` | - |
 
 ## Not in this database
 

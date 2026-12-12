@@ -11,6 +11,7 @@ from erp_models.configuration.github.vulnerability_case import (
     VulnerabilityCaseConfig,
 )
 from erp_models.configuration.platform.database import DatabaseConfig
+from erp_models.configuration.platform.database_choice import DatabaseChoice
 from erp_models.configuration.platform.exceptions.devops_config_exceptions import (
     SEDevOpsConfigInvalidDatabase,
     SEDevOpsConfigInvalidRequestStatus,
@@ -27,11 +28,11 @@ class DevOpsConfig(BaseModel):
     """The configuration of the DevOps service, read from ``conf/app.yaml``.
 
     Attributes:
-        model_config (ConfigDict): Unknown keys are refused, defaults are validated and the model is frozen.
+        model_config (ConfigDict): Unknown keys are refused, defaults validated, frozen, inputs hidden in errors.
         intake (IntakeConfig): How the intake stores its records, retries and refuses health data.
         github (GithubAppConfig): How the intake reaches GitHub as its App.
         triage_targets (TriageTargetsConfig): The target times of every severity level (BR-F25-14).
-        database (DatabaseConfig): Where the PostgreSQL database is and how the service connects to it (D593).
+        database (DatabaseChoice): The database the service uses, named in ``conf/databases.yaml`` (D601).
         copies (CopiesConfig): Where the masked copies are made, read and audited (BR-F25-04, BR-F25-13).
         budgets (BudgetsConfig): How the budgets warn and the turns are limited (D398).
         quality (QualityConfig): How the quality of the agents' work is measured (UC-F25-19).
@@ -45,7 +46,7 @@ class DevOpsConfig(BaseModel):
           closed service may not link.
     """
 
-    model_config = ConfigDict(extra="forbid", validate_default=True, frozen=True)
+    model_config = ConfigDict(extra="forbid", validate_default=True, frozen=True, hide_input_in_errors=True)
 
     intake: IntakeConfig = Field(default_factory=IntakeConfig, description="The settings of the intake.")
     github: GithubAppConfig = Field(default_factory=GithubAppConfig, description="The settings of the GitHub App.")
@@ -53,7 +54,10 @@ class DevOpsConfig(BaseModel):
         default_factory=TriageTargetsConfig, description="The target times of every severity level."
     )
 
-    database: DatabaseConfig = Field(default_factory=DatabaseConfig, description="Where the PostgreSQL database is.")
+    database: DatabaseChoice = Field(
+        default_factory=DatabaseChoice,
+        description="The database the service uses, named in conf/databases.yaml of common-storage-lib.",
+    )
     copies: CopiesConfig = Field(default_factory=CopiesConfig, description="The settings of the masked copies.")
     budgets: BudgetsConfig = Field(default_factory=BudgetsConfig, description="The settings of the budgets.")
     quality: QualityConfig = Field(default_factory=QualityConfig, description="The settings of the quality measure.")
@@ -74,17 +78,22 @@ class DevOpsConfig(BaseModel):
             value (JsonValue): The raw input.
 
         Returns:
-            JsonValue: The mapping or the ``DatabaseConfig``, or the default when it is ``None``.
+            JsonValue: The mapping or the ``DatabaseChoice``, the choice a ``DatabaseConfig`` stands for, or the
+                default when it is ``None``.
 
         Raises:
-            SEDevOpsConfigInvalidDatabase: When it is neither a mapping nor a ``DatabaseConfig``.
+            SEDevOpsConfigInvalidDatabase: When it is neither a mapping nor a ``DatabaseChoice``.
         """
         if value is None:
             return cls.model_fields["database"].get_default(call_default_factory=True)
-        if isinstance(value, (dict, DatabaseConfig)):
+        if isinstance(value, DatabaseConfig):
+            return DatabaseChoice(name=value.name, host=value.host).model_dump()
+        if isinstance(value, DatabaseChoice):
+            return value.model_dump()
+        if isinstance(value, dict):
             return value
         raise SEDevOpsConfigInvalidDatabase(
-            f"Invalid database: {value!r}. "  # noqa: E501
+            f"Invalid database of type {type(value).__name__}. "  # noqa: E501
             "Must be a mapping of settings."
         )
 

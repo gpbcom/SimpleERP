@@ -98,7 +98,8 @@ separate private repository, outside this one, as the
 **Layout ([D581](../../docs/specs/06-decisions/technical/d581-a-service-package-holds-only-its-layers-and-utils.md),
 revising [D388](../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md)).** The package `erp_devops` holds
 only four folders: [`api/`](src/erp_devops/api/), [`service/`](src/erp_devops/service/),
-[`storage/`](src/erp_devops/storage/) and [`utils/`](src/erp_devops/utils/). Its models are no longer in the package: they
+[`storage/`](src/erp_devops/storage/) and [`utils/`](src/erp_devops/utils/). Its tables and migrations are in the
+[common storage library](../shared/common-storage-lib/), which the storage layer imports, and its models are no longer in the package: they
 are in [`erp_models`](../models/README.md), defined once, by kind, for every package that imports them. The service
 keeps its own copies of the bases of its layers, as [D578](../../docs/specs/06-decisions/technical/d578-every-service-and-repository-built-like-devops.md)
 asks, so that each service is built the same way. A `<Entity>Service` sits on the `BaseService` of
@@ -823,29 +824,36 @@ no other code uses it. The history and audit tables give the service no right to
 ```mermaid
 flowchart LR
     Start["uvicorn starts AppFactory.create()"] --> Job["DatabaseJob.initialize()"]
-    Job -->|"owner connection"| Mig["Migrator: alembic revisions, one transaction"]
-    Mig --> Own[("devops and source schemas, 31 tables")]
+    Job -->|"owner connection"| Mig["Migrator of common-storage-lib: alembic revisions, one transaction"]
+    Mig --> Own[("devops and source schemas")]
     Job -->|"then, once the owner's connection is closed"| Pool["Database: pooled connection of devops-service"]
     Pool --> Services["services and repositories of the request"]
     Services --> Own
 ```
 
-1. **Configuration.** The `database` section of [`conf/app.yaml`](conf/app.yaml) holds the host, the port, the name, the
-   three user names, the names of the password entries of the secret store and the pool. The deployment overrides them
-   with the `ERP__DATABASE__<FIELD>` environment variables, as the Compose profile does (see [Configuration](#configuration)).
+1. **Configuration.** The `database` section of [`conf/app.yaml`](conf/app.yaml) names the database (`devops`) and its
+   host. The other settings, the port, the three users, the keys of their passwords and the pool, are in
+   [`conf/databases.yaml`](../shared/common-storage-lib/conf/databases.yaml) of the common storage library, which the image
+   copies beside `conf/app.yaml`. The deployment overrides the host and the name with the `ERP__DATABASE__<FIELD>`
+   environment variables, as the Compose profile does (see [Configuration](#configuration)).
 2. **Migrations at startup.** [`DatabaseJob`](src/erp_devops/service/jobs/database_job.py) is the first job of the
    [lifespan](src/erp_devops/api/lifespan.py). It connects as the owner, reads the owner's password from the secret store,
-   and runs the revisions of [`storage/migrations/`](src/erp_devops/storage/migrations/) through
-   [`Migrator`](src/erp_devops/storage/migrations/migrator.py), with Alembic run from the code: there is no `env.py` and
-   no command line. The revisions create the two schemas, the tables, their indexes and the rights of the two users.
-   An advisory lock lets one migration run at a time, and the migrations commit together, once they all apply.
+   and runs the revisions of the library's [`migrations/devops/`](../shared/common-storage-lib/src/common_storage_lib/migrations/devops/)
+   through its [`Migrator`](../shared/common-storage-lib/src/common_storage_lib/database/migrator.py), with Alembic run from
+   the code: there is no `env.py` and no command line. The revisions create the two schemas, the tables, their indexes and
+   the rights of the two users. An advisory lock lets one migration run at a time, and the migrations commit together, once
+   they all apply.
 3. **The service pool.** Once the owner's connection is closed, the job opens the pool of the service user
    ([`Database`](src/erp_devops/storage/bases/database.py)), which reads the service password without its line break and
    keeps it in no field. The open transaction of each task is kept in a `ContextVar`, so two tasks never share a
    connection. A connection that cannot be reached or does not answer raises
-   [`SEDatabaseNotAnsweringError`](src/erp_devops/storage/bases/exceptions/database_errors.py), and a refused statement
-   raises `SEDatabaseRefusedError`, both logged before they are raised.
-4. **Testing.** The tests start their own PostgreSQL, as described in [Testing](#testing).
+   [`SEDatabaseNotAnsweringError`](../shared/common-storage-lib/src/common_storage_lib/database/exceptions/database_errors.py),
+   and a refused statement raises `SEDatabaseRefusedError`, both logged before they are raised.
+4. **Tables.** The SQLAlchemy tables of both schemas are in the common storage library, under
+   [`tables/devops/`](../shared/common-storage-lib/src/common_storage_lib/tables/devops/). The repositories of this service
+   read and write them through the library, and no table is declared in `erp_devops`. The service's data never goes to a
+   file ([D601](../../docs/specs/06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)).
+5. **Testing.** The tests start their own PostgreSQL, as described in [Testing](#testing).
 
 ### Lifecycle
 
@@ -979,7 +987,7 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/devops
 devops/
 ├── Dockerfile                        # Multi-stage image of the service, built from the repository root
 ├── pyproject.toml                    # The uv package, with the third-party dependencies and erp-models
-├── conf/                             # app.yaml (the database, intake, github, triage_targets, copies, budgets, quality, request_status and vulnerability_cases sections), logger.yaml
+├── conf/                             # app.yaml (the database name and host, intake, github, triage_targets, copies, budgets, quality, request_status and vulnerability_cases sections), logger.yaml; the database's other settings are in the common storage library's conf/databases.yaml
 │   └── catalogs/                     # assistant-tools, error-codes, masking, request-notices, sanitiser-patterns and security-terms
 ├── src/erp_devops/
 │   ├── api/                          # The FastAPI application: routers, dependencies and handlers, no business rule
@@ -1016,8 +1024,6 @@ devops/
 │   │   └── spend/                    # BudgetService and CostService, with their exceptions/
 │   ├── storage/                      # Reading and writing data, one folder per domain, each with its SE errors in exceptions/
 │   │   ├── bases/                    # BaseRepository, SqlRepository and Database: the bases of the repositories and the pooled PostgreSQL connection
-│   │   ├── migrations/               # Migrator and versions/, the Alembic revisions that create the devops schema at startup
-│   │   ├── tables/                   # The SQLAlchemy tables of the devops and source schemas, one folder per domain
 │   │   ├── agent/                    # DevOpsAgentRepository: one record per run, and the rights
 │   │   ├── copy/                     # CopyRepository and CompanySourceRepository: the masked copies and the source of each company
 │   │   ├── exceptions/               # github_errors.py and secret_errors.py: the families several entities share
@@ -1132,20 +1138,20 @@ curl http://127.0.0.1:8002/v1/health
 
 ## 🔧 Configuration
 
-[`conf/app.yaml`](conf/app.yaml) writes out the `database` section (the PostgreSQL connection), the `intake` section (the settings of the intake), the `github` section (the
+[`conf/app.yaml`](conf/app.yaml) writes out the `database` section (the name and host of the PostgreSQL database), the `intake` section (the settings of the intake), the `github` section (the
 GitHub App's connection) and the `triage_targets` section (the target times of each severity), with every default written
 out. The host and the port are uvicorn's options, never the service's. The settings are modelled in `erp_models`: the
 intake's health sectors and the HDS certification of the model path, and the GitHub App's connection. Logging is set in
 [`conf/logger.yaml`](conf/logger.yaml): a coloured console and a coloured rotating file in `logs/`. Secrets, such as the
 GitHub App key and the database passwords, come from a secret store and never from this file.
 
-The `database` section holds `host` (`localhost`), `port` (`5432`), `name` (`devops`), the three user names `owner_user`
-(`devops-owner`), `service_user` (`devops-service`) and `loader_user` (`devops-loader`), the keys of the two password
-entries `owner_password_key` and `service_password_key` (`database/owner-password` and `database/service-password`), and
-the pool: `pool_size` (`10`), `pool_timeout_s` (`10`) and `connect_timeout_s` (`10`). Each field is overridden by an
-environment variable `ERP__DATABASE__<FIELD>`, in upper case, as `ERP__DATABASE__HOST` and `ERP__DATABASE__SERVICE_USER`
-set by the Compose profile. The password entries are never values: a key names a file of the secret store, read at the
-start.
+The `database` section holds `name` (`devops`) and `host` (`null`, which the deployment sets). The rest of the database
+is in [`conf/databases.yaml`](../shared/common-storage-lib/conf/databases.yaml) of the common storage library, under its
+`devops` entry and its `common` settings: the port, the three user names (`devops-owner`, `devops-service` and
+`devops-loader`), the keys of the password entries (`database/owner-password` and `database/service-password`), and the
+pool. Each field of the section is overridden by an environment variable `ERP__DATABASE__<FIELD>`, in upper case, as
+`ERP__DATABASE__HOST` and `ERP__DATABASE__NAME` set by the Compose profile. The password entries are never values: a key
+names a file of the secret store, read at the start.
 
 The `request_status` section sets the vote threshold (`vote_threshold`, 25 by default), the `studied_label` that marks a
 request studied, and `notice_catalog_path`, which points at [`conf/catalogs/request-notices.yaml`](conf/catalogs/request-notices.yaml), whose texts are the plain words of the
@@ -1235,7 +1241,7 @@ The boundary test of [`tests/boundary/`](tests/boundary/) needs the open-source 
 ([`tests/support/postgres/`](tests/support/postgres/)). [`PostgresServer`](tests/support/postgres/postgres_server.py)
 starts a throw-away container of the PostgreSQL image that the Compose file pins, with Docker, on a published port of the
 loopback address, with its data in memory. It creates the three users with generated passwords and migrates one template
-database with the same [`Migrator`](src/erp_devops/storage/migrations/migrator.py) as the service. Each test then copies
+database with the same [`Migrator`](../shared/common-storage-lib/src/common_storage_lib/database/migrator.py) as the service. Each test then copies
 that template into a database of its own, so that tests do not share rows, and the container stops when the run ends.
 Docker must therefore be running on the machine that runs the tests.
 

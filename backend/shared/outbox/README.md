@@ -89,14 +89,17 @@ flowchart LR
 2. **Change and add.** It makes its change, then calls `add(connection, envelope)` in the same transaction. A service
    with asynchronous code calls `await connection.run_sync(store.add, envelope)`. The envelope is the
    [`EventEnvelope`](../../models/src/erp_models/events/envelope.py) of `erp_models`: an `event_id`, an `event_type`, a
-   `company_id`, an `occurred_at` in UTC and a JSON `payload` whose schema belongs to the event type.
+   `company_id`, an `occurred_at` in UTC and a `payload` whose schema belongs to the event type. The payload is stored
+   as one typed row per value in `outbox_event_value`, never as JSON.
 3. **Commit or roll back both.** `add` never commits or rolls back. A failed write, or an `event_id` already in the
    table, raises [`SEOutboxStoreError`](../../models/src/erp_models/exceptions/errors/outbox_errors.py). After a refused
    write, PostgreSQL accepts only a rollback of the transaction.
 
-The table `outbox_event` is created by the store, with `create_table`, when it is missing. The schema that holds it
-belongs to the service, and the store never creates it. The table keeps the write order in `sequence`, the unique
-`event_id`, the `event_type`, the `company_id`, the `occurred_at` instant, the payload as JSON, and `published_at`, empty
+The tables `outbox_event` and `outbox_event_value` are declared in [`common-storage-lib`](../common-storage-lib/README.md),
+which holds the tables of every schema, and the store creates them, with `create_table`, when they are missing. They are
+written in a placeholder schema, and the store translates it to the schema of the service, which belongs to the service:
+the store never creates the schema itself. `outbox_event` keeps the write order in `sequence`, the unique `event_id`, the
+`event_type`, the `company_id`, the `occurred_at` instant, and `published_at`, empty
 until the event is published. The `event_id` column holds the id as plain text, the value of its typed `RecordId`
 ([D591](../../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)).
 
@@ -156,7 +159,7 @@ backend/shared/outbox/
 │   │   └── outbox_relay/                   # OutboxRelay, one publishing pass
 │   └── storage/
 │       ├── outbox.py                       # OutboxStore, the abstract store
-│       ├── outbox_event/                   # OutboxEvent, a waiting event, and OutboxEventTable, the table
+│       ├── outbox_event/                   # OutboxEvent, a waiting event (its table is in common-storage-lib)
 │       ├── postgres/                       # PostgresOutboxStore, the table in PostgreSQL
 │       ├── publisher/                      # Publisher, the interface the relay publishes through
 │       └── recording_publisher/            # RecordingPublisher, for tests

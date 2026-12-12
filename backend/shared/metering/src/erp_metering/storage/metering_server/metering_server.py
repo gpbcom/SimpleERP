@@ -6,7 +6,7 @@ from typing import ClassVar, Dict, Optional, Set
 
 # Third-party imports
 import httpx
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 # First-party imports
 from erp_logging.context.log_context import LogContext
@@ -71,14 +71,16 @@ class MeteringServerRepository:
         self.logger.error("Metering server failure: %s (%s).", message, type(error).__name__ if error else "no cause")
         return SEMeteringServerUnavailableError(message)
 
-    async def _send(self, method: str, path: str, expected: Set[int], content: Optional[str] = None) -> httpx.Response:
+    async def _send(
+        self, method: str, path: str, expected: Set[int], body: Optional[BaseModel] = None
+    ) -> httpx.Response:
         """Send one request and check its status.
 
         Args:
             method (str): The HTTP method.
             path (str): The path of the route.
             expected (Set[int]): The statuses that are not a failure.
-            content (Optional[str]): The JSON body, if any.
+            body (Optional[BaseModel]): The model sent as the request body, if any.
 
         Returns:
             httpx.Response: The answer.
@@ -88,13 +90,15 @@ class MeteringServerRepository:
         """
         self.logger.debug("Sending %s %s to the metering server.", method, path)
         headers: Dict[str, str] = {}
-        if content:
+        if body is not None:
             headers["Content-Type"] = "application/json"
         request = LogContext.request()
         if request is not None:
             headers[self.REQUEST_HEADER] = str(request)
         try:
-            response = await self.http.request(method, path, content=content, headers=headers or None)
+            response = await self.http.request(
+                method, path, json=body.model_dump(mode="json") if body is not None else None, headers=headers or None
+            )
         except httpx.HTTPError as error:
             raise self._unsupported(f"The metering server cannot be reached for {method} {path}.", error) from error
         if response.status_code not in expected:
@@ -121,7 +125,7 @@ class MeteringServerRepository:
             SEMeteringServerUnavailableError: When the server fails or answers something unusable.
         """
         self.logger.info("Start checking a budget for company %s.", paid_call.company_id)
-        response = await self._send("POST", self.BUDGET_CHECKS_PATH, {200}, paid_call.model_dump_json())
+        response = await self._send("POST", self.BUDGET_CHECKS_PATH, {200}, paid_call)
         try:
             check = BudgetCheck.model_validate_json(response.content)
         except (ValidationError, SEInvalidModelException) as error:
@@ -143,9 +147,7 @@ class MeteringServerRepository:
             SEMeteringServerUnavailableError: When the server fails or answers something unusable.
         """
         self.logger.info("Start reserving for company %s.", paid_call.company_id)
-        response = await self._send(
-            "POST", self.RESERVATIONS_PATH, {200, 201, self.CONFLICT_STATUS}, paid_call.model_dump_json()
-        )
+        response = await self._send("POST", self.RESERVATIONS_PATH, {200, 201, self.CONFLICT_STATUS}, paid_call)
         if response.status_code == self.CONFLICT_STATUS:
             self.logger.error("The metering server refused a reservation.")
             raise SEMeteringReservationRefusedError(
@@ -173,7 +175,7 @@ class MeteringServerRepository:
         """
         self.logger.info("Start settling %s.", settlement.reservation_id)
         path = f"{self.RESERVATIONS_PATH}/{settlement.reservation_id}/settlement"
-        response = await self._send("POST", path, {200}, settlement.model_dump_json())
+        response = await self._send("POST", path, {200}, settlement)
         try:
             settled = Settlement.model_validate_json(response.content)
         except (ValidationError, SEInvalidModelException) as error:

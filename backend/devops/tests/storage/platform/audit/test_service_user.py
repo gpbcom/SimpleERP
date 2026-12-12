@@ -3,8 +3,8 @@ from __future__ import annotations
 import pytest
 import sqlalchemy
 
+from common_storage_lib.database.exceptions import SEDatabaseRefusedError
 from erp_devops.storage.bases.database import Database
-from erp_devops.storage.bases.exceptions import SEDatabaseRefusedError
 from erp_devops.storage.platform.audit import AuditRepository
 from erp_models.schema.requests.platform.audit.query import AuditQuery
 from tests.storage.platform.audit.helpers import an_entry

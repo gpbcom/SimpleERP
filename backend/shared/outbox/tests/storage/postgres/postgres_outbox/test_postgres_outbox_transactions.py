@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
-from typing import List
+from typing import Dict, List
 
 import pytest
+from pydantic import JsonValue
 from sqlalchemy import Connection, text
 from sqlalchemy.ext.asyncio import create_async_engine
 
@@ -11,6 +12,7 @@ from backend.shared.outbox.tests.outbox_database.outbox_database import OutboxDa
 from backend.shared.outbox.tests.storage.postgres.helpers import (
     an_envelope,
     count_events,
+    count_values,
     customer_names,
     insert_customer,
 )
@@ -160,6 +162,64 @@ class TestPostgresOutboxTransactions:
         assert read.event_id == envelope.event_id
         assert read.occurred_at.instant.microsecond == envelope.occurred_at.instant.microsecond
         assert read.payload == envelope.payload
+
+    @pytest.mark.parametrize(
+        "payload",
+        [
+            {},
+            {"a": []},
+            {"a": {}},
+            {"a": None},
+            {"a": [[], {}, None]},
+            {"order": {"lines": [{"sku": "A", "quantity": 2}, {"sku": "B", "tags": []}], "paid": False}, "total": 12.5},
+        ],
+    )
+    def test_a_payload_with_an_empty_list_an_empty_object_or_a_null_reads_back_equal(
+        self, store: PostgresOutboxStore, connection: Connection, payload: Dict[str, JsonValue]
+    ) -> None:
+        """Check that a payload comes back equal through the value rows, an empty payload ``{}`` included.
+
+        Args:
+            store (PostgresOutboxStore): The store of the test, on its own schema.
+            connection (Connection): The caller's connection, with the ``customers`` and outbox tables created.
+            payload (Dict[str, JsonValue]): The payload of the event.
+        """
+        envelope = an_envelope(payload=payload)
+        store.add(connection, envelope)
+        store.commit(connection)
+        assert [event.envelope for event in store.pending(connection, 10)] == [envelope]
+
+    def test_create_table_makes_the_event_table_and_its_value_table_in_the_schema_of_the_store(
+        self, connection: Connection, schema: str
+    ) -> None:
+        """Check that the schema holds ``outbox_event`` and ``outbox_event_value`` once the store has created them.
+
+        Args:
+            connection (Connection): The caller's connection, with the ``customers`` and outbox tables created.
+            schema (str): The schema of the test.
+        """
+        names = connection.execute(
+            text("SELECT table_name FROM information_schema.tables WHERE table_schema = :schema"), {"schema": schema}
+        ).scalars()
+        assert sorted(names) == ["customers", "outbox_event", "outbox_event_value"]
+
+    def test_an_event_and_its_value_rows_are_written_in_the_transaction_of_the_caller(
+        self, store: PostgresOutboxStore, connection: Connection, schema: str
+    ) -> None:
+        """Check that the value rows follow the event row: kept by a commit, and gone with a rollback.
+
+        Args:
+            store (PostgresOutboxStore): The store of the test, on its own schema.
+            connection (Connection): The caller's connection, with the ``customers`` and outbox tables created.
+            schema (str): The schema of the test.
+        """
+        store.add(connection, an_envelope(payload={"a": 1, "b": [], "c": None}))
+        assert count_values(connection, schema) == 3
+        connection.rollback()
+        assert (count_events(connection, schema), count_values(connection, schema)) == (0, 0)
+        store.add(connection, an_envelope(payload={}))
+        store.commit(connection)
+        assert (count_events(connection, schema), count_values(connection, schema)) == (1, 1)
 
     @pytest.mark.parametrize(
         ("commit", "customers", "events"),

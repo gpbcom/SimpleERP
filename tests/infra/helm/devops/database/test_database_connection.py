@@ -14,13 +14,7 @@ class TestDatabaseConnection:
     CHART: ClassVar[DatabaseChart] = DatabaseChart()
     OWN: ClassVar[Dict[str, str]] = {
         "ERP__DATABASE__HOST": "simpleerp-devops-database",
-        "ERP__DATABASE__PORT": "5432",
         "ERP__DATABASE__NAME": "devops",
-        "ERP__DATABASE__OWNER_USER": "devops-owner",
-        "ERP__DATABASE__SERVICE_USER": "devops-service",
-        "ERP__DATABASE__LOADER_USER": "devops-loader",
-        "ERP__DATABASE__OWNER_PASSWORD_KEY": "database/owner-password",
-        "ERP__DATABASE__SERVICE_PASSWORD_KEY": "database/service-password",
     }
 
     def values(self, documents: List[JsonTypes.Object]) -> Dict[str, str]:
@@ -34,31 +28,17 @@ class TestDatabaseConnection:
                 found.extend(document["spec"]["template"]["spec"]["containers"])  # type: ignore[index]
         return found
 
-    def test_the_container_has_every_database_variable_of_the_chart_own_server(self) -> None:
+    def test_the_container_has_only_the_host_and_the_name_of_the_chart_own_server(self) -> None:
         values = self.values(self.CHART.render())
-        assert {name: values.get(name) for name in self.OWN} == self.OWN
+        assert {name: value for name, value in values.items() if name.startswith("ERP__DATABASE__")} == self.OWN
 
-    def test_the_container_has_every_database_variable_of_an_external_server(self) -> None:
-        options = [
-            *self.CHART.external(),
-            "--set",
-            "database.port=6432",
-            "--set",
-            "database.name=erp",
-            "--set",
-            "database.users.owner=erp-owner",
-            "--set",
-            "database.users.service=erp-service",
-            "--set",
-            "database.users.loader=erp-loader",
-        ]
+    def test_the_container_has_only_the_host_and_the_name_of_an_external_server(self) -> None:
+        options = [*self.CHART.external(), "--set", "database.port=6432", "--set", "database.name=erp"]
         values = self.values(self.CHART.render(*options))
-        assert values["ERP__DATABASE__HOST"] == DatabaseChart.EXTERNAL_HOST
-        assert values["ERP__DATABASE__PORT"] == "6432"
-        assert values["ERP__DATABASE__NAME"] == "erp"
-        assert values["ERP__DATABASE__OWNER_USER"] == "erp-owner"
-        assert values["ERP__DATABASE__SERVICE_USER"] == "erp-service"
-        assert values["ERP__DATABASE__LOADER_USER"] == "erp-loader"
+        assert {name: value for name, value in values.items() if name.startswith("ERP__DATABASE__")} == {
+            "ERP__DATABASE__HOST": DatabaseChart.EXTERNAL_HOST,
+            "ERP__DATABASE__NAME": "erp",
+        }
 
     def test_an_entry_of_env_overrides_the_variable_of_the_same_name(self) -> None:
         documents = self.CHART.render("--set", "env.ERP__DATABASE__NAME=other")
@@ -103,7 +83,7 @@ class TestDatabaseConnection:
                 found += 1
                 assert name.endswith("_FILE") or name.endswith("_KEY")
                 assert str(entry["value"]).startswith(("database/", "/run/secrets/database/"))
-        assert found >= 1
+        assert external or found >= 1
 
     def test_the_script_reads_the_passwords_from_their_files_only(self) -> None:
         config = self.CHART.find(self.CHART.render(), "ConfigMap", DatabaseChart.DATABASE)

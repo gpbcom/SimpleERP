@@ -7,17 +7,18 @@ from typing import ClassVar, Dict, List, Optional, Tuple
 
 # Third-party imports
 import sqlalchemy
-from sqlalchemy import RowMapping, SQLColumnExpression, Text, cast, func, select
+from sqlalchemy import SQLColumnExpression, Text, cast, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.sql.elements import ColumnElement
 
 # First-party imports
+from common_storage_lib.adapters.devops.request.vote.history import RequestVoteHistoryAdapter
+from common_storage_lib.adapters.devops.request.vote.vote import RequestVoteAdapter
+from common_storage_lib.tables.devops.request.ticket.ticket import UserTicketTable
+from common_storage_lib.tables.devops.request.vote.vote import RequestVoteTable
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.bases.sql import SqlRepository
 from erp_devops.storage.request.exceptions import SERequestVoteAlreadyStoredError, SERequestVoteTicketMissingError
-from erp_devops.storage.tables.request.ticket.ticket import UserTicketTable
-from erp_devops.storage.tables.request.vote.history import RequestVoteHistoryTable
-from erp_devops.storage.tables.request.vote.vote import RequestVoteTable
 from erp_models.base.no_payload import NoPayload
 from erp_models.ids.company_id import CompanyId
 from erp_models.paging.listing_counts import ListingCounts
@@ -60,22 +61,6 @@ class RequestVoteRepository(SqlRepository[RequestVote, Tuple[int, CompanyId], Re
     ############################
     # Internal Helpers Methods #
     ############################
-
-    def _vote_of(self, row: RowMapping) -> RequestVote:
-        """Build a vote from a row of ``request_vote``.
-
-        Args:
-            row (RowMapping): The row.
-
-        Returns:
-            RequestVote: The vote.
-        """
-        return RequestVote(
-            request=row["ticket_number"],
-            company=CompanyId(value=row["company_id"]),
-            voted_at=row["voted_at"],
-            state=VoteState(row["state"]),
-        )
 
     def _column_of(self, name: str) -> Optional[SQLColumnExpression[str]]:
         """Give the column, read as text, that a filter or a facet names.
@@ -137,8 +122,9 @@ class RequestVoteRepository(SqlRepository[RequestVote, Tuple[int, CompanyId], Re
             sqlalchemy.Executable: The statement, which returns the row it wrote and nothing otherwise.
         """
         self.logger.debug("Build the statement that writes the vote on request %d.", vote.request)
+        row = RequestVoteAdapter().to_rows(vote)[0]
         statement = insert(RequestVoteTable).values(
-            ticket_number=vote.request, company_id=vote.company.value, state=vote.state.value, voted_at=vote.voted_at
+            {name: getattr(row, name) for name in ("ticket_number", "company_id", "state", "voted_at")}
         )
         return statement.on_conflict_do_update(
             index_elements=[RequestVoteTable.ticket_number, RequestVoteTable.company_id],
@@ -165,14 +151,7 @@ class RequestVoteRepository(SqlRepository[RequestVote, Tuple[int, CompanyId], Re
             if written is None:
                 self.logger.error("The vote on request %d already stands in this state.", payload.request)
                 raise SERequestVoteAlreadyStoredError(f"The vote on request {payload.request} is already stored.")
-            await self._run(
-                insert(RequestVoteHistoryTable).values(
-                    ticket_number=payload.request,
-                    company_id=payload.company.value,
-                    state=payload.state.value,
-                    voted_at=payload.voted_at,
-                )
-            )
+            await self._add(RequestVoteHistoryAdapter().to_rows(payload))
 
     async def _facet(self, name: str, conditions: List[ColumnElement[bool]]) -> Dict[str, int]:
         """Count the filtered lines by each value of a column.
@@ -226,15 +205,16 @@ class RequestVoteRepository(SqlRepository[RequestVote, Tuple[int, CompanyId], Re
             Optional[RequestVote]: The vote, counted or withdrawn, or ``None`` when there is none.
         """
         self.logger.info("Start reading the vote of request %d.", key[0])
-        row = await self._one(
+        rows = await self._records(
+            RequestVoteTable,
             select(RequestVoteTable).where(
                 RequestVoteTable.ticket_number == key[0], RequestVoteTable.company_id == key[1].value
-            )
+            ),
         )
-        if row is None:
+        if not rows:
             self.logger.debug("No vote for request %d.", key[0])
             return None
-        return self._vote_of(row)
+        return RequestVoteAdapter().to_model([rows[0]])
 
     async def update(self, key: Tuple[int, CompanyId], change: NoPayload) -> RequestVote:
         """Refuse the change of a vote: ``create`` stores the new state.
@@ -277,13 +257,14 @@ class RequestVoteRepository(SqlRepository[RequestVote, Tuple[int, CompanyId], Re
             - Rows of one parent: the counted votes of one request.
         """
         self.logger.info("Start listing the counted votes of request %d.", query)
-        rows = await self._all(
+        rows = await self._records(
+            RequestVoteTable,
             select(RequestVoteTable)
             .where(RequestVoteTable.ticket_number == query, RequestVoteTable.state == VoteState.COUNTED.value)
-            .order_by(RequestVoteTable.voted_at, RequestVoteTable.company_id)
+            .order_by(RequestVoteTable.voted_at, RequestVoteTable.company_id),
         )
         self.logger.debug("Found %d counted votes for request %d.", len(rows), query)
-        return [self._vote_of(row) for row in rows]
+        return [RequestVoteAdapter().to_model([row]) for row in rows]
 
     async def read_vote_count(self, request: int) -> int:
         """Count the votes still counted on one request.
@@ -349,15 +330,16 @@ class RequestVoteRepository(SqlRepository[RequestVote, Tuple[int, CompanyId], Re
             if newest
             else (RequestVoteTable.voted_at, RequestVoteTable.ticket_number)
         )
-        rows = await self._all(
+        rows = await self._records(
+            RequestVoteTable,
             select(RequestVoteTable)
             .where(*self._conditions(query))
             .order_by(*order)
             .offset(query.offset)
-            .limit(query.limit)
+            .limit(query.limit),
         )
         self.logger.debug("Found %d vote lines of a company.", len(rows))
-        return [self._vote_of(row) for row in rows]
+        return [RequestVoteAdapter().to_model([row]) for row in rows]
 
     async def read_line_counts(self, query: ListingQuery) -> ListingCounts:
         """Count the filtered votes of one company, and group them by state, request and company.

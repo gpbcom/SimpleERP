@@ -172,7 +172,7 @@ into `AGENT.md`, where the rule's section is.
   `tests/conventions/service_entities/`, whose scanner reads the classes of every service with the AST.
 - A file of a front-end app's `api/`, `components/`, `composables/`, `stores/`, `views/` or `locales/` folder that sits
   directly in it rather than in an entity sub-folder or `shared/`, and two files of one app's `src/` with the same name,
-  but for `index.ts`. See [Front ends](../../../AGENT.md#front-ends).
+  but for `index.ts`. See [Front ends](../../../AGENT.md#mono-repo).
 - A type written with `|` (`int | None`, `str | int`) in any Python file of the repository, the harness's included.
   See [Typing](../../../AGENT.md#typing).
 - An import under the comment of another group, in a file that writes the group comments. See [Imports](../../../AGENT.md#imports).
@@ -182,6 +182,17 @@ into `AGENT.md`, where the rule's section is.
   module level, a command file of another shape, an import below the top or outside the standard library and `yaml`,
   `sys.argv` or `print` outside a command, a definition without a docstring, a data holder outside `models/`, imports
   without group comments. See [Harness code](../../../AGENT.md#harness-code).
+
+The storage rules of D601 are enforced by four tests of `tests/conventions/`:
+
+- `storage_json` fails on a JSON or JSONB column, a JSON function or a JSON write in `backend/`, in a table, a migration
+  or a repository. See [Storage](../../../AGENT.md#storage).
+- `storage_declarations` fails on a table, an engine or a database setting declared outside `common-storage-lib`. See
+  [Storage](../../../AGENT.md#storage).
+- `storage_adapters` fails on a table of `common-storage-lib` that has no adapter in `adapters/`. See
+  [Storage](../../../AGENT.md#storage).
+- `storage_imports` fails on an import of `common_storage_lib` outside a service's `storage/` layer and its startup job,
+  or by a package that `importers.yaml` does not list. See [Layout](../../../AGENT.md#layout).
 
 ## Commands the FastAPI way replaces
 

@@ -17,12 +17,28 @@ a description and a validator that raises its own exception, the exceptions of a
 
 Which table holds each entity, and the rules of every table, are in the specifications:
 [Data model](../../specs/03-technical/data-model/README.md)
-([D596](../../specs/06-decisions/technical/d596-one-data-model-enforced-by-the-repositories.md)). No table is built yet: the first are
-those of [the DevOps database](../../specs/03-technical/data-model/devops-database.md), with T1.53.
+([D596](../../specs/06-decisions/technical/d596-one-data-model-enforced-by-the-repositories.md)). The tables of
+[the DevOps database](../../specs/03-technical/data-model/devops-database.md) are built in the storage library
+`common-storage-lib` (`backend/shared/common-storage-lib/`), one table per entity, with its adapter
+([D601](../../specs/06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)).
+
+The value rows, as built: a free-form document is never a JSON column. Each of its values is one row of a value table
+(`ValueColumns` of `columns/value.py`), keyed by its parent's keys and its JSON Pointer `path` from the document root.
+The row's `kind` is one of `text`, `number`, `boolean`, `date`, `null`, `empty-list` or `empty-object`, and only the value
+column of that kind is set (`text_value`, `number_value`, `boolean_value` or `date_value`). The table's check constraints
+enforce this, so a row cannot hold two kinds of value. The adapter of the model turns the rows back into the model
+([Storage](storage.md#today)).
 
 Each service stores an entity's data through one `<Entity>Repository`, in `storage/<entity>/<entity>.py`, named
 after its entity (D579), on the abstract base `BaseRepository` of `erp-entities`, with no `__init__`; a repository only
 reads and writes data, and refuses an unsupported operation through `_unsupported` (D576, D578).
+
+## Storage, as built
+
+The tables of the `devops` service and of the outbox are declared once, in `common-storage-lib`, each with its adapter
+in `adapters/`. A free-form value is not a JSON column: it is one typed row per value, keyed by its parent and its JSON
+Pointer path, with a `kind` and one value column of that kind. The rules and the tests that enforce them are in
+[Storage](storage.md#today) ([D601](../../specs/06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)).
 
 ## Target design (specified in GH-2, not built yet)
 
@@ -45,4 +61,4 @@ series in the reporting store, events in the bus; each is rebuilt from the compa
 
 Decided in [D409](../../specs/06-decisions/technical/d409-storage-choices.md).
 
-Last reviewed: 2026-12-10 (D596, T1.44, T1.42, GH-2, D576, D578, D579)
+Last reviewed: 2026-12-11 (D596, D598, D601, T1.44, T1.42, GH-2, D576, D578, D579)

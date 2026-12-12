@@ -234,7 +234,7 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/platform
 
 ```text
 backend/platform/
-├── Dockerfile                    # Multi-stage image, built from the repository root
+├── Dockerfile                    # Multi-stage image, built from the repository root; it copies the pyproject.toml of the devops package and of common-storage-lib, the workspace members the lock checks
 ├── pyproject.toml                # The uv package platform (module erp_platform)
 ├── openapi.json                  # The committed OpenAPI document, written by export_openapi.py
 ├── .graphify/                    # The code graph (graph.svg) and its report, drawn by readmes.py

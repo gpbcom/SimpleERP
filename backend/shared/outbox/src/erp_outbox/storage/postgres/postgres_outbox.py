@@ -3,35 +3,41 @@ from __future__ import annotations
 # Standard library imports
 from hashlib import sha256
 from logging import Logger, getLogger
-from typing import ClassVar, List, Optional
+from typing import ClassVar, Dict, List, Optional
 
 # Third-party imports
 import sqlalchemy
 from sqlalchemy import BigInteger, Engine, any_, bindparam, cast, delete, func, insert, select, update
 from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import SQLAlchemyError
 
 # First-party imports
+from common_storage_lib.adapters.base.exceptions import SEAdapterError
+from common_storage_lib.adapters.outbox.event import OutboxEventAdapter
+from common_storage_lib.adapters.outbox.value import OutboxEventValueAdapter
+from common_storage_lib.database.database import Database
+from common_storage_lib.database.exceptions import SEDatabaseSettingsError
+from common_storage_lib.tables.base.table import TableBase
+from common_storage_lib.tables.outbox.event import OutboxEventTable
+from common_storage_lib.tables.outbox.value import OutboxEventValueTable
 from erp_models.events.envelope import EventEnvelope
 from erp_models.exceptions.errors import SEOutboxStoreError
-from erp_models.ids.company_id import CompanyId
-from erp_models.ids.record_id import RecordId
-from erp_models.times.utc_timestamp import UtcTimestamp
 from erp_outbox.storage.outbox import OutboxStore
 from erp_outbox.storage.outbox_event.outbox_event import OutboxEvent
-from erp_outbox.storage.outbox_event.outbox_event_table import OutboxEventTable
 
 
 class PostgresOutboxStore(OutboxStore[sqlalchemy.Connection]):
-    """The outbox kept in the table ``outbox_event`` of one schema of a PostgreSQL database.
+    """The outbox kept in the tables ``outbox_event`` and ``outbox_event_value`` of one schema of a PostgreSQL database.
 
     Attributes:
-        DRIVER (str): The SQLAlchemy driver name, psycopg 3.
         ISOLATION_LEVEL (str): The isolation level of every connection.
         engine (sqlalchemy.Engine): The pooled engine, which opens no connection before ``connect``.
         schema (str): The schema of the service that owns the table.
-        outbox (OutboxEventTable): The table.
+        event_table (sqlalchemy.Table): The table ``outbox_event``, in the placeholder schema.
+        value_table (sqlalchemy.Table): The table ``outbox_event_value``, in the placeholder schema.
+        translation (Dict[str, Dict[str, str]]): The execution option that translates the placeholder schema.
+        events (OutboxEventAdapter): The adapter of the events and of the value rows of their payload.
+        values (OutboxEventValueAdapter): The adapter of the value rows of a payload.
         lock_key (int): The signed 64-bit key of the relay lock of this schema.
         create_key (int): The signed 64-bit key of the lock that serialises ``create_table``.
         logger (Logger): Logger instance.
@@ -39,12 +45,15 @@ class PostgresOutboxStore(OutboxStore[sqlalchemy.Connection]):
     Notes:
         - **The URL is never kept nor logged, and a malformed one is refused without its cause**, for its password.
         - ``hide_parameters`` keeps the payload of an event out of the text of a SQLAlchemy error.
+        - **``add`` sets the translation on its own statements**, since the caller's connection may not carry it.
+        - The tables are those of ``common_storage_lib``, in the placeholder schema ``outbox``, which the engine
+          translates to the schema of the service.
+        - **The payload is one typed row per value, never JSON.**
         - **The isolation level is READ COMMITTED**: the batch of the relay is read in a snapshot taken after its lock.
         - The statements are SQLAlchemy expressions, never text.
         - ``prepare_threshold`` is ``None`` because a pooler in transaction mode may stand before PostgreSQL.
     """
 
-    DRIVER: ClassVar[str] = "postgresql+psycopg"
     ISOLATION_LEVEL: ClassVar[str] = "READ COMMITTED"
 
     def __init__(self, database_url: str, schema: str, logger: Optional[Logger] = None) -> None:
@@ -60,36 +69,35 @@ class PostgresOutboxStore(OutboxStore[sqlalchemy.Connection]):
         """
         self.logger = logger if logger else getLogger(__name__)
         self.schema = schema
-        self.outbox = OutboxEventTable(schema)
+        self.event_table = TableBase.metadata.tables[f"{OutboxEventTable.SCHEMA}.{OutboxEventTable.__tablename__}"]
+        self.value_table = TableBase.metadata.tables[f"{OutboxEventTable.SCHEMA}.{OutboxEventValueTable.__tablename__}"]
+        self.translation: Dict[str, Dict[str, str]] = {"schema_translate_map": {OutboxEventTable.SCHEMA: schema}}
+        self.events = OutboxEventAdapter()
+        self.values = OutboxEventValueAdapter()
         self.lock_key = self._key("relay")
         self.create_key = self._key("create")
-        url: Optional[URL] = None
         try:
-            url = make_url(database_url)
-        except (SQLAlchemyError, ValueError) as error:
-            self.logger.debug("The outbox database URL was refused: %s.", type(error).__name__)
-        if url is None:
-            self.logger.error("Cannot read the outbox database URL: it is malformed.")
-            raise SEOutboxStoreError("Cannot read the outbox database URL: it is malformed.")
-        if url.get_backend_name() != "postgresql":
-            self.logger.error("The outbox database URL is not a PostgreSQL one.")
-            raise SEOutboxStoreError("The outbox database URL is not a PostgreSQL one.")
-        try:
-            self.engine: Engine = sqlalchemy.create_engine(
-                url.set(drivername=self.DRIVER),
-                pool_pre_ping=True,
-                hide_parameters=True,
-                isolation_level=self.ISOLATION_LEVEL,
-                connect_args={"prepare_threshold": None},
-            )
-        except SQLAlchemyError as error:
+            engine = Database.sync_engine(database_url, self.ISOLATION_LEVEL)
+        except SEDatabaseSettingsError as error:
             self.logger.error("Cannot build the outbox engine: %s.", type(error).__name__)
-            raise SEOutboxStoreError("Cannot build the outbox engine.") from error
+            raise SEOutboxStoreError(self._refusal(str(error))) from error
+        self.engine: Engine = engine.execution_options(**self.translation)
         self.logger.debug("Built the outbox engine of schema %s.", schema)
 
     ############################
     # Internal Helpers Methods #
     ############################
+
+    def _refusal(self, reason: str) -> str:
+        """Give the message of a refused URL or engine, in the words of the store.
+
+        Args:
+            reason (str): The message of the database library.
+
+        Returns:
+            str: The message, with the URL and the engine named as the outbox's.
+        """
+        return reason.replace("database URL", "outbox database URL").replace("database engine", "outbox engine")
 
     def _key(self, purpose: str) -> int:
         """Compute a signed 64-bit advisory lock key, the same in every process.
@@ -100,7 +108,7 @@ class PostgresOutboxStore(OutboxStore[sqlalchemy.Connection]):
         Returns:
             int: The first eight bytes of a SHA-256 of the purpose, the schema and the table, as a signed number.
         """
-        digest = sha256(f"{purpose}:{self.schema}.{OutboxEventTable.NAME}".encode()).digest()
+        digest = sha256(f"{purpose}:{self.schema}.{OutboxEventTable.__tablename__}".encode()).digest()
         key = int.from_bytes(digest[:8], "big", signed=True)
         self.logger.debug("Computed the %s lock key of schema %s.", purpose, self.schema)
         return key
@@ -145,7 +153,7 @@ class PostgresOutboxStore(OutboxStore[sqlalchemy.Connection]):
         self.logger.debug("Released the outbox pool of schema %s.", self.schema)
 
     def create_table(self, connection: sqlalchemy.Connection) -> None:
-        """Create the table and its indexes when missing, and commit.
+        """Create the two tables and their indexes when missing, and commit.
 
         Args:
             connection (sqlalchemy.Connection): The connection to create them with.
@@ -160,7 +168,8 @@ class PostgresOutboxStore(OutboxStore[sqlalchemy.Connection]):
         """
         try:
             connection.execute(select(func.pg_advisory_xact_lock(cast(self.create_key, BigInteger))))
-            self.outbox.metadata.create_all(connection, checkfirst=True)
+            self.event_table.create(connection, checkfirst=True)
+            self.value_table.create(connection, checkfirst=True)
             connection.commit()
         except SQLAlchemyError as error:
             self.logger.error("Cannot create the outbox table: %s.", type(error).__name__)
@@ -184,15 +193,34 @@ class PostgresOutboxStore(OutboxStore[sqlalchemy.Connection]):
             - **A payload is never logged.**
         """
         event_id = envelope.event_id.value
-        statement = insert(self.outbox.table).values(
-            event_id=event_id,
-            event_type=envelope.event_type,
-            company_id=envelope.company_id.value,
-            occurred_at=envelope.occurred_at.instant,
-            payload=envelope.payload,
-        )
+        values = self.events.to_rows(envelope)[1:]
         try:
-            connection.execute(statement)
+            connection.execute(
+                insert(self.event_table).values(
+                    event_id=event_id,
+                    event_type=envelope.event_type,
+                    company_id=envelope.company_id.value,
+                    occurred_at=envelope.occurred_at.instant,
+                ),
+                execution_options=self.translation,
+            )
+            connection.execute(
+                insert(self.value_table),
+                [
+                    {
+                        "event_id": row.event_id,
+                        "path": row.path,
+                        "kind": row.kind,
+                        "text_value": row.text_value,
+                        "number_value": row.number_value,
+                        "boolean_value": row.boolean_value,
+                        "date_value": row.date_value,
+                    }
+                    for row in values
+                    if isinstance(row, OutboxEventValueTable)
+                ],
+                execution_options=self.translation,
+            )
         except SQLAlchemyError as error:
             self.logger.error("Cannot add event %s: %s.", event_id, type(error).__name__)
             raise SEOutboxStoreError(f"Cannot add event {event_id}.") from error
@@ -232,39 +260,38 @@ class PostgresOutboxStore(OutboxStore[sqlalchemy.Connection]):
         Raises:
             SEOutboxStoreError: When the table cannot be read.
         """
-        table = self.outbox.table
-        statement = (
-            select(
-                table.c.sequence,
-                table.c.event_id,
-                table.c.event_type,
-                table.c.company_id,
-                table.c.occurred_at,
-                table.c.payload,
-            )
-            .where(table.c.published_at.is_(None))
-            .order_by(table.c.sequence)
-            .limit(limit)
-        )
+        table = self.event_table
+        value_table = self.value_table
+        statement = select(table).where(table.c.published_at.is_(None)).order_by(table.c.sequence).limit(limit)
         try:
-            rows = connection.execute(statement).all()
+            events = list(connection.execute(statement).all())
+            values = (
+                connection.execute(
+                    select(value_table).where(value_table.c.event_id.in_([row.event_id for row in events]))
+                ).all()
+                if events
+                else []
+            )
         except SQLAlchemyError as error:
             self.logger.error("Cannot read the pending events: %s.", type(error).__name__)
             raise SEOutboxStoreError("Cannot read the pending events.") from error
-        self.logger.debug("Read %d pending events.", len(rows))
-        return [
-            OutboxEvent(
-                sequence=row.sequence,
-                envelope=EventEnvelope(
-                    event_id=RecordId(value=row.event_id),
-                    event_type=row.event_type,
-                    company_id=CompanyId(value=row.company_id),
-                    occurred_at=UtcTimestamp(instant=row.occurred_at),
-                    payload=row.payload,
-                ),
+        self.logger.debug("Read %d pending events.", len(events))
+        by_event: Dict[str, List[OutboxEventValueTable]] = {}
+        for value in values:
+            by_event.setdefault(value.event_id, []).append(
+                OutboxEventValueTable(**{column.key: getattr(value, column.key) for column in value_table.columns})
             )
-            for row in rows
-        ]
+        pending: List[OutboxEvent] = []
+        for event in events:
+            row = OutboxEventTable(**{column.key: getattr(event, column.key) for column in table.columns})
+            rows: List[TableBase] = [row, *by_event.get(event.event_id, [])]
+            try:
+                envelope = self.events.to_model(rows)
+            except SEAdapterError as error:
+                self.logger.error("Cannot build event %s: %s.", event.event_id, type(error).__name__)
+                raise SEOutboxStoreError(f"Cannot build event {event.event_id}.") from error
+            pending.append(OutboxEvent(sequence=event.sequence, envelope=envelope))
+        return pending
 
     def mark_published(self, connection: sqlalchemy.Connection, sequences: List[int]) -> None:
         """Mark exactly these waiting events as published, in one statement, without committing.
@@ -281,7 +308,7 @@ class PostgresOutboxStore(OutboxStore[sqlalchemy.Connection]):
               and its event would be lost.
             - ``published_at`` is the clock of the database.
         """
-        table = self.outbox.table
+        table = self.event_table
         statement = (
             update(table)
             .where(table.c.sequence == any_(bindparam("sequences", sequences, type_=ARRAY(BigInteger))))
@@ -314,7 +341,7 @@ class PostgresOutboxStore(OutboxStore[sqlalchemy.Connection]):
         Notes:
             - The age is read on the clock of the database.
         """
-        table = self.outbox.table
+        table = self.event_table
         statement = delete(table).where(
             table.c.published_at.is_not(None),
             table.c.published_at < func.now() - func.make_interval(0, 0, 0, retention_days),

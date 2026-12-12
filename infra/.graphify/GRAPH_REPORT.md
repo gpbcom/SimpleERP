@@ -1,11 +1,11 @@
 # Graph Report - infra
 
 ## Corpus Check
-- 90 files · ~8,315 words
+- 90 files · ~8,316 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 351 nodes · 395 edges · 23 communities (21 shown, 2 thin omitted)
+- 345 nodes · 389 edges · 25 communities (23 shown, 2 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
@@ -20,17 +20,19 @@
 - platform/values.yaml
 - containers
 - runner-scale-set.yaml
+- platform-laptop
 - helm/values.yaml
 - helm/Chart.yaml
 - secrets
 - runners/Chart.yaml
-- backoffice-laptop
 - backoffice/Chart.yaml
 - devops/Chart.yaml
 - platform/Chart.yaml
 - install.sh script
 - flags
 - measure-memory.sh
+- depends_on
+- depends_on
 - volumes
 - create-users.sh
 
@@ -43,8 +45,8 @@
 6. `retries` - 10 edges
 7. `start_period` - 10 edges
 8. `services` - 9 edges
-9. `environment` - 9 edges
-10. `devops-console` - 9 edges
+9. `devops-console` - 9 edges
+10. `postgres` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `install.sh script` --calls--> `check-machine.sh script`  [EXTRACTED]
@@ -53,15 +55,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (23 total, 2 thin omitted)
+## Communities (25 total, 2 thin omitted)
 
 ### Community 0 - "interval"
-Cohesion: 0.07
-Nodes (49): depends_on, healthcheck, image, healthcheck, ports, profiles, restart, aliases (+41 more)
+Cohesion: 0.11
+Nodes (38): healthcheck, image, healthcheck, image, ports, profiles, restart, ports (+30 more)
 
 ### Community 1 - "devops"
-Cohesion: 0.07
-Nodes (32): context, dockerfile, devops, devops-database, build, condition, build, depends_on (+24 more)
+Cohesion: 0.08
+Nodes (26): context, dockerfile, devops, devops-database, build, condition, build, depends_on (+18 more)
 
 ### Community 2 - "backoffice/values.yaml"
 Cohesion: 0.08
@@ -95,25 +97,25 @@ Nodes (17): command, env, image, name, securityContext, name, value, simpleerp.i
 Cohesion: 0.13
 Nodes (14): controllerServiceAccount, name, namespace, githubConfigSecret, githubConfigUrl, url, url, maxRunners (+6 more)
 
-### Community 10 - "helm/values.yaml"
+### Community 10 - "platform-laptop"
+Cohesion: 0.15
+Nodes (13): aliases, postgres, default, depends_on, depends_on, image, networks, ports (+5 more)
+
+### Community 11 - "helm/values.yaml"
 Cohesion: 0.17
 Nodes (11): backoffice, enabled, devops, enabled, global, image, prefix, pullPolicy (+3 more)
 
-### Community 11 - "helm/Chart.yaml"
+### Community 12 - "helm/Chart.yaml"
 Cohesion: 0.18
 Nodes (10): apiVersion, appVersion, dependencies, condition, name, version, description, name (+2 more)
 
-### Community 12 - "secrets"
+### Community 13 - "secrets"
 Cohesion: 0.22
 Nodes (9): file, file, file, file, secrets, devops-loader-password, devops-owner-password, devops-service-password (+1 more)
 
-### Community 13 - "runners/Chart.yaml"
+### Community 14 - "runners/Chart.yaml"
 Cohesion: 0.22
 Nodes (8): annotations, simpleerp.io/arc-chart-version, apiVersion, appVersion, description, name, type, version
-
-### Community 14 - "backoffice-laptop"
-Cohesion: 0.25
-Nodes (8): depends_on, image, ports, profiles, restart, platform-laptop, condition, backoffice-laptop
 
 ### Community 15 - "backoffice/Chart.yaml"
 Cohesion: 0.29
@@ -135,7 +137,15 @@ Nodes (3): check-machine.sh script, install.sh script, usage()
 Cohesion: 0.40
 Nodes (4): flags, logLevel, watchSingleNamespace, replicaCount
 
-### Community 21 - "volumes"
+### Community 21 - "depends_on"
+Cohesion: 0.67
+Nodes (3): depends_on, platform, condition
+
+### Community 22 - "depends_on"
+Cohesion: 0.67
+Nodes (3): depends_on, platform-laptop, condition
+
+### Community 23 - "volumes"
 Cohesion: 0.67
 Nodes (3): volumes, devops-database, postgres-data
 
@@ -145,14 +155,14 @@ Nodes (3): volumes, devops-database, postgres-data
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `services` connect `interval` to `devops`, `backoffice-laptop`, `devops-database`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+- **Why does `services` connect `interval` to `devops`, `platform-laptop`, `devops-database`?**
+  _High betweenness centrality (0.078) - this node is a cross-community bridge._
 - **Should `interval` be split into smaller, more focused modules?**
-  _Cohesion score 0.07428571428571429 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `devops` connect `devops` to `interval`, `devops-database`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Should `devops` be split into smaller, more focused modules?**
-  _Cohesion score 0.06653225806451613 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08307692307692308 - nodes in this community are weakly interconnected._
 - **Why does `devops-database` connect `devops-database` to `interval`?**
   _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Should `backoffice/values.yaml` be split into smaller, more focused modules?**

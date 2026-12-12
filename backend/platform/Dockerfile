@@ -13,6 +13,7 @@ COPY backend/models/ backend/models/
 COPY backend/shared/ backend/shared/
 COPY backend/platform/ backend/platform/
 COPY backend/devops/pyproject.toml backend/devops/
+COPY backend/shared/common-storage-lib/pyproject.toml backend/shared/common-storage-lib/
 RUN uv sync --locked --no-dev --package platform --no-editable
 
 FROM python:3.13-slim AS runtime

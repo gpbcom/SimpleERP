@@ -1,40 +1,35 @@
 from __future__ import annotations
 
 # Standard library imports
-import base64
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, Dict, List, Optional, Tuple
 
 # Third-party imports
 import sqlalchemy
-from pydantic import ValidationError
-from sqlalchemy import RowMapping
+from pydantic import JsonValue
 from sqlalchemy.dialects.postgresql import aggregate_order_by, insert
 
 # First-party imports
+from common_storage_lib.adapters.base.exceptions import SEAdapterRowsError
+from common_storage_lib.adapters.devops.request.submission.request import RequestAdapter
+from common_storage_lib.tables.base.table import TableBase
+from common_storage_lib.tables.devops.request.submission.request import RequestTable
+from common_storage_lib.tables.devops.request.submission.screenshot.region import RequestScreenshotRegionTable
+from common_storage_lib.tables.devops.request.submission.screenshot.screenshot import RequestScreenshotTable
+from common_storage_lib.tables.devops.request.ticket.ticket import UserTicketTable
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.bases.sql import SqlRepository
 from erp_devops.storage.request.exceptions import (
     SERequestIntakeRecordUnreadableError,
     SERequestIntakeRecordUnwritableError,
 )
-from erp_devops.storage.tables.request.submission.request import RequestTable
-from erp_devops.storage.tables.request.submission.screenshot.region import RequestScreenshotRegionTable
-from erp_devops.storage.tables.request.submission.screenshot.screenshot import RequestScreenshotTable
-from erp_devops.storage.tables.request.ticket.ticket import UserTicketTable
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
 from erp_models.paging.listing_counts import ListingCounts
 from erp_models.paging.listing_query import ListingQuery
-from erp_models.records.request.enums import RequestKind
-from erp_models.records.request.intake.bug_or_feature_request import BugOrFeatureRequest
 from erp_models.records.request.intake.filing import IntakeFiling
 from erp_models.records.request.intake.record import IntakeRecord
-from erp_models.records.request.screenshot.mask_region import MaskRegion
-from erp_models.records.request.screenshot.masked import MaskedScreenshot
 from erp_models.schema.requests.github.read.enums import ReadView
-from erp_models.schema.requests.request.intake.enums import IntakeRoute
-from erp_models.schema.requests.request.intake.submission import IntakeSubmission
 
 
 class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, IntakeRecord, ListingQuery]):
@@ -45,6 +40,7 @@ class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, Inta
         STATE (ClassVar[str]): The name of the state filter and facet.
         COMPANY (ClassVar[str]): The name of the company filter and facet.
         KIND (ClassVar[str]): The name of the kind filter and facet.
+        PROGRESS (ClassVar[Tuple[str, ...]]): The columns of the progress, which only ``update`` writes.
         database (Database): The open database the statements run on.
         logger (Logger): Logger instance.
 
@@ -60,6 +56,13 @@ class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, Inta
     STATE: ClassVar[str] = "state"
     COMPANY: ClassVar[str] = "company"
     KIND: ClassVar[str] = "kind"
+    PROGRESS: ClassVar[Tuple[str, ...]] = (
+        "feature_number",
+        "ticket_number",
+        "advisory_id",
+        "filed",
+        "linked_to_feature",
+    )
 
     def __init__(self, database: Database, logger: Optional[Logger] = None) -> None:
         """Initialise the repository.
@@ -76,18 +79,13 @@ class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, Inta
     ############################
 
     def _select_records(self) -> sqlalchemy.Select:
-        """Build the selection of the requests with the identifier of their ticket.
+        """Build the selection of the whole request rows.
 
         Returns:
             sqlalchemy.Select: The selection, to which conditions, an order and a page are added.
         """
-        self.logger.debug("Select the requests with the identifier of their ticket.")
-        joined = sqlalchemy.join(
-            RequestTable, UserTicketTable, RequestTable.ticket_number == UserTicketTable.number, isouter=True
-        )
-        return sqlalchemy.select(*RequestTable.__table__.c, UserTicketTable.github_id.label("ticket_id")).select_from(
-            joined
-        )
+        self.logger.debug("Select the requests.")
+        return sqlalchemy.select(RequestTable)
 
     def _conditions(self, query: ListingQuery) -> List[sqlalchemy.ColumnElement[bool]]:
         """Turn the filters of a query into conditions.
@@ -110,57 +108,38 @@ class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, Inta
             conditions.append(sqlalchemy.false())
         return conditions
 
-    def _record(self, row: RowMapping, screenshot: Optional[MaskedScreenshot]) -> IntakeRecord:
-        """Build a record from a row.
+    def _record(self, row: RequestTable, ticket_ids: Dict[int, int], image: Optional[List[TableBase]]) -> IntakeRecord:
+        """Build a record from a request row, its ticket identifier and its screenshot rows.
 
         Args:
-            row (RowMapping): The row of the request, with ``ticket_id``.
-            screenshot (Optional[MaskedScreenshot]): The masked screenshot, if it was read.
+            row (RequestTable): The row of the request.
+            ticket_ids (Dict[int, int]): The GitHub identifier of each ticket number read.
+            image (Optional[List[TableBase]]): The screenshot rows, or ``None`` when it was not read or there is none.
 
         Returns:
             IntakeRecord: The record.
 
         Raises:
-            SERequestIntakeRecordUnreadableError: If the row is not a valid record.
+            SERequestIntakeRecordUnreadableError: If the rows are not a valid record.
         """
+        ticket_id = None if row.ticket_number is None else ticket_ids.get(row.ticket_number)
         try:
-            submission = IntakeSubmission(
-                submission_id=RecordId(value=row["submission_id"]),
-                request=BugOrFeatureRequest(
-                    company=CompanyId(value=row["company_id"]),
-                    reporter=row["reporter"],
-                    kind=RequestKind(row["kind"]),
-                    text=row["text"],
-                ),
-                examples=list(row["examples"]),
-                security=row["security"],
-                company_sectors=list(row["company_sectors"]),
-                screenshot=screenshot,
-            )
-            return IntakeRecord(
-                submission=submission,
-                route=IntakeRoute(row["route"]),
-                feature_number=row["feature_number"],
-                ticket_number=row["ticket_number"],
-                ticket_id=row["ticket_id"],
-                sub_issue_linked=row["linked_to_feature"],
-                advisory_id=row["advisory_id"],
-                filed=row["filed"],
-            )
-        except (ValidationError, ValueError) as error:
+            return RequestAdapter(ticket_id=ticket_id).to_model([row, *(image or [])])
+        except SEAdapterRowsError as error:
             self.logger.error("Cannot read one intake record: %s.", type(error).__name__)
             raise SERequestIntakeRecordUnreadableError("Cannot read one intake record.") from error
 
-    def _records(self, rows: List[RowMapping]) -> List[IntakeRecord]:
-        """Build records without a screenshot from rows.
+    def _create_values(self, row: TableBase) -> Dict[str, JsonValue]:
+        """Give the columns a new submission writes, without the progress columns.
 
         Args:
-            rows (List[RowMapping]): The rows of the requests.
+            row (TableBase): The request row, from the adapter.
 
         Returns:
-            List[IntakeRecord]: The records, in the order of the rows.
+            Dict[str, JsonValue]: The column values, leaving out ``PROGRESS``, which only ``update`` writes.
         """
-        return [self._record(row, None) for row in rows]
+        self.logger.debug("Leave out the progress columns of a new request.")
+        return {name: value for name, value in self._values_of(row).items() if name not in self.PROGRESS}
 
     def _page(self, query: ListingQuery, statement: sqlalchemy.Select) -> sqlalchemy.Select:
         """Add the filters, the order and the page of a query to a selection.
@@ -179,45 +158,89 @@ class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, Inta
         self.logger.debug("Read the page of %d requests from %d.", query.limit, query.offset)
         return statement.where(*self._conditions(query)).order_by(*order).offset(query.offset).limit(query.limit)
 
-    async def _screenshot(self, submission_id: str) -> Optional[MaskedScreenshot]:
-        """Read the masked screenshot of a submission.
+    async def _ticket_ids(self, rows: List[RequestTable]) -> Dict[int, int]:
+        """Read the GitHub identifiers of the tickets the requests refer to, in one statement.
+
+        Args:
+            rows (List[RequestTable]): The request rows.
+
+        Returns:
+            Dict[int, int]: The GitHub identifier of each ticket number, empty when no row has a ticket.
+
+        Notes:
+            - Rows of the keys given: one per ticket number of the rows.
+        """
+        numbers = sorted({row.ticket_number for row in rows if row.ticket_number is not None})
+        if not numbers:
+            self.logger.debug("No request has a ticket.")
+            return {}
+        found = await self._all(
+            sqlalchemy.select(UserTicketTable.number, UserTicketTable.github_id).where(
+                UserTicketTable.number.in_(numbers)
+            )
+        )
+        return {found_row["number"]: found_row["github_id"] for found_row in found}
+
+    async def _screenshot(self, submission_id: str) -> Optional[List[TableBase]]:
+        """Read the screenshot rows of a submission.
 
         Args:
             submission_id (str): The submission identifier.
 
         Returns:
-            Optional[MaskedScreenshot]: The screenshot with its regions, or ``None`` when there is none.
+            Optional[List[TableBase]]: The image row then the region rows, or ``None`` when there is no screenshot.
         """
-        image = await self._one(
-            sqlalchemy.select(RequestScreenshotTable.png).where(RequestScreenshotTable.submission_id == submission_id)
+        images = await self._records(
+            RequestScreenshotTable,
+            sqlalchemy.select(RequestScreenshotTable).where(RequestScreenshotTable.submission_id == submission_id),
         )
-        if image is None:
+        if not images:
             self.logger.debug("The submission has no screenshot.")
             return None
-        rows = await self._all(
+        regions = await self._records(
+            RequestScreenshotRegionTable,
             sqlalchemy.select(RequestScreenshotRegionTable)
             .where(RequestScreenshotRegionTable.submission_id == submission_id)
-            .order_by(RequestScreenshotRegionTable.position)
+            .order_by(RequestScreenshotRegionTable.position),
         )
-        regions = [
-            MaskRegion(x_px=row["x_px"], y_px=row["y_px"], width_px=row["width_px"], height_px=row["height_px"])
-            for row in rows
-        ]
-        return MaskedScreenshot(png_base64=base64.b64encode(bytes(image["png"])).decode("ascii"), regions=regions)
+        return [*images, *regions]
 
-    async def _complete(self, row: Optional[RowMapping]) -> Optional[IntakeRecord]:
-        """Build a record from a row, with its screenshot.
+    async def _models(self, statement: sqlalchemy.Select, with_screenshot: bool) -> List[IntakeRecord]:
+        """Read the requests a selection gives, as records.
 
         Args:
-            row (Optional[RowMapping]): The row of the request, or ``None``.
+            statement (sqlalchemy.Select): The selection of the whole request rows.
+            with_screenshot (bool): Whether to read the screenshot of each record.
+
+        Returns:
+            List[IntakeRecord]: The records, in the order of the rows.
+
+        Raises:
+            SERequestIntakeRecordUnreadableError: If a stored row is not a valid record.
+        """
+        self.logger.debug("Read the requests of a selection, with the screenshot: %s.", with_screenshot)
+        rows = await self._records(RequestTable, statement)
+        ticket_ids = await self._ticket_ids(rows)
+        records: List[IntakeRecord] = []
+        for row in rows:
+            image = await self._screenshot(row.submission_id) if with_screenshot else None
+            records.append(self._record(row, ticket_ids, image))
+        return records
+
+    async def _complete(self, statement: sqlalchemy.Select) -> Optional[IntakeRecord]:
+        """Read the first request a selection gives, with its screenshot.
+
+        Args:
+            statement (sqlalchemy.Select): The selection of the whole request rows.
 
         Returns:
             Optional[IntakeRecord]: The record, or ``None`` when there is no row.
         """
-        if row is None:
+        records = await self._models(statement, True)
+        if not records:
             self.logger.debug("No request matches.")
             return None
-        return self._record(row, await self._screenshot(row["submission_id"]))
+        return records[0]
 
     async def _find(self, key: RecordId) -> Optional[IntakeRecord]:
         """Read one record with its screenshot, without logging a start line.
@@ -229,35 +252,7 @@ class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, Inta
             Optional[IntakeRecord]: The record, or ``None`` when there is none.
         """
         self.logger.debug("Read one submission with its screenshot.")
-        row = await self._one(self._select_records().where(RequestTable.submission_id == key.value))
-        return await self._complete(row)
-
-    async def _insert_screenshot(self, key: RecordId, screenshot: MaskedScreenshot) -> None:
-        """Write the image of a submission and its regions.
-
-        Args:
-            key (RecordId): The submission identifier.
-            screenshot (MaskedScreenshot): The masked screenshot.
-        """
-        await self._run(insert(RequestScreenshotTable).values(submission_id=key.value, png=screenshot.png_bytes))
-        if not screenshot.regions:
-            self.logger.debug("The screenshot has no region.")
-            return
-        await self._run(
-            insert(RequestScreenshotRegionTable).values(
-                [
-                    {
-                        "submission_id": key.value,
-                        "position": position,
-                        "x_px": region.x_px,
-                        "y_px": region.y_px,
-                        "width_px": region.width_px,
-                        "height_px": region.height_px,
-                    }
-                    for position, region in enumerate(screenshot.regions)
-                ]
-            )
-        )
+        return await self._complete(self._select_records().where(RequestTable.submission_id == key.value))
 
     ############################
     # Publicly Exposed Methods #
@@ -276,26 +271,16 @@ class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, Inta
             SERequestIntakeRecordUnwritableError: If the record cannot be read back.
         """
         self.logger.info("Start creating one intake record.")
-        submission = payload.submission
-        key = submission.submission_id
+        key = payload.submission.submission_id
         async with self.database.transaction():
+            rows = RequestAdapter().to_rows(payload)
             inserted = await self._run(
                 insert(RequestTable)
-                .values(
-                    submission_id=key.value,
-                    company_id=submission.request.company.value,
-                    reporter=submission.request.reporter,
-                    kind=submission.request.kind.value,
-                    text=submission.request.text,
-                    examples=submission.examples,
-                    security=submission.security,
-                    company_sectors=submission.company_sectors,
-                    route=payload.route.value,
-                )
+                .values(self._create_values(rows[0]))
                 .on_conflict_do_nothing(index_elements=[RequestTable.submission_id])
             )
-            if inserted and submission.screenshot is not None:
-                await self._insert_screenshot(key, submission.screenshot)
+            if inserted and len(rows) > 1:
+                await self._add(rows[1:])
             stored = await self._find(key)
         if stored is None:
             self.logger.error("A created intake record cannot be read back.")
@@ -401,9 +386,9 @@ class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, Inta
             - A state that is not ``Active`` gives nothing.
         """
         self.logger.info("Start listing the intake records.")
-        rows = await self._all(self._page(query, self._select_records()))
-        self.logger.info("Listed %d intake records.", len(rows))
-        return self._records(rows)
+        records = await self._models(self._page(query, self._select_records()), False)
+        self.logger.info("Listed %d intake records.", len(records))
+        return records
 
     async def read_counts(self, query: ListingQuery) -> ListingCounts:
         """Count the filtered rows, whatever the page, with their facets.
@@ -459,7 +444,7 @@ class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, Inta
             SERequestIntakeRecordUnreadableError: If the stored row is not a valid record.
         """
         self.logger.info("Start reading the reported request of a ticket.")
-        row = await self._one(
+        return await self._complete(
             self._select_records()
             .where(
                 RequestTable.ticket_number == request,
@@ -469,7 +454,6 @@ class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, Inta
             .order_by(RequestTable.submission_id)
             .limit(1)
         )
-        return await self._complete(row)
 
     async def list_reporters(self, request: int) -> List[IntakeRecord]:
         """List the public submissions of a ticket, without their screenshots.
@@ -487,12 +471,12 @@ class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, Inta
             - Rows of one parent: the submissions of one ticket, which are few.
         """
         self.logger.info("Start listing the reporters of a ticket.")
-        rows = await self._all(
+        return await self._models(
             self._select_records()
             .where(RequestTable.ticket_number == request, RequestTable.security.is_(False))
-            .order_by(RequestTable.submission_id)
+            .order_by(RequestTable.submission_id),
+            False,
         )
-        return self._records(rows)
 
     async def read_waiting(self) -> Optional[IntakeRecord]:
         """Read the first submission that is neither filed nor a security report.
@@ -504,13 +488,12 @@ class RequestRepository(SqlRepository[IntakeRecord, RecordId, IntakeRecord, Inta
             SERequestIntakeRecordUnreadableError: If the stored row is not a valid record.
         """
         self.logger.info("Start reading the waiting intake record.")
-        row = await self._one(
+        return await self._complete(
             self._select_records()
             .where(RequestTable.filed.is_(False), RequestTable.security.is_(False))
             .order_by(RequestTable.submission_id)
             .limit(1)
         )
-        return await self._complete(row)
 
     async def list_ticket_filings(self, tickets: List[int]) -> List[IntakeFiling]:
         """Give, per ticket, its reporters and its first feature.

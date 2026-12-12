@@ -25,24 +25,23 @@ Each back-end service holds these layers, under its own package, in `backend/<se
 
 | Path | Holds |
 | --- | --- |
-| `src/<service_pkg>/api/` | The FastAPI application: its routers, their dependencies, middlewares and exception handlers, and its application (`api/app.py`, `AppFactory`). They call `service` and hold no business rules. Every endpoint is an `async def` (D576) |
+| `src/<service_pkg>/api/` | The FastAPI application (`api/app.py`, `AppFactory`): routers, dependencies, middlewares, exception handlers. They call `service` and hold no business rules. Every endpoint is an `async def` (D576) |
 | `src/<service_pkg>/service/` | The business rules, one `<Entity>Service` per entity |
 | `src/<service_pkg>/storage/` | Reading and writing data, and nothing else: one `<Entity>Repository` per entity |
-| `src/<service_pkg>/utils/` | The code several layers share, every file in a folder named after one entity or one purpose (`utils/entities/`). An entity folder of `service/` or `storage/` may hold its own `utils/` for a helper that is not a service class |
+| `src/<service_pkg>/utils/` | Code several layers share, one file per entity or purpose (`utils/entities/`). An entity folder of `service/` or `storage/` may hold its own `utils/` |
 | `conf/app.yaml` | The configuration, with every default written out |
-| `conf/logger.yaml` | The logging: coloured console and coloured rotating file, written to `logs/` |
+| `conf/logger.yaml` | The logging, written to `logs/` |
 | `conf/catalogs/` | Data that would otherwise be hard-coded |
 | `tests/` | Mirrors `src/<service_pkg>/` folder by folder |
 | `Dockerfile`, `pyproject.toml` | The service's image and its uv package |
 
-The public contracts several packages use (API resources, events, plugin and connector contracts, enums and their
-`SE` exceptions) are not in a service: they are the shared models of `backend/models/src/erp_models/`, defined once,
-by kind, with the same rules as a `models` layer. See [Models library](#models-library).
+The public contracts (API resources, events, plugin and connector contracts, enums and `SE` exceptions) are not in a
+service: they are the shared models of `backend/models/src/erp_models/`, defined once, by kind. See [Models library](#models-library).
 
-A service package holds only `api`, `service`, `storage` and `utils`. Each layer only calls the one below it: `api`
-imports `service`, and `service` imports `storage`. Each of the three may import `utils`, which imports only `utils`
-and `erp_models`. `api` never imports `storage`, and no layer imports one above it. Any layer may import `erp_models`,
-which imports no service and no library of `backend/shared/`.
+A service package holds only `api`, `service`, `storage` and `utils`. Each layer only calls the one below it, and no layer
+imports one above it. `utils` imports only `utils` and `erp_models`, which imports no service and no library of
+`backend/shared/`. `common_storage_lib` (`backend/shared/common-storage-lib/`) imports `erp_models` and sits between `storage`
+and `erp_models`: only `storage/` and `service/jobs/database_job.py` may import it.
 
 **One service and one repository per entity**, on `BaseService` and `BaseRepository` of `erp_entities`: see
 [the service and repository layers](docs/technical/architecture/service-and-repository-layers.md) (D576, D578). Every
@@ -103,21 +102,21 @@ SimpleERP is a mono-repo with the back end and the front end apart
 
 | Path | Holds |
 | --- | --- |
-| `pyproject.toml`, `uv.lock` | The uv workspace root (Python 3.13), with one lock for every Python package |
+| `pyproject.toml`, `uv.lock` | The uv workspace root (Python 3.13) |
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | The pnpm workspace of the front ends, with one lock |
-| `backend/models/` | `erp_models`: the shared Pydantic models of every public contract, imported by the services, `plugins/` and `sdk/` |
-| `backend/shared/<lib>/` | The libraries the services share, with no business rules (`erp_entities` holds the service and storage bases) |
+| `backend/models/` | `erp_models`: the shared Pydantic models of every public contract |
+| `backend/shared/<lib>/` | The libraries the services share, with no business rules (`erp_entities`: service and storage bases; `common-storage-lib`: tables, settings, migrations, adapters) |
 | `backend/<service>/` | One back-end service, recognised by its `Dockerfile`: its `pyproject.toml`, `conf/`, `src/<service_pkg>/` (`erp_<service>`, or `erp_<service>_service`), `tests/` |
 | `frontend/backoffice/` | The back-office web app |
 | `frontend/portals/<portal>/` | The customer and supplier portals |
-| `frontend/mobile/` | The offline-first mobile app, a progressive web app |
+| `frontend/mobile/` | The offline-first mobile PWA |
 | `frontend/packages/<pkg>/` | The shared TypeScript packages |
 | `plugins/<plugin>/` | The first-party plugins, built on `backend/models/` |
 | `sdk/` | The plugin SDK ([D425](docs/specs/06-decisions/technical/d425-plugin-sdk-and-cli.md)), built on `backend/models/` |
-| `infra/` | The Compose profiles, the Helm charts and the Terraform modules |
-| `packs/` | The country and sector packs, as data |
-| `qa/` | The QA personas, in their own uv project |
-| `tests/` | The repository-level tests: `tests/harness/`, `tests/ci/` and `tests/conventions/`, run on every package |
+| `infra/` | The Compose profiles, Helm charts and Terraform modules |
+| `packs/` | Country and sector packs, as data |
+| `qa/` | The QA personas, own uv project |
+| `tests/` | The repository-level tests: `tests/harness/`, `tests/ci/`, `tests/conventions/` |
 | `compose.e2e.yaml` | Starts the real images for Playwright |
 | `.github/workflows/` | The CI/CD pipeline |
 
@@ -257,9 +256,9 @@ from models.customers.exceptions import SECustomerCatalogUnreadable
 ```
 
 - **Every import sits under the comment of its own group.** Standard library: Python itself. Third-party: a package
-  index module (`pydantic`, `fastapi`). First-party: any module of this repository (`erp_models`, `tests`, `backend`),
-  even imported from another package.
-- ruff sorts the imports (`known-first-party = ["tests", "backend", "erp_*"]` in `pyproject.toml`) but moves a
+  index module (`pydantic`, `fastapi`). First-party: any module of this repository (`erp_models`, `tests`, `backend`,
+  `common_storage_lib`), even imported from another package.
+- ruff sorts the imports (`known-first-party` in `pyproject.toml`) but moves a
   comment with the import below it: after `ruff check --fix`, check that each comment still heads its own group.
 - Imports are absolute, at the top of the file, never inside a function.
 - Import exceptions from their package (`models.customers.exceptions`), not from the file that defines them.
@@ -409,7 +408,8 @@ Every field has a `Field(description=...)` and a `@field_validator` raising its 
 ## Storage
 
 - **Data is in PostgreSQL, never in a file** ([D593](docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)).
-- Tables are in `storage/tables/`. The schema changes only by the revisions of `storage/migrations/versions/`, holding `revision`, `down_revision`, `branch_labels`, `depends_on`, `upgrade` and `downgrade` at module level, and no other name.
+- **No JSON in PostgreSQL** ([D601](docs/specs/06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)): no column, migration or query of `backend/` is `JSON` or `JSONB`; a free-form document is one typed value row per value.
+- Tables, settings and migrations are in `common-storage-lib`, each table with its adapter in `adapters/`. Only the revisions of `migrations/<schema>/versions/` change the schema, with `revision`, `down_revision`, `branch_labels`, `depends_on`, `upgrade` and `downgrade` at module level, and no other name.
 - A repository is a `SqlRepository`, with **no SQL text** (`text()`, `literal_column()`, `exec_driver_sql()`).
 - **Every list of rows has a `limit()`**, unless its `Notes:` gives `- Rows of one parent:` or `- Rows of the keys given:` (`where()`), or `- Aggregated rows:` (`group_by()`).
 - Repositories written together share `Database.transaction()`, which the service opens. A repository never reads other services' tables.

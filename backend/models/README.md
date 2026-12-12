@@ -46,7 +46,9 @@
 [`backend/shared/`](../shared/README.md), only Pydantic and PyYAML ([`pyproject.toml`](pyproject.toml)). Services, the
 shared libraries, `plugins/` and `sdk/` import it, as the layout of
 [D438](../../docs/specs/06-decisions/technical/d438-repository-layout.md) says. Its rules are those of a service's
-`models` layer: a model loads and validates, and never logs.
+`models` layer: a model loads and validates, and never logs. The database a service uses is named by its
+[`DatabaseChoice`](src/erp_models/configuration/platform/database_choice.py), and its connection by `DatabaseConfig`, which
+[`common-storage-lib`](../shared/common-storage-lib/README.md) reads from its settings; neither holds SQLAlchemy.
 
 **Layout revised.** `erp_models` is the one models library of the open product, and since
 [D581](../../docs/specs/06-decisions/technical/d581-a-service-package-holds-only-its-layers-and-utils.md) it is also

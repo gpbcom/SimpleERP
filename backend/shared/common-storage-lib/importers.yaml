@@ -1,0 +1,4 @@
+# The packages that import each part of the library. A conventions test checks it.
+devops: [erp_devops]
+outbox: [erp_outbox]
+source: [erp_devops]

@@ -66,6 +66,19 @@ def count_events(connection: Connection, schema: str) -> int:
     return int(connection.execute(text(f'SELECT count(*) FROM "{schema}".outbox_event')).scalar_one())
 
 
+def count_values(connection: Connection, schema: str) -> int:
+    """Count every row of the value table of the outbox that the connection sees.
+
+    Args:
+        connection (Connection): The connection that counts.
+        schema (str): The schema that holds the tables.
+
+    Returns:
+        int: The number of value rows of the events, waiting and published.
+    """
+    return int(connection.execute(text(f'SELECT count(*) FROM "{schema}".outbox_event_value')).scalar_one())
+
+
 def an_envelope(
     event_type: str = "customer.created",
     company: str = COMPANY,
@@ -106,7 +119,7 @@ def age_events(connection: Connection, schema: str, sequences: List[int], days: 
 
 
 def fill_events(connection: Connection, schema: str, count: int, published: bool) -> None:
-    """Insert synthetic events straight in the table, all published or all waiting, and commit.
+    """Insert synthetic events straight in the tables, all published or all waiting, with an empty payload, and commit.
 
     Args:
         connection (Connection): The connection that writes the rows.
@@ -115,26 +128,34 @@ def fill_events(connection: Connection, schema: str, count: int, published: bool
         published (bool): Whether the events are published, or waiting.
     """
     marker = "now()" if published else "CAST(NULL AS timestamptz)"
+    kind = "published" if published else "waiting"
     connection.execute(
         text(
-            f'INSERT INTO "{schema}".outbox_event '
-            "(event_id, event_type, company_id, occurred_at, payload, published_at) "
+            f'INSERT INTO "{schema}".outbox_event (event_id, event_type, company_id, occurred_at, published_at) '
             "SELECT md5(random()::text || :kind || i::text), 'customer.created', 'C-TEST-1', now(), "
-            f"CAST('{{}}' AS jsonb), {marker} FROM generate_series(1, :count) AS i"
+            f"{marker} FROM generate_series(1, :count) AS i"
         ),
-        {"count": count, "kind": "published" if published else "waiting"},
+        {"count": count, "kind": kind},
+    )
+    connection.execute(
+        text(
+            f'INSERT INTO "{schema}".outbox_event_value (event_id, path, kind) '
+            f"SELECT e.event_id, '', 'empty-object' FROM \"{schema}\".outbox_event e "
+            f'WHERE NOT EXISTS (SELECT 1 FROM "{schema}".outbox_event_value v WHERE v.event_id = e.event_id)'
+        )
     )
     connection.commit()
 
 
 def analyse(connection: Connection, schema: str) -> None:
-    """Refresh the statistics of the outbox table, so that the planner has the real sizes.
+    """Refresh the statistics of the outbox tables, so that the planner has the real sizes.
 
     Args:
         connection (Connection): The connection that analyses the table.
         schema (str): The schema that holds the table.
     """
     connection.execute(text(f'ANALYZE "{schema}".outbox_event'))
+    connection.execute(text(f'ANALYZE "{schema}".outbox_event_value'))
     connection.commit()
 
 

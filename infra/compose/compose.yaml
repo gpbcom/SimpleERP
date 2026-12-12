@@ -127,13 +127,7 @@ services:
         condition: service_healthy
     environment:
       ERP__DATABASE__HOST: devops-database
-      ERP__DATABASE__PORT: "5432"
       ERP__DATABASE__NAME: devops
-      ERP__DATABASE__OWNER_USER: devops-owner
-      ERP__DATABASE__SERVICE_USER: devops-service
-      ERP__DATABASE__LOADER_USER: devops-loader
-      ERP__DATABASE__OWNER_PASSWORD_KEY: database/owner-password
-      ERP__DATABASE__SERVICE_PASSWORD_KEY: database/service-password
     secrets:
       - source: devops-owner-password
         target: /run/secrets/database/owner-password

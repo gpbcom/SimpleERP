@@ -3,7 +3,12 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import Connection
 
-from backend.shared.outbox.tests.storage.postgres.helpers import age_events, an_envelope, count_events
+from backend.shared.outbox.tests.storage.postgres.helpers import (
+    age_events,
+    an_envelope,
+    count_events,
+    count_values,
+)
 from erp_outbox.storage.postgres.postgres_outbox import PostgresOutboxStore
 
 
@@ -73,3 +78,24 @@ class TestPostgresOutboxDeletion:
         store.commit(connection)
         age_events(connection, schema, sequences[:count], 8)
         assert store.delete_published(connection, 7) == count
+
+    def test_the_value_rows_of_a_deleted_event_are_deleted_with_it(
+        self, store: PostgresOutboxStore, connection: Connection, schema: str
+    ) -> None:
+        """Check that deleting an old published event deletes its value rows, and keeps those of a waiting one.
+
+        Args:
+            store (PostgresOutboxStore): The store of the test, on its own schema.
+            connection (Connection): The caller's connection, with the ``customers`` and outbox tables created.
+            schema (str): The schema of the test.
+        """
+        store.add(connection, an_envelope(event_type="customer.published", payload={"a": 1, "b": [], "c": None}))
+        store.add(connection, an_envelope(event_type="customer.waiting", payload={"d": 2}))
+        store.commit(connection)
+        events = store.pending(connection, 10)
+        store.mark_published(connection, [events[0].sequence])
+        store.commit(connection)
+        age_events(connection, schema, [event.sequence for event in events], 8)
+        assert store.delete_published(connection, 7) == 1
+        store.commit(connection)
+        assert (count_events(connection, schema), count_values(connection, schema)) == (1, 1)

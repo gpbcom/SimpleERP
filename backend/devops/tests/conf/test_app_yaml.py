@@ -7,7 +7,7 @@ import yaml
 from pydantic import JsonValue
 
 from erp_models.configuration.agent.quality import QualityConfig
-from erp_models.configuration.platform.database import DatabaseConfig
+from erp_models.configuration.platform.database_choice import DatabaseChoice
 from erp_models.configuration.platform.devops import DevOpsConfig
 from erp_models.configuration.spend.budgets import BudgetsConfig
 
@@ -51,17 +51,21 @@ class TestAppYaml:
         keys = set(self.read_mapping())
         assert keys.isdisjoint({"host", "port"})
 
-    def test_the_file_writes_out_every_field_of_the_database_section(self) -> None:
-        """Check that the ``database`` section has exactly the fields of ``DatabaseConfig``."""
-        assert set(self.read_mapping()["database"]) == set(DatabaseConfig.model_fields)
+    def test_the_database_section_names_only_the_database_and_its_host(self) -> None:
+        """Check that the ``database`` section is exactly ``name: devops`` and ``host: null``."""
+        assert self.read_mapping()["database"] == {"name": "devops", "host": None}
+
+    def test_the_database_section_has_exactly_the_fields_of_database_choice(self) -> None:
+        """Check that the ``database`` section has exactly the fields of ``DatabaseChoice``."""
+        assert set(self.read_mapping()["database"]) == set(DatabaseChoice.model_fields)
 
     def test_the_database_section_is_at_its_defaults(self) -> None:
-        """Check that the ``database`` section validates to the defaults of ``DatabaseConfig``."""
-        assert DatabaseConfig.model_validate(self.read_mapping()["database"]) == DatabaseConfig()
+        """Check that the ``database`` section validates to the defaults of ``DatabaseChoice``."""
+        assert DatabaseChoice.model_validate(self.read_mapping()["database"]) == DatabaseChoice()
 
     def test_devops_config_loads_the_database_section(self) -> None:
-        """Check that the ``database`` of the loaded ``DevOpsConfig`` is the default ``DatabaseConfig``."""
-        assert DevOpsConfig.model_validate(self.read_mapping()).database == DatabaseConfig()
+        """Check that the ``database`` of the loaded ``DevOpsConfig`` is the default ``DatabaseChoice``."""
+        assert DevOpsConfig.model_validate(self.read_mapping()).database == DatabaseChoice()
 
     def test_the_file_holds_no_store_section(self) -> None:
         """Check that the file has no ``store`` section."""
@@ -71,10 +75,10 @@ class TestAppYaml:
         """Check that the text of the file holds no path below ``data/``."""
         assert "data/" not in self.CONF_FILE.read_text(encoding="utf-8")
 
-    def test_the_file_holds_no_password(self) -> None:
-        """Check that the only database keys that mention a password are the two names of secret store entries."""
-        keys = {key for section in self.read_mapping()["database"] for key in [section] if "password" in key}
-        assert keys <= {"owner_password_key", "service_password_key"}
+    def test_the_file_holds_no_user_and_no_password_key(self) -> None:
+        """Check that the ``database`` section holds no user, no port, no pool setting and no password key."""
+        keys = set(self.read_mapping()["database"])
+        assert not [key for key in keys if "user" in key or "password" in key or "port" in key or "pool" in key]
 
     def test_the_file_writes_out_every_budgets_default(self) -> None:
         """Check that the ``budgets`` section holds a warning threshold of 80 and no turn limit."""

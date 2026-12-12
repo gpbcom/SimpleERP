@@ -101,8 +101,10 @@ flowchart LR
    PostgreSQL runs the first-start script of the chart,
    [`create-users.sh`](../helm/charts/devops/files/create-users.sh), which creates the service's and the loader's users.
    Its database is created with the locale `C.UTF-8` (`POSTGRES_INITDB_ARGS`), as in the chart. The service keeps every
-   record in that database, and no file: it has no data volume of its own. The service gets the same variables as in the
-   chart, and never the loader's password. The console proxies `/v1/` to the service. Every published port is bound to
+   record in that database, and no file: it has no data volume of its own. The service gets only the host and the name of the
+   database as variables: its port and its three users come from the `devops` entry of the common storage library's
+   [`databases.yaml`](../../backend/shared/common-storage-lib/conf/databases.yaml), as in the chart. It never gets the
+   loader's password. The console proxies `/v1/` to the service. Every published port is bound to
    `127.0.0.1`.
 
 **Not built yet:** No service carries the `ai` profile, so `--ai on` starts the same stack as `--ai off` until Milvus

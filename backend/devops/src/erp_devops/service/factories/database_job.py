@@ -8,14 +8,14 @@ from typing import Optional
 # First-party imports
 from erp_devops.service.factories.runnable import RunnableFactory
 from erp_devops.service.jobs.database_job import DatabaseJob
-from erp_models.configuration.platform.database import DatabaseConfig
+from erp_models.configuration.platform.database_choice import DatabaseChoice
 
 
 class DatabaseJobFactory(RunnableFactory[DatabaseJob]):
     """Build the job that migrates and opens the DevOps database.
 
     Attributes:
-        config (DatabaseConfig): Where the database is, its users and its pool.
+        choice (DatabaseChoice): The database the service names in its configuration.
         secrets_dir (Path): The folder of the password files.
         logger (Logger): Logger instance.
 
@@ -23,16 +23,16 @@ class DatabaseJobFactory(RunnableFactory[DatabaseJob]):
         **It is the only place that calls the constructor of ``DatabaseJob``.**
     """
 
-    def __init__(self, config: DatabaseConfig, secrets_dir: Path, logger: Optional[Logger] = None) -> None:
+    def __init__(self, choice: DatabaseChoice, secrets_dir: Path, logger: Optional[Logger] = None) -> None:
         """Initialise the factory.
 
         Args:
-            config (DatabaseConfig): Where the database is, its users and its pool.
+            choice (DatabaseChoice): The database the service names in its configuration.
             secrets_dir (Path): The folder of the password files.
             logger (Optional[Logger]): Logger instance.
         """
         super().__init__(logger)
-        self.config = config
+        self.choice = choice
         self.secrets_dir = secrets_dir
 
     ############################
@@ -45,5 +45,5 @@ class DatabaseJobFactory(RunnableFactory[DatabaseJob]):
         Returns:
             DatabaseJob: The job.
         """
-        self.logger.debug("Creating the database job of %s.", self.config.name)
-        return DatabaseJob(self.config, self.secrets_dir)
+        self.logger.debug("Creating the database job of %s.", self.choice.name)
+        return DatabaseJob(self.choice, self.secrets_dir)

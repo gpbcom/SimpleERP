@@ -7,24 +7,31 @@ from typing import ClassVar, Dict, List, Optional, Tuple, Union
 
 # Third-party imports
 import sqlalchemy
-from sqlalchemy import ColumnElement, RowMapping, func
+from sqlalchemy import ColumnElement, func
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 # First-party imports
+from common_storage_lib.adapters.devops.request.feedback.comment import RequestCommentAdapter
+from common_storage_lib.adapters.devops.request.feedback.offer_choice import RequestOfferChoiceAdapter
+from common_storage_lib.adapters.devops.request.feedback.rating import RequestRatingAdapter
+from common_storage_lib.adapters.devops.request.notice.notice import RequestNoticeAdapter
+from common_storage_lib.adapters.devops.request.notice.webhook import RequestWebhookAdapter
+from common_storage_lib.adapters.devops.request.ticket.history import UserTicketHistoryAdapter
+from common_storage_lib.adapters.devops.request.ticket.ticket import UserTicketAdapter
+from common_storage_lib.tables.devops.request.feedback.comment import RequestCommentTable
+from common_storage_lib.tables.devops.request.feedback.offer_choice import RequestOfferChoiceTable
+from common_storage_lib.tables.devops.request.feedback.rating import RequestRatingTable
+from common_storage_lib.tables.devops.request.notice.notice import RequestNoticeTable
+from common_storage_lib.tables.devops.request.notice.webhook import RequestWebhookTable
+from common_storage_lib.tables.devops.request.submission.request import RequestTable
+from common_storage_lib.tables.devops.request.ticket.history import UserTicketHistoryTable
+from common_storage_lib.tables.devops.request.ticket.ticket import UserTicketTable
 from erp_devops.storage.bases.database import Database
 from erp_devops.storage.bases.sql import SqlRepository
 from erp_devops.storage.request.exceptions import (
     SERequestOfferChoiceAlreadyStoredError,
     SERequestStatusTicketMissingError,
 )
-from erp_devops.storage.tables.request.feedback.comment import RequestCommentTable
-from erp_devops.storage.tables.request.feedback.offer_choice import RequestOfferChoiceTable
-from erp_devops.storage.tables.request.feedback.rating import RequestRatingTable
-from erp_devops.storage.tables.request.notice.notice import RequestNoticeTable
-from erp_devops.storage.tables.request.notice.webhook import RequestWebhookTable
-from erp_devops.storage.tables.request.submission.request import RequestTable
-from erp_devops.storage.tables.request.ticket.history import UserTicketHistoryTable
-from erp_devops.storage.tables.request.ticket.ticket import UserTicketTable
 from erp_models.base.no_payload import NoPayload
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
@@ -35,10 +42,8 @@ from erp_models.records.request.enums import RequestKind, RequestState
 from erp_models.records.request.notice.enums import NoticeChannel, NoticeKind
 from erp_models.records.request.notice.notice import RequestNotice
 from erp_models.records.request.offer.choice import RequestOfferChoice
-from erp_models.records.request.offer.enums import OfferChoice
 from erp_models.records.request.rating import RequestRating
 from erp_models.records.request.status import RequestStatus
-from erp_models.records.request.webhook.enums import WebhookEvent
 from erp_models.records.request.webhook.webhook import RequestWebhook
 from erp_models.schema.requests.github.read.enums import ReadView
 from erp_models.schema.requests.request.intake.enums import IntakeRoute
@@ -80,141 +85,32 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
     # Internal Helpers Methods #
     ############################
 
-    def _current(
-        self,
-    ) -> sqlalchemy.Select[int, str, Optional[str], Optional[str], Optional[str], Optional[datetime]]:
-        """Build the statement that reads the current status of the requests that have one.
+    def _current(self) -> sqlalchemy.Select:
+        """Build the statement that reads the tickets that have a current status.
 
         Returns:
-            sqlalchemy.Select: The statement, whose columns are those ``_status_of`` reads.
+            sqlalchemy.Select: The statement, of whole ticket rows.
         """
-        return sqlalchemy.select(
-            UserTicketTable.number.label("request"),
-            UserTicketTable.status,
-            UserTicketTable.release,
-            UserTicketTable.reason,
-            UserTicketTable.title,
-            UserTicketTable.status_changed_at.label("changed_at"),
-        ).where(UserTicketTable.status_changed_at.is_not(None))
+        return sqlalchemy.select(UserTicketTable).where(UserTicketTable.status_changed_at.is_not(None))
 
-    def _history(self) -> sqlalchemy.Select[int, str, Optional[str], Optional[str], Optional[str], datetime]:
+    def _history(self) -> sqlalchemy.Select:
         """Build the statement that reads the history rows.
 
         Returns:
-            sqlalchemy.Select: The statement, whose columns are those ``_status_of`` reads.
+            sqlalchemy.Select: The statement, of whole history rows.
         """
-        return sqlalchemy.select(
-            UserTicketHistoryTable.ticket_number.label("request"),
-            UserTicketHistoryTable.status,
-            UserTicketHistoryTable.release,
-            UserTicketHistoryTable.reason,
-            UserTicketHistoryTable.title,
-            UserTicketHistoryTable.changed_at,
-        )
+        return sqlalchemy.select(UserTicketHistoryTable)
 
-    def _status_of(self, row: RowMapping) -> RequestStatus:
-        """Read one row as a status change.
+    def _status_of(self, row: UserTicketTable) -> RequestStatus:
+        """Read one ticket row as its current status.
 
         Args:
-            row (RowMapping): The row, with the columns of ``_current`` or ``_history``.
+            row (UserTicketTable): The ticket row, which has a status.
 
         Returns:
-            RequestStatus: The status change.
+            RequestStatus: The current status.
         """
-        return RequestStatus(
-            request=row["request"],
-            status=RequestState(row["status"]),
-            release=row["release"],
-            reason=row["reason"],
-            title=row["title"],
-            changed_at=row["changed_at"],
-        )
-
-    def _notice_of(self, row: RowMapping) -> RequestNotice:
-        """Read one row of the notices.
-
-        Args:
-            row (RowMapping): The row of ``request_notice``.
-
-        Returns:
-            RequestNotice: The notice.
-        """
-        return RequestNotice(
-            request=row["ticket_number"],
-            company=CompanyId(value=row["company_id"]),
-            reporter=row["reporter"],
-            channel=NoticeChannel(row["channel"]),
-            kind=NoticeKind(row["kind"]),
-            status=RequestState(row["status"]),
-            release=row["release"],
-            reason=row["reason"],
-            text=row["text"],
-            ai_disclosed=row["ai_disclosed"],
-            factory_link=row["factory_link"],
-            created_at=row["created_at"],
-        )
-
-    def _webhook_of(self, row: RowMapping) -> RequestWebhook:
-        """Read one row of the webhooks.
-
-        Args:
-            row (RowMapping): The row of ``request_webhook``.
-
-        Returns:
-            RequestWebhook: The webhook.
-        """
-        return RequestWebhook(
-            event=WebhookEvent(row["event"]),
-            request=row["ticket_number"],
-            company=CompanyId(value=row["company_id"]),
-            status=RequestState(row["status"]),
-            release=row["release"],
-            reason=row["reason"],
-            occurred_at=row["occurred_at"],
-        )
-
-    def _notice_values(self, notice: RequestNotice) -> Dict[str, Union[int, str, bool, datetime, None]]:
-        """Give the column values of a notice.
-
-        Args:
-            notice (RequestNotice): The notice.
-
-        Returns:
-            Dict[str, Union[int, str, bool, datetime, None]]: The value of each column but the identifier.
-        """
-        return {
-            "ticket_number": notice.request,
-            "company_id": notice.company.value,
-            "reporter": notice.reporter,
-            "channel": notice.channel.value,
-            "kind": notice.kind.value,
-            "status": notice.status.value,
-            "release": notice.release,
-            "reason": notice.reason,
-            "text": notice.text,
-            "ai_disclosed": notice.ai_disclosed,
-            "factory_link": notice.factory_link,
-            "created_at": notice.created_at,
-        }
-
-    def _webhook_values(self, webhook: RequestWebhook) -> Dict[str, Union[int, str, bool, datetime, None]]:
-        """Give the column values of a webhook.
-
-        Args:
-            webhook (RequestWebhook): The webhook.
-
-        Returns:
-            Dict[str, Union[int, str, bool, datetime, None]]: The value of each column but the identifier.
-        """
-        return {
-            "ticket_number": webhook.request,
-            "company_id": webhook.company.value,
-            "event": webhook.event.value,
-            "status": webhook.status.value,
-            "release": webhook.release,
-            "reason": webhook.reason,
-            "occurred_at": webhook.occurred_at,
-        }
+        return UserTicketAdapter(github_id=row.github_id).to_model([row])
 
     def _status_expression(self) -> ColumnElement[str]:
         """Give the status of a submission, ``received`` while its ticket has no status.
@@ -279,15 +175,8 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             if locked is None:
                 self.logger.error("Request %d has no ticket row.", payload.request)
                 raise SERequestStatusTicketMissingError(f"Request {payload.request} has no ticket row.")
-            values: Dict[str, Union[int, str, bool, datetime, None]] = {
-                "status": payload.status.value,
-                "release": payload.release,
-                "reason": payload.reason,
-                "status_changed_at": payload.changed_at,
-            }
-            if payload.title is not None:
-                values["title"] = payload.title
-            await self._run(
+            entry = UserTicketHistoryAdapter().to_rows(payload)[0]
+            statement = (
                 sqlalchemy.update(UserTicketTable)
                 .where(
                     UserTicketTable.number == payload.request,
@@ -296,18 +185,17 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
                         UserTicketTable.status_changed_at <= payload.changed_at,
                     ),
                 )
-                .values(**values)
-            )
-            await self._run(
-                sqlalchemy.insert(UserTicketHistoryTable).values(
-                    ticket_number=payload.request,
+                .values(
                     status=payload.status.value,
                     release=payload.release,
                     reason=payload.reason,
-                    title=payload.title,
-                    changed_at=payload.changed_at,
+                    status_changed_at=payload.changed_at,
                 )
             )
+            if payload.title is not None:
+                statement = statement.values(title=payload.title)
+            await self._run(statement)
+            await self._add([entry])
         self.logger.info("Created a status change for request %d.", payload.request)
         return payload
 
@@ -321,8 +209,8 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             Optional[RequestStatus]: The current status, or ``None`` until the first change.
         """
         self.logger.info("Start reading the status of request %d.", key)
-        row = await self._one(self._current().where(UserTicketTable.number == key))
-        return self._status_of(row) if row is not None else None
+        rows = await self._records(UserTicketTable, self._current().where(UserTicketTable.number == key))
+        return self._status_of(rows[0]) if rows else None
 
     async def read_for_update(self, key: int) -> Optional[RequestStatus]:
         """Find the current status of a request and lock its row until the transaction ends.
@@ -334,8 +222,10 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             Optional[RequestStatus]: The current status, or ``None`` until the first change.
         """
         self.logger.info("Start reading the status of request %d for update.", key)
-        row = await self._one(self._current().where(UserTicketTable.number == key).with_for_update())
-        return self._status_of(row) if row is not None else None
+        rows = await self._records(
+            UserTicketTable, self._current().where(UserTicketTable.number == key).with_for_update()
+        )
+        return self._status_of(rows[0]) if rows else None
 
     async def update(self, key: int, change: NoPayload) -> RequestStatus:
         """Refuse the change of a status: a new change is created instead.
@@ -378,13 +268,14 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             - Rows of one parent: the changes of one request, which grow by one for each status it takes.
         """
         self.logger.info("Start listing the status changes of request %d.", query)
-        rows = await self._all(
+        rows = await self._records(
+            UserTicketHistoryTable,
             self._history()
             .where(UserTicketHistoryTable.ticket_number == query)
-            .order_by(UserTicketHistoryTable.changed_at, UserTicketHistoryTable.id)
+            .order_by(UserTicketHistoryTable.changed_at, UserTicketHistoryTable.id),
         )
         self.logger.debug("Found %d status changes for request %d.", len(rows), query)
-        return [self._status_of(row) for row in rows]
+        return [UserTicketHistoryAdapter().to_model([row]) for row in rows]
 
     async def list_planned(self, release: str, after: int, limit: int) -> List[RequestStatus]:
         """List the requests planned for a release, by number.
@@ -398,7 +289,8 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             List[RequestStatus]: The current status of the requests, empty when there are none.
         """
         self.logger.info("Start listing the requests planned for a release above request %d.", after)
-        rows = await self._all(
+        rows = await self._records(
+            UserTicketTable,
             self._current()
             .where(
                 UserTicketTable.status == RequestState.PLANNED.value,
@@ -406,7 +298,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
                 UserTicketTable.number > after,
             )
             .order_by(UserTicketTable.number)
-            .limit(limit)
+            .limit(limit),
         )
         self.logger.debug("Found %d planned requests.", len(rows))
         return [self._status_of(row) for row in rows]
@@ -422,12 +314,13 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             List[RequestStatus]: The current status of the requests, empty when there are none.
         """
         self.logger.info("Start listing the declined requests from %d.", offset)
-        rows = await self._all(
+        rows = await self._records(
+            UserTicketTable,
             self._current()
             .where(UserTicketTable.status == RequestState.DECLINED.value)
             .order_by(UserTicketTable.status_changed_at.desc(), UserTicketTable.number)
             .offset(offset)
-            .limit(limit)
+            .limit(limit),
         )
         self.logger.debug("Found %d declined requests.", len(rows))
         return [self._status_of(row) for row in rows]
@@ -528,7 +421,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             RequestNotice: The notice kept.
         """
         self.logger.info("Start creating a notice for request %d.", payload.request)
-        await self._run(sqlalchemy.insert(RequestNoticeTable).values(**self._notice_values(payload)))
+        await self._add(RequestNoticeAdapter().to_rows(payload))
         self.logger.info("Created a %s notice for request %d.", payload.kind.value, payload.request)
         return payload
 
@@ -543,7 +436,8 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         """
         self.logger.info("Start creating %d notices.", len(notices))
         if notices:
-            await self._run(sqlalchemy.insert(RequestNoticeTable).values([self._notice_values(n) for n in notices]))
+            adapter = RequestNoticeAdapter()
+            await self._add([row for notice in notices for row in adapter.to_rows(notice)])
         self.logger.info("Created %d notices.", len(notices))
         return notices
 
@@ -562,15 +456,16 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             List[RequestNotice]: The notices of the page, empty when there are none.
         """
         self.logger.info("Start listing the notices of one company on the %s channel from %d.", channel.value, offset)
-        rows = await self._all(
+        rows = await self._records(
+            RequestNoticeTable,
             sqlalchemy.select(RequestNoticeTable)
             .where(RequestNoticeTable.company_id == company.value, RequestNoticeTable.channel == channel.value)
             .order_by(RequestNoticeTable.created_at.desc(), RequestNoticeTable.id.desc())
             .offset(offset)
-            .limit(limit)
+            .limit(limit),
         )
         self.logger.debug("Found %d notices on the %s channel.", len(rows), channel.value)
-        return [self._notice_of(row) for row in rows]
+        return [RequestNoticeAdapter().to_model([row]) for row in rows]
 
     async def read_notice_count(self, company: CompanyId, channel: NoticeChannel) -> int:
         """Count the notices of one company on one channel.
@@ -601,7 +496,8 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             Optional[RequestNotice]: The newest app notice of the offer kind, or ``None`` when there is none.
         """
         self.logger.info("Start reading the offer notice of request %d.", request)
-        row = await self._one(
+        rows = await self._records(
+            RequestNoticeTable,
             sqlalchemy.select(RequestNoticeTable)
             .where(
                 RequestNoticeTable.ticket_number == request,
@@ -610,9 +506,9 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
                 RequestNoticeTable.kind == NoticeKind.FACTORY_OFFER.value,
             )
             .order_by(RequestNoticeTable.created_at.desc(), RequestNoticeTable.id.desc())
-            .limit(1)
+            .limit(1),
         )
-        return self._notice_of(row) if row is not None else None
+        return RequestNoticeAdapter().to_model([rows[0]]) if rows else None
 
     async def create_webhook(self, payload: RequestWebhook) -> RequestWebhook:
         """Store one webhook.
@@ -624,7 +520,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             RequestWebhook: The webhook kept.
         """
         self.logger.info("Start creating a webhook for request %d.", payload.request)
-        await self._run(sqlalchemy.insert(RequestWebhookTable).values(**self._webhook_values(payload)))
+        await self._add(RequestWebhookAdapter().to_rows(payload))
         self.logger.info("Created a webhook for request %d.", payload.request)
         return payload
 
@@ -639,7 +535,8 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         """
         self.logger.info("Start creating %d webhooks.", len(webhooks))
         if webhooks:
-            await self._run(sqlalchemy.insert(RequestWebhookTable).values([self._webhook_values(w) for w in webhooks]))
+            adapter = RequestWebhookAdapter()
+            await self._add([row for webhook in webhooks for row in adapter.to_rows(webhook)])
         self.logger.info("Created %d webhooks.", len(webhooks))
         return webhooks
 
@@ -656,13 +553,14 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             - Rows of one parent: the webhooks of one request, which grow by one for each status it takes.
         """
         self.logger.info("Start listing the webhooks of request %d.", request)
-        rows = await self._all(
+        rows = await self._records(
+            RequestWebhookTable,
             sqlalchemy.select(RequestWebhookTable)
             .where(RequestWebhookTable.ticket_number == request)
-            .order_by(RequestWebhookTable.occurred_at, RequestWebhookTable.id)
+            .order_by(RequestWebhookTable.occurred_at, RequestWebhookTable.id),
         )
         self.logger.debug("Found %d webhooks for request %d.", len(rows), request)
-        return [self._webhook_of(row) for row in rows]
+        return [RequestWebhookAdapter().to_model([row]) for row in rows]
 
     async def create_comment(self, payload: RequestComment) -> RequestComment:
         """Store one comment.
@@ -674,14 +572,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             RequestComment: The record kept.
         """
         self.logger.info("Start creating a comment for request %d.", payload.request)
-        await self._run(
-            sqlalchemy.insert(RequestCommentTable).values(
-                ticket_number=payload.request,
-                company_id=payload.company.value,
-                text=payload.text,
-                created_at=payload.created_at,
-            )
-        )
+        await self._add(RequestCommentAdapter().to_rows(payload))
         self.logger.info("Created a comment for request %d.", payload.request)
         return payload
 
@@ -699,21 +590,14 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             - Rows of one parent: the comments of one company on one request, which only people write.
         """
         self.logger.info("Start listing the comments of request %d.", request)
-        rows = await self._all(
+        rows = await self._records(
+            RequestCommentTable,
             sqlalchemy.select(RequestCommentTable)
             .where(RequestCommentTable.ticket_number == request, RequestCommentTable.company_id == company.value)
-            .order_by(RequestCommentTable.created_at, RequestCommentTable.id)
+            .order_by(RequestCommentTable.created_at, RequestCommentTable.id),
         )
         self.logger.debug("Found %d comments for request %d.", len(rows), request)
-        return [
-            RequestComment(
-                request=row["ticket_number"],
-                company=CompanyId(value=row["company_id"]),
-                text=row["text"],
-                created_at=row["created_at"],
-            )
-            for row in rows
-        ]
+        return [RequestCommentAdapter().to_model([row]) for row in rows]
 
     async def create_rating(self, payload: RequestRating) -> RequestRating:
         """Store one rating, which replaces the one the company gave before.
@@ -725,12 +609,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             RequestRating: The record kept.
         """
         self.logger.info("Start creating a rating for request %d.", payload.request)
-        statement = pg_insert(RequestRatingTable).values(
-            ticket_number=payload.request,
-            company_id=payload.company.value,
-            rating=payload.rating,
-            rated_at=payload.rated_at,
-        )
+        statement = pg_insert(RequestRatingTable).values(self._values_of(RequestRatingAdapter().to_rows(payload)[0]))
         await self._run(
             statement.on_conflict_do_update(
                 index_elements=[RequestRatingTable.ticket_number, RequestRatingTable.company_id],
@@ -751,19 +630,13 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             Optional[RequestRating]: The rating, or ``None`` when there is none.
         """
         self.logger.info("Start reading the rating of request %d.", request)
-        row = await self._one(
+        rows = await self._records(
+            RequestRatingTable,
             sqlalchemy.select(RequestRatingTable).where(
                 RequestRatingTable.ticket_number == request, RequestRatingTable.company_id == company.value
-            )
+            ),
         )
-        if row is None:
-            return None
-        return RequestRating(
-            request=row["ticket_number"],
-            company=CompanyId(value=row["company_id"]),
-            rating=row["rating"],
-            rated_at=row["rated_at"],
-        )
+        return RequestRatingAdapter().to_model([rows[0]]) if rows else None
 
     async def create_offer_choice(self, payload: RequestOfferChoice) -> RequestOfferChoice:
         """Store the offer choice of a company, once.
@@ -780,12 +653,7 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
         self.logger.info("Start creating an offer choice for request %d.", payload.request)
         stored = await self._one(
             pg_insert(RequestOfferChoiceTable)
-            .values(
-                ticket_number=payload.request,
-                company_id=payload.company.value,
-                choice=payload.choice.value,
-                chosen_at=payload.chosen_at,
-            )
+            .values(self._values_of(RequestOfferChoiceAdapter().to_rows(payload)[0]))
             .on_conflict_do_nothing()
             .returning(RequestOfferChoiceTable.ticket_number)
         )
@@ -806,16 +674,10 @@ class RequestStatusRepository(SqlRepository[RequestStatus, int, RequestStatus, N
             Optional[RequestOfferChoice]: The choice, or ``None`` when there is none.
         """
         self.logger.info("Start reading the offer choice of request %d.", request)
-        row = await self._one(
+        rows = await self._records(
+            RequestOfferChoiceTable,
             sqlalchemy.select(RequestOfferChoiceTable).where(
                 RequestOfferChoiceTable.ticket_number == request, RequestOfferChoiceTable.company_id == company.value
-            )
+            ),
         )
-        if row is None:
-            return None
-        return RequestOfferChoice(
-            request=row["ticket_number"],
-            company=CompanyId(value=row["company_id"]),
-            choice=OfferChoice(row["choice"]),
-            chosen_at=row["chosen_at"],
-        )
+        return RequestOfferChoiceAdapter().to_model([rows[0]]) if rows else None

@@ -5,6 +5,7 @@ from typing import AsyncIterator, Iterator, List
 
 import pytest
 
+from common_storage_lib.database.settings import DatabaseSettings
 from erp_devops.service.copy.masker import Masker
 from erp_devops.service.platform.utils.guard import HealthDataGuard
 from erp_devops.storage.bases.database import Database
@@ -12,6 +13,7 @@ from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
 from erp_models.catalogs.copy.masking.catalog import MaskingCatalog
 from erp_models.configuration.platform.database import DatabaseConfig
+from erp_models.configuration.platform.database_choice import DatabaseChoice
 from tests.support.postgres.postgres_server import PostgresServer
 from tests.support.postgres.source_loader import SourceLoader
 from tests.support.postgres.statement_counter import StatementCounter
@@ -101,6 +103,66 @@ def blank_database_config(postgres_server: PostgresServer) -> Iterator[DatabaseC
 
 
 @pytest.fixture
+def database_settings(
+    postgres_server: PostgresServer, database_config: DatabaseConfig, tmp_path: Path
+) -> DatabaseSettings:
+    """Write a ``databases.yaml`` in ``tmp_path`` that declares the migrated database of the test.
+
+    Args:
+        postgres_server (PostgresServer): The server that holds the database.
+        database_config (DatabaseConfig): The migrated database of the test.
+        tmp_path (Path): The folder of the test.
+
+    Returns:
+        DatabaseSettings: The settings read from that file.
+    """
+    return DatabaseSettings(postgres_server.write_settings(tmp_path / "databases.yaml", database_config.name))
+
+
+@pytest.fixture
+def blank_database_settings(
+    postgres_server: PostgresServer, blank_database_config: DatabaseConfig, tmp_path: Path
+) -> DatabaseSettings:
+    """Write a ``databases.yaml`` in ``tmp_path`` that declares the blank database of the test.
+
+    Args:
+        postgres_server (PostgresServer): The server that holds the database.
+        blank_database_config (DatabaseConfig): The blank database of the test.
+        tmp_path (Path): The folder of the test.
+
+    Returns:
+        DatabaseSettings: The settings read from that file.
+    """
+    return DatabaseSettings(postgres_server.write_settings(tmp_path / "databases.yaml", blank_database_config.name))
+
+
+@pytest.fixture
+def database_choice(database_config: DatabaseConfig) -> DatabaseChoice:
+    """Name the migrated database of the test, as ``conf/app.yaml`` does.
+
+    Args:
+        database_config (DatabaseConfig): The migrated database of the test.
+
+    Returns:
+        DatabaseChoice: The choice that names it.
+    """
+    return DatabaseChoice(name=database_config.name)
+
+
+@pytest.fixture
+def blank_database_choice(blank_database_config: DatabaseConfig) -> DatabaseChoice:
+    """Name the blank database of the test, as ``conf/app.yaml`` does.
+
+    Args:
+        blank_database_config (DatabaseConfig): The blank database of the test.
+
+    Returns:
+        DatabaseChoice: The choice that names it.
+    """
+    return DatabaseChoice(name=blank_database_config.name)
+
+
+@pytest.fixture
 async def database(database_config: DatabaseConfig, secrets_dir: Path) -> AsyncIterator[Database]:
     """Return the database of the test, open with the service user, migrated and empty.
 
@@ -172,21 +234,19 @@ def copies(database: Database) -> CopyRepository:
 
 
 @pytest.fixture
-def sources(
-    postgres_server: PostgresServer, database_config: DatabaseConfig, database: Database
-) -> CompanySourceRepository:
-    """Load the three seeded companies with the loader's user, then return the repository that reads them.
+async def sources(database_config: DatabaseConfig, secrets_dir: Path, database: Database) -> CompanySourceRepository:
+    """Load the three seeded companies with the loader's adapter and user, then return the repository that reads them.
 
     Args:
-        postgres_server (PostgresServer): The server that holds the database.
         database_config (DatabaseConfig): The database of the test.
+        secrets_dir (Path): The folder of the password files.
         database (Database): The open database of the test.
 
     Returns:
         CompanySourceRepository: The repository of the company sources.
     """
     fixtures = Path(__file__).resolve().parent / "fixtures" / "companies"
-    SourceLoader(postgres_server, database_config.name).load(
+    await SourceLoader(database_config, secrets_dir).load(
         [fixtures / "seeded-company.json", fixtures / "health-practice.json", fixtures / "unknown-sectors.json"]
     )
     return CompanySourceRepository(database)

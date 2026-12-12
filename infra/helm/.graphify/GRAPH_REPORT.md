@@ -1,7 +1,7 @@
 # Graph Report - helm
 
 ## Corpus Check
-- 30 files · ~3,847 words
+- 30 files · ~3,860 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary

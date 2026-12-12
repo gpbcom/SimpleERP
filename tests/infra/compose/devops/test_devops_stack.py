@@ -48,7 +48,14 @@ class TestDevopsStack:
         """Check that the database service uses the PostgreSQL image of the ``server`` profile."""
         assert self.SERVICES["devops-database"]["image"] == services(COMPOSE, "server")["postgres"]["image"]
 
-    def test_the_service_gets_the_database_variables_of_the_chart(self) -> None:
+    def test_the_service_names_only_its_database_host_and_name(self) -> None:
+        """Check that the environment of the service sets only the host and the name of its database."""
+        assert self.SERVICES["devops"]["environment"] == {
+            "ERP__DATABASE__HOST": "devops-database",
+            "ERP__DATABASE__NAME": "devops",
+        }
+
+    def test_the_service_environment_is_the_one_of_the_chart_with_the_compose_host(self) -> None:
         """Check that the environment of the service is the one of the chart, with the host of the Compose database."""
         chart = self.chart_env(self.CHART.service_container(self.CHART.render()))
         chart["ERP__DATABASE__HOST"] = "devops-database"
