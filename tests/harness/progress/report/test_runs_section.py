@@ -4,10 +4,13 @@ from __future__ import annotations
 import json
 import os
 import re
+import signal
+import subprocess
+import sys
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, Iterator, List, Optional
 
 # Third-party imports
 import pytest
@@ -197,8 +200,99 @@ class TestRunsSection:
         assert "| ⚠️ | T9.01 K01 implementer |" in text
         assert "- ⚠️ T9.01 K01 implementer: returned 5 min ago, its result not recorded by the workflow" in text
 
+    @pytest.mark.parametrize(
+        ("hook_in", "checks_in", "spared"),
+        [("worktree", None, True), ("elsewhere", "worktree", True), ("other", None, False)],
+        ids=[
+            "T1.57, the hook waits in the agent's worktree",
+            "T1.57, the hook's checks run in the agent's worktree",
+            "the hook of another agent's worktree",
+        ],
+    )
+    def test_an_agent_whose_check_hook_still_runs_shows_its_checks_not_a_warning(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        hooks: List[subprocess.Popen[bytes]],
+        hook_in: str,
+        checks_in: Optional[str],
+        spared: bool,
+    ) -> None:
+        """Check that a returned agent whose ``check_touched`` hook (TKT-13) runs in its worktree is no alarm (L-95)."""
+        main = a_repository(tmp_path, monkeypatch)
+        running_ticket(main, ["K01"], [])
+        run = a_ticket_run(tmp_path / "config", main, [started("a1", "K01 implementer", "Waves")])
+        folders = {name: tmp_path / name for name in ("worktree", "elsewhere", "other")}
+        for folder in folders.values():
+            folder.mkdir()
+        meta = {"model": "claude-haiku-5", "worktreePath": str(folders["worktree"])}
+        (run / "agent-a1.meta.json").write_text(json.dumps(meta), encoding="utf-8")
+        returned_minutes_ago(run / "agent-a1.jsonl", 5)
+        hooks.append(a_check_hook(tmp_path, folders[hook_in], folders[checks_in] if checks_in else None))
+        text = section_text(main, tmp_path / "config")
+        assert ("| 🔄 | T9.01 K01 implementer |" in text) is spared
+        assert ("its check hook (TKT-13) still runs its checks in its worktree" in text) is spared
+        assert ("| ⚠️ | T9.01 K01 implementer |" in text) is not spared
+        assert ("- ⚠️ T9.01 K01 implementer" in text) is not spared
+
 
 RETURNED = "Structured output provided successfully"
+HOOK = """import pathlib, subprocess, sys, time
+if len(sys.argv) > 2:
+    subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"], cwd=sys.argv[2])
+pathlib.Path(sys.argv[1]).write_text("ready", encoding="utf-8")
+time.sleep(120)
+"""
+
+
+@pytest.fixture
+def hooks() -> Iterator[List[subprocess.Popen[bytes]]]:
+    """Yield the list of the check hooks a test starts, and kill each with its children at the end.
+
+    Yields:
+        List[subprocess.Popen[bytes]]: The hooks started.
+    """
+    started_hooks: List[subprocess.Popen[bytes]] = []
+    yield started_hooks
+    for hook in started_hooks:
+        os.killpg(hook.pid, signal.SIGKILL)
+        hook.wait()
+
+
+def returned_minutes_ago(transcript: Path, minutes: int) -> None:
+    """End an agent's transcript on its structured result, written ``minutes`` ago.
+
+    Args:
+        transcript (Path): The agent's transcript.
+        minutes (int): How long ago it returned.
+    """
+    last = {"type": "user", "message": {"content": [{"type": "tool_result", "content": RETURNED}]}}
+    transcript.write_text(json.dumps(last) + "\n", encoding="utf-8")
+    moment = time.time() - minutes * 60
+    os.utime(transcript, (moment, moment))
+
+
+def a_check_hook(base: Path, cwd: Path, checks: Optional[Path]) -> subprocess.Popen[bytes]:
+    """Start a real ``check_touched.py`` that sleeps in ``cwd``, its checks in ``checks``, and wait until it is ready.
+
+    Args:
+        base (Path): The test's folder.
+        cwd (Path): The hook's working folder.
+        checks (Optional[Path]): The working folder of a check the hook starts, none without.
+
+    Returns:
+        subprocess.Popen[bytes]: The hook, leader of its own process group.
+    """
+    script = base / "hooks" / "check_touched.py"
+    script.parent.mkdir(exist_ok=True)
+    script.write_text(HOOK, encoding="utf-8")
+    ready = base / "hook-ready"
+    command = [sys.executable, str(script), str(ready), *([str(checks)] if checks else [])]
+    hook = subprocess.Popen(command, cwd=cwd, start_new_session=True)
+    deadline = time.time() + 20
+    while not ready.exists() and time.time() < deadline:
+        time.sleep(0.05)
+    return hook
 
 
 def blocked_by(*files: str) -> JsonTypes.Object:

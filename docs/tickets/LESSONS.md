@@ -94,6 +94,8 @@ happened, so that each problem is closed once and never met twice
 | [L-92](#l-92) | 2026-12-11 | A blocker's brace path or missing path stopped a ticket run for a plan change | 🟢 Closed |
 | [L-93](#l-93) | 2026-12-11 | The verifier routed 6 failures of a cut verdict, and checks.py kept 10 files per check | 🟢 Closed |
 | [L-94](#l-94) | 2026-12-11 | A task whose brief changed after its integration was never run again | 🟢 Closed |
+| [L-95](#l-95) | 2026-12-12 | A worker whose check hook still ran was reported stuck | 🟢 Closed |
+| [L-96](#l-96) | 2026-12-12 | A ticket re-run while it awaited its code review was counted as waiting for the person | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -1126,3 +1128,34 @@ happened, so that each problem is closed once and never met twice
   does its work again; ticket_tree.py reopen takes out by hand a task integrated before its print.
 - **Test:** `tests/harness/ticket_tree/brief_changes/test_changed_briefs.py`
 - **Rule:** [TKT-11](../../.claude/rules/tickets.md#tkt-11)
+
+### <a id="l-95"></a>L-95: A worker whose check hook still ran was reported stuck
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.57
+- **What happened:** While the SubagentStop hook check_touched.py (TKT-13) ran pytest backend/devops/tests in a fixer's
+  worktree for 5 to 6 minutes, the watch showed '⚠️ FIX-K17+K19+K20 implementer (fix): returned 5 min ago, its result
+  not recorded by the workflow: the run may be stuck' and 'held: 1 alarms'. The fixer was not stuck: its result was
+  recorded once the hook ended.
+- **Cause:** RunReader raised ⚠️ (L-88) for every agent whose transcript ended on its structured result 3 minutes before
+  the journal recorded it, but Claude Code writes that row before it runs the SubagentStop hook and hands the result to
+  the workflow only once the hook ends, so a hook still checking looked like a lost result.
+- **Fix:** CheckHooks reads /proc for a live check_touched.py, or a process it started, working in the worktree the
+  agent's meta file names (worktreePath, now in AgentStats); RunReader then keeps the agent 🔄 with '🧪 returned N min
+  ago, its check hook (TKT-13) still runs its checks in its worktree', and no alarm; without such a hook the ⚠️ stays.
+- **Test:** `tests/harness/progress/report/test_runs_section.py`
+- **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)
+
+### <a id="l-96"></a>L-96: A ticket re-run while it awaited its code review was counted as waiting for the person
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.57
+- **What happened:** T1.57's PLAN.md still said '**Push:** 🟡 Awaiting code review' from an earlier run while a new
+  ticket-run re-ran its reopened tasks: the 🧭 Milestone counted it '🔍 awaits your code review 1 · running 0' and listed
+  it under '✋ Waiting for the person', while 👥 Live runs showed its run.
+- **Cause:** TicketGroups.rows read the push line before asking whether the ticket's run was live, so the code_review
+  state of the earlier run hid the live run.
+- **Fix:** rows takes an open ticket whose run is live as running first; the push line makes it code_review only while
+  no run of it is live.
+- **Test:** `tests/harness/tickets/test_groups.py`
+- **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)

@@ -212,6 +212,10 @@ class TicketGroups:
             - **An open ticket whose ``ticket-run`` is not live is stopped, not running** (L-70): on 2026-12-04 T1.46's
               run stopped at its last verifier round, and every report said "🔄 running" for the 20 minutes the
               person was deciding, beside "💤 no workflow run is live".
+            - **A live run wins over the push line an earlier run left** (L-96): a ticket re-run while its ``PLAN.md``
+              still says ``**Push:** 🟡 Awaiting code review`` is ``running``. On 2026-12-12 T1.57 re-ran its
+              reopened tasks, and the milestone counted it "🔍 awaits your code review" and listed it "waiting for the
+              person", beside its run in 👥 Live runs.
             - **A ticket planned again is ``planning``, not ``approved``, while its ``ticket-plan`` run is live**
               (L-86): the run rewrites ``PLAN.md`` only at its Write step, so the old approved plan was read. T1.29
               showed "✅ approved" while it was planned again, and ``watch`` ended, every ticket "waiting for the
@@ -237,10 +241,12 @@ class TicketGroups:
                 state = "merged"
             elif ticket in finished:
                 state = "review"
+            elif ticket in running and ticket in live:
+                state = "running"
             elif ticket in running and rule.plans.plan_state(main, ticket) == "code_review":
                 state = "code_review"
             elif ticket in running:
-                state = "running" if ticket in live else "stopped"
+                state = "stopped"
             elif ticket in starting:
                 state = "running"
             else:

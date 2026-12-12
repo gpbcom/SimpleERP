@@ -662,6 +662,16 @@
         "kind": "test",
         "path": "tests/harness/progress/report/test_runs_section.py",
         "what": "the report shows a ⛔ deadlocked line for tasks that block each other, and ⚠️ for an agent whose transcript ended on its result that the journal has not recorded (L-88)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/report/test_runs_section.py",
+        "what": "an agent that returned while its check_touched hook (TKT-13), or a process it started, still works in its worktree stays 🔄 with its 🧪 checks running and raises no ⚠️ alarm, which a hook of another worktree does not spare (L-95)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/test_groups.py",
+        "what": "a ticket whose PLAN.md still awaits the code review from an earlier run counts as 🔄 running, not 🔍 nor waiting for the person, while a new run of it is live (L-96)"
       }
     ],
     "TKT-10": [

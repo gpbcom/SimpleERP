@@ -55,7 +55,7 @@ or a table row, so that Markdown never runs two lines into one.
 | Header | `# 📋 <milestone> report · 🕒 HH:MM` | The references, or the phase of the run's ticket |
 | 🧭 Milestone | 🏁 bar of the tickets done of the group, done/total, left | `TicketGroups.members` (every ticket, done ones included) and `resolve` (the ones left) |
 | | 🗺️ the tickets of the roadmap's phase that the board does not hold under it (added to the ticket graph after `board.py bootstrap`), so not counted | `TicketGroups.off_board` and the ticket graph |
-| | 📊 counts: 🔄 running · ⏸️ stopped, waits for you (open, its run not live) · 🔍 awaits your code review · 👀 in review (PR in CI) · ✅ approved · 📝 plan awaits approval · 🛠️ plan being written · ⬜ no plan | `TicketGroups.rows`, the one answer of `resolve`, `next` and `watch` |
+| | 📊 counts: 🔄 running (a live run wins over a push line awaiting the code review, L-96) · ⏸️ stopped, waits for you (open, its run not live) · 🔍 awaits your code review · 👀 in review (PR in CI) · ✅ approved · 📝 plan awaits approval · 🛠️ plan being written · ⬜ no plan | `TicketGroups.rows`, the one answer of `resolve`, `next` and `watch` |
 | | One line per ticket not approved nor done: its title, 🧩 plan tasks integrated and 📄 files for a running or stopped one, its pull request and checks for one in review, ⛓️ what it waits for, 🗂️ its areas | The rows, `PLAN.md`, the ticket's state, `gh` |
 | | `▶️ CAN START <ID>`, one per ticket that may start (`/issue-run` starts a run on each), or `▶️ nothing may start now` | The rows |
 | | 📊 weekly usage, only when `ERP_USAGE_CACHE` is set | The file it names |
@@ -80,7 +80,10 @@ Bars have ten cells: 🟦 in progress, 🟩 complete (only at 100 %), ▫️ lef
 🔄 working, ⛔ blocked by another task's file (TKT-19, its `blocked_by` reasons first in its result), ❌ lost when its
 run ended without it, ⚠️ returned (its transcript ends on its structured result) but not recorded by the workflow for
 3 minutes. Under the agents count, a `⛔ deadlocked: K12 ⇄ K42 ...` line names the tasks that block each other, each
-waiting on a file of the other, and a `⚠️ <agent>: returned N min ago ...` line each agent not recorded (L-88).
+waiting on a file of the other, and a `⚠️ <agent>: returned N min ago ...` line each agent not recorded (L-88). An
+agent that returned while its check hook `check_touched.py` (TKT-13), or a process it started, still works in the
+worktree its meta file names stays 🔄 with `🧪 returned N min ago, its check hook (TKT-13) still runs its checks in its
+worktree ...`, and no ⚠️ line: Claude Code hands its result to the workflow once the hook ends (L-95).
 Models: 🟢 haiku, 🔵 sonnet, 🟣 opus, 🟠 fable, ⚪ other.
 
 ## The rules of the bars and the runs
@@ -194,5 +197,6 @@ area lock, a pull request, the usage file set):
 | [`report/sections/`](../../.claude/scripts/erp_harness/reports/progress/report/sections/) | One class per source: `MilestoneSection` (sections 1 and 2), `RunsSection`, `WorktreesSection`, `MachineSection`, `RunningForSection` |
 | [`live/run_reader.py`](../../.claude/scripts/erp_harness/reports/progress/live/run_reader.py) | `RunReader`: a run's phases, agents and tokens, as data |
 | [`live/blocked_cycles.py`](../../.claude/scripts/erp_harness/reports/progress/live/blocked_cycles.py) | `BlockedCycles`: the tasks of a run that block each other, from the plan's files (L-88) |
+| [`live/check_hooks.py`](../../.claude/scripts/erp_harness/reports/progress/live/check_hooks.py) | `CheckHooks`: whether a check hook (TKT-13), or a process it started, works in an agent's worktree, from `/proc` (L-95) |
 | [`models/report/`](../../.claude/scripts/erp_harness/reports/progress/models/report/) | `GroupFacts`, `LiveRun`, `RunAgent`, `ProgressSnapshot` |
 | [`tests/harness/progress/report/`](../../tests/harness/progress/report/) | The tests of the format, on a fixture repository, journals and a `gh` of the test on `PATH` |

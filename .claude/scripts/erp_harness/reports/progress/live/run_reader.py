@@ -10,6 +10,7 @@ from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.models.json_types import JsonTypes
+from erp_harness.reports.progress.live.check_hooks import CheckHooks
 from erp_harness.reports.progress.models.journal_agent import JournalAgent
 from erp_harness.reports.progress.models.report.live_run import LiveRun
 from erp_harness.reports.progress.models.report.run_agent import RunAgent
@@ -35,10 +36,12 @@ class RunReader:
         RETURNED_MARK (str): What the last row of an agent's transcript holds once it gave its structured result.
         UNRECORDED_S (int): The seconds after that row before a result the journal lacks shows ⚠️ (L-88).
         TAIL_BYTES (int): The bytes read at the end of a transcript to find that row.
+        HOOK_RESULT (str): The result shown for an agent that returned while its check hook still runs (L-95).
         paths (ProgressPaths): Finds the run's workflow script.
         reader (TranscriptReader): Reads the journal and the transcripts.
         formatter (ProgressFormat): Writes the models and the results.
         agents (AgentFile): Reads each kind of agent's turn limit.
+        hooks (CheckHooks): Finds the check hook (TKT-13) still running in an agent's worktree.
         logger (Logger): Logger instance.
 
     Notes:
@@ -54,6 +57,11 @@ class RunReader:
         - **An agent that returned but that its workflow has not recorded shows ⚠️** (L-88): on T1.53 (2026-12-10)
           K42's transcript ended with its blocked result at 22:18, the journal still said it worked at 22:23, and the
           report showed it 🔄 working until the person looked.
+        - **An agent whose check hook still runs stays 🔄, with no ⚠️** (L-95): Claude Code hands the result to the
+          workflow only once the ``SubagentStop`` hook ``check_touched.py`` (TKT-13) ends, 5 to 6 minutes of
+          ``pytest`` in the agent's worktree on T1.57 (2026-12-12), and the report raised "the run may be stuck" for
+          each fixer meanwhile. A live hook, or a process it started, working in the worktree its meta file names
+          (``CheckHooks``) tells that case apart from a result the workflow lost.
         - It reads only the run's own files (its journal, its agents' transcripts and meta files) and never a session's
         transcript, so the report shows what each agent did without reading what it said.
     """
@@ -70,6 +78,10 @@ class RunReader:
     RETURNED_MARK: ClassVar[str] = "Structured output provided successfully"
     UNRECORDED_S: ClassVar[int] = 3 * 60
     TAIL_BYTES: ClassVar[int] = 4096
+    HOOK_RESULT: ClassVar[str] = (
+        "🧪 returned {minutes} min ago, its check hook (TKT-13) still runs its checks in its worktree: "
+        "the workflow records its result once they end"
+    )
 
     def __init__(
         self,
@@ -77,6 +89,7 @@ class RunReader:
         reader: Optional[TranscriptReader] = None,
         formatter: Optional[ProgressFormat] = None,
         agents: Optional[AgentFile] = None,
+        hooks: Optional[CheckHooks] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the reader.
@@ -86,6 +99,7 @@ class RunReader:
             reader (Optional[TranscriptReader]): Reads the journal and the transcripts. Defaults to a new one.
             formatter (Optional[ProgressFormat]): Writes the models and the results. Defaults to a new one.
             agents (Optional[AgentFile]): Reads each kind of agent's turn limit. Defaults to a new one.
+            hooks (Optional[CheckHooks]): Finds the check hooks still running. Defaults to a new one.
             logger (Optional[Logger]): Logger instance.
         """
         self.logger = logger if logger else getLogger(__name__)
@@ -93,6 +107,7 @@ class RunReader:
         self.paths = paths if paths else ProgressPaths(self.reader, logger=self.logger)
         self.formatter = formatter if formatter else ProgressFormat(self.logger)
         self.agents = agents if agents else AgentFile(logger=self.logger)
+        self.hooks = hooks if hooks else CheckHooks(logger=self.logger)
 
     ############################
     # Internal Helpers Methods #
@@ -277,7 +292,9 @@ class RunReader:
             working = state == "🔄" and stats.started is not None
             duration = time.time() - float(stats.started or 0) if working else stats.duration
             unrecorded = self._unrecorded_s(run, str(agent.agent_id)) if state == "🔄" else None
-            if unrecorded is not None and unrecorded > self.UNRECORDED_S:
+            if unrecorded is not None and self.hooks.running(stats.worktree):
+                result = self.HOOK_RESULT.format(minutes=int(unrecorded // 60))
+            elif unrecorded is not None and unrecorded > self.UNRECORDED_S:
                 state = "⚠️"
                 result = f"⚠️ returned {int(unrecorded // 60)} min ago, its result not recorded by the workflow"
                 duration = stats.duration

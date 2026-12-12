@@ -62,12 +62,15 @@ blocked in one long tool call does not show the time since it started (L-67); wh
 offline `gh` costs more than its one ⚠️ line, or stops the sections after it; when a cache counts as the last edit
 of a worktree; when the usage line shows without `ERP_USAGE_CACHE`, or not with it.
 `tests/harness/tickets/test_groups.py` checks the milestone lines of `tickets.py watch` (`▶️ CAN START`, 🛠️ plan
-being written, ✋ waiting for the person, and ⏸️ stopped for an open ticket whose run is not live, L-70). The
-conversation shows the whole report at least every 2 minutes for the whole run.
+being written, ✋ waiting for the person, ⏸️ stopped for an open ticket whose run is not live, L-70, and 🔄 running,
+neither 🔍 awaiting the code review nor waiting for the person, for a ticket whose `PLAN.md` an earlier run left
+awaiting the code review while a new run of it is live, L-96). The conversation shows the whole report at least
+every 2 minutes for the whole run.
 `tests/harness/progress/stopped/test_stopped_run.py` fails when a run recorded with `progress.py stopped` is
 still live, or when recording it again changes its journal (L-72). `tests/harness/progress/test_progress_turns.py`
 fails when an agent that ended without its result at its file's `maxTurns` is not shown 🧱 `capped at N turns`, or one
 below it is (L-81). `tests/harness/progress/report/test_runs_section.py` fails when tasks that block each other, each
 waiting on a file of the other, show no ⛔ deadlocked line, when a task blocked once and done later still counts, or
 when an agent whose transcript ended on its result three minutes ago, which the journal has not recorded, shows 🔄
-instead of ⚠️ (L-88).
+instead of ⚠️ (L-88), or when an agent that returned while its `check_touched.py` hook (TKT-13), or a process the hook
+started, still works in its worktree shows ⚠️ and raises an alarm instead of 🔄 with its checks running (L-95).
