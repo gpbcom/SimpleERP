@@ -14,15 +14,15 @@ from starlette.types import ExceptionHandler
 import erp_context
 from erp_config.loading.app_config_loader import AppConfigLoader
 from erp_config.loading.environment_overrides import EnvironmentOverrides
-from erp_context.api.company_context.company_context import CompanyContextMiddleware
-from erp_context.api.operation_not_supported.operation_not_supported import (
+from erp_context.api.exception_handlers.builder import ProblemBuilder
+from erp_context.api.exception_handlers.operation import (
     OperationNotSupportedHandler,
 )
-from erp_context.api.problem.problem_builder import ProblemBuilder
+from erp_context.api.middlewares.company import CompanyContextMiddleware
 from erp_context.service.company_context.company_context import CompanyContextService
 from erp_context.storage.request_context.request_context import RequestContextStore
-from erp_logging.middlewares.request_context import RequestContextMiddleware
-from erp_logging.middlewares.request_context_error import RequestContextErrorHandler
+from erp_logging.error_handlers.context import RequestContextErrorHandler
+from erp_logging.middlewares.context import RequestContextMiddleware
 from erp_logging.setup.logging_setup import LoggingSetup
 from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.configuration.context import ContextConfig

@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Path, Query
 
 # First-party imports
 from erp_devops.api.dependencies import get_cost_service, get_logger
-from erp_devops.api.role_guard import RoleGuard
+from erp_devops.api.middlewares.role import RoleGuard
 from erp_devops.service.spend.cost import CostService
 from erp_models.schema.responses.spend.cost.page import RequestCostsPage
 from erp_models.schema.responses.spend.cost.request import RequestCosts

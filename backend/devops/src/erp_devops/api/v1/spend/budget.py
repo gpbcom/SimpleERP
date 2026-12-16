@@ -9,7 +9,7 @@ from fastapi import APIRouter, Body, Depends, Path, Query, Request
 
 # First-party imports
 from erp_devops.api.dependencies import get_budget_service, get_logger
-from erp_devops.api.role_guard import RoleGuard
+from erp_devops.api.middlewares.role import RoleGuard
 from erp_devops.service.spend.budget import BudgetService
 from erp_models.records.platform.audit.enums import ActorRole
 from erp_models.records.spend.budget.request import RequestBudget

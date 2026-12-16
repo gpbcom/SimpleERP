@@ -170,8 +170,7 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
   the five, whose `TypedDict` is in the `internals/` folder beside the repository, as
   `storage/agent/internals/devops_agent/list.py`
   ([D602](../../specs/06-decisions/technical/d602-repositories-have-five-operations-only.md)).
-- **One layout for the `api` layer** (specified, not built yet:
-  [T1.75](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md)): beside `app.py`, `dependencies.py`, `lifespan.py`
+- **One layout for the `api` layer** (built): beside `app.py`, `dependencies.py`, `lifespan.py`
   and `v1/`, it holds only `exception_handlers/`, `error_handlers/`, `middlewares/` and `ai/`
   ([D600](../../specs/06-decisions/technical/d600-one-layout-for-the-api-layer.md)).
 - **One folder per entity, in the back end and the front ends** ([D580](../../specs/06-decisions/technical/d580-one-folder-per-entity.md)).
@@ -212,7 +211,7 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
 - **No kind suffix in a file name** ([D584](../../specs/06-decisions/technical/d584-no-kind-suffix-in-file-names.md)).
   A router mirrors its service, `api/v1/<domain>/<entity>.py` for `service/<domain>/<entity>.py`, the application is
   `api/app.py` (`AppFactory`), and the handlers, the middleware and the factories drop their kind word
-  (`api/exception_handlers/run_problem.py`, `factories/runnable.py`). The class keeps its name. The tests are
+  (`api/exception_handlers/run.py`, `factories/runnable.py`). The class keeps its name. The tests are
   `tests/conventions/file_names/`.
 - **The API tree mirrors the services** ([D586](../../specs/06-decisions/technical/d586-kebab-case-tags-and-api-mirrors-service.md)).
   `api/v1/` follows the domains of `service/`: `api/v1/spend/budget.py` serves `service/spend/budget.py`. The only

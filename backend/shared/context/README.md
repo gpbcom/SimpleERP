@@ -97,7 +97,7 @@ sequenceDiagram
     M->>S: release(token)
 ```
 
-1. **Read the headers.** [`CompanyContextMiddleware`](src/erp_context/api/company_context/company_context.py)
+1. **Read the headers.** [`CompanyContextMiddleware`](src/erp_context/api/middlewares/company.py)
    lets a path of `ContextConfig.public_paths` through, answers a websocket with a close, and otherwise reads the
    company, user and request headers into a `CompanyId`, a `UserId` and a `RequestId`. A missing request id is replaced
    by a generated one, so one request keeps one id from the first middleware to the problem document. A service that
@@ -105,7 +105,7 @@ sequenceDiagram
    carry that id too.
 2. **Refuse when the identity is missing.** No or invalid company raises `SEAccessNoCompanyError` (400), and no user
    raises `SEAccessNoUserError` (401). The middleware logs it and answers with the problem document.
-3. **Bind the context.** [`CompanyContextService.bind`](src/erp_context/service/company_context/company_context.py)
+3. **Bind the context.** [`CompanyContextService.bind`](src/erp_context/service/company_context/)
    stores a `RequestContext` in [`RequestContextStore`](src/erp_context/storage/request_context/request_context.py), a
    `ContextVar`, and `release` resets it when the request ends, even on failure.
 4. **Read it below the routes.** `CompanyContextService.current` returns the context, or raises
@@ -115,11 +115,11 @@ sequenceDiagram
    `CompanyId` of the record (its `RecordId` is the one it names) with the user's (`other-company`). It then asks every
    [`Policy`](src/erp_context/service/policy/policy.py) to vote `ALLOW`, `DENY` or `ABSTAIN`, and logs each vote at
    `INFO`. A deny wins, an allow without a deny passes, and no vote at all is `no-policy`.
-6. **Enforce in a route.** [`RightsGuard.check`](src/erp_context/api/rights/rights_guard.py) takes the user from the
+6. **Enforce in a route.** [`RightsGuard.check`](src/erp_context/api/middlewares/rights.py) takes the user from the
    bound context and calls `RightsService.enforce`, which raises `SEAccessDeniedError`.
-7. **Answer the refusal.** [`RefusalHandler`](src/erp_context/api/refusal/refusal.py) turns an `SEAccessError`
+7. **Answer the refusal.** [`RefusalHandler`](src/erp_context/api/exception_handlers/refusal.py) turns an `SEAccessError`
    into a `Problem` through the `ProblemBuilder`, using the [`RefusalCatalog`](conf/catalogs/refusal-codes.yaml).
-8. **Answer an unsupported operation.** [`OperationNotSupportedHandler`](src/erp_context/api/operation_not_supported/operation_not_supported.py)
+8. **Answer an unsupported operation.** [`OperationNotSupportedHandler`](src/erp_context/api/exception_handlers/operation.py)
    answers `SEOperationNotSupportedError` with the status 405 as `application/problem+json`. It fills the body from the
    error catalogue of `erp_models`, under the code `OPERATION-NOT-SUPPORTED-01`, and never quotes the message of the
    error. A service registers it once with `app.add_exception_handler(SEOperationNotSupportedError, handler)`.
@@ -153,11 +153,9 @@ backend/shared/context/
 │   └── refusal-codes.yaml            # One code per refusal reason
 ├── src/erp_context/
 │   ├── api/
-│   │   ├── company_context/          # CompanyContextMiddleware
-│   │   ├── operation_not_supported/  # OperationNotSupportedHandler (405)
-│   │   ├── problem/                  # ProblemBuilder, ProblemResponse (problem.py)
-│   │   ├── refusal/                  # RefusalHandler
-│   │   └── rights/                   # RightsGuard
+│   │   ├── exception_handlers/      # builder.py (ProblemBuilder), operation.py (OperationNotSupportedHandler, 405),
+│   │   │                             # problem.py (ProblemResponse), refusal.py (RefusalHandler)
+│   │   └── middlewares/              # company.py (CompanyContextMiddleware), rights.py (RightsGuard)
 │   ├── service/
 │   │   ├── company_context/          # CompanyContextService
 │   │   ├── policy/                   # the Policy contract

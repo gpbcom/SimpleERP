@@ -10,7 +10,7 @@ from typing import AsyncIterator, List, Optional
 from fastapi import FastAPI
 
 # First-party imports
-from erp_devops.api.mounted_app.mounted_app import MountedApp
+from erp_devops.api.ai.bases.mounted_app import MountedApp
 from erp_devops.service.runnables.async_runnable import AsyncRunnable
 
 

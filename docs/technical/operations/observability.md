@@ -21,7 +21,7 @@ the feature and the endpoint come from `LogContext`, bound for each HTTP request
 - **`erp_logging`** provides `RequestContextMiddleware`, which reads or makes the request id (`X-Request-ID`), binds the
   four tags, and is the outermost middleware of a service, after the company one. It forwards the request id on every
   call a service makes to the metering server.
-- **`devops`** mounts its own `RequestContextMiddleware` in `erp_devops/api/request_context/`, with its own
+- **`devops`** mounts its own `RequestContextMiddleware` in `erp_devops/api/middlewares/context.py`, with its own
   `LogContext`. The closed service links no AGPL library but `erp_models`
   ([D388](../../specs/06-decisions/vision/d388-hosted-edition-open-core.md)), so it cannot import `erp_logging`.
 - **`platform`** mounts the `erp_logging` middleware, with `logs/platform.jsonl`.

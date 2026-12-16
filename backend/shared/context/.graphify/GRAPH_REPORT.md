@@ -1,20 +1,20 @@
 # Graph Report - context
 
 ## Corpus Check
-- 24 files · ~3,202 words
+- 21 files · ~3,202 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 173 nodes · 270 edges · 23 communities (3 shown, 20 thin omitted)
+- 170 nodes · 270 edges · 19 communities (3 shown, 16 thin omitted)
 - Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 24 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- api/company_context/company_context.py
-- rights.py
+- company.py
 - CompanyContextMiddleware
-- ProblemResponse
+- rights/rights.py
 - CompanyContextService
+- ProblemResponse
 - entries
 
 ## God Nodes (most connected - your core abstractions)
@@ -31,26 +31,26 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `CompanyContextMiddleware` --uses--> `ProblemBuilder`  [INFERRED]
-  src/erp_context/api/company_context/company_context.py → src/erp_context/api/problem/problem_builder.py
-- `CompanyContextMiddleware` --uses--> `ProblemResponse`  [INFERRED]
-  src/erp_context/api/company_context/company_context.py → src/erp_context/api/problem/problem.py
-- `CompanyContextMiddleware` --uses--> `CompanyContextService`  [INFERRED]
-  src/erp_context/api/company_context/company_context.py → src/erp_context/service/company_context/company_context.py
+  src/erp_context/api/middlewares/company.py → src/erp_context/api/exception_handlers/builder.py
 - `OperationNotSupportedHandler` --uses--> `ProblemResponse`  [INFERRED]
-  src/erp_context/api/operation_not_supported/operation_not_supported.py → src/erp_context/api/problem/problem.py
+  src/erp_context/api/exception_handlers/operation.py → src/erp_context/api/exception_handlers/problem.py
 - `RefusalHandler` --uses--> `ProblemResponse`  [INFERRED]
-  src/erp_context/api/refusal/refusal.py → src/erp_context/api/problem/problem.py
+  src/erp_context/api/exception_handlers/refusal.py → src/erp_context/api/exception_handlers/problem.py
+- `CompanyContextMiddleware` --uses--> `ProblemResponse`  [INFERRED]
+  src/erp_context/api/middlewares/company.py → src/erp_context/api/exception_handlers/problem.py
+- `RefusalHandler` --uses--> `CompanyContextService`  [INFERRED]
+  src/erp_context/api/exception_handlers/refusal.py → src/erp_context/service/company_context/company_context.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (23 total, 20 thin omitted)
+## Communities (19 total, 16 thin omitted)
 
-### Community 0 - "api/company_context/company_context.py"
-Cohesion: 0.11
+### Community 0 - "company.py"
+Cohesion: 0.10
 Nodes (3): ProblemBuilder, RefusalHandler, RequestContextStore
 
-### Community 1 - "rights.py"
+### Community 2 - "rights/rights.py"
 Cohesion: 0.15
 Nodes (3): RightsGuard, Policy, RightsService
 
@@ -59,22 +59,22 @@ Cohesion: 0.22
 Nodes (8): entries, action_key, code, reason, reference, status, title_key, why_key
 
 ## Knowledge Gaps
-- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `CompanyContextService` connect `CompanyContextService` to `api/company_context/company_context.py`, `rights.py`, `.bind`, `CompanyContextMiddleware`?**
-  _High betweenness centrality (0.328) - this node is a cross-community bridge._
-- **Are the 5 inferred relationships involving `CompanyContextService` (e.g. with `CompanyContextMiddleware` and `OperationNotSupportedHandler`) actually correct?**
+- **Why does `CompanyContextService` connect `CompanyContextService` to `company.py`, `CompanyContextMiddleware`, `rights/rights.py`, `.bind`?**
+  _High betweenness centrality (0.339) - this node is a cross-community bridge._
+- **Are the 5 inferred relationships involving `CompanyContextService` (e.g. with `OperationNotSupportedHandler` and `RefusalHandler`) actually correct?**
   _`CompanyContextService` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **Should `api/company_context/company_context.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.10873440285204991 - nodes in this community are weakly interconnected._
-- **Why does `RightsService` connect `rights.py` to `.decide`?**
-  _High betweenness centrality (0.164) - this node is a cross-community bridge._
-- **Are the 3 inferred relationships involving `ProblemResponse` (e.g. with `CompanyContextMiddleware` and `OperationNotSupportedHandler`) actually correct?**
+- **Should `company.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.10252100840336134 - nodes in this community are weakly interconnected._
+- **Why does `RightsService` connect `rights/rights.py` to `.decide`?**
+  _High betweenness centrality (0.170) - this node is a cross-community bridge._
+- **Are the 3 inferred relationships involving `ProblemResponse` (e.g. with `OperationNotSupportedHandler` and `RefusalHandler`) actually correct?**
   _`ProblemResponse` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **Should `rights.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.14761904761904762 - nodes in this community are weakly interconnected._
-- **Why does `CompanyContextMiddleware` connect `CompanyContextMiddleware` to `api/company_context/company_context.py`, `ProblemResponse`, `CompanyContextService`?**
-  _High betweenness centrality (0.135) - this node is a cross-community bridge._
+- **Should `CompanyContextMiddleware` be split into smaller, more focused modules?**
+  _Cohesion score 0.08866995073891626 - nodes in this community are weakly interconnected._
+- **Why does `CompanyContextMiddleware` connect `CompanyContextMiddleware` to `company.py`, `CompanyContextService`, `ProblemResponse`?**
+  _High betweenness centrality (0.140) - this node is a cross-community bridge._

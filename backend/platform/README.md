@@ -141,13 +141,13 @@ and `storage` all import. `api` never imports `storage`.
    three services and stores them on `app.state`, includes the router of [`api/v1/`](src/erp_platform/api/v1/),
    registers the problem handler and the 405 handler of an unsupported operation, then adds the company-context
    middleware and, last, the request-context middleware, so that it is the outermost.
-3. **Request context.** [`RequestContextMiddleware`](../shared/logging/src/erp_logging/middlewares/request_context.py)
+3. **Request context.** [`RequestContextMiddleware`](../shared/logging/src/erp_logging/middlewares/context.py)
    of `erp_logging` reads the `X-Request-ID` header of the request, or makes a new id when the header is missing or
    not accepted. It binds that one id, with the company, the feature and the endpoint, to every log record of the
    request ([D589](../../docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md)). The same id is
    passed inwards, so the company middleware and the endpoint see the one request id, and it is written back as the
    `X-Request-ID` header of the response.
-4. **Company.** The [`CompanyContextMiddleware`](../shared/context/src/erp_context/api/company_context/company_context.py)
+4. **Company.** The [`CompanyContextMiddleware`](../shared/context/src/erp_context/api/middlewares/company.py)
    of `erp_context` refuses a request that names no company, except on the paths of `public_paths`, and binds the
    company for the endpoint. Its refusal is answered in problem+json by the `ProblemBuilder`.
 5. **Providers.** [`api/dependencies.py`](src/erp_platform/api/dependencies.py) holds the `get_<x>` providers that

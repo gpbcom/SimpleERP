@@ -99,7 +99,7 @@ The set-up runs once, when the service starts:
 
 Then, for each request of the service:
 
-5. **Accept the request id.** [`RequestContextMiddleware`](src/erp_logging/middlewares/request_context.py) is a pure ASGI
+5. **Accept the request id.** [`RequestContextMiddleware`](src/erp_logging/middlewares/context.py) is a pure ASGI
    class, so the context is bound in the task that runs the route. It reads the `X-Request-ID` header. A value that
    matches the whole pattern `[A-Za-z0-9][A-Za-z0-9._:-]{0,127}` is kept; an absent or refused value is replaced by a new
    random id (`uuid4().hex`).
@@ -178,7 +178,8 @@ backend/shared/logging/
 │   ├── context/                      # LogContext: company, request, feature and endpoint in contextvars
 │   ├── filters/                      # ContextFilter: tags each record with the five tags
 │   ├── formatters/                   # JsonLinesFormatter: one JSON object per line
-│   └── middlewares/                  # RequestContextMiddleware: binds the context of each HTTP request
+│   ├── error_handlers/               # context.py: answers the errors of the request context
+│   └── middlewares/                  # context.py: RequestContextMiddleware binds the context of each HTTP request
 └── tests/                            # Mirrors src/erp_logging/
 ```
 
@@ -194,7 +195,7 @@ middleware, with the name of its company header:
 from pathlib import Path
 
 from fastapi import FastAPI
-from erp_logging.middlewares.request_context import RequestContextMiddleware
+from erp_logging.middlewares.context import RequestContextMiddleware
 from erp_logging.setup.logging_setup import LoggingSetup
 
 LoggingSetup(Path("conf/logger.yaml"), "customers", Path("logs")).configure()

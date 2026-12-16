@@ -9,7 +9,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from erp_devops.api.exception_handlers.run_problem import RunProblemHandler
+from erp_devops.api.exception_handlers.run import RunProblemHandler
 from erp_devops.api.v1.copy.copy import router
 from erp_devops.service.copy.copy import CopyService
 from erp_devops.storage.bases.database import Database

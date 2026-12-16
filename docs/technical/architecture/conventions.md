@@ -162,6 +162,11 @@ into `AGENT.md`, where the rule's section is.
 - A module-level name in a revision of `storage/migrations/versions/` other than `revision`, `down_revision`,
   `branch_labels`, `depends_on`, `upgrade` and `downgrade`, or a revision outside that folder. Checked by
   `tests/conventions/migration_files/`, which runs the scanner of the module-level code on the real repository.
+- An `api/` layer of `backend/*/src/*/` or `backend/shared/*/src/*/` that holds anything but `app.py`, `dependencies.py`,
+  `lifespan.py`, `v1/`, `exception_handlers/`, `error_handlers/`, `middlewares/` and `ai/`, or an `ai/` folder that holds
+  anything but `a2a/`, `mcp/`, `tool/` and `bases/` ([D600](../../specs/06-decisions/technical/d600-one-layout-for-the-api-layer.md)).
+  Checked by `tests/conventions/api_layer/`. The response scanner of
+  [D587](../../specs/06-decisions/technical/d587-endpoints-return-pydantic-models.md) leaves out `ai/` and `exception_handlers/`.
 - A service package that holds a folder other than `api/`, `service/`, `storage/` and `utils/`, or a file at its top
   level. The helpers that several layers share go in `utils/`, and a closed service's models in `erp_models`
   ([D581](../../specs/06-decisions/technical/d581-a-service-package-holds-only-its-layers-and-utils.md)). Checked by

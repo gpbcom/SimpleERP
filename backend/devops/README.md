@@ -317,7 +317,7 @@ the repository class itself. No operation takes a dictionary of options. The ser
 named commands on top of these operations, as [D578](../../docs/specs/06-decisions/technical/d578-every-service-and-repository-built-like-devops.md)
 asks. An entity that has no meaning for an operation does not implement it: the
 base answers it with `_unsupported()`, an `SEOperationNotSupportedError` that the
-[`OperationProblemHandler`](src/erp_devops/api/exception_handlers/operation_problem.py) answers as a `405`
+[`OperationProblemHandler`](src/erp_devops/api/exception_handlers/operation.py) answers as a `405`
 problem. A single resource has no key, so it is read with `get(None)`, as the health check, the configuration, the
 ticket draft and the logs do.
 
@@ -340,7 +340,7 @@ The bases are devops's own, and are not the `erp_entities` library of [`backend/
 - [`Clock`](src/erp_devops/utils/clock/clock.py) is the one source of the current time of the request services: the clock
   they are given, or the system time in UTC;
 - the empty payload of an operation that takes none is `NoPayload` in `erp_models`, and the error of the 405 is
-  `SEOperationNotSupportedError`, with [`OperationProblemHandler`](src/erp_devops/api/exception_handlers/operation_problem.py)
+  `SEOperationNotSupportedError`, with [`OperationProblemHandler`](src/erp_devops/api/exception_handlers/operation.py)
   as its handler.
 
 They are copied, not linked, because the closed service may not link or copy AGPL code (D388). The boundary test checks
@@ -387,7 +387,7 @@ flowchart TD
    (D586), among `audit`, `agent-runs`, `agent-rights`, `quality`, `health`, `intake-requests`, `vulnerability-cases`,
    `request-votes`, `user-features`, `user-tickets`, `request-statuses`, `costs`, `budgets` and `copies`. An `SE` error propagates out of the endpoint: the
    [`ProblemHandler`](src/erp_devops/api/exception_handlers/problem.py) and the
-   [`ReadProblemHandler`](src/erp_devops/api/exception_handlers/read_problem.py), extended by the
+   [`ReadProblemHandler`](src/erp_devops/api/exception_handlers/read.py), extended by the
    `OperationProblemHandler`, turn each one into its problem answer.
 4. **Health.** `GET /v1/health` calls [`HealthService.create()`](src/erp_devops/service/platform/health.py) and answers a
    `HealthStatus` model from `erp_models`, the one `platform` answers too.
@@ -438,7 +438,7 @@ flowchart TD
      that only this service decodes. A page also carries `total` and the `facets`, the counts of each value of the filter
      fields, so a screen can show them without a second call.
    - **Refusals.** A view the list does not name, a limit out of range and a cursor the service did not give are refused
-     with their `SE` errors, answered by the [`read_problem_handler`](src/erp_devops/api/exception_handlers/read_problem.py).
+     with their `SE` errors, answered by the [`ReadProblemHandler`](src/erp_devops/api/exception_handlers/read.py).
    - **Ticket labels.** The state and the triage of a USER ticket are read from its GitHub labels by the `UserTicketService`,
      never stored a second time.
    - **Not read back.** A security report is listed as private, with no text and no issue, and never gets a draft
@@ -497,7 +497,7 @@ A run gets its copy in six steps, then reads it through five tools. The copy is 
 [`service/copy/`](src/erp_devops/service/copy/), [`service/jobs/`](src/erp_devops/service/jobs/),
 [`service/copy/`](src/erp_devops/service/copy/), [`service/platform/utils/`](src/erp_devops/service/platform/utils/),
 [`storage/copy/`](src/erp_devops/storage/copy/) and
-[`api/copy_mcp_server/`](src/erp_devops/api/copy_mcp_server/).
+[`api/ai/mcp/`](src/erp_devops/api/ai/mcp/).
 
 ```mermaid
 flowchart LR
@@ -540,7 +540,7 @@ flowchart LR
 5. **The mcp-config.** `GET /v1/copies/{run_id}/mcp-config` answers `409` until the copy is `ready`. Then it gives the file
    that `claude --mcp-config` reads: one HTTP MCP server named `simpleerp-copy`, at the base address of the request followed
    by `mcp/`, with the header `X-SimpleERP-Run` set to the run.
-6. **The five MCP tools.** [`CopyMcpServer`](src/erp_devops/api/copy_mcp_server/copy_mcp_server.py) is mounted at `/mcp` by the
+6. **The five MCP tools.** [`CopyMcpServer`](src/erp_devops/api/ai/mcp/copy.py) is mounted at `/mcp` by the
    [application factory](src/erp_devops/api/app.py). Its tools are `copy_status`, `copy_logs`, `copy_events`,
    `copy_metrics` and `copy_browse`, each marked read-only. The run comes from the header, never from the arguments, and a
    tool that is not one of them is sent to the read service to be refused. Every read, served or refused, is appended by
@@ -655,7 +655,7 @@ is refused when it is not due or was already sent. A case that is not exploited 
 
 [`router`](src/erp_devops/api/v1/github/vulnerability_case.py) of the vulnerability cases serves the ten routes under
 `/v1/vulnerability-cases`. The role is read from the `X-SimpleERP-Role` header by the
-[role guard](src/erp_devops/api/role_guard.py).
+[role guard](src/erp_devops/api/middlewares/role.py).
 
 | Route | Who may call it | Does |
 | --- | --- | --- |
@@ -708,7 +708,7 @@ answers with the advisory error.
 
 The in-app assistant and other agents reach the actions of this service through two doors on the same application: an
 MCP server at `/assistant/mcp` and an A2A agent at `/a2a`. Both answer from one catalogue, and both go through one
-[`ToolRunner`](src/erp_devops/api/tool_runner/tool_runner.py), so the rights of a call are decided in one place (BR-F3-34,
+[`ToolRunner`](src/erp_devops/api/ai/tool/runner.py), so the rights of a call are decided in one place (BR-F3-34,
 [D411](../../docs/specs/06-decisions/technical/d411-mcp-server-and-client.md),
 [D412](../../docs/specs/06-decisions/technical/d412-a2a-agents.md)).
 
@@ -733,10 +733,10 @@ flowchart LR
    left out, such as the health check, are listed under `excluded`. The catalogue is read as an `AssistantToolCatalog`
    from `erp_models`, so that the tools of a role are known before any call.
 2. **Generated from OpenAPI.** The description and the input schema of each tool are built from the OpenAPI document of
-   the application (`/openapi.json`), by [`ToolRunner`](src/erp_devops/api/tool_runner/tool_runner.py): the path and
+   the application (`/openapi.json`), by [`ToolRunner`](src/erp_devops/api/ai/tool/runner.py): the path and
    query parameters, and the JSON body, with its component schemas copied under `$defs`. A tool therefore cannot drift
    from the endpoint it calls.
-3. **Within the caller's roles.** [`AssistantMcpServer`](src/erp_devops/api/assistant_mcp_server/assistant_mcp_server.py)
+3. **Within the caller's roles.** [`AssistantMcpServer`](src/erp_devops/api/ai/mcp/assistant.py)
    lists to a caller only the tools its role may call. The role is read from the `X-SimpleERP-Role` header and the
    company from `X-SimpleERP-Company`, never from a tool's arguments. The same two headers are sent on the in-process
    call, so the endpoints' own role guards and company checks still apply.
@@ -747,12 +747,12 @@ flowchart LR
 6. **Outcomes.** A call ends as `served`, `confirmation-needed`, `refused` (unknown tool or role, `401`, `403` or `404`),
    `invalid` (`400`, `409` or `422`) or `failed`. The MCP server returns the first two as content and raises a tool error
    for the others. The A2A agent maps them to task states: `completed`, `input-required`, `rejected` or `failed`.
-7. **MCP server.** [`AssistantMcpServer`](src/erp_devops/api/assistant_mcp_server/assistant_mcp_server.py) is a
+7. **MCP server.** [`AssistantMcpServer`](src/erp_devops/api/ai/mcp/assistant.py) is a
    stateless Streamable HTTP server, built on the `McpServer` base of
-   [`api/mcp_server/`](src/erp_devops/api/mcp_server/mcp_server.py). Its `call_tool` is the one method the base requires,
+   [`api/ai/mcp/`](src/erp_devops/api/ai/mcp/). Its `call_tool` is the one method the base requires,
    and its session manager runs in the application's lifespan.
-8. **A2A agent.** [`A2aAgent`](src/erp_devops/api/a2a_agent/a2a_agent.py) is a Starlette application on the `MountedApp`
-   base of [`api/mounted_app/`](src/erp_devops/api/mounted_app/). Its agent card is served at
+8. **A2A agent.** [`A2aAgent`](src/erp_devops/api/ai/a2a/agent.py) is a Starlette application on the `MountedApp`
+   base of [`api/ai/bases/`](src/erp_devops/api/ai/bases/). Its agent card is served at
    `/a2a/.well-known/agent-card.json`, and its one JSON-RPC method, `message/send`, reads the skill and the arguments from
    the first data part of the message. The task runs with the caller's role and company headers, and the same
    confirmation applies: a write that is not confirmed answers `input-required`.
@@ -785,7 +785,7 @@ flowchart LR
     F --> CON[console and logs/devops.log]
 ```
 
-1. **Request identifier.** [`RequestContextMiddleware`](src/erp_devops/api/request_context/request_context.py)
+1. **Request identifier.** [`RequestContextMiddleware`](src/erp_devops/api/middlewares/context.py)
    keeps the `X-Request-ID` of the caller when it matches the accepted pattern, and otherwise makes a new one. A
    refused header is never logged.
 2. **Company, feature and endpoint.** The same middleware reads the `X-SimpleERP-Company` header, and finds the
@@ -794,7 +794,7 @@ flowchart LR
    `ContextVar`, so two requests running at once never see each other's tags.
 3. **The answer.** The application receives a copy of the request whose only `X-Request-ID` is the bound
    identifier, and the response carries the same header. The tool runner of the assistant
-   ([`tool_runner.py`](src/erp_devops/api/tool_runner/tool_runner.py)) sends the bound identifier in the
+   ([`runner.py`](src/erp_devops/api/ai/tool/runner.py)) sends the bound identifier in the
    `X-Request-ID` header of each call it makes in-process, so the lines of a tool call share the request of the
    chat turn that asked for it.
 4. **Every line.** [`LogContextFilter`](src/erp_devops/utils/log_context/filter.py) puts `service`,
@@ -992,6 +992,8 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/devops
 
 ## 📁 Structure
 
+The `api/` layer groups its files by kind of class, as [D600](../../docs/specs/06-decisions/technical/d600-one-layout-for-the-api-layer.md) decides: middlewares, exception handlers, error handlers and the `ai/` agents and tools, beside `app.py`, `dependencies.py`, `lifespan.py` and `v1/`.
+
 ```text
 devops/
 ├── Dockerfile                        # Multi-stage image of the service, built from the repository root
@@ -1003,15 +1005,22 @@ devops/
 │   │   ├── app.py                    # AppFactory: create(), served by uvicorn, and build()
 │   │   ├── lifespan.py               # AppLifespan: starts and stops the runnables and the MCP session manager
 │   │   ├── dependencies.py           # The get_* providers, which read the services from app.state, and get_company
-│   │   ├── role_guard.py             # The role check of the cost, budget and quality routes (X-SimpleERP-Role)
-│   │   ├── request_context/          # RequestContextMiddleware: the X-Request-ID, company, feature and endpoint of each request
-│   │   ├── a2a_agent/                # A2aAgent: the agent card and the message/send method at /a2a
-│   │   ├── assistant_mcp_server/     # AssistantMcpServer: every catalogued action as an MCP tool at /assistant/mcp
-│   │   ├── copy_mcp_server/          # CopyMcpServer, the five read-only tools of a copy
-│   │   ├── mcp_server/               # McpServer, the base of the MCP servers: call_tool
-│   │   ├── mounted_app/              # MountedApp, the base of the applications mounted on the service
-│   │   ├── tool_runner/              # ToolRunner: one call of a tool, within the caller's roles, through the application
-│   │   ├── exception_handlers/       # problem.py, read_problem.py, run_problem.py, operation_problem.py: SE errors as problem+json
+│   │   ├── exception_handlers/       # The handlers that turn a known SE error into its problem+json answer
+│   │   │   ├── problem.py            # ProblemHandler: the generic SE errors as problem+json
+│   │   │   ├── read.py               # ReadProblemHandler: the read errors of the lists and the reads
+│   │   │   ├── run.py                # RunProblemHandler: the errors of a run of an agent
+│   │   │   └── operation.py          # OperationProblemHandler: an unsupported operation, answered as a 405
+│   │   ├── error_handlers/           # context.py: RequestContextErrorHandler, the handler of an unexpected failure
+│   │   ├── middlewares/              # What runs before an endpoint
+│   │   │   ├── context.py            # RequestContextMiddleware: the X-Request-ID, company, feature and endpoint of each request
+│   │   │   └── role.py               # RoleGuard: the role check of the cost, budget and quality routes (X-SimpleERP-Role)
+│   │   ├── ai/                       # The agents and the tools that other agents and assistants call
+│   │   │   ├── a2a/agent.py          # A2aAgent: the agent card and the message/send method at /a2a
+│   │   │   ├── bases/mounted_app.py  # MountedApp, the base of the applications mounted on the service
+│   │   │   ├── mcp/server.py         # McpServer, the base of the MCP servers: call_tool
+│   │   │   ├── mcp/assistant.py      # AssistantMcpServer: every catalogued action as an MCP tool at /assistant/mcp
+│   │   │   ├── mcp/copy.py           # CopyMcpServer, the five read-only tools of a copy
+│   │   │   └── tool/runner.py        # ToolRunner: one call of a tool, within the caller's roles, through the application
 │   │   └── v1/                       # The routers of version 1, one folder per service path (D586), each module an APIRouter
 │   │       ├── agent/                # devops_agent.py: the runs, the reads and the rights of the agents; quality.py: GET /v1/quality
 │   │       ├── copy/                 # copy.py: POST /v1/copies, its summary and its mcp-config
