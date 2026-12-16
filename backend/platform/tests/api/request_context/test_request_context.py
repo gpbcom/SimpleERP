@@ -8,7 +8,7 @@ import pytest
 from starlette.types import Receive, Scope, Send
 
 from erp_logging.context.log_context import LogContext
-from erp_logging.middlewares.request_context import RequestContextMiddleware
+from erp_logging.middlewares.context import RequestContextMiddleware
 
 
 class TestRequestContext:

@@ -8,8 +8,8 @@ from typing import List
 import pytest
 from fastapi import FastAPI
 
+from erp_devops.api.ai.mcp.copy import CopyMcpServer
 from erp_devops.api.app import AppFactory
-from erp_devops.api.copy_mcp_server.copy_mcp_server import CopyMcpServer
 from erp_devops.api.lifespan import AppLifespan
 from erp_devops.service.copy.copy import CopyService
 from erp_devops.storage.bases.database import Database

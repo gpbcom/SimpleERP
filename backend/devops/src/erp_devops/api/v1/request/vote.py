@@ -9,7 +9,7 @@ from fastapi import APIRouter, Body, Depends, Path, Query, status
 
 # First-party imports
 from erp_devops.api.dependencies import get_company, get_logger, get_request_vote_service, get_voter
-from erp_devops.api.role_guard import RoleGuard
+from erp_devops.api.middlewares.role import RoleGuard
 from erp_devops.service.request.vote import RequestVoteService
 from erp_models.ids.company_id import CompanyId
 from erp_models.paging.list_page import ListPage

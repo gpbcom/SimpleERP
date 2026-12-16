@@ -32,9 +32,7 @@ class ResponseScanner:
         {"get", "post", "put", "patch", "delete", "head", "options", "api_route"}
     )
     API_FOLDER: ClassVar[str] = "api"
-    EXEMPT_FOLDERS: ClassVar[FrozenSet[str]] = frozenset(
-        {"a2a_agent", "assistant_mcp_server", "copy_mcp_server", "mcp_server", "exception_handlers"}
-    )
+    EXEMPT_FOLDERS: ClassVar[FrozenSet[str]] = frozenset({"ai", "exception_handlers"})
     LIST_NAMES: ClassVar[FrozenSet[str]] = frozenset({"List", "list"})
     MODELS_PACKAGE: ClassVar[str] = "erp_models"
     NO_CONTENT: ClassVar[int] = 204

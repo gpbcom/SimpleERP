@@ -11,7 +11,7 @@ from starlette.exceptions import HTTPException
 from starlette.routing import Mount
 
 from erp_logging.context.log_context import LogContext
-from erp_logging.middlewares.request_context import RequestContextMiddleware
+from erp_logging.middlewares.context import RequestContextMiddleware
 
 
 class SampleApp:

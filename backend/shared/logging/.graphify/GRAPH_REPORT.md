@@ -1,11 +1,11 @@
 # Graph Report - logging
 
 ## Corpus Check
-- 13 files · ~2,961 words
+- 14 files · ~2,965 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 172 nodes · 227 edges · 17 communities (4 shown, 13 thin omitted)
+- 173 nodes · 227 edges · 18 communities (4 shown, 14 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 4 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
@@ -30,22 +30,22 @@
 7. `file` - 6 edges
 8. `log_colors` - 6 edges
 9. `console` - 6 edges
-10. `ContextFilter` - 6 edges
+10. `RequestContextErrorHandler` - 6 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `ContextFilter` --uses--> `LogContext`  [INFERRED]
   src/erp_logging/filters/context_filter.py → src/erp_logging/context/log_context.py
 - `RequestContextMiddleware` --uses--> `LogContext`  [INFERRED]
-  src/erp_logging/middlewares/request_context.py → src/erp_logging/context/log_context.py
+  src/erp_logging/middlewares/context.py → src/erp_logging/context/log_context.py
 - `RequestContextErrorHandler` --uses--> `RequestContextMiddleware`  [INFERRED]
-  src/erp_logging/middlewares/request_context_error.py → src/erp_logging/middlewares/request_context.py
+  src/erp_logging/error_handlers/context.py → src/erp_logging/middlewares/context.py
 - `RequestContextErrorHandler` --uses--> `LogContext`  [INFERRED]
-  src/erp_logging/middlewares/request_context_error.py → src/erp_logging/context/log_context.py
+  src/erp_logging/error_handlers/context.py → src/erp_logging/context/log_context.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (17 total, 13 thin omitted)
+## Communities (18 total, 14 thin omitted)
 
 ### Community 2 - "json"
 Cohesion: 0.09
@@ -64,22 +64,22 @@ Cohesion: 0.48
 Nodes (7): log_colors, log_colors, CRITICAL, DEBUG, ERROR, INFO, WARNING
 
 ## Knowledge Gaps
-- **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **14 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `RequestContextMiddleware` connect `.__call__` to `LogContext`, `request_context.py`, `.__init__`?**
-  _High betweenness centrality (0.120) - this node is a cross-community bridge._
-- **Are the 3 inferred relationships involving `LogContext` (e.g. with `ContextFilter` and `RequestContextErrorHandler`) actually correct?**
+- **Why does `RequestContextMiddleware` connect `.__call__` to `LogContext`, `middlewares/context.py`, `.__init__`?**
+  _High betweenness centrality (0.119) - this node is a cross-community bridge._
+- **Are the 3 inferred relationships involving `LogContext` (e.g. with `RequestContextErrorHandler` and `ContextFilter`) actually correct?**
   _`LogContext` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `LogContext` be split into smaller, more focused modules?**
   _Cohesion score 0.10344827586206896 - nodes in this community are weakly interconnected._
-- **Why does `LoggingSetup` connect `LoggingSetup` to `request_context.py`?**
-  _High betweenness centrality (0.104) - this node is a cross-community bridge._
+- **Why does `LoggingSetup` connect `LoggingSetup` to `middlewares/context.py`?**
+  _High betweenness centrality (0.102) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `RequestContextMiddleware` (e.g. with `RequestContextErrorHandler` and `LogContext`) actually correct?**
   _`RequestContextMiddleware` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **Should `request_context.py` be split into smaller, more focused modules?**
+- **Should `middlewares/context.py` be split into smaller, more focused modules?**
   _Cohesion score 0.11076923076923077 - nodes in this community are weakly interconnected._
-- **Why does `LogContext` connect `LogContext` to `ContextFilter`, `request_context.py`, `.__call__`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
+- **Why does `LogContext` connect `LogContext` to `ContextFilter`, `middlewares/context.py`, `.__call__`?**
+  _High betweenness centrality (0.099) - this node is a cross-community bridge._

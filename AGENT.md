@@ -25,7 +25,7 @@ Each back-end service holds these layers, under its own package, in `backend/<se
 
 | Path | Holds |
 | --- | --- |
-| `src/<service_pkg>/api/` | The FastAPI application (`api/app.py`, `AppFactory`): routers, dependencies, middlewares, exception handlers. They call `service` and hold no business rules. Every endpoint is an `async def` (D576) |
+| `src/<service_pkg>/api/` | The FastAPI application (`api/app.py`, `AppFactory`), with `dependencies.py`, `lifespan.py` and `v1/`, and only `exception_handlers/`, `error_handlers/`, `middlewares/` and `ai/` (`a2a/`, `mcp/`, `tool/`, `bases/`) ([D600](docs/specs/06-decisions/technical/d600-one-layout-for-the-api-layer.md)). They call `service` and hold no business rules. Every endpoint is an `async def` (D576) |
 | `src/<service_pkg>/service/` | The business rules, one `<Entity>Service` per entity |
 | `src/<service_pkg>/storage/` | Reading and writing data, and nothing else: one `<Entity>Repository` per entity |
 | `src/<service_pkg>/utils/` | Code several layers share, one file per entity or purpose (`utils/entities/`). An entity folder of `service/` or `storage/` may hold its own `utils/` |
@@ -59,8 +59,7 @@ as the `devops` service's are.
 
 **Every service is a regular FastAPI application, and no package has a command line.**
 
-- A service's `api/` layer is its FastAPI application: the routers of `api/v1/`, their `Depends` providers, the
-  middlewares and the exception handlers, and `api/app.py`. `AppFactory.create()`, a `@classmethod` that
+- A service's `api/` layer is its FastAPI application, `api/app.py`. `AppFactory.create()`, a `@classmethod` that
   takes no argument, reads `conf/app.yaml` in the working folder, configures logging from `conf/logger.yaml` and
   returns the `FastAPI` application.
 - **Every endpoint follows the FastAPI standard and returns a Pydantic model**
@@ -189,11 +188,10 @@ A file is named after its entity without repeating its folders' prefix: `service
 **No kind suffix in a file name** ([D584](docs/specs/06-decisions/technical/d584-no-kind-suffix-in-file-names.md)): no
 Python file of `backend/`, `plugins/` or `sdk/`, in `src/` or `tests/`, ends in `_service`, `_repository`, `_store`,
 `_response`, `_request`, `_router`, `_handler`, `_middleware`, `_lifespan` or `_factory`, when that word names the layer
-or the kind of class it holds. The folder names the layer and the kind. A router mirrors its service (D586):
+or the kind of class it holds. The folder names both. A router mirrors its service (D586):
 `api/v1/spend/budget.py` serves `service/spend/budget.py`. It holds no class (a `ResourceRouter` subclass is only in
-`api/v1/routers/`, D585). The application is
-`api/app.py`, holding `AppFactory`. A class keeps its own name and its suffix: `RunProblemHandler` is in
-`api/exception_handlers/run_problem.py`.
+`api/v1/routers/`, D585). A class keeps its own name and its suffix: `RunProblemHandler` is in
+`api/exception_handlers/run.py`.
 
 An `exceptions/` package's `__init__.py` re-exports its grouped files, so callers import from the package, and an enum
 from its `enums` module (`from models.customers.enums import CustomerStatus`). Other code is imported by its full path:

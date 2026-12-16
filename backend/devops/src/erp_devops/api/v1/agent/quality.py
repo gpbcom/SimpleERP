@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Query
 
 # First-party imports
 from erp_devops.api.dependencies import get_logger, get_quality_service
-from erp_devops.api.role_guard import RoleGuard
+from erp_devops.api.middlewares.role import RoleGuard
 from erp_devops.service.agent.quality import QualityService
 from erp_models.schema.responses.agent.quality.summary import QualitySummary
 

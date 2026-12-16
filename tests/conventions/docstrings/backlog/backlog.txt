@@ -1,16 +1,6 @@
 # The test files written before every test needed its docstrings (AGENT.md, Tests). A line is only ever removed.
-backend/devops/tests/api/a2a_agent/test_a2a_agent_card.py
-backend/devops/tests/api/assistant_mcp_server/test_assistant_mcp_server_tools_list.py
-backend/devops/tests/api/exception_handlers/test_operation_problem.py
-backend/devops/tests/api/mcp_server/mcp_server_echo.py
-backend/devops/tests/api/mcp_server/mcp_server_no_tool.py
-backend/devops/tests/api/mcp_server/test_mcp_server.py
-backend/devops/tests/api/mounted_app/mounted_app_minimal.py
-backend/devops/tests/api/mounted_app/test_mounted_app.py
-backend/devops/tests/api/request_context/conftest.py
 backend/devops/tests/api/test_dependencies.py
 backend/devops/tests/api/test_openapi.py
-backend/devops/tests/api/tool_runner/test_tool_runner_catalog.py
 backend/devops/tests/api/v1/agent/devops_agent/test_logs.py
 backend/devops/tests/api/v1/agent/devops_agent/test_rights.py
 backend/devops/tests/api/v1/agent/devops_agent/test_run.py
@@ -359,17 +349,6 @@ backend/shared/config/tests/loading/app_config_loader/conftest.py
 backend/shared/config/tests/loading/app_config_loader/test_app_config_loader.py
 backend/shared/config/tests/loading/test_environment_overrides.py
 backend/shared/context/tests/api/allow_action_policy/allow_action_policy.py
-backend/shared/context/tests/api/company_context/conftest.py
-backend/shared/context/tests/api/company_context/helpers.py
-backend/shared/context/tests/api/company_context/test_company_context.py
-backend/shared/context/tests/api/operation_not_supported/test_operation_not_supported.py
-backend/shared/context/tests/api/problem/test_problem.py
-backend/shared/context/tests/api/problem/test_problem_builder.py
-backend/shared/context/tests/api/refusal/test_refusal.py
-backend/shared/context/tests/api/right/conftest.py
-backend/shared/context/tests/api/right/helpers.py
-backend/shared/context/tests/api/right/test_right_decision_parity.py
-backend/shared/context/tests/api/right/test_rights_guard.py
 backend/shared/context/tests/service/allow_action_policy/allow_action_policy.py
 backend/shared/context/tests/service/company_context/conftest.py
 backend/shared/context/tests/service/company_context/test_company_context.py
@@ -404,9 +383,6 @@ backend/shared/logging/tests/filters/test_context_filter.py
 backend/shared/logging/tests/formatters/test_json_lines_formatter.py
 backend/shared/logging/tests/middlewares/conftest.py
 backend/shared/logging/tests/middlewares/helpers.py
-backend/shared/logging/tests/middlewares/test_request_context.py
-backend/shared/logging/tests/middlewares/test_request_context_error.py
-backend/shared/logging/tests/middlewares/test_request_context_route.py
 backend/shared/logging/tests/setup/conftest.py
 backend/shared/logging/tests/setup/test_logging_setup.py
 backend/shared/metering/tests/service/metering/metering_client/test_metering_client_failed_call.py

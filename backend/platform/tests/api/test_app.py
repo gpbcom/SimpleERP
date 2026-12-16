@@ -16,7 +16,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from erp_context.api.operation_not_supported.operation_not_supported import (
+from erp_context.api.exception_handlers.operation import (
     OperationNotSupportedHandler,
 )
 from erp_logging.filters.context_filter import ContextFilter

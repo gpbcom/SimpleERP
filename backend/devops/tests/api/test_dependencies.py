@@ -26,7 +26,7 @@ from erp_devops.api.dependencies import (
     get_voter,
     get_vulnerability_case_service,
 )
-from erp_devops.api.request_context.request_context import RequestContextMiddleware
+from erp_devops.api.middlewares.context import RequestContextMiddleware
 from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_models.configuration.platform.devops import DevOpsConfig
 from erp_models.ids.company_id import CompanyId

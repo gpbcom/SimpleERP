@@ -106,10 +106,30 @@ class TestResponseScanner:
         root = self.write(tmp_path, {self.ROUTER: text})
         assert self.offenders(root, "endpoints_not_returning_a_model") == []
 
-    def test_an_a2a_agent_endpoint_returning_a_dictionary_is_exempt(self, tmp_path: Path) -> None:
+    @pytest.mark.parametrize("folder", ["ai/a2a", "ai/mcp", "ai/tool"])
+    def test_an_ai_endpoint_returning_a_dictionary_is_exempt(self, tmp_path: Path, folder: str) -> None:
+        """Check that an endpoint returning a dictionary under ``ai/`` is left out.
+
+        Args:
+            tmp_path (Path): The temporary tree.
+        """
+        text = f'{self.HEADER}@router.get("/card")\nasync def card() -> Dict[str, JsonValue]:\n    return {{}}\n'
+        root = self.write(tmp_path, {f"{self.FOLDER}{folder}/card.py": text})
+        assert self.all_offenders(root) == []
+
+    def test_the_old_a2a_agent_folder_is_no_longer_exempt(self, tmp_path: Path) -> None:
+        """Check that an endpoint returning a dictionary under ``a2a_agent/`` is reported.
+
+        Args:
+            tmp_path (Path): The temporary tree.
+        """
         text = f'{self.HEADER}@router.get("/card")\nasync def card() -> Dict[str, JsonValue]:\n    return {{}}\n'
         root = self.write(tmp_path, {f"{self.FOLDER}a2a_agent/card.py": text})
-        assert self.all_offenders(root) == []
+        assert self.names(root, "endpoints_not_returning_a_model") == ["card"]
+
+    def test_the_exempt_folders_are_ai_and_exception_handlers(self) -> None:
+        """Check that the exempt folders are exactly ``ai`` and ``exception_handlers``."""
+        assert set(ResponseScanner.EXEMPT_FOLDERS) == {"ai", "exception_handlers"}
 
     def test_an_exception_handler_building_a_response_is_exempt(self, tmp_path: Path) -> None:
         text = (

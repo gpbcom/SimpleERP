@@ -11,15 +11,15 @@ from typing import ClassVar, Dict, List, Optional
 from fastapi import Depends, FastAPI
 
 # First-party imports
-from erp_devops.api.a2a_agent.a2a_agent import A2aAgent
-from erp_devops.api.assistant_mcp_server.assistant_mcp_server import AssistantMcpServer
-from erp_devops.api.copy_mcp_server.copy_mcp_server import CopyMcpServer
+from erp_devops.api.ai.a2a.agent import A2aAgent
+from erp_devops.api.ai.mcp.assistant import AssistantMcpServer
+from erp_devops.api.ai.mcp.copy import CopyMcpServer
+from erp_devops.api.ai.tool.runner import ToolRunner
 from erp_devops.api.dependencies import refuse_nul_text
-from erp_devops.api.exception_handlers.run_problem import RunProblemHandler
+from erp_devops.api.error_handlers.context import RequestContextErrorHandler
+from erp_devops.api.exception_handlers.run import RunProblemHandler
 from erp_devops.api.lifespan import AppLifespan
-from erp_devops.api.request_context.request_context import RequestContextMiddleware
-from erp_devops.api.request_context.request_context_error import RequestContextErrorHandler
-from erp_devops.api.tool_runner.tool_runner import ToolRunner
+from erp_devops.api.middlewares.context import RequestContextMiddleware
 from erp_devops.api.v1.agent.devops_agent import router as devops_agent_router
 from erp_devops.api.v1.agent.quality import router as quality_router
 from erp_devops.api.v1.copy.copy import router as copies_router
