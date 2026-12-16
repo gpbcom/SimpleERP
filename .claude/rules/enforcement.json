@@ -512,7 +512,7 @@
       {
         "kind": "test",
         "path": "tests/harness/workflows/test_batched_steps.py",
-        "what": "a batched command line keeps each command's output and exit code, and skips a guarded command after a failure"
+        "what": "a batched command line keeps each command's output and exit code, and skips a guarded command after a failure; lines a runner joins in one item are read one by one (L-98)"
       },
       {
         "kind": "test",
@@ -719,6 +719,11 @@
         "kind": "test",
         "path": "tests/harness/progress/records/test_progress_timings_file.py",
         "what": "progress.py timings --write --file writes the timings into the file given, never the main checkout's"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/test_progress_clock.py",
+        "what": "the report and the timings start an agent's time at its own first row, never at a person's earlier message copied before it (L-97)"
       },
       {
         "kind": "test",
