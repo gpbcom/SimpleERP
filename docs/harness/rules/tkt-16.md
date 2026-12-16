@@ -15,7 +15,11 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   (`.graphify/`), and two files of a service that every new route changes, merged by what they hold:
   `api/dependencies.py`, one `get_<x>` provider and one import at a time (`ProvidersMerge`), and the OpenAPI snapshot
   `tests/api/openapi-before.json`, one key at a time (`JsonDocumentMerge`), never written again from the code, since
-  its test would then accept any change. `pnpm-lock.yaml` is not one: the checks install from it as it is (`--frozen-lockfile`). `ticket_tree.py prepare` decides (`OwnHome`), one ticket at a time: it creates the worktree from
+  its test would then accept any change. Five files that a new screen or a new service changes are merged one entry at a
+  time too: the back office's `router/routes.ts` and `navigation/items.ts` (`TypescriptBlocksMerge`), and
+  `infra/compose/compose.yaml`, `infra/helm/Chart.yaml` and `infra/helm/values.yaml` (`YamlBlocksMerge`). A route, an
+  item, a Compose service or a chart is kept whole with its comments, and one that both tickets changed in the same line
+  is left to a person. `pnpm-lock.yaml` is not one: the checks install from it as it is (`--frozen-lockfile`). `ticket_tree.py prepare` decides (`OwnHome`), one ticket at a time: it creates the worktree from
   `origin/develop`, moves `docs/tickets/<ID>/` there and leaves a link to it in the main checkout until `finish`, so
   the person still opens and approves `PLAN.md` there. `prepare`, the checks and `finish` merge such a file with
   `develop`: lines both sides only added are all kept, those of `develop` first, a generated file takes `develop`'s
@@ -36,7 +40,7 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
     everything (`*`). **An area written as a list of paths is locked as written, no wider**: two tickets of one service
     whose areas are `backend/devops/src/erp_devops/service/roadmap/` and `backend/devops/src/erp_devops/service/credit/`
     start together, and a folder still locks every path below it. Such a list names every source path the ticket
-    changes, the files it shares with others included (a route list, `infra/compose/compose.yaml`, a schema's
+    changes, the files it shares with others included (an `api/app.py`, a schema's
     `migrations/<schema>`), but neither the mergeable files nor the tests, which mirror the sources; the phase page's
     "Where" column names the layout folders these paths stand in. **The area of a file of `erp_models` is the areas of the packages that import it**: a plan
     file under `backend/models/src/erp_models/` adds to the ticket's areas those of its importers, as
@@ -167,9 +171,10 @@ lines of a plan approve it), `tests/harness/tickets/file_lock/test_tickets_file_
 any other shared file or a prerequisite not merged still holds it),
 `tests/harness/ticket_tree/own_home/test_ticket_tree_own_home.py` (the second ticket's own worktree, the link to its
 folder, and its commit holding the lines of both), `tests/harness/layout/paths/test_mergeable_files.py` (what merges, and what
-is left to a person), `tests/harness/layout/paths/merges/` (the providers and the OpenAPI snapshot of both tickets are
-kept, and those of the repository can be merged), `tests/harness/tickets/start_rule/test_start_rule_roadmap_areas.py`
-(the paths of the graph stand in the folders the phase pages name, and a model change locks an importing package at the
+is left to a person), `tests/harness/layout/paths/merges/` (the providers, the OpenAPI snapshot, the
+back office's routes and navigation items, the Compose services and the charts of both tickets are kept, and the files of
+the repository can be merged), `tests/harness/tickets/start_rule/test_start_rule_roadmap_areas.py`
+(the paths of the graph stand in the folders the phase pages name, no area names a mergeable file, and a model change locks an importing package at the
 paths the ticket names), `tests/harness/ticket_tree/derived/test_ticket_tree_derived.py` (`integrate`, `finish` and
 `follow-develop` on a derived file), `tests/harness/layout/` (both layouts, the importers' areas, the container
 folders) and `tests/ci/models/test_model_importers.py` (`importers.yaml` matches the imports).
