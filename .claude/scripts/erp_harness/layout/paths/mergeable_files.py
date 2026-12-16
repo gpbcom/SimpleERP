@@ -1,14 +1,18 @@
 from __future__ import annotations
 
 # Standard library imports
+import re
 import subprocess
 import tempfile
 from logging import Logger, getLogger
 from pathlib import Path, PurePosixPath
-from typing import ClassVar, Iterable, List, Optional, Tuple
+from typing import ClassVar, Dict, Iterable, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.docs.readme_sources import ReadmeSources
+from erp_harness.layout.paths.merges.json_document_merge import JsonDocumentMerge
+from erp_harness.layout.paths.merges.providers_merge import ProvidersMerge
+from erp_harness.layout.paths.merges.version_merge import VersionMerge
 
 
 class MergeableFiles:
@@ -17,10 +21,13 @@ class MergeableFiles:
     Attributes:
         LISTS (Tuple[str, ...]): The names of the files each ticket adds its own lines to.
         LOCKS (Tuple[str, ...]): The lock files, rebuilt from their manifest.
+        PROVIDERS (re.Pattern[str]): The module of a service that holds its ``get_<x>`` providers.
+        SNAPSHOT (re.Pattern[str]): The OpenAPI document of a service that its contract test compares the code to.
         OURS (bytes): The start of the line that opens a conflict.
         BASE (bytes): The start of the line that opens the base version in a conflict.
         THEIRS (bytes): The line that opens the other version in a conflict.
         END (bytes): The start of the line that closes a conflict.
+        merges (Dict[re.Pattern[str], VersionMerge]): The merge of each kind of file read by what it holds.
         logger (Logger): Logger instance.
 
     Notes:
@@ -29,6 +36,9 @@ class MergeableFiles:
           line one of them changed or removed stays a conflict, for a person.
         - A **generated** file (``uv.lock``, the files of a ``.graphify/`` folder) takes ``develop``'s version, and is
           generated again afterwards.
+        - **The providers** (``api/dependencies.py`` of a service) and **the OpenAPI snapshot**
+          (``tests/api/openapi-before.json``) are merged by what they hold, one provider or one key at a time
+          (``ProvidersMerge``, ``JsonDocumentMerge``): every ticket that adds a route changes both.
         - ``pnpm-lock.yaml`` is not mergeable: the checks install from it with ``--frozen-lockfile``, so a tree holding
           ``develop``'s version beside the ticket's ``package.json`` would fail.
         - Any other file two tickets share keeps the second one waiting (the file lock).
@@ -36,6 +46,8 @@ class MergeableFiles:
 
     LISTS: ClassVar[Tuple[str, ...]] = ("pyproject.toml", "README.md")
     LOCKS: ClassVar[Tuple[str, ...]] = ("uv.lock",)
+    PROVIDERS: ClassVar[re.Pattern[str]] = re.compile(r"backend/[\w-]+/src/\w+/api/dependencies\.py")
+    SNAPSHOT: ClassVar[re.Pattern[str]] = re.compile(r"backend/[\w-]+/tests/api/openapi-before\.json")
     OURS: ClassVar[bytes] = b"<<<<<<< "
     BASE: ClassVar[bytes] = b"||||||| "
     THEIRS: ClassVar[bytes] = b"======="
@@ -47,11 +59,28 @@ class MergeableFiles:
         Args:
             logger (Optional[Logger]): Logger instance.
         """
+        self.merges: Dict[re.Pattern[str], VersionMerge] = {
+            self.PROVIDERS: ProvidersMerge(),
+            self.SNAPSHOT: JsonDocumentMerge(),
+        }
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
     # Internal Helpers Methods #
     ############################
+
+    def _merge_of(self, name: str) -> Optional[VersionMerge]:
+        """Return the merge of a file read by what it holds.
+
+        Args:
+            name (str): The file, relative to the repository.
+
+        Returns:
+            Optional[VersionMerge]: Its merge, or ``None`` for a file of another kind.
+        """
+        found = next((merge for pattern, merge in self.merges.items() if pattern.fullmatch(name)), None)
+        self.logger.debug("%s is merged by what it holds: %s.", name, found is not None)
+        return found
 
     def _conflicted(self, base: bytes, ours: bytes, theirs: bytes) -> Optional[bytes]:
         """Return the merge of two versions, its conflicts written with the base version of their lines.
@@ -129,9 +158,13 @@ class MergeableFiles:
             name (str): The file, relative to the repository.
 
         Returns:
-            bool: True for a generated file, or a list each ticket adds its lines to.
+            bool: True for a generated file, a list each ticket adds its lines to, the providers or the OpenAPI snapshot
+            of a service.
         """
-        return self.is_generated(name) or PurePosixPath(name).name in self.LISTS
+        listed = PurePosixPath(name).name in self.LISTS
+        mergeable = self.is_generated(name) or listed or self._merge_of(name) is not None
+        self.logger.debug("%s is mergeable: %s.", name, mergeable)
+        return mergeable
 
     def locking(self, names: Iterable[str]) -> List[str]:
         """Return the files that still keep a ticket waiting.
@@ -165,6 +198,9 @@ class MergeableFiles:
             return None
         if self.is_generated(name):
             return theirs
+        by_content = self._merge_of(name)
+        if by_content is not None:
+            return None if base is None else by_content.merged(base, ours, theirs)
         merged = self._conflicted(base or b"", ours, theirs)
         return None if merged is None else self._keep_both(merged)
 

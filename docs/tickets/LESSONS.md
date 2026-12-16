@@ -99,6 +99,7 @@ happened, so that each problem is closed once and never met twice
 | [L-97](#l-97) | 2026-12-16 | An agent of 20 seconds was shown working for 82 hours | 🟢 Closed |
 | [L-98](#l-98) | 2026-12-16 | A plan outline whose last line shared an item with its closing mark stopped a run | 🟢 Closed |
 | [L-99](#l-99) | 2026-12-16 | Two tickets that share only a README or a manifest ran one after the other | 🟢 Closed |
+| [L-100](#l-100) | 2026-12-16 | Tickets of one service waited for each other on its whole folder | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -1200,4 +1201,18 @@ happened, so that each problem is closed once and never met twice
   worktree and pull request (OwnHome), an area written as paths is locked as written, and only the status lines of a
   plan approve it.
 - **Test:** `tests/harness/ticket_tree/own_home/test_ticket_tree_own_home.py`
+- **Rule:** [TKT-16](../../.claude/rules/tickets.md#tkt-16)
+
+### <a id="l-100"></a>L-100: Tickets of one service waited for each other on its whole folder
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.75
+- **What happened:** T1.29, T1.31 and T1.55 each locked all of backend/devops, and the twelve P2 tickets ready after P1
+  all of frontend/backoffice, infra/compose or infra/helm, so their areas did not say which files really clash.
+- **Cause:** The ticket graph named layout folders, a change to one model added each importing package whole, and
+  api/dependencies.py and the OpenAPI snapshot, which every new route changes, were not mergeable.
+- **Fix:** The graph names the paths of these tickets, an importing package is locked at the paths the ticket names in
+  it, and the two files are merged by what they hold (ProvidersMerge, JsonDocumentMerge). The paths show the clashes
+  left: the devops migrations, the route and navigation lists, and the Compose and Helm files.
+- **Test:** `tests/harness/tickets/start_rule/test_start_rule_roadmap_areas.py`
 - **Rule:** [TKT-16](../../.claude/rules/tickets.md#tkt-16)

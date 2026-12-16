@@ -48,7 +48,8 @@ class StartRule:
         - **The areas of a ticket are those of the ticket graph and those of the packages that import a module of
           ``erp_models`` its plan changes** (``backend/models/importers.yaml``, D576): a change to one model reaches
           every package that imports it, so it locks their areas. A module the map does not list yet reaches none:
-          the graph's areas cover it.
+          the graph's areas cover it. **A package the ticket's own area names paths of is locked at those paths only**:
+          the ticket says what it changes there (L-100).
     """
 
     SAME_AREA: ClassVar[str] = "the same area"
@@ -101,7 +102,8 @@ class StartRule:
         areas = self.graph_file.area_of(tickets, ticket)
         if "*" in areas:
             return areas
-        return areas | self.model_areas.areas_of(self.plans.plan_files(main, ticket), main)
+        reached = self.model_areas.areas_of(self.plans.plan_files(main, ticket), main)
+        return areas | {area for area in reached if not any(self.covers(area, path) for path in areas)}
 
     def shared_areas(self, mine: Set[str], theirs: Set[str]) -> List[str]:
         """Return the areas two tickets both change (``*`` overlaps every area, a folder the paths below it), sorted.
