@@ -86,6 +86,33 @@ class TestAutomerge:
         assert argv(delete).endswith("repos/gpbcom/SimpleERP/git/refs/heads/feature/tickets --silent")
         assert calls.index(merge) < calls.index(delete)
 
+    @pytest.mark.parametrize(
+        ("refusal", "refusals", "attempts", "exit_code"),
+        [
+            ("GraphQL: Base branch was modified. Review and try the merge again. (mergePullRequest)", 2, 3, 0),
+            ("GraphQL: Base branch was modified. Review and try the merge again. (mergePullRequest)", 99, 8, 1),
+            ("GraphQL: Pull Request has merge conflicts (mergePullRequest)", 1, 1, 1),
+        ],
+        ids=["develop-moved-twice", "develop-never-rests", "a-real-conflict"],
+    )
+    def test_only_a_merge_refused_because_develop_moved_is_tried_again(
+        self, tmp_path: Path, refusal: str, refusals: int, attempts: int, exit_code: int
+    ) -> None:
+        """Check that a merge refused while another one lands is tried again, and that any other refusal stops the run.
+
+        Args:
+            tmp_path (Path): Where the fake gh runs.
+            refusal (str): What GitHub answers.
+            refusals (int): How many merges it refuses first.
+            attempts (int): The merges tried.
+            exit_code (int): The exit code of the step.
+        """
+        case = scenario("feature/tickets", "develop", ["backend/sales/x.py"], self.GREEN)
+        case.update({"refusal": refusal, "refusals": refusals})
+        calls = run_automerge(tmp_path, case, exit_code=exit_code)
+        assert len(calls_to(calls, "pr", "merge")) == attempts
+        assert bool([call for call in calls if "DELETE" in argv(call)]) is (exit_code == 0)
+
     def test_a_ticket_merged_by_the_workflow_closes_its_issues_itself(self, tmp_path: Path) -> None:
         case = scenario("feature/tickets", "develop", ["backend/sales/x.py"], self.GREEN)
         case["closing"] = [214, 217]

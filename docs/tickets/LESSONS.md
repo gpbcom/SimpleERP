@@ -100,6 +100,7 @@ happened, so that each problem is closed once and never met twice
 | [L-98](#l-98) | 2026-12-16 | A plan outline whose last line shared an item with its closing mark stopped a run | 🟢 Closed |
 | [L-99](#l-99) | 2026-12-16 | Two tickets that share only a README or a manifest ran one after the other | 🟢 Closed |
 | [L-100](#l-100) | 2026-12-16 | Tickets of one service waited for each other on its whole folder | 🟢 Closed |
+| [L-101](#l-101) | 2026-12-16 | Pull requests ready at the same moment were left unmerged | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -1217,3 +1218,16 @@ happened, so that each problem is closed once and never met twice
   YamlBlocksMerge), and no area names a mergeable file. The devops migrations still clash.
 - **Test:** `tests/harness/tickets/start_rule/test_start_rule_roadmap_areas.py`
 - **Rule:** [TKT-16](../../.claude/rules/tickets.md#tkt-16)
+
+### <a id="l-101"></a>L-101: Pull requests ready at the same moment were left unmerged
+
+- **Status:** 🟢 Closed
+- **Seen:** PR #1146
+- **What happened:** Eleven Dependabot pull requests with every check passed were merged by as many runs of
+  automerge.yml at once: GitHub refused six with 'Base branch was modified', the runs failed, and nothing tried them
+  again.
+- **Cause:** The concurrency group of automerge.yml is per branch, so two branches merge at once, and the merge step
+  stopped at the first refusal.
+- **Fix:** The merge step tries again, up to 8 times, a merge refused because develop moved, and only that one.
+- **Test:** `tests/ci/release/test_automerge.py`
+- **Rule:** [TKT-15](../../.claude/rules/tickets.md#tkt-15)
