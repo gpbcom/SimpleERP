@@ -17,7 +17,9 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 - `ticket_tree.py finish` labels the ticket's pull request `automerge`: the workflow `.github/workflows/automerge.yml`
   merges it once every check of CI and `gitflow` has passed on its head commit, each check judged by its latest run
   only (check runs by app and name, commit statuses by context, the highest id deciding), so a failure that a later
-  run of the same check passed no longer holds the merge and a latest run still queued keeps it waiting. Then
+  run of the same check passed no longer holds the merge and a latest run still queued keeps it waiting. **A merge
+  GitHub refuses because another one landed at that moment ("Base branch was modified") is tried again**, up to 8 times;
+  any other refusal, such as a conflict, stops the run (L-101). Then
   `.github/scripts/releases/close_done.py` **closes the issues the pull request closes** (those GitHub links to it and those
   its body names, `Closes #<issue>`), then every epic and phase whose sub-issues are all closed, then every milestone
   left with no open issue: GitHub closes the issues a pull request names only when a person merges it, never when
@@ -35,8 +37,10 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 
 **Why:** pull requests give every merge its CI run, its review trail and its issue; GitFlow keeps releases apart from
 the work in progress. A private repository of a free account has no branch protection, so the hooks and the
-`automerge` and `gitflow` workflows hold the rules instead.
+`automerge` and `gitflow` workflows hold the rules instead. On 2026-12-16, eleven Dependabot pull requests whose checks
+had all passed were merged by as many runs at once: GitHub refused six, and nothing tried them again (L-101).
 
-**Check:** the tests of `tests/harness/gitflow/`, `tests/ci/workflows/test_gitflow_workflows.py` and
+**Check:** the tests of `tests/harness/gitflow/`, `tests/ci/workflows/test_gitflow_workflows.py`,
+`tests/ci/release/test_automerge.py` (what merges, what waits, and the only refusal tried again) and
 `tests/ci/close_done/` (the issues, epics, phases and milestones a merge finished are closed) pass;
 `git log --merges develop` shows a merge of a pull request per ticket.

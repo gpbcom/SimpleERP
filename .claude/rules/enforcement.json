@@ -933,7 +933,7 @@
       {
         "kind": "test",
         "path": "tests/ci/release/test_automerge.py",
-        "what": "a check that failed then passed merges; a latest failed run or status holds; a latest queued run waits; same-name checks of two apps are judged apart; every run and page is read; a ticket merged by the workflow has its issues closed after the merge, and a release closes none"
+        "what": "a check that failed then passed merges; a latest failed run or status holds; a latest queued run waits; same-name checks of two apps are judged apart; every run and page is read; a ticket merged by the workflow has its issues closed after the merge, and a release closes none; a merge refused because develop moved is tried again, any other refusal stops the run (L-101)"
       },
       {
         "kind": "script",

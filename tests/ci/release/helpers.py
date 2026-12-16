@@ -69,6 +69,11 @@ elif args[:2] == ["api", "graphql"]:
         number = int(args[args.index("-F") + 1].split("=", 1)[1])
         issue = {"number": number, "state": "OPEN", "milestone": None, "parent": None}
         answer({"data": {"repository": {"issue": issue}}})
+elif args[:2] == ["pr", "merge"] and scenario.get("refusals"):
+    tried = [json.loads(line)["argv"][:2] for line in (here / "calls.jsonl").read_text().splitlines()]
+    if tried.count(["pr", "merge"]) <= scenario["refusals"]:
+        print(scenario["refusal"], file=sys.stderr)
+        sys.exit(1)
 elif args[:2] == ["pr", "view"]:
     answer({"mergeCommit": {"oid": scenario["merge_sha"]}, "title": scenario["title"]})
 '''
@@ -116,9 +121,19 @@ def commit_status(status_id: int, context: str, state: str) -> Dict[str, JsonVal
 
 
 def run_automerge(
-    tmp_path: Path, case: Dict[str, JsonValue], release_token: str = RELEASE_TOKEN
+    tmp_path: Path, case: Dict[str, JsonValue], release_token: str = RELEASE_TOKEN, exit_code: int = 0
 ) -> List[Dict[str, JsonValue]]:
-    """Run the merge step of automerge.yml with bash and the fake gh, and return the gh calls it made."""
+    """Run the merge step of automerge.yml with bash and the fake gh.
+
+    Args:
+        tmp_path (Path): Where the fake gh and its scenario are written.
+        case (Dict[str, JsonValue]): The scenario the fake gh answers from.
+        release_token (str): The secret RELEASE_TOKEN, empty when it is missing.
+        exit_code (int): The exit code expected of the step.
+
+    Returns:
+        List[Dict[str, JsonValue]]: The gh calls it made, in order.
+    """
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     gh = bin_dir / "gh"
@@ -134,12 +149,13 @@ def run_automerge(
         "HEAD_BRANCH": str(case["head"]),
         "HEAD_SHA": HEAD_SHA,
         "RUNNER_TEMP": str(tmp_path),
+        "MERGE_PAUSE_S": "0",
         "GITHUB_WORKSPACE": str(Path(__file__).resolve().parents[3]),
     }
     result = subprocess.run(
         ["bash", "-e", "-c", runs("automerge.yml", "merge")], env=env, capture_output=True, text=True, check=False
     )
-    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.returncode == exit_code, result.stdout + result.stderr
     log = bin_dir / "calls.jsonl"
     lines = log.read_text(encoding="utf-8").splitlines() if log.is_file() else []
     return [cast(Dict[str, JsonValue], json.loads(line)) for line in lines]

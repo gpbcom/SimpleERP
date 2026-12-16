@@ -121,8 +121,24 @@ jobs:
             # GitHub never lets GITHUB_TOKEN change .github/workflows/: a change to CI is merged by a person (TKT-15).
             person "✅ Every check passed. This pull request changes \`.github/workflows/\`, which GitHub lets only a person merge: merge it with a merge commit (TKT-15)."
           fi
-          GH_TOKEN="$token" gh pr merge "$pr" -R "$REPO" --merge --match-head-commit "$HEAD_SHA" \
-            --subject "$(gh pr view "$pr" -R "$REPO" --json title --jq '.title | split(":")[0]'): merge $HEAD_BRANCH into develop (#$pr)"
+          subject="$(gh pr view "$pr" -R "$REPO" --json title --jq '.title | split(":")[0]'): merge $HEAD_BRANCH into develop (#$pr)"
+          # TKT-15: pull requests whose checks end together are merged by runs of this workflow at the same moment, and
+          # GitHub refuses each one that started while another was merging. Only that refusal is tried again.
+          attempt=1
+          until refusal=$(GH_TOKEN="$token" gh pr merge "$pr" -R "$REPO" --merge --match-head-commit "$HEAD_SHA" \
+            --subject "$subject" 2>&1); do
+            echo "$refusal"
+            case "$refusal" in
+              *"Base branch was modified"*) ;;
+              *) exit 1 ;;
+            esac
+            if [ "$attempt" -ge 8 ]; then
+              echo "#$pr: develop kept moving, GitHub refused the merge $attempt times."
+              exit 1
+            fi
+            sleep "${MERGE_PAUSE_S:-$((attempt * 5))}"
+            attempt=$((attempt + 1))
+          done
           echo "Merged #$pr into develop."
           # TKT-15, TKT-17: GitHub closes the issues a pull request names only when a person merges it, never when
           # GITHUB_TOKEN does, and it never closes a parent issue or a milestone. Close the ticket's issues, then every
