@@ -11,8 +11,11 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 - **A ticket that shares only mergeable files with a ticket not merged yet works in its own worktree**,
   `<repository>-tickets/<ID>/` beside the main checkout, on `feature/<ID>`, with its own commit and its own pull
   request, and does not wait. The mergeable files (`MergeableFiles`) are every `pyproject.toml` and every
-  `README.md`, where each ticket adds its own lines, and the files written again from others: `uv.lock` and the graphs
-  (`.graphify/`). `pnpm-lock.yaml` is not one: the checks install from it as it is (`--frozen-lockfile`). `ticket_tree.py prepare` decides (`OwnHome`), one ticket at a time: it creates the worktree from
+  `README.md`, where each ticket adds its own lines, the files written again from others, `uv.lock` and the graphs
+  (`.graphify/`), and two files of a service that every new route changes, merged by what they hold:
+  `api/dependencies.py`, one `get_<x>` provider and one import at a time (`ProvidersMerge`), and the OpenAPI snapshot
+  `tests/api/openapi-before.json`, one key at a time (`JsonDocumentMerge`), never written again from the code, since
+  its test would then accept any change. `pnpm-lock.yaml` is not one: the checks install from it as it is (`--frozen-lockfile`). `ticket_tree.py prepare` decides (`OwnHome`), one ticket at a time: it creates the worktree from
   `origin/develop`, moves `docs/tickets/<ID>/` there and leaves a link to it in the main checkout until `finish`, so
   the person still opens and approves `PLAN.md` there. `prepare`, the checks and `finish` merge such a file with
   `develop`: lines both sides only added are all kept, those of `develop` first, a generated file takes `develop`'s
@@ -32,10 +35,14 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
     end the graph names (`customers` for `backend/customers`); an area the layout does not know locks
     everything (`*`). **An area written as a list of paths is locked as written, no wider**: two tickets of one service
     whose areas are `backend/devops/src/erp_devops/service/roadmap/` and `backend/devops/src/erp_devops/service/credit/`
-    start together, and a folder still locks every path below it. **The area of a file of `erp_models` is the areas of the packages that import it**: a plan
+    start together, and a folder still locks every path below it. Such a list names every source path the ticket
+    changes, the files it shares with others included (a route list, `infra/compose/compose.yaml`, a schema's
+    `migrations/<schema>`), but neither the mergeable files nor the tests, which mirror the sources; the phase page's
+    "Where" column names the layout folders these paths stand in. **The area of a file of `erp_models` is the areas of the packages that import it**: a plan
     file under `backend/models/src/erp_models/` adds to the ticket's areas those of its importers, as
-    `backend/models/importers.yaml` lists them (D576); a module the map does not list yet adds none, the ticket's
-    own areas from the graph covering it;
+    `backend/models/importers.yaml` lists them (D576), but for a package the ticket's own area already names paths
+    of, locked at those paths only; a module the map does not list yet adds none, the ticket's own areas from the graph
+    covering it;
   - no open ticket, nor a ticket committed on `feature/tickets` and not merged yet, changes a file of this ticket's
     plan (the `files` of the tasks in the json block of `PLAN.md`, or a file under a folder listed there), such as
     `uv.lock`, `pnpm-lock.yaml` or a page of `docs/technical/` that no area covers: **file lock**, named with each
@@ -133,7 +140,9 @@ of four files into the ticket's, as CI asked: from the old base, the three-way m
 same lines, so `follow-develop` refused for good and the checks kept failing on those four files. On 2026-12-16, with
 T1.75 running, the approved tickets behind it could only run one after the other: each of them changes the README and
 the graph of `backend/devops`, and Harness-Scaffold, which shares this harness, had closed the same gap the day before
-(L-99).
+(L-99). The areas still said `backend/devops` whole, and one model change brought that whole area back; narrowed, they
+also showed what the plans had not: T1.29, T1.31 and T1.55 each add a revision to the devops migrations, which two
+tickets cannot do from the same parent (L-100).
 
 **Check:** the tests of `tests/harness/tickets/` and `tests/harness/ticket_tree/` pass, among them
 `tests/harness/tickets/file_lock/test_tickets_file_lock_lock_files.py` (a manifest holds its lock file),
@@ -158,6 +167,9 @@ lines of a plan approve it), `tests/harness/tickets/file_lock/test_tickets_file_
 any other shared file or a prerequisite not merged still holds it),
 `tests/harness/ticket_tree/own_home/test_ticket_tree_own_home.py` (the second ticket's own worktree, the link to its
 folder, and its commit holding the lines of both), `tests/harness/layout/paths/test_mergeable_files.py` (what merges, and what
-is left to a person), `tests/harness/ticket_tree/derived/test_ticket_tree_derived.py` (`integrate`, `finish` and
+is left to a person), `tests/harness/layout/paths/merges/` (the providers and the OpenAPI snapshot of both tickets are
+kept, and those of the repository can be merged), `tests/harness/tickets/start_rule/test_start_rule_roadmap_areas.py`
+(the paths of the graph stand in the folders the phase pages name, and a model change locks an importing package at the
+paths the ticket names), `tests/harness/ticket_tree/derived/test_ticket_tree_derived.py` (`integrate`, `finish` and
 `follow-develop` on a derived file), `tests/harness/layout/` (both layouts, the importers' areas, the container
 folders) and `tests/ci/models/test_model_importers.py` (`importers.yaml` matches the imports).

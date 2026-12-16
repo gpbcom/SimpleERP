@@ -61,6 +61,9 @@ gantt
 
 - The ticket graph (prerequisites, areas, sizes) is [gantt/ticket-graph.json](gantt/ticket-graph.json); the parallel
   plan and its critical path are generated from it by `python3 .claude/scripts/reports/roadmap_gantt.py build`.
+- The "Where" column names the folders a ticket works in. The graph's area names the same folders, or the paths inside
+  them that the ticket changes, so that two tickets of one folder can run at once
+  ([TKT-16](../../../../harness/rules/tkt-16.md)).
 - A ticket is opened, planned, run and merged under the TKT rules; its folder is `docs/tickets/<ID>/`.
 
 ---

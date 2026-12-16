@@ -43,9 +43,9 @@ gantt
     P2 Platform core (90) :p2, 2026-12-08, 2027-03-29
     P3 Platform features (96) :p3, 2026-12-21, 2027-04-09
     P4 Customers and sales (48) :p4, 2026-12-31, 2027-04-02
-    P5 Purchasing and stock (35) :p5, 2026-12-31, 2027-01-28
+    P5 Purchasing and stock (35) :p5, 2027-01-01, 2027-01-28
     P6 Accounting (37) :p6, 2027-01-04, 2027-02-19
-    P7 HR, projects and legal (89) :p7, 2026-12-17, 2027-03-23
+    P7 HR, projects and legal (89) :p7, 2026-12-16, 2027-03-23
     P8 Plugins and the plugin store (74) :p8, 2027-01-05, 2027-03-24
     P9 Growth and insight (36) :p9, 2027-03-08, 2027-04-09
     P10 Sectors (70) :p10, 2027-03-24, 2027-04-30
