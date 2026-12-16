@@ -130,11 +130,12 @@ function batchLine(dir, steps) {
 }
 // Each step's output and exit code, read from the marks only; a step whose marks are missing has exit_code null and
 // never passes. A single command whose closing mark is missing falls back on the runner's exit_code, as before.
+// L-98: a runner may report several printed lines in one item; each is read as its own line, or the output that
+// shares an item with its closing mark would be lost (T1.75's outline stopped its run at the gate).
 function parseSteps(lines, names, reported) {
   const out = {}
   let current = null
-  for (const raw of lines) {
-    const l = String(raw)
+  for (const l of lines.flatMap(raw => String(raw).split('\n'))) {
     const start = l.trim().startsWith(STEP_MARK) ? l.trim().slice(STEP_MARK.length) : null
     if (start !== null && names.includes(start)) { current = start; out[current] = { exit_code: null, output: [] }; continue }
     const end = l.match(/ERP_EXIT_CODE=([A-Za-z0-9_]+):(\d+)/)

@@ -68,6 +68,24 @@ class TestBatchedSteps:
         assert json.loads(self.node(workflow, code)) == [False, False]
 
     @pytest.mark.parametrize("workflow", [RUN, PLAN])
+    @pytest.mark.parametrize(
+        "lines",
+        [
+            ["ERP_STEP=outline", "[1, 2]\nERP_EXIT_CODE=outline:0"],
+            ["ERP_STEP=outline\n[1, 2]\nERP_EXIT_CODE=outline:0"],
+        ],
+    )
+    def test_lines_reported_in_one_item_are_read_one_by_one(self, workflow: str, lines: List[str]) -> None:
+        """Check that a step's output is kept when the runner joins it with a mark in one item (L-98).
+
+        Args:
+            workflow (str): The workflow whose parser is run.
+            lines (List[str]): The items the runner reported.
+        """
+        code = f"process.stdout.write(JSON.stringify(parseSteps({json.dumps(lines)}, ['outline'], 0)))"
+        assert json.loads(self.node(workflow, code)) == {"outline": {"exit_code": 0, "output": ["[1, 2]"]}}
+
+    @pytest.mark.parametrize("workflow", [RUN, PLAN])
     def test_a_quiet_check_fails_on_any_line_it_prints(self, workflow: str) -> None:
         lines = ["ERP_STEP=plan", "PLAN.md: a problem.", "ERP_EXIT_CODE=plan:0"]
         code = (

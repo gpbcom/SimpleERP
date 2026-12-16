@@ -96,6 +96,8 @@ happened, so that each problem is closed once and never met twice
 | [L-94](#l-94) | 2026-12-11 | A task whose brief changed after its integration was never run again | 🟢 Closed |
 | [L-95](#l-95) | 2026-12-12 | A worker whose check hook still ran was reported stuck | 🟢 Closed |
 | [L-96](#l-96) | 2026-12-12 | A ticket re-run while it awaited its code review was counted as waiting for the person | 🟢 Closed |
+| [L-97](#l-97) | 2026-12-16 | An agent of 20 seconds was shown working for 82 hours | 🟢 Closed |
+| [L-98](#l-98) | 2026-12-16 | A plan outline whose last line shared an item with its closing mark stopped a run | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -1159,3 +1161,27 @@ happened, so that each problem is closed once and never met twice
   no run of it is live.
 - **Test:** `tests/harness/tickets/test_groups.py`
 - **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)
+
+### <a id="l-97"></a>L-97: An agent of 20 seconds was shown working for 82 hours
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.75
+- **What happened:** On 2026-12-16 the first report of T1.75 showed its gate, started seconds before, at '4955m59s'; the
+  timings of PROGRESS.md read the same moments.
+- **Cause:** Claude Code copies the person's earlier messages as attachment rows at the top of an agent's transcript,
+  each with its own moment, and TranscriptReader took the oldest row as the agent's start.
+- **Fix:** TranscriptReader leaves out the attachment rows a transcript opens with before it reads the agent's moments.
+- **Test:** `tests/harness/progress/test_progress_clock.py`
+- **Rule:** [TKT-10](../../.claude/rules/tickets.md#tkt-10)
+
+### <a id="l-98"></a>L-98: A plan outline whose last line shared an item with its closing mark stopped a run
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.75
+- **What happened:** T1.75's run stopped at the gate after 31 s with 'The plan outline or the integrated tasks could not
+  be read', although the three runners had returned the whole outline.
+- **Cause:** One runner reported the JSON line and 'ERP_EXIT_CODE=outline:0' in one item of its output; parseSteps read
+  the exit code from it and dropped the rest.
+- **Fix:** parseSteps splits every item on its line breaks in ticket-run.js and ticket-plan.js.
+- **Test:** `tests/harness/workflows/test_batched_steps.py`
+- **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)

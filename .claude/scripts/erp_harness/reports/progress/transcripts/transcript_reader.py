@@ -3,6 +3,7 @@ from __future__ import annotations
 # Standard library imports
 import json
 from datetime import datetime
+from itertools import dropwhile
 from logging import Logger, getLogger
 from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Set, Tuple
@@ -20,6 +21,7 @@ class TranscriptReader:
     Attributes:
         TOKEN_KINDS (Tuple[Tuple[str, str], ...]): Each usage field of a transcript with its short name.
         CONTEXT_KINDS (Tuple[str, ...]): The usage fields a call reads before it answers: the context it starts from.
+        REPLAYED_TYPE (str): The type of the rows that copy the person's earlier messages before an agent's own rows.
         logger (Logger): Logger instance.
 
     Notes:
@@ -41,6 +43,7 @@ class TranscriptReader:
         "cache_creation_input_tokens",
         "cache_read_input_tokens",
     )
+    REPLAYED_TYPE: ClassVar[str] = "attachment"
 
     def __init__(self, logger: Optional[Logger] = None) -> None:
         """Create the reader.
@@ -86,6 +89,23 @@ class TranscriptReader:
         """
         transcript = run / f"agent-{agent_id}.jsonl"
         return self.read_jsonl(transcript) if transcript.exists() else []
+
+    def _moments_of(self, rows: List[JsonTypes.Object]) -> List[float]:
+        """Return the moments of an agent's own rows, in the order of its transcript.
+
+        Args:
+            rows (List[JsonTypes.Object]): The rows of the transcript.
+
+        Returns:
+            List[float]: The moments in seconds since the epoch, without those of the rows with no readable one.
+
+        Notes:
+            - Runs for every event: its outcome is logged one level up by ``agent_stats`` and ``agent_window``.
+            - **The attachments a transcript opens with are left out**: Claude Code copies there the person's earlier
+              messages with their own moments, so an agent of 20 seconds was shown working for 82 hours (L-97).
+        """
+        own = dropwhile(lambda row: row.get("type") == self.REPLAYED_TYPE, rows)
+        return [moment for moment in (self.stamp_of(row) for row in own) if moment is not None]
 
     ############################
     # Publicly Exposed Methods #
@@ -203,7 +223,7 @@ class TranscriptReader:
         self.logger.debug("Returning the model, the tokens and the duration of an agent of a run.")
         meta = self._meta_of(run, agent_id)
         rows = self._rows_of(run, agent_id)
-        moments = [moment for moment in (self.stamp_of(row) for row in rows) if moment is not None]
+        moments = self._moments_of(rows)
         calls = self.api_calls(rows)
         used = sum(call.usage["input_tokens"] + call.usage["output_tokens"] for call in calls)
         duration = (max(moments) - min(moments)) if moments else None
@@ -238,7 +258,7 @@ class TranscriptReader:
         )
         meta = self._meta_of(run, agent_id)
         rows = self._rows_of(run, agent_id)
-        moments = [moment for moment in (self.stamp_of(row) for row in rows) if moment is not None]
+        moments = self._moments_of(rows)
         used = {short_name: 0 for _, short_name in self.TOKEN_KINDS}
         calls = self.api_calls(rows)
         for call in calls:
