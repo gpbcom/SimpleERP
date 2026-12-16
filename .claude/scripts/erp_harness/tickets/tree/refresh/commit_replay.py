@@ -10,6 +10,7 @@ from typing import Dict, List, Optional, Tuple
 from erp_harness.checks.models.exceptions import SECleanTreeError
 from erp_harness.checks.trees.clean_trees import CleanTrees
 from erp_harness.layout.derived_files import DerivedFiles
+from erp_harness.layout.paths.mergeable_files import MergeableFiles
 from erp_harness.tickets.tree.finish.lock_rebuilder import LockRebuilder
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
@@ -26,6 +27,7 @@ class CommitReplay:
         derived (DerivedFiles): The files written from the code, redrawn in a clean worktree.
         locks (LockRebuilder): Rebuilds a lock file in that worktree.
         clean_trees (CleanTrees): Makes the clean worktree beside the main checkout, and removes it.
+        mergeable (MergeableFiles): Merges a list both the commit and the new base only added lines to (TKT-16).
         logger (Logger): Logger instance.
 
     Notes:
@@ -38,6 +40,8 @@ class CommitReplay:
           stale or a conflict (T1.28, PR #1076).
         - Each rebuilt commit keeps the message (title, body, sign-off and co-author lines) and the author of the
           commit it replaces; git's identity becomes its committer.
+        - **A conflict on a list both sides only added lines to keeps the lines of both**, those of the new base first
+          (``MergeableFiles``): two tickets that share such a file run at once, each in its own worktree (TKT-16).
         - A conflict on any other file stops the replay, naming the files: nothing but unreachable objects is written.
     """
 
@@ -68,6 +72,7 @@ class CommitReplay:
         self.derived = derived if derived else DerivedFiles()
         self.locks = locks if locks else LockRebuilder(notes, git=self.git, trees=self.trees)
         self.clean_trees = clean_trees if clean_trees else CleanTrees()
+        self.mergeable = MergeableFiles()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -141,6 +146,28 @@ class CommitReplay:
         conflicts = sorted(set(lines[1:])) if code == 1 else []
         self.logger.debug("Merged %s onto %s, %d files conflict.", commit[:12], onto[:12], len(conflicts))
         return lines[0], conflicts
+
+    def _merged_lists(self, home: Path, commit: str, parent: str, onto: str, names: List[str]) -> Dict[str, bytes]:
+        """Merge the conflicting files both the commit and the new base only added lines to.
+
+        Args:
+            home (Path): A checkout of the repository.
+            commit (str): The commit replayed.
+            parent (str): Its parent.
+            onto (str): The new base.
+            names (List[str]): The files that conflict.
+
+        Returns:
+            Dict[str, bytes]: The content of each file that merged; the others are left to a person.
+        """
+        found: Dict[str, bytes] = {}
+        for name in names:
+            base, ours, theirs = (self.trees.blob(home, tree, name) for tree in (parent, commit, onto))
+            content = self.mergeable.merge(name, base, ours, theirs)
+            if content is not None:
+                found[name] = content
+        self.logger.debug("%d of %d conflicting files merged by themselves.", len(found), len(names))
+        return found
 
     def _with_contents(self, home: Path, tree: str, contents: Dict[str, Optional[bytes]]) -> str:
         """Return a tree with some files set to the given content, written on a temporary index.
@@ -258,7 +285,8 @@ class CommitReplay:
             theirs = set(self.trees.changed_names(home, parent, onto))
             both = sorted(name for name in mine if name in theirs and self._generated(name, containers))
             tree, conflicts = self._merge(home, commit, parent, onto)
-            real = [name for name in conflicts if name not in both]
+            lists = self._merged_lists(home, commit, parent, onto, [name for name in conflicts if name not in both])
+            real = [name for name in conflicts if name not in both and name not in lists]
             if real:
                 self.logger.error("Refused the rebuild of %s: %d files conflict.", commit[:12], len(real))
                 raise SETicketTreeError(
@@ -266,6 +294,7 @@ class CommitReplay:
                     f"Nothing was changed. "
                     f"Resolve these files against develop by hand, then run again."
                 )
+            tree = self._with_contents(home, tree, {name: content for name, content in lists.items()})
             if both:
                 tree = self._with_contents(home, tree, {name: self.trees.blob(home, onto, name) for name in both})
                 tree = self._with_contents(home, tree, self._regenerate(home, tree, onto, both))

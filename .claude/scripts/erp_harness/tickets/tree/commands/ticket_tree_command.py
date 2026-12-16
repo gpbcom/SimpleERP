@@ -23,6 +23,7 @@ from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
 from erp_harness.tickets.tree.refresh.commit_replay import CommitReplay
 from erp_harness.tickets.tree.refresh.ticket_refresh import TicketRefresh
 from erp_harness.tickets.tree.scope.task_prints import TaskPrints
+from erp_harness.tickets.tree.state.own_home import OwnHome
 from erp_harness.tickets.tree.state.ticket_homes import TicketHomes
 from erp_harness.tickets.tree.state.ticket_states import TicketStates
 from erp_harness.tickets.tree.work.shared_branch import SharedBranch
@@ -44,7 +45,8 @@ class TicketTreeCommand(HarnessCommand):
         states (TicketStates): Reads and writes the tickets' states.
         homes (TicketHomes): Finds the tickets' homes.
         prints (TaskPrints): The prints of the tasks' briefs, and the tasks reopened by hand.
-        shared (SharedBranch): Prepares the ticket and follows ``develop``.
+        shared (SharedBranch): Follows ``develop``.
+        own_home (OwnHome): Prepares the ticket, in its own worktree when it shares a file with another one.
         reads (TicketReads): Reads the status and the diff.
         worker (WorkerTree): Starts a worker and hands its work off.
         integrator (TicketIntegrator): Integrates the hand-offs.
@@ -95,13 +97,15 @@ Usage (any command but start and handoff may run from the main checkout or from 
     python3 .claude/scripts/tickets/ticket_tree.py finish    --ticket T0.07 [--no-pull-request]
     python3 .claude/scripts/tickets/ticket_tree.py refresh   --ticket T0.07                 (a ticket already pushed)
 
-Every ticket lives in its own worktree, its *home*: ``<repository>-tickets/<ID>/`` beside the main checkout, on the
-GitFlow branch ``feature/<ID>`` (TKT-15). The main checkout stays on ``develop``, so several tickets run at once
-(TKT-16). Nothing is committed before ``finish``: the ticket's work stays uncommitted in its home. Instead of commits,
-the script uses git *trees* (``git write-tree`` on a temporary index), which never appear in the history:
+A ticket lives in the main checkout, on ``feature/tickets``, which the running tickets share. One that shares only
+mergeable files (``pyproject.toml``, ``uv.lock``, a README, a graph) with a ticket not merged yet lives in its own
+worktree, ``<repository>-tickets/<ID>/`` beside the main checkout, on ``feature/<ID>`` (TKT-15, TKT-16). Nothing is
+committed before ``finish``: the ticket's work stays uncommitted in its home. Instead of commits, the script uses git
+*trees* (``git write-tree`` on a temporary index), which never appear in the history:
 
-- ``prepare`` creates the home from ``origin/develop`` (``develop`` without a remote) and moves the ticket's folder
-  ``docs/tickets/<ID>/`` into it from the checkout it runs in. Run again, it keeps the home and its work.
+- ``prepare`` puts the main checkout on ``feature/tickets``, or creates the ticket's own worktree from
+  ``origin/develop`` and moves its folder ``docs/tickets/<ID>/`` there, a link left in the main checkout until
+  ``finish``. Run again, it keeps the home and its work, and moves an own worktree to ``origin/develop``.
 - ``home`` prints the home's path. ``status`` prints the integrated tasks, the last integrated tree and the ticket's
   own files; with ``--brief``, as ``prepare --brief``, it prints their number (``path_count``) instead of the list.
   A task whose ``brief`` or ``done_when`` changed in ``PLAN.md`` since its own work was integrated is no longer
@@ -214,6 +218,7 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
         self.homes = TicketHomes(self.git)
         self.prints = TaskPrints(self.states)
         self.shared = SharedBranch(self.git, self.trees, self.states, self.homes, prints=self.prints)
+        self.own_home = OwnHome(self.shared)
         self.reads = TicketReads(self.git, self.trees, self.states, self.homes, prints=self.prints)
         self.integrator = TicketIntegrator(
             self.notes, self.git, self.trees, self.states, self.homes, scope=self.prints.scope, prints=self.prints
@@ -344,9 +349,9 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
         ticket = str(args.ticket)
         match args.command:
             case "prepare":
-                return self._shown(self.shared.prepare(top, ticket), args.brief), 0
+                return self._shown(self.own_home.prepare(top, ticket), args.brief), 0
             case "follow-develop":
-                return self.shared.follow_develop(top, args.resolved), 0
+                return self.shared.follow_develop(self.homes.home_of(top, ticket), args.resolved), 0
             case "home":
                 return {"home": str(self.homes.home_of(top, ticket))}, 0
             case "status":

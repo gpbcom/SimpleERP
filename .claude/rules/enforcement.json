@@ -120,6 +120,11 @@
         "kind": "test",
         "path": "tests/harness/plan/test_plan_waves.py",
         "what": "each task comes after its dependencies, no wave holds a file twice, unknown dependencies are dropped and a cycle is refused"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/start_rule/test_plan_state_status_line.py",
+        "what": "only the status lines of PLAN.md approve it: a plan quoting the approval line in its tasks stays unapproved"
       }
     ],
     "TKT-4": [
@@ -1001,6 +1006,31 @@
         "kind": "test",
         "path": "tests/harness/tickets/file_lock/test_tickets_file_lock.py",
         "what": "the start rule refuses a ticket whose plan shares a file with an open or committed-not-merged ticket and names both; plans sharing nothing or a merged ticket are allowed; --force starts anyway; next leaves such tickets out"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/file_lock/test_tickets_file_lock_mergeable.py",
+        "what": "a ticket that shares only mergeable files with an open ticket starts; any other shared file, or a prerequisite not merged, still holds it"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/own_home/test_ticket_tree_own_home.py",
+        "what": "such a ticket has its own worktree and branch, its folder linked from the main checkout, and its commit keeps the lines of both tickets"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/layout/paths/test_mergeable_files.py",
+        "what": "which files merge by themselves, and that a line both sides changed is left to a person"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/start_rule/test_start_rule_precise_areas.py",
+        "what": "an area the graph writes as paths is locked as written, and a folder locks every path below it"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/start_rule/test_start_rule_shared_areas.py",
+        "what": "two areas overlap when one is the other or a folder below it"
       },
       {
         "kind": "test",
