@@ -10,6 +10,8 @@ from typing import ClassVar, Dict, Iterable, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.docs.readme_sources import ReadmeSources
+from erp_harness.layout.paths.merges.blocks.typescript_blocks_merge import TypescriptBlocksMerge
+from erp_harness.layout.paths.merges.blocks.yaml_blocks_merge import YamlBlocksMerge
 from erp_harness.layout.paths.merges.json_document_merge import JsonDocumentMerge
 from erp_harness.layout.paths.merges.providers_merge import ProvidersMerge
 from erp_harness.layout.paths.merges.version_merge import VersionMerge
@@ -23,6 +25,8 @@ class MergeableFiles:
         LOCKS (Tuple[str, ...]): The lock files, rebuilt from their manifest.
         PROVIDERS (re.Pattern[str]): The module of a service that holds its ``get_<x>`` providers.
         SNAPSHOT (re.Pattern[str]): The OpenAPI document of a service that its contract test compares the code to.
+        SCREENS (re.Pattern[str]): The routes and the navigation items of the back office.
+        DEPLOYMENT (re.Pattern[str]): The Compose file, and the chart that installs every other one with its values.
         OURS (bytes): The start of the line that opens a conflict.
         BASE (bytes): The start of the line that opens the base version in a conflict.
         THEIRS (bytes): The line that opens the other version in a conflict.
@@ -39,6 +43,9 @@ class MergeableFiles:
         - **The providers** (``api/dependencies.py`` of a service) and **the OpenAPI snapshot**
           (``tests/api/openapi-before.json``) are merged by what they hold, one provider or one key at a time
           (``ProvidersMerge``, ``JsonDocumentMerge``): every ticket that adds a route changes both.
+        - **The lists of the back office** (its routes and navigation items) and **those of the deployment** (the
+          Compose file, the umbrella chart and its values) are merged one entry at a time (``TypescriptBlocksMerge``,
+          ``YamlBlocksMerge``): every ticket that adds a screen or a service changes them.
         - ``pnpm-lock.yaml`` is not mergeable: the checks install from it with ``--frozen-lockfile``, so a tree holding
           ``develop``'s version beside the ticket's ``package.json`` would fail.
         - Any other file two tickets share keeps the second one waiting (the file lock).
@@ -48,6 +55,8 @@ class MergeableFiles:
     LOCKS: ClassVar[Tuple[str, ...]] = ("uv.lock",)
     PROVIDERS: ClassVar[re.Pattern[str]] = re.compile(r"backend/[\w-]+/src/\w+/api/dependencies\.py")
     SNAPSHOT: ClassVar[re.Pattern[str]] = re.compile(r"backend/[\w-]+/tests/api/openapi-before\.json")
+    SCREENS: ClassVar[re.Pattern[str]] = re.compile(r"frontend/backoffice/src/(?:router/routes|navigation/items)\.ts")
+    DEPLOYMENT: ClassVar[re.Pattern[str]] = re.compile(r"infra/(?:compose/compose|helm/Chart|helm/values)\.yaml")
     OURS: ClassVar[bytes] = b"<<<<<<< "
     BASE: ClassVar[bytes] = b"||||||| "
     THEIRS: ClassVar[bytes] = b"======="
@@ -62,6 +71,8 @@ class MergeableFiles:
         self.merges: Dict[re.Pattern[str], VersionMerge] = {
             self.PROVIDERS: ProvidersMerge(),
             self.SNAPSHOT: JsonDocumentMerge(),
+            self.SCREENS: TypescriptBlocksMerge(),
+            self.DEPLOYMENT: YamlBlocksMerge(),
         }
         self.logger = logger if logger else getLogger(__name__)
 
@@ -159,7 +170,7 @@ class MergeableFiles:
 
         Returns:
             bool: True for a generated file, a list each ticket adds its lines to, the providers or the OpenAPI snapshot
-            of a service.
+            of a service, the routes or navigation items of the back office, and the deployment's shared files.
         """
         listed = PurePosixPath(name).name in self.LISTS
         mergeable = self.is_generated(name) or listed or self._merge_of(name) is not None

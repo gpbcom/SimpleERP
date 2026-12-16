@@ -10,6 +10,7 @@ from typing import Dict, Set
 import pytest
 
 # First-party imports
+from erp_harness.layout.paths.mergeable_files import MergeableFiles
 from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.gantt.areas.area_resolver import AreaResolver
 from erp_harness.reports.gantt.roadmap.roadmap_paths import RoadmapPaths
@@ -39,7 +40,9 @@ class TestStartRuleRoadmapAreas:
         """Check that a ticket's paths in the graph stand in the folders its phase page names, no more and no fewer.
 
         Notes:
-            The rows that name T1.37, which moved the services, still name the folders of both layouts: they are done.
+            - The rows that name T1.37, which moved the services, still name the folders of both layouts: they are done.
+            - A folder whose only file the ticket changes is mergeable, such as ``infra/compose``, stands in the phase
+              page and not in the graph, which names no mergeable file.
         """
         resolver, tickets = AreaResolver(RoadmapPaths(ROOT)), self._tickets()
         known = resolver.known_folders(tickets)
@@ -50,9 +53,15 @@ class TestStartRuleRoadmapAreas:
                 if row and row[1] in tickets and "T1.37" not in line:
                     where = resolver.areas(re.split(r"(?<!\\)\|", line)[3], known)
                     area = resolver.areas(str(tickets[row[1]]["area"]), known)
-                    if where != area:
+                    if area - where or where - area - {"infra/compose"}:
                         wrong[row[1]] = where ^ area
         assert wrong == {}
+
+    def test_no_area_names_a_mergeable_file(self) -> None:
+        """Check that no area holds a file two tickets may both change, which would keep the second one waiting."""
+        mergeable, areas = MergeableFiles(), {ticket: str(info["area"]) for ticket, info in self._tickets().items()}
+        named = {ticket: [p for p in area.split(", ") if mergeable.is_mergeable(p)] for ticket, area in areas.items()}
+        assert {ticket: paths for ticket, paths in named.items() if paths} == {}
 
     def test_an_area_naming_a_path_of_a_package_is_read_as_its_paths(self) -> None:
         """Check that no item of such an area sends the whole text back to the layout folders."""

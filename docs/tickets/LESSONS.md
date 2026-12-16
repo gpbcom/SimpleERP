@@ -1212,7 +1212,8 @@ happened, so that each problem is closed once and never met twice
 - **Cause:** The ticket graph named layout folders, a change to one model added each importing package whole, and
   api/dependencies.py and the OpenAPI snapshot, which every new route changes, were not mergeable.
 - **Fix:** The graph names the paths of these tickets, an importing package is locked at the paths the ticket names in
-  it, and the two files are merged by what they hold (ProvidersMerge, JsonDocumentMerge). The paths show the clashes
-  left: the devops migrations, the route and navigation lists, and the Compose and Helm files.
+  it, and the two files are merged by what they hold (ProvidersMerge, JsonDocumentMerge). So are the back office's
+  routes and navigation items, the Compose file, the umbrella chart and its values (TypescriptBlocksMerge,
+  YamlBlocksMerge), and no area names a mergeable file. The devops migrations still clash.
 - **Test:** `tests/harness/tickets/start_rule/test_start_rule_roadmap_areas.py`
 - **Rule:** [TKT-16](../../.claude/rules/tickets.md#tkt-16)

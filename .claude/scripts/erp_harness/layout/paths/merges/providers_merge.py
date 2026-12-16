@@ -6,6 +6,7 @@ from logging import Logger, getLogger
 from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
 # First-party imports
+from erp_harness.layout.paths.merges.key_merge import KeyMerge
 from erp_harness.layout.paths.merges.version_merge import VersionMerge
 
 
@@ -15,6 +16,7 @@ class ProvidersMerge(VersionMerge):
     Attributes:
         GROUPS (Tuple[str, ...]): The comment above each group of imports, in order, empty for ``__future__``.
         LINE_LENGTH (int): The longest line ruff leaves on one line.
+        keys (KeyMerge): Merges the providers, each one whole.
         logger (Logger): Logger instance.
 
     Notes:
@@ -40,6 +42,7 @@ class ProvidersMerge(VersionMerge):
         Args:
             logger (Optional[Logger]): Logger instance.
         """
+        self.keys = KeyMerge()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -121,39 +124,6 @@ class ProvidersMerge(VersionMerge):
             return None
         return groups, providers
 
-    def _both(self, base: Dict[str, str], ours: Dict[str, str], theirs: Dict[str, str]) -> Optional[Dict[str, str]]:
-        """Merge the providers of two versions.
-
-        Args:
-            base (Dict[str, str]): The providers both started from.
-            ours (Dict[str, str]): The ticket's providers.
-            theirs (Dict[str, str]): The providers of ``develop``.
-
-        Returns:
-            Optional[Dict[str, str]]: The providers in the order of ``develop``, each one the ticket added after the one
-            it follows and after those ``develop`` added there, or ``None`` when both changed one of them.
-        """
-        texts: Dict[str, str] = {}
-        for name in {*base, *ours, *theirs}:
-            before, mine, other = base.get(name), ours.get(name), theirs.get(name)
-            if mine != other and before not in (mine, other):
-                self.logger.info("Both versions changed the provider %s: a person merges it.", name)
-                return None
-            kept = other if mine in (before, other) else mine
-            if kept is not None:
-                texts[name] = kept
-        order = [name for name in theirs if name in texts]
-        previous: Optional[str] = None
-        for name in ours:
-            if name in texts and name not in order:
-                place = order.index(previous) + 1 if previous else 0
-                while place < len(order) and order[place] not in base and order[place] not in ours:
-                    place += 1
-                order.insert(place, name)
-            previous = name if name in order else previous
-        self.logger.debug("Merged %d providers.", len(order))
-        return {name: texts[name] for name in order}
-
     ############################
     # Publicly Exposed Methods #
     ############################
@@ -174,7 +144,7 @@ class ProvidersMerge(VersionMerge):
         if len(versions) != 3:
             return None
         before, mine, other = versions
-        providers = self._both(before[1], mine[1], other[1])
+        providers = self.keys.merged(before[1], mine[1], other[1])
         if providers is None:
             return None
         groups: Dict[str, Set[Tuple[str, str]]] = {}

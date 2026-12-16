@@ -807,7 +807,7 @@
     "T1.75"
    ],
    "external": [],
-   "area": "backend/models/src/erp_models/events, backend/models/src/erp_models/records/company, backend/models/src/erp_models/schema/requests/company, backend/models/src/erp_models/schema/responses/company, backend/platform, frontend/backoffice/src/api/company, frontend/backoffice/src/api/companyStores, frontend/backoffice/src/components/company, frontend/backoffice/src/components/companyStores, frontend/backoffice/src/locales/company, frontend/backoffice/src/locales/companyStores, frontend/backoffice/src/navigation/items.ts, frontend/backoffice/src/router/routes.ts, frontend/backoffice/src/stores/company, frontend/backoffice/src/stores/companyStores, frontend/backoffice/src/views/company, frontend/backoffice/src/views/companyStores",
+   "area": "backend/models/src/erp_models/events, backend/models/src/erp_models/records/company, backend/models/src/erp_models/schema/requests/company, backend/models/src/erp_models/schema/responses/company, backend/platform, frontend/backoffice/src/api/company, frontend/backoffice/src/api/companyStores, frontend/backoffice/src/components/company, frontend/backoffice/src/components/companyStores, frontend/backoffice/src/locales/company, frontend/backoffice/src/locales/companyStores, frontend/backoffice/src/stores/company, frontend/backoffice/src/stores/companyStores, frontend/backoffice/src/views/company, frontend/backoffice/src/views/companyStores",
    "size": "L"
   },
   "T2.02": {
@@ -823,7 +823,7 @@
     "T1.75"
    ],
    "external": [],
-   "area": "backend/identity, frontend/backoffice/src/api/userAccount, frontend/backoffice/src/components/userAccount, frontend/backoffice/src/locales/userAccount, frontend/backoffice/src/navigation/items.ts, frontend/backoffice/src/router, frontend/backoffice/src/stores/userAccount, frontend/backoffice/src/views/userAccount, infra/compose/compose.yaml, infra/helm/Chart.yaml, infra/helm/charts/identity, infra/helm/values.yaml",
+   "area": "backend/identity, frontend/backoffice/src/api/userAccount, frontend/backoffice/src/components/userAccount, frontend/backoffice/src/locales/userAccount, frontend/backoffice/src/router/createBackofficeRouter.ts, frontend/backoffice/src/stores/userAccount, frontend/backoffice/src/views/userAccount, infra/helm/charts/identity",
    "size": "L"
   },
   "T2.03": {
@@ -836,7 +836,7 @@
     "T1.75"
    ],
    "external": [],
-   "area": "backend/models/src/erp_models/records/policy, backend/models/src/erp_models/schema/requests/policy, backend/models/src/erp_models/schema/responses/policy, backend/shared/policies, frontend/backoffice/src/api/roleAndPolicy, frontend/backoffice/src/components/roleAndPolicy, frontend/backoffice/src/locales/roleAndPolicy, frontend/backoffice/src/navigation/items.ts, frontend/backoffice/src/router/routes.ts, frontend/backoffice/src/stores/roleAndPolicy, frontend/backoffice/src/views/roleAndPolicy",
+   "area": "backend/models/src/erp_models/records/policy, backend/models/src/erp_models/schema/requests/policy, backend/models/src/erp_models/schema/responses/policy, backend/shared/policies, frontend/backoffice/src/api/roleAndPolicy, frontend/backoffice/src/components/roleAndPolicy, frontend/backoffice/src/locales/roleAndPolicy, frontend/backoffice/src/stores/roleAndPolicy, frontend/backoffice/src/views/roleAndPolicy",
    "size": "L"
   },
   "T2.04": {
@@ -849,7 +849,7 @@
     "T1.75"
    ],
    "external": [],
-   "area": "backend/audit, backend/shared/audit, frontend/backoffice/src/api/auditEntry, frontend/backoffice/src/components/auditEntry, frontend/backoffice/src/locales/auditEntry, frontend/backoffice/src/navigation/items.ts, frontend/backoffice/src/router/routes.ts, frontend/backoffice/src/stores/auditEntry, frontend/backoffice/src/views/auditEntry",
+   "area": "backend/audit, backend/shared/audit, frontend/backoffice/src/api/auditEntry, frontend/backoffice/src/components/auditEntry, frontend/backoffice/src/locales/auditEntry, frontend/backoffice/src/stores/auditEntry, frontend/backoffice/src/views/auditEntry",
    "size": "M"
   },
   "T2.05": {
@@ -865,7 +865,7 @@
     "T1.75"
    ],
    "external": [],
-   "area": "backend/gateway, infra/compose/compose.yaml, infra/helm/Chart.yaml, infra/helm/charts/gateway, infra/helm/values.yaml",
+   "area": "backend/gateway, infra/helm/charts/gateway",
    "size": "M"
   },
   "T2.06": {
@@ -878,7 +878,7 @@
     "T1.75"
    ],
    "external": [],
-   "area": "backend/models/src/erp_models/idempotency, backend/models/src/erp_models/paging, backend/models/src/erp_models/schema/problem, backend/shared/api, frontend/backoffice/src/api/idempotencyKey, frontend/backoffice/src/components/idempotencyKey, frontend/backoffice/src/locales/idempotencyKey, frontend/backoffice/src/navigation/items.ts, frontend/backoffice/src/router/routes.ts, frontend/backoffice/src/stores/idempotencyKey, frontend/backoffice/src/views/idempotencyKey",
+   "area": "backend/models/src/erp_models/idempotency, backend/models/src/erp_models/paging, backend/models/src/erp_models/schema/problem, backend/shared/api, frontend/backoffice/src/api/idempotencyKey, frontend/backoffice/src/components/idempotencyKey, frontend/backoffice/src/locales/idempotencyKey, frontend/backoffice/src/stores/idempotencyKey, frontend/backoffice/src/views/idempotencyKey",
    "size": "M"
   },
   "T2.07": {
@@ -891,7 +891,7 @@
     "T1.75"
    ],
    "external": [],
-   "area": "backend/legal, frontend/backoffice/src/api/countryPack, frontend/backoffice/src/components/countryPack, frontend/backoffice/src/locales/countryPack, frontend/backoffice/src/navigation/items.ts, frontend/backoffice/src/router/routes.ts, frontend/backoffice/src/stores/countryPack, frontend/backoffice/src/views/countryPack, packs/countries/fr",
+   "area": "backend/legal, frontend/backoffice/src/api/countryPack, frontend/backoffice/src/components/countryPack, frontend/backoffice/src/locales/countryPack, frontend/backoffice/src/stores/countryPack, frontend/backoffice/src/views/countryPack, packs/countries/fr",
    "size": "M"
   },
   "T2.08": {
@@ -917,7 +917,7 @@
     "T1.75"
    ],
    "external": [],
-   "area": "backend/ai, frontend/backoffice/src/api/aiFeatureSetting, frontend/backoffice/src/api/model, frontend/backoffice/src/components/aiFeatureSetting, frontend/backoffice/src/components/model, frontend/backoffice/src/locales/aiFeatureSetting, frontend/backoffice/src/locales/model, frontend/backoffice/src/navigation/items.ts, frontend/backoffice/src/router/routes.ts, frontend/backoffice/src/stores/aiFeatureSetting, frontend/backoffice/src/stores/model, frontend/backoffice/src/views/aiFeatureSetting, frontend/backoffice/src/views/model, infra/compose/compose.yaml, infra/helm/Chart.yaml, infra/helm/charts/ai, infra/helm/values.yaml",
+   "area": "backend/ai, frontend/backoffice/src/api/aiFeatureSetting, frontend/backoffice/src/api/model, frontend/backoffice/src/components/aiFeatureSetting, frontend/backoffice/src/components/model, frontend/backoffice/src/locales/aiFeatureSetting, frontend/backoffice/src/locales/model, frontend/backoffice/src/stores/aiFeatureSetting, frontend/backoffice/src/stores/model, frontend/backoffice/src/views/aiFeatureSetting, frontend/backoffice/src/views/model, infra/helm/charts/ai",
    "size": "L"
   },
   "T2.10": {
@@ -930,7 +930,7 @@
     "T1.75"
    ],
    "external": [],
-   "area": "backend/connectors, backend/models/src/erp_models/records/connector, backend/models/src/erp_models/schema/requests/connector, backend/models/src/erp_models/schema/responses/connector, frontend/backoffice/src/api/connector, frontend/backoffice/src/components/connector, frontend/backoffice/src/locales/connector, frontend/backoffice/src/navigation/items.ts, frontend/backoffice/src/router/routes.ts, frontend/backoffice/src/stores/connector, frontend/backoffice/src/views/connector",
+   "area": "backend/connectors, backend/models/src/erp_models/records/connector, backend/models/src/erp_models/schema/requests/connector, backend/models/src/erp_models/schema/responses/connector, frontend/backoffice/src/api/connector, frontend/backoffice/src/components/connector, frontend/backoffice/src/locales/connector, frontend/backoffice/src/stores/connector, frontend/backoffice/src/views/connector",
    "size": "M"
   },
   "T2.11": {
@@ -943,7 +943,7 @@
     "T1.75"
    ],
    "external": [],
-   "area": "backend/maps, frontend/packages/ui, infra/compose/compose.yaml, infra/helm/Chart.yaml, infra/helm/charts/maps, infra/helm/values.yaml",
+   "area": "backend/maps, frontend/packages/ui, infra/helm/charts/maps",
    "size": "M"
   },
   "T2.12": {
@@ -1041,7 +1041,7 @@
     "T1.75"
    ],
    "external": [],
-   "area": "backend/notifications, backend/shared/i18n, frontend/backoffice/src/api/translationString, frontend/backoffice/src/components/translationString, frontend/backoffice/src/locales/translationString, frontend/backoffice/src/navigation/items.ts, frontend/backoffice/src/router/routes.ts, frontend/backoffice/src/stores/translationString, frontend/backoffice/src/views/translationString",
+   "area": "backend/notifications, backend/shared/i18n, frontend/backoffice/src/api/translationString, frontend/backoffice/src/components/translationString, frontend/backoffice/src/locales/translationString, frontend/backoffice/src/stores/translationString, frontend/backoffice/src/views/translationString",
    "size": "M"
   },
   "T2.23": {
