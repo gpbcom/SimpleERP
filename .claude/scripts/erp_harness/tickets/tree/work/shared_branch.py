@@ -7,6 +7,7 @@ from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
 # First-party imports
 from erp_harness.layout.derived_files import DerivedFiles
+from erp_harness.layout.paths.mergeable_files import MergeableFiles
 from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
@@ -26,6 +27,7 @@ class SharedBranch:
         homes (TicketHomes): Finds the tickets' homes.
         derived (DerivedFiles): The files that belong to no ticket.
         prints (TaskPrints): Leaves out of ``prepare``'s integrated tasks those whose brief changed since.
+        mergeable (MergeableFiles): Merges the files two tickets may both change.
         logger (Logger): Logger instance.
         CONFLICT_MARKERS (Tuple[bytes, ...]): The lines git writes in a file it could not merge.
 
@@ -79,6 +81,7 @@ class SharedBranch:
         self.homes = homes if homes else TicketHomes(self.git)
         self.derived = derived if derived else DerivedFiles()
         self.prints = prints if prints else TaskPrints(self.states)
+        self.mergeable = MergeableFiles()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -109,6 +112,21 @@ class SharedBranch:
             )
         self.logger.debug("Kept the working copy of %s, named resolved.", name)
         return True
+
+    def _follows(self, home: Path) -> bool:
+        """Tell whether a ticket's own worktree can move to ``develop``: it holds no commit ``develop`` lacks.
+
+        Args:
+            home (Path): The ticket's own worktree.
+
+        Returns:
+            bool: True when the worktree may move.
+        """
+        start = self.shared_start(home)
+        own = self.homes.follows_develop(home) and self.homes.checkout_of(home) == home
+        holds = own and self.git.command(home, "merge-base", "--is-ancestor", "HEAD", start, check=False)[0] == 0
+        self.logger.debug("%s may follow %s: %s.", home, start, holds)
+        return holds
 
     def _clean_after(self, home: Path, removed: List[str]) -> List[str]:
         """Remove the bytecode of the removed Python files and the folders the removed files leave empty.
@@ -190,7 +208,7 @@ class SharedBranch:
         if home is None:
             home = self.git.main_checkout(top)
             branch = self.git.current_branch(home)
-            others = [other for other in self.states.open_states(home) if other != ticket]
+            others = [other for other in self.states.states_in(home) if other != ticket]
             if branch == develop:
                 if not self.git.is_clean(home):
                     self.logger.error("Refused prepare: %s has changes.", develop)
@@ -210,6 +228,8 @@ class SharedBranch:
                     f"The main checkout is on {branch or 'a detached HEAD'}: the tickets work on {shared}, "
                     f"started from {develop}. Switch it to {develop} or {shared}, then run again."
                 )
+        elif self._follows(home):
+            self.follow_develop(home)
         state = self.states.load_state(home, ticket)
         if not state.get("base"):
             state["base"] = self.git.head(home)
@@ -258,7 +278,7 @@ class SharedBranch:
             - The branch moves with ``git reset --mixed``, so the real index follows it and every uncommitted file
               stays as it is unless the target changed it.
         """
-        shared = self.homes.SHARED_BRANCH
+        shared = self.git.current_branch(home)
         upstream = self.trees.changed_names(home, current, target)
         local = set(self.trees.changed_names(home, current, self.trees.snapshot(home)))
         merged: Dict[str, Optional[bytes]] = {}
@@ -278,6 +298,8 @@ class SharedBranch:
             result = (
                 None if base is None or ours is None or theirs is None else self.trees.three_way(base, ours, theirs)
             )
+            if result is None:
+                result = self.mergeable.merge(name, base, ours, theirs)
             if result is not None:
                 merged[name] = result
             elif self._kept(name, ours, named):
@@ -308,7 +330,7 @@ class SharedBranch:
         derived, notes = self.derived.refresh(home, sorted(local))
         if notes:
             self.logger.warning("%d derived files were not written again: %s", len(notes), " ".join(notes))
-        for ticket in self.states.open_states(home):
+        for ticket in self.states.states_in(home):
             state = self.states.load_state(home, ticket)
             state["base"] = target
             state["tree"] = self.trees.snapshot(home)
@@ -325,7 +347,7 @@ class SharedBranch:
             "cleaned": list(cleaned),
             "derived": list(derived),
             "kept": list(sorted(kept)),
-            "tickets": list(self.states.open_states(home)),
+            "tickets": list(self.states.states_in(home)),
         }
 
     def follow_develop(self, top: Path, resolved: Optional[List[str]] = None) -> JsonTypes.Object:
@@ -347,10 +369,11 @@ class SharedBranch:
                 ``develop`` lacks, when ``develop`` and the running tickets changed a file in ways that conflict, or
                 when a file named resolved still holds a conflict marker.
         """
-        home = self.git.main_checkout(top)
-        shared = self.homes.SHARED_BRANCH
+        home = self.homes.checkout_of(top)
+        shared = self.git.current_branch(home) if home == top else self.homes.SHARED_BRANCH
         develop = self.git.DEVELOP
-        if self.git.current_branch(home) != shared:
+        if not self.homes.follows_develop(home):
+            shared = self.homes.SHARED_BRANCH
             self.logger.error("Refused follow-develop: the main checkout is not on %s.", shared)
             raise SETicketTreeError(f"The main checkout is not on {shared}: there is no shared branch to move.")
         target = self.git.command(home, "rev-parse", self.shared_start(home))[1]

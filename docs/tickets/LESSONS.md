@@ -98,6 +98,7 @@ happened, so that each problem is closed once and never met twice
 | [L-96](#l-96) | 2026-12-12 | A ticket re-run while it awaited its code review was counted as waiting for the person | 🟢 Closed |
 | [L-97](#l-97) | 2026-12-16 | An agent of 20 seconds was shown working for 82 hours | 🟢 Closed |
 | [L-98](#l-98) | 2026-12-16 | A plan outline whose last line shared an item with its closing mark stopped a run | 🟢 Closed |
+| [L-99](#l-99) | 2026-12-16 | Two tickets that share only a README or a manifest ran one after the other | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -1185,3 +1186,18 @@ happened, so that each problem is closed once and never met twice
 - **Fix:** parseSteps splits every item on its line breaks in ticket-run.js and ticket-plan.js.
 - **Test:** `tests/harness/workflows/test_batched_steps.py`
 - **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)
+
+### <a id="l-99"></a>L-99: Two tickets that share only a README or a manifest ran one after the other
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.75
+- **What happened:** With T1.75 running, every approved ticket of backend/devops waited for another: the file lock held
+  a ticket for a README, a graph or uv.lock, the area lock read an area written as paths as its whole layout folder, and
+  a plan quoting the approval line counted as approved.
+- **Cause:** Every running ticket lived in one checkout, where two versions of one file cannot stand side by side, and
+  AreaResolver widened each path to its layout folder.
+- **Fix:** Brought from Harness-Scaffold: a ticket that shares only mergeable files (MergeableFiles) gets its own
+  worktree and pull request (OwnHome), an area written as paths is locked as written, and only the status lines of a
+  plan approve it.
+- **Test:** `tests/harness/ticket_tree/own_home/test_ticket_tree_own_home.py`
+- **Rule:** [TKT-16](../../.claude/rules/tickets.md#tkt-16)

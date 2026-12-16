@@ -6,6 +6,7 @@ from pathlib import Path, PurePosixPath
 from typing import ClassVar, List, Optional, Set
 
 # First-party imports
+from erp_harness.layout.paths.mergeable_files import MergeableFiles
 from erp_harness.models.json_types import JsonTypes
 from erp_harness.plans.models.exceptions import SEPlanError
 from erp_harness.plans.paths.plan_file_globs import PlanFileGlobs
@@ -30,6 +31,7 @@ class TaskScope:
         reader (PlanReader): Reads the task graph of a ``PLAN.md``.
         plans (Optional[TicketPlans]): The files the other open tickets hold, made when first needed.
         globs (PlanFileGlobs): Reads the globs of ``files``.
+        mergeable (MergeableFiles): Says which files two tickets in two worktrees may both change.
         logger (Logger): Logger instance.
 
     Notes:
@@ -86,6 +88,7 @@ class TaskScope:
         self.reader = reader if reader else PlanReader()
         self.plans = plans
         self.globs = globs if globs else PlanFileGlobs()
+        self.mergeable = MergeableFiles()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -208,7 +211,8 @@ class TaskScope:
             if other == ticket:
                 continue
             held = self.plans.held_files(main, other) | {self.states.ticket_folder(other)}
-            if any(self._covers(a, b) or self._covers(b, a) for a in mine for b in held):
+            names = set(self.mergeable.locking(mine)) if self.plans.ledger.home_of(main, other) != top else mine
+            if any(self._covers(a, b) or self._covers(b, a) for a in names for b in held):
                 return other
         return ""
 
