@@ -1034,6 +1034,21 @@
       },
       {
         "kind": "test",
+        "path": "tests/harness/tickets/start_rule/test_start_rule_roadmap_areas.py",
+        "what": "the areas of the real ticket graph stand in the folders the phase pages name, an area naming a path is read as its paths, and a model change locks an importing package at the paths the ticket names (L-100)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/layout/paths/merges/test_providers_merge.py",
+        "what": "the providers two tickets add to one api/dependencies.py are kept whole, and every service's module can be merged"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/layout/paths/merges/test_json_document_merge.py",
+        "what": "the routes two tickets add to one OpenAPI snapshot are kept, and a value both changed is left to a person"
+      },
+      {
+        "kind": "test",
         "path": "tests/harness/checks/gaps/test_checks_structure_across_tickets.py",
         "what": "two open tickets crowding one folder past the limit fail on this ticket's files; folders expanded, deletions and __init__/conftest not counted; not applicable alone"
       },
